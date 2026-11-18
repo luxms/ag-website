@@ -1,9 +1,9 @@
 ---
 title: GitHub Copilot
 weight: 40
-description: Authenticate to GitHub Copilot with a token that agentgateway reads from your environment.
+description: "Аутентифицируйтесь в GitHub Copilot с помощью токена, который agentgateway читает из вашей среды."
 ---
 
-Attaches to: {{< badge content="Backend" path="/documentation/configuration/backends/" >}}
+Применяется к: {{< badge content="Бэкенд" path="/documentation/configuration/backends/" >}}
 
 {{< reuse "agw-docs/pages/security/backend-authn-copilot-standalone.md" >}}

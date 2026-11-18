@@ -1,7 +1,7 @@
 ---
-title: Non-agentic HTTP traffic
+title: Обычный HTTP-трафик
 weight: 13
-description: Route HTTP traffic to a non-agentic backend such as httpbin with the agentgateway binary.
+description: Направляйте HTTP-трафик обычным бэкендам, например httpbin, с помощью исполняемого файла agentgateway.
 ---
 
 {{< reuse "agw-docs/standalone/quickstart/non-agentic-http.md" >}}

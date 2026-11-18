@@ -1,14 +1,14 @@
-Trace requests handled by an agentgateway pod or local instance.
+Трассировка запросов, обрабатываемых подом agentgateway или локальным экземпляром.
 
-### Synopsis
+### Описание {#synopsis}
 
-Start an agentgateway debug trace, render it in a TUI or JSONL, and optionally trigger the traced request against a pod or a local instance.
+Запустите отладочную трассировку agentgateway, выведите её в терминальном интерфейсе (TUI) или формате JSONL и при необходимости отправьте трассируемый запрос в под или локальный экземпляр.
 
 ```
 agctl proxy trace [resource] [-- <curl args...>] [flags]
 ```
 
-### Examples
+### Примеры {#examples}
 
 ```
   agctl proxy trace
@@ -40,7 +40,7 @@ agctl proxy trace [resource] [-- <curl args...>] [flags]
   agctl proxy trace gateway/my-gateway --raw --port 80 -- http://host/some/path -H "Authorization: Bearer sk-123"
 ```
 
-### Options
+### Параметры {#options}
 
 ```
       --expression string      CEL expression for selecting which request to trace
@@ -54,13 +54,13 @@ agctl proxy trace [resource] [-- <curl args...>] [flags]
       --raw                    Print trace events as JSONL instead of opening the TUI
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl proxy](../agctl-proxy/)	 - Inspect and manage the agentgateway proxy
+* [agctl proxy](../agctl-proxy/)	 - Просмотр состояния и управление прокси agentgateway
 

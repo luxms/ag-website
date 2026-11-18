@@ -1,33 +1,33 @@
 ---
-title: Per-key dollar or token budgets
+title: Бюджеты в долларах или токенах для отдельных ключей
 weight: 10
-description: Cap what one API key spends on LLM traffic in US dollars or in tokens, and limit which models it can reach.
+description: "Ограничьте расходы отдельного ключа API на трафик LLM в долларах США или токенах и задайте доступные ему модели."
 ---
 
-Cap what one API key spends on LLM traffic, in US dollars or in tokens.
+Ограничьте расходы отдельного ключа API на трафик LLM в долларах США или токенах.
 
-## About per-key budgets
+## О бюджетах отдельных ключей {#about-per-key-budgets}
 
-A per-key budget is a `budgets` entry on an API key. It charges the realized cost or the token usage of each request that the key sends, and it rejects or records requests once the key passes its limit.
+Бюджет ключа — запись `budgets` в ключе API. Он учитывает рассчитанную стоимость или число токенов каждого запроса с этим ключом и отклоняет либо регистрирует запросы после превышения лимита.
 
-A `USD` budget is a true spend cap, which is the main reason to choose a per-key budget over a [rate limit token budget]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/rate-limit/" >}}). Agentgateway prices each request from a [model cost catalog]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}) and charges the result, so the cap holds however the model mix changes.
+Бюджет `USD` ограничивает именно денежные расходы — это основная причина выбрать его вместо [бюджета токенов через ограничение частоты]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/rate-limit/" >}}). Agentgateway оценивает каждый запрос по [каталогу стоимости моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}) и списывает результат, поэтому лимит действует при любом изменении набора моделей.
 
-A `Tokens` budget caps token usage instead, and needs no catalog.
+Бюджет `Tokens` ограничивает число токенов и не требует каталога.
 
-For the charging model and the window alignment, see [Budget and spend limits]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/" >}}).
+Модель списания и выравнивание окон описаны в разделе [Бюджеты и ограничения расходов]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/" >}}).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-## Set a dollar budget
+## Настройка бюджета в долларах {#set-a-dollar-budget}
 
-### Step 1: Load a model cost catalog
+### Шаг 1. Загрузите каталог стоимости моделей {#step-1-load-a-model-cost-catalog}
 
-A `USD` budget charges the realized cost of each request, and agentgateway computes that cost from a model cost catalog. Create a catalog that prices the model you route to. Rates are the price per 1M tokens, written as strings. The following example charges $10 per 1M input tokens and $30 per 1M output tokens.
+Бюджет `USD` списывает рассчитанную стоимость каждого запроса, которую agentgateway вычисляет по каталогу. Создайте каталог с ценой модели, на которую направляете запросы. Тарифы задаются строками как цена за 1 млн токенов. Пример задаёт $10 за 1 млн входных и $30 за 1 млн выходных токенов.
 
 > [!TIP]
-> To generate a catalog for real provider pricing instead of writing one by hand, use [`agctl catalog import`]({{< link-hextra path="/reference/agctl/agctl-catalog-import/" >}}). For the full catalog format and how to layer overrides, see [Model costs]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}).
+> Чтобы сгенерировать каталог с реальными ценами провайдеров вместо ручного написания, используйте [`agctl catalog import`]({{< link-hextra path="/reference/agctl/agctl-catalog-import/" >}}). Полный формат каталога и добавление переопределений описаны в разделе [Стоимость моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}).
 
 ```sh
 cat <<'EOF' > catalog.json
@@ -43,13 +43,13 @@ cat <<'EOF' > catalog.json
 EOF
 ```
 
-### Step 2: Configure budgets on your API keys
+### Шаг 2. Настройте бюджеты ключей API {#step-2-configure-budgets-on-your-api-keys}
 
-You can configure the keys and budgets in the UI or in your configuration file.
+Ключи и бюджеты можно настроить через интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Start agentgateway with a database, the catalog, and a model, but no API key authentication. You add the authentication, the keys, and the budgets in the UI. The UI cannot add the `config.database` or `config.modelCatalog` settings.
+{{% tab name="Интерфейс" %}}
+1. Запустите agentgateway с базой данных, каталогом и моделью, но без аутентификации по ключу API. Аутентификацию, ключи и бюджеты вы добавите в интерфейсе. Интерфейс не может добавить параметры `config.database` и `config.modelCatalog`.
 
    ```sh
    cat <<'EOF' > config.yaml
@@ -69,29 +69,29 @@ You can configure the keys and budgets in the UI or in your configuration file.
    agentgateway -f config.yaml
    ```
 
-2. Open **LLM** > **Virtual API Keys** in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), such as [http://localhost:15000/ui/llm/keys](http://localhost:15000/ui/llm/keys).
-3. Click **Enable API key auth**. From the **Validation mode** dropdown, select **Strict**, and click **Enable API key auth** again.
-4. Click **New key**, and create the `team-a` key.
-   1. Enter `team-a` for the **Name**. The UI writes the name to `metadata.name`.
-   2. From the **Key value** dropdown, select **Use custom key**, and enter `sk-team-a-abc123def456`.
-   3. Expand **Budgets**, and click **Add budget**. Enter `daily-spend` for the **Name**, `24h` for the **Rolling window**, and `0.008` for the **Limit amount**. Select **USD** for the **Limit unit** and **Block requests** for **When limit is reached**.
+2. Откройте **LLM** > **Virtual API Keys** в [интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), например [http://localhost:15000/ui/llm/keys](http://localhost:15000/ui/llm/keys).
+3. Нажмите **Enable API key auth**. В списке **Validation mode** выберите **Strict** и снова нажмите **Enable API key auth**.
+4. Нажмите **New key** и создайте ключ `team-a`.
+   1. Введите `team-a` в **Name**. Интерфейс записывает имя в `metadata.name`.
+   2. В списке **Key value** выберите **Use custom key** и введите `sk-team-a-abc123def456`.
+   3. Раскройте **Budgets** и нажмите **Add budget**. Введите `daily-spend` в **Name**, `24h` в **Rolling window** и `0.008` в **Limit amount**. Выберите **USD** в **Limit unit** и **Block requests** в **When limit is reached**.
 
-      {{< reuse-image src="img/ui-llm-key-budget.png" srcDark="img/ui-llm-key-budget-dark.png" alt="Create virtual key drawer for team-a scrolled to a daily spend budget of 0.008 USD every 24h that blocks requests" >}}
+      {{< reuse-image src="img/ui-llm-key-budget.png" srcDark="img/ui-llm-key-budget-dark.png" alt="Панель создания виртуального ключа team-a с суточным бюджетом 0.008 USD каждые 24h и блокировкой запросов" >}}
 
-   4. Expand **Model access**, and select **Selected models**. Enter `gpt-5*` in the **Allowed model patterns** field, and click **Add**.
-   5. Click **Save key**.
-5. In the **Copy your new API key** dialog, click **Done**.
-6. Click **New key**, and create the `team-b` key in the same way, with the following values. Keep **Model access** set to **Unrestricted**.
+   4. Раскройте **Model access** и выберите **Selected models**. Введите `gpt-5*` в **Allowed model patterns** и нажмите **Add**.
+   5. Нажмите **Save key**.
+5. В диалоге **Copy your new API key** нажмите **Done**.
+6. Нажмите **New key** и аналогично создайте ключ `team-b` со следующими значениями. Оставьте **Model access** равным **Unrestricted**.
    * **Name**: `team-b`
    * **Key value**: `sk-team-b-xyz789uvw012`
    * **Budget**: `daily-tokens`, `24h`, `250`, **Tokens**, **Audit only**
 
-The UI writes the same `apiKey` policy as the **Config file** tab, with two differences. It saves a hash of each key (`keyHash`) instead of the raw value, unless you select **Store raw key**. It also adds `agentgateway.dev/` entries to each key's metadata, such as a key hint and a creation time. If the configuration has no `config.database`, the **Budgets** section shows a **Database required** warning.
+Интерфейс записывает ту же политику `apiKey`, что и вкладка **Файл конфигурации**, с двумя отличиями. Он сохраняет хеш ключа (`keyHash`) вместо исходного значения, если не выбрано **Store raw key**, и добавляет записи `agentgateway.dev/` в метаданные каждого ключа, например подсказку и время создания. Если в конфигурации нет `config.database`, раздел **Budgets** показывает предупреждение **Database required**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения зависит от режима хранения. Подробнее см. [Сохранение изменений из интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
-Create a configuration with a database, the catalog, API key authentication, and a budget on each key.
+{{% tab name="Файл конфигурации" %}}
+Создайте конфигурацию с базой данных, каталогом, аутентификацией по ключу API и бюджетом каждого ключа.
 
 ```yaml
 cat <<'EOF' > config.yaml
@@ -138,36 +138,36 @@ EOF
 {{% /tab %}}
 {{< /tabs >}}
 
-The `team-a` key has a dollar budget that blocks requests when the budget is exhausted. The `team-b` key omits `window`, so its token budget never resets and only records the overage. Review the following table to understand this configuration. Both limits are small so that you can reach them in a few requests. Use realistic limits in production.
+У ключа `team-a` бюджет в долларах, блокирующий запросы после исчерпания. У ключа `team-b` не задан `window`, поэтому его бюджет токенов никогда не сбрасывается и только регистрирует превышение. Настройки описаны в таблице. Оба лимита малы, чтобы достичь их за несколько запросов. В рабочей среде используйте реалистичные ограничения.
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `config.database.url` | Connection string for the database that holds budget counts. Agentgateway supports SQLite and PostgreSQL. A budget requires this exact field, and agentgateway refuses to start without it. Setting `config.logging.database.url` instead does not satisfy the requirement, because that field configures request logging only. For the other things that the database stores, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}). |
-| `config.modelCatalog` | Catalog sources that price each request. A `USD` budget requires a catalog entry for every model that the key uses. A `Tokens` budget does not. |
-| `metadata.name` | Identifies the key in budget counts, logs, and the admin API. A key that has a budget requires this field. |
-| `budgets` | List of budgets that are charged independently. A key can have several budgets, such as an hourly dollar cap and a monthly dollar cap. |
-| `budgets[].name` | Names the budget within its key. The name must be unique among that key's budgets. |
-| `budgets[].limit.unit` | `USD` to cap realized cost, or `Tokens` to cap token usage. |
-| `budgets[].limit.amount` | The maximum usage for the budget. A `Tokens` amount must be a whole number. A `USD` amount takes up to nine decimal places. |
-| `budgets[].window` | Optional rolling-window block. Omit this block when the budget must keep accumulating usage and never reset. |
-| `budgets[].window.rolling` | Length of the fixed usage window, such as `1h`, `24h`, or `30d`. Windows are aligned to the Unix epoch rather than to the key's first request. |
-| `budgets[].onBudgetExceeded` | `Block` to reject requests with a `429` after the limit is passed, or `Audit` to record the overage and allow the request. |
-| `allowedModels` | Model name patterns that can match the request's top-level model. Omit the field to leave the key unconstrained. For more information, see [Limit model access per key](#limit-model-access-per-key). |
+| `config.database.url` | Строка подключения базы данных со счётчиками бюджетов. Agentgateway поддерживает SQLite и PostgreSQL. Бюджету требуется именно это поле: без него agentgateway отказывается запускаться. `config.logging.database.url` не заменяет его, поскольку настраивает только журналирование запросов. О других данных в базе см. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}). |
+| `config.modelCatalog` | Источники каталога для расчёта стоимости запросов. Бюджету `USD` нужна запись для каждой используемой ключом модели. Бюджету `Tokens` каталог не нужен. |
+| `metadata.name` | Идентифицирует ключ в счётчиках бюджета, журналах и административном API. Обязателен для ключа с бюджетом. |
+| `budgets` | Список независимо учитываемых бюджетов. У ключа может быть несколько бюджетов, например часовой и месячный лимиты в долларах. |
+| `budgets[].name` | Имя бюджета внутри ключа. Должно быть уникальным среди бюджетов этого ключа. |
+| `budgets[].limit.unit` | `USD` для ограничения рассчитанной стоимости или `Tokens` для ограничения токенов. |
+| `budgets[].limit.amount` | Максимальное использование бюджета. Сумма `Tokens` должна быть целым числом. Сумма `USD` допускает до девяти знаков после десятичной точки. |
+| `budgets[].window` | Необязательный блок окна. Не задавайте его, если использование должно накапливаться без сброса. |
+| `budgets[].window.rolling` | Длина фиксированного окна использования, например `1h`, `24h` или `30d`. Окна выровнены относительно эпохи Unix, а не первого запроса ключа. |
+| `budgets[].onBudgetExceeded` | `Block` для отклонения запросов с `429` после превышения лимита или `Audit` для регистрации превышения с пропуском запроса. |
+| `allowedModels` | Шаблоны имён моделей для сопоставления с моделью верхнего уровня запроса. Не задавайте поле, чтобы не ограничивать ключ. Подробнее см. [Ограничение доступа к моделям для ключа](#limit-model-access-per-key). |
 
 > [!WARNING]
-> A `USD` budget charges nothing unless the catalog prices the models that the key uses. Agentgateway does not report an error in this case. The budget stays at zero usage and never rejects a request. Before you rely on a `USD` budget, confirm that the access log records `agw.ai.usage.cost.total` for the traffic that the budget covers.
+> Бюджет `USD` ничего не списывает, если каталог не задаёт цены используемых ключом моделей. Agentgateway не сообщает об ошибке. Использование остаётся нулевым, запросы никогда не отклоняются. Перед применением бюджета `USD` убедитесь, что журнал доступа записывает `agw.ai.usage.cost.total` для охватываемого трафика.
 
-### Step 3: Start agentgateway
+### Шаг 3. Запустите agentgateway {#step-3-start-agentgateway}
 
-If you used the UI in Step 2, agentgateway is already running, and you can skip this step.
+Если на шаге 2 использован интерфейс, agentgateway уже работает: пропустите этот шаг.
 
 ```sh
 agentgateway -f config.yaml
 ```
 
-### Step 4: Verify model access
+### Шаг 4. Проверьте доступ к моделям {#step-4-verify-model-access}
 
-1. Send a request for a model that the key is allowed to use. Verify that the request succeeds. At the catalog rates from Step 1, this request costs about $0.003 of the key's $0.008 budget.
+1. Отправьте запрос к разрешённой ключу модели и убедитесь в успехе. По тарифам каталога из шага 1 он стоит примерно $0.003 из бюджета ключа $0.008.
 
    ```sh
    curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4000/v1/chat/completions \
@@ -180,13 +180,13 @@ agentgateway -f config.yaml
      }'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    200
    ```
 
-2. Send a request for a model that the key is not allowed to use. Verify that agentgateway rejects the request with a `403` status.
+2. Отправьте запрос к запрещённой ключу модели. Убедитесь, что agentgateway отклоняет его со статусом `403`.
 
    ```sh
    curl -s http://localhost:4000/v1/chat/completions \
@@ -199,17 +199,17 @@ agentgateway -f config.yaml
      }'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {"error":{"message":"Model is not allowed for this API key","type":"invalid_request_error","code":"model_not_allowed"}}
    ```
 
-   A rejected request never reaches a provider, so agentgateway does not charge it to the key's budget.
+   Отклонённый запрос не достигает провайдера, поэтому agentgateway не списывает его из бюджета ключа.
 
-### Step 5: Verify the dollar budget
+### Шаг 5. Проверьте бюджет в долларах {#step-5-verify-the-dollar-budget}
 
-1. Send three more requests with the `team-a` key. Each request costs about $0.003, and Step 4 already spent $0.003. The second request in this loop therefore takes the key past its $0.008 limit.
+1. Отправьте ещё три запроса с ключом `team-a`. Каждый стоит примерно $0.003, а на шаге 4 уже потрачено $0.003. Поэтому второй запрос цикла выводит ключ за лимит $0.008.
 
    ```sh
    for i in 1 2 3; do
@@ -224,9 +224,9 @@ agentgateway -f config.yaml
    done
    ```
 
-   The second request completes and takes the total to $0.00903, so the third request is the first one that agentgateway rejects.
+   Второй запрос завершается и доводит итог до $0.00903, поэтому третьим становится первый отклонённый запрос.
 
-   Example output:
+   Пример вывода:
 
    ```
    request 1: 200
@@ -234,7 +234,7 @@ agentgateway -f config.yaml
    request 3: 429
    ```
 
-2. Send one more request to see the error body.
+2. Отправьте ещё один запрос для просмотра тела ошибки.
 
    ```sh
    curl -s http://localhost:4000/v1/chat/completions \
@@ -247,42 +247,42 @@ agentgateway -f config.yaml
      }'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {"error":{"message":"budget exceeded","type":"rate_limit_error","code":"budget_exceeded"}}
    ```
 
-   Agentgateway also writes a log line for each rejected request. A `USD` budget reports its amounts in dollars.
+   Agentgateway также записывает строку журнала для каждого отклонённого запроса. Бюджет `USD` сообщает суммы в долларах.
 
    ```
    warn budget API key budget exceeded api_key="team-a" budget="daily-spend" used=0.00903 limit_unit="USD" limit_amount=0.008 exceeded=true
    ```
 
-### Step 6: Check budget usage
+### Шаг 6. Проверьте использование бюджета {#step-6-check-budget-usage}
 
-1. Check the budget usage of the key with [agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}). To list the budgets of every key, omit the `--key` flag.
+1. Проверьте использование бюджета ключа через [agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}). Чтобы перечислить бюджеты всех ключей, не задавайте флаг `--key`.
 
    ```sh
    agctl standalone budgets --key team-a
    ```
 
-   The `USED` value is higher than the limit, because agentgateway charged the request that crossed the limit after the request completed. The `RESETS` column shows the end of the current window in your local time.
+   Значение `USED` выше лимита: запрос, пересёкший лимит, был списан после завершения. Столбец `RESETS` показывает конец текущего окна в местном времени.
 
-   Example output:
+   Пример вывода:
 
    ```text
    KEY     BUDGET       USED      LIMIT   REMAINING  RESETS            STATUS    ACTION
    team-a  daily-spend  $0.00903  $0.008  $0         2026-10-20 20:00  exceeded  block
    ```
 
-2. For the full budget status, query the admin API. The response adds the window start and end as Unix timestamps in milliseconds, and the time of the last update. To return every budget, omit the `apiKeyName` parameter.
+2. Для полного состояния бюджета запросите административный API. Ответ добавляет начало и конец окна как временные метки Unix в миллисекундах и время последнего обновления. Чтобы получить все бюджеты, не задавайте параметр `apiKeyName`.
 
    ```sh
    curl -s "http://localhost:15000/api/budgets/status?apiKeyName=team-a" | jq .
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {
@@ -313,13 +313,13 @@ agentgateway -f config.yaml
    }
    ```
 
-The `agctl standalone budgets` command and the API report usage only. To change a budget, [update the key with agctl]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#agctl-update" >}}), edit your configuration file, or use the built-in [UI]({{< link-hextra path="/documentation/setup/ui/" >}}) on the same **LLM > Virtual API Keys** page that lists your keys.
+Команда `agctl standalone budgets` и API только показывают использование. Для изменения бюджета [обновите ключ через agctl]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#agctl-update" >}}), отредактируйте файл конфигурации или используйте встроенный [интерфейс]({{< link-hextra path="/documentation/setup/ui/" >}}) на той же странице **LLM > Virtual API Keys** со списком ключей.
 
-### Step 7: Try a token budget
+### Шаг 7. Попробуйте бюджет токенов {#step-7-try-a-token-budget}
 
-The `team-b` key that you configured in Step 2 caps tokens rather than dollars. The budget omits `window` and uses the `Audit` action. Because the budget has no window, the budget keeps accumulating usage and never resets. An `Audit` budget records usage and logs the overage, but it never rejects a request.
+Ключ `team-b` из шага 2 ограничивает токены, а не доллары. Бюджет не задаёт `window` и использует действие `Audit`. Без окна использование накапливается и никогда не сбрасывается. Бюджет `Audit` записывает использование и превышение в журнал, но никогда не отклоняет запросы.
 
-1. Send four requests with the `team-b` key. Each request uses 101 tokens, so four requests use more than the 250-token limit allows.
+1. Отправьте четыре запроса с ключом `team-b`. Каждый использует 101 токен, поэтому четыре запроса превышают лимит 250 токенов.
 
    ```sh
    for i in 1 2 3 4; do
@@ -334,9 +334,9 @@ The `team-b` key that you configured in Step 2 caps tokens rather than dollars. 
    done
    ```
 
-   Every request succeeds, even after the key passes its limit.
+   Все запросы успешны, даже после превышения лимита.
 
-   Example output:
+   Пример вывода:
 
    ```
    request 1: 200
@@ -345,29 +345,29 @@ The `team-b` key that you configured in Step 2 caps tokens rather than dollars. 
    request 4: 200
    ```
 
-2. Check the gateway logs. The gateway logs each request that it receives while the budget is over its limit, so you can alert on the `budget` target in your log pipeline. A `Tokens` budget reports its amounts as whole tokens. If you query the admin API for this budget, `window.end` and `window.durationMs` are `null`.
+2. Проверьте журналы шлюза. Шлюз записывает каждый запрос, полученный при превышенном бюджете, поэтому в системе журналирования можно настроить уведомления по цели `budget`. Бюджет `Tokens` сообщает суммы в целых токенах. При запросе API для этого бюджета `window.end` и `window.durationMs` равны `null`.
 
    ```
    warn budget API key budget exceeded api_key="team-b" budget="lifetime-tokens" used=303 limit_unit="Tokens" limit_amount=250 exceeded=true
    ```
 
-## Limit model access per key
+## Ограничение доступа к моделям для ключа {#limit-model-access-per-key}
 
-The `allowedModels` field limits the top-level model that an API key can request. Provider server-side tools, such as the Anthropic advisor tool, can use models outside the list. The field is independent of budgets, so it needs no database and no catalog, and you can use it on its own.
+Поле `allowedModels` ограничивает модель верхнего уровня, которую может запросить ключ API. Серверные инструменты провайдера, например инструмент advisor Anthropic, могут использовать модели вне списка. Поле не зависит от бюджетов, не требует базы данных или каталога и может применяться отдельно.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open **LLM** > **Virtual API Keys**, and click the **Edit key** icon for the `team-a` key. To create a key instead, click **New key**.
-2. Expand **Model access**, and select **Selected models**.
-3. In the **Allowed model patterns** field, enter `gpt-5*`, and click **Add**. Then add `claude-sonnet-5` in the same way.
+{{% tab name="Интерфейс" %}}
+1. Откройте **LLM** > **Virtual API Keys** и нажмите значок **Edit key** для ключа `team-a`. Для создания ключа нажмите **New key**.
+2. Раскройте **Model access** и выберите **Selected models**.
+3. Введите `gpt-5*` в **Allowed model patterns** и нажмите **Add**. Так же добавьте `claude-sonnet-5`.
 
-   {{< reuse-image src="img/ui-llm-key-model-access.png" srcDark="img/ui-llm-key-model-access-dark.png" alt="Create virtual key drawer with model access limited to the gpt-5* and claude-sonnet-5 models" >}}
+   {{< reuse-image src="img/ui-llm-key-model-access.png" srcDark="img/ui-llm-key-model-access-dark.png" alt="Панель создания виртуального ключа с доступом только к моделям gpt-5* и claude-sonnet-5" >}}
 
-4. Click **Save key**.
+4. Нажмите **Save key**.
 
-The **Access mode** options map to the values in the following table. **Unrestricted** omits the field, and **Deny all** writes an empty list.
+Варианты **Access mode** соответствуют значениям следующей таблицы. **Unrestricted** не задаёт поле, **Deny all** записывает пустой список.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 llm:
   policies:
@@ -384,17 +384,17 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-Each entry is an exact model name or a pattern with one `*` wildcard, such as a `gpt-5*` prefix or a `*-mini` suffix. When the top-level model does not match the list, agentgateway rejects the request before it reaches a provider. The response has a `403` status code and the `model_not_allowed` code.
+Каждая запись — точное имя модели или шаблон с одним подстановочным символом `*`, например префикс `gpt-5*` или суффикс `*-mini`. Если модель верхнего уровня не совпадает со списком, agentgateway отклоняет запрос до обращения к провайдеру. Ответ содержит HTTP-статус `403` и код `model_not_allowed`.
 
-To create a key with model restrictions and a budget from the command line, see [Set up virtual keys (agctl)]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#agctl-create" >}}).
+О создании ключа с ограничениями моделей и бюджетом из командной строки см. [Настройка виртуальных ключей (agctl)]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#agctl-create" >}}).
 
-| Value | Effect |
+| Значение | Результат |
 | -- | -- |
-| The field is omitted | The key can request every top-level model that the gateway serves. This is the default. |
-| An empty list | The key cannot request any top-level model. Agentgateway rejects every LLM request from the key. |
-| `["*"]` | The key can request every top-level model. You cannot combine `*` with another pattern. |
+| Поле отсутствует | Ключ может запрашивать любую модель верхнего уровня, доступную через шлюз. Это поведение по умолчанию. |
+| Пустой список | Ключ не может запрашивать ни одну модель верхнего уровня. Agentgateway отклоняет все запросы LLM с этим ключом. |
+| `["*"]` | Ключ может запрашивать любую модель верхнего уровня. `*` нельзя сочетать с другим шаблоном. |
 
-The field also filters the model list that the key sees. A request to `/v1/models` returns only the models that the key is allowed to use. For example, a gateway names three models individually rather than with the `"*"` pattern that Step 2 uses.
+Поле также фильтрует список моделей, видимый ключу. Запрос к `/v1/models` возвращает только разрешённые модели. Например, шлюз именует три модели отдельно, а не шаблоном `"*"` из шага 2.
 
 ```yaml
 llm:
@@ -407,36 +407,36 @@ llm:
     # ...
 ```
 
-A key with `allowedModels: ["gpt-5*"]` sees `gpt-5` and `gpt-5-mini`. A key with no `allowedModels` sees all three. A key with an empty list sees none.
+Ключ с `allowedModels: ["gpt-5*"]` видит `gpt-5` и `gpt-5-mini`. Ключ без `allowedModels` видит все три. Ключ с пустым списком не видит ни одной.
 
-For wildcard names such as `"*"`, agentgateway lists matching model IDs from the catalog. It checks each ID against `allowedModels`. With `llm.discovery: disabled`, agentgateway lists the pattern itself. For more information, see [Wildcard expansion]({{< link-hextra path="/documentation/llm/api-types/models/#wildcard-expansion" >}}).
+Для подстановочных имён, например `"*"`, agentgateway перечисляет соответствующие идентификаторы моделей из каталога и проверяет каждый по `allowedModels`. При `llm.discovery: disabled` он выводит сам шаблон. Подробнее см. [Раскрытие подстановок]({{< link-hextra path="/documentation/llm/api-types/models/#wildcard-expansion" >}}).
 
 <!-- TODO troubleshooting
 
-## Troubleshooting
+## Устранение неполадок {#troubleshooting}
 
-### A dollar budget never rejects a request
+### Бюджет в долларах никогда не отклоняет запросы {#a-dollar-budget-never-rejects-a-request}
 
-**What is happening:**
+**Что происходит:**
 
-A `USD` budget stays at zero usage, and requests keep returning `200`. The admin API reports `"used": "0"` for the budget.
+Бюджет `USD` остаётся на нуле, а запросы продолжают возвращать `200`. Административный API сообщает `"used": "0"` для бюджета.
 
-**Why it is happening:**
+**Причина:**
 
-No model cost catalog prices the model that the key uses, so agentgateway has no cost to charge. Agentgateway does not report an error for this.
+Ни один каталог стоимости не задаёт цену используемой ключом модели, поэтому agentgateway нечего списывать. Об ошибке не сообщается.
 
-**How to fix it:**
+**Как исправить:**
 
-1. Add a catalog entry for every model that the key can reach, as in Step 1.
-2. Confirm that the access log records `agw.ai.usage.cost.total`.
+1. Добавьте запись каталога для каждой доступной ключу модели, как на шаге 1.
+2. Убедитесь, что журнал доступа записывает `agw.ai.usage.cost.total`.
 
-An invalid catalog file only logs a warning at startup, so check the logs for `model catalog load failed` as well. To cap usage without a catalog, use a `Tokens` budget instead.
+Недопустимый файл каталога вызывает только предупреждение при запуске: также проверьте журналы на `model catalog load failed`. Для ограничения использования без каталога применяйте бюджет `Tokens`.
 
-### Agentgateway refuses to start
+### Agentgateway отказывается запускаться {#agentgateway-refuses-to-start}
 
-**What is happening:**
+**Что происходит:**
 
-Agentgateway exits at startup with one of the following errors.
+Agentgateway завершается при запуске с одной из следующих ошибок.
 
 ```
 Error: API key budgets require config.database to be configured
@@ -446,42 +446,42 @@ Error: API key budgets require config.database to be configured
 Error: API keys with budgets must have a metadata.name
 ```
 
-**Why it is happening:**
+**Причина:**
 
-A budget stores its running count in a database and identifies its key by name. Neither is optional.
+Бюджет хранит текущий счётчик в базе данных и идентифицирует ключ по имени. Оба обязательны.
 
-**How to fix it:**
+**Как исправить:**
 
-1. Add a `config.database.url` to your configuration.
-2. Add a `metadata.name` to every key that has a budget.
+1. Добавьте `config.database.url` в конфигурацию.
+2. Добавьте `metadata.name` каждому ключу с бюджетом.
 
-### Usage is higher than the limit
+### Использование выше лимита {#usage-is-higher-than-the-limit}
 
-**What is happening:**
+**Что происходит:**
 
-The admin API reports a `used` value that is higher than the budget's `amount`.
+Административный API сообщает значение `used` выше `amount` бюджета.
 
-**Why it is happening:**
+**Причина:**
 
-Agentgateway charges usage after the LLM response returns, so it charges the request that crosses the limit in full. Several replicas increase the overshoot further. Each replica flushes its count to the database every five seconds, so a burst can spend against a stale count.
+Agentgateway списывает использование после возврата ответа LLM, поэтому запрос, пересёкший лимит, списывается целиком. Несколько реплик увеличивают превышение: каждая сбрасывает счётчик в базу данных раз в пять секунд, и всплеск запросов может расходовать бюджет по устаревшему счётчику.
 
-**How to fix it:**
+**Как исправить:**
 
-This behavior is expected. Set the limit below the ceiling that you want. Size the gap to your largest expected response.
+Это ожидаемое поведение. Задайте лимит ниже требуемого потолка с запасом на самый большой ожидаемый ответ.
 
 -->
 
-## Clean up
+## Очистка {#clean-up}
 
-1. Stop agentgateway with `Ctrl+C`.
-2. Remove the budget database, the catalog, and the configuration file.
+1. Остановите agentgateway сочетанием `Ctrl+C`.
+2. Удалите базу бюджетов, каталог и файл конфигурации.
 
    ```sh
    rm -f budgets.db catalog.json config.yaml
    ```
 
-## What's next
+## Следующие шаги {#whats-next}
 
-- Cap tokens with a bucket instead, with [rate limit token budgets]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/rate-limit/" >}}).
-- Price your traffic with a [model cost catalog]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}).
-- Review the API key policy fields in [API key authentication]({{< link-hextra path="/documentation/configuration/security/apikey-authn/" >}}).
+- Вместо этого ограничьте токены корзиной через [бюджеты токенов с ограничением частоты]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/rate-limit/" >}}).
+- Оцените стоимость трафика с [каталогом стоимости моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}).
+- Изучите поля политики ключей в разделе [Аутентификация по ключу API]({{< link-hextra path="/documentation/configuration/security/apikey-authn/" >}}).

@@ -1,1 +1,1 @@
-[Install the `uv` Python package manager](https://docs.astral.sh/uv/getting-started/installation/).
+[Установите менеджер пакетов Python `uv`](https://docs.astral.sh/uv/getting-started/installation/).

@@ -1,20 +1,20 @@
 ---
 title: CORS
 weight: 11
-description: Configure Cross-Origin Resource Sharing policies to control cross-domain requests.
+description: "Настройте политики совместного использования ресурсов между источниками для управления междоменными запросами."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-## About CORS
+## О CORS {#about-cors}
 
-{{< gloss "CORS (Cross-Origin Resource Sharing)" >}}Cross-origin resource sharing (CORS){{< /gloss >}} is a browser security mechanism which allows a server to control which origins can request and interact with resources that are hosted on a different domain. By default, web browsers only allow requests to resources that are hosted on the same domain as the web page that served the original request. Access to web pages or resources that are hosted on a different domain is restricted to prevent potential security vulnerabilities, such as cross-site request forgery (CRSF).
+{{< gloss "CORS (Cross-Origin Resource Sharing)" >}}Совместное использование ресурсов между источниками (CORS){{< /gloss >}} — механизм безопасности браузера, позволяющий серверу управлять доступом источников к ресурсам другого домена. По умолчанию браузеры разрешают запросы только к ресурсам того же домена, что и исходная веб-страница. Доступ к страницам и ресурсам другого домена ограничен для предотвращения угроз безопасности, например подделки межсайтовых запросов (CSRF).
 
-When CORS is enabled in a web browser and a request for a different domain comes in, the web browser checks whether this request is allowed or not. To do that, it typically sends a preflight request (HTTP `OPTIONS` method) to the server or service that serves the requested resource. The service returns the methods that are permitted to send the actual cross-origin request, such as GET, POST, etc. If the request to the different domain is allowed, the response includes CORS-specific headers that instruct the web browser how to make the cross-origin request. For example, the CORS headers typically include the origin that is allowed to access the resource, and the credentials or headers that must be included in the cross-origin request.
+Когда в браузере включён CORS и возникает запрос к другому домену, браузер проверяет, разрешён ли он. Обычно для этого отправляется предварительный запрос (HTTP-метод `OPTIONS`) серверу или сервису, предоставляющему ресурс. Сервис возвращает методы, разрешённые для фактического межсайтового запроса, например GET и POST. Если запрос к другому домену разрешён, ответ содержит заголовки CORS, указывающие браузеру порядок его выполнения. Обычно они задают источник, которому разрешён доступ к ресурсу, а также необходимые учётные данные или заголовки запроса.
 
-Review the following diagram to see an example CORS request flow: 
+Следующая диаграмма показывает пример обработки запроса CORS:
 ```mermaid
 sequenceDiagram
     participant B as Browser (JavaScript)
@@ -38,17 +38,17 @@ sequenceDiagram
     end
 ```
 
-Note that the preflight request is optional. Web browsers can also be configured to send the cross-origin directly. However, access to the request resource is granted only if CORS headers were returned in the response. If no headers are returned during the preflight request, the web browser denies access to the resource in the other domain.
+Предварительный запрос необязателен. Браузеры также могут отправлять межсайтовый запрос напрямую. Однако доступ к ресурсу предоставляется только при наличии заголовков CORS в ответе. Если предварительный запрос не возвращает эти заголовки, браузер запрещает доступ к ресурсу другого домена.
 
-CORS policies are typically implemented to limit access to server resources for JavaScripts that are embedded in a web page, such as:
+Политики CORS обычно ограничивают доступ к серверным ресурсам из JavaScript, встроенного в веб-страницу, например:
 
-* A JavaScript on a web page at `example.com` tries to access a different domain, such as `api.com`.
-* A JavaScript on a web page at `example.com` tries to access a different subdomain, such as `api.example.com`.
-* A JavaScript on a web page at `example.com` tries to access a different port, such as `example.com:3001`.
-* A JavaScript on a web page at `https://example.com` tries to access the resources by using a different protocol, such as `http://example.com`.
+* JavaScript страницы `example.com` обращается к другому домену, например `api.com`.
+* JavaScript страницы `example.com` обращается к другому поддомену, например `api.example.com`.
+* JavaScript страницы `example.com` обращается к другому порту, например `example.com:3001`.
+* JavaScript страницы `https://example.com` обращается к ресурсам по другому протоколу, например `http://example.com`.
 
 > [!TIP]
-> Requests that violate the CORS policy will still have responses returned, but the browser will reject them. As such, usage of tools like `curl` with `cors` can be confusing, as `curl` does not respect CORS headers.
+> Запросы, нарушающие политику CORS, всё равно получают ответы, но браузер отклоняет их. Поэтому проверка `cors` инструментами вроде `curl` может вводить в заблуждение: `curl` не учитывает заголовки CORS.
 
 - `allowOrigins`
 - `allowMethods`
@@ -57,13 +57,13 @@ CORS policies are typically implemented to limit access to server resources for 
 - `allowCredentials`
 - `maxAge`
 
-You can configure CORS in the UI or in your configuration file.
+CORS можно настроить через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-The following steps add the same CORS policy as the **Simplified (LLM)** example in the **Config file** tab.
+Следующие действия добавляют ту же политику CORS, что и пример **Упрощённая конфигурация (LLM)** на вкладке **Файл конфигурации**.
 
-1. Create a configuration with an LLM model, but no CORS policy. You add the policy in the UI.
+1. Создайте конфигурацию с моделью LLM без политики CORS. Политику вы добавите через веб-интерфейс.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    llm:
@@ -73,29 +73,29 @@ The following steps add the same CORS policy as the **Simplified (LLM)** example
        params:
          apiKey: "$OPENAI_API_KEY"
    ```
-2. Start agentgateway with this configuration.
-3. Open [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**), and click the **CORS** tile.
-4. Fill out the CORS form.
-   1. In **Allowed origins**, enter `https://chat.example.com`, and click **Add**.
-   2. In **Allowed methods**, select **POST** and **OPTIONS**, and clear **GET**.
-   3. In **Allowed headers**, clear **Allow all request headers**. Then, in **Header allowlist**, click the `authorization` and `content-type` suggestions.
-   4. In **Expose headers**, click the `x-request-id` suggestion.
-   5. Select **Allow credentials**.
-   6. Enter `10m` for the **Max age**.
+2. Запустите agentgateway с этой конфигурацией.
+3. Откройте [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**) и нажмите плитку **CORS**.
+4. Заполните форму CORS.
+   1. В **Allowed origins** введите `https://chat.example.com` и нажмите **Add**.
+   2. В **Allowed methods** выберите **POST** и **OPTIONS** и снимите **GET**.
+   3. В **Allowed headers** снимите **Allow all request headers**. Затем в **Header allowlist** нажмите подсказки `authorization` и `content-type`.
+   4. В **Expose headers** нажмите подсказку `x-request-id`.
+   5. Выберите **Allow credentials**.
+   6. Введите `10m` в **Max age**.
 
-   {{< reuse-image src="img/ui-llm-policy-cors.png" srcDark="img/ui-llm-policy-cors-dark.png" alt="CORS policy drawer with the allowed origin, the POST and OPTIONS methods, and the authorization and content-type allowed headers" >}}
+   {{< reuse-image src="img/ui-llm-policy-cors.png" srcDark="img/ui-llm-policy-cors-dark.png" alt="Панель политики CORS с разрешённым источником, методами POST и OPTIONS и разрешёнными заголовками authorization и content-type" >}}
 
-   {{< reuse-image src="img/ui-llm-policy-cors-bottom.png" srcDark="img/ui-llm-policy-cors-bottom-dark.png" alt="CORS policy drawer scrolled to the x-request-id expose header, Allow credentials, and a 10m max age" >}}
+   {{< reuse-image src="img/ui-llm-policy-cors-bottom.png" srcDark="img/ui-llm-policy-cors-bottom-dark.png" alt="Панель политики CORS с открытым заголовком x-request-id, параметром Allow credentials и сроком 10m" >}}
 
-5. Click **Save policy**.
+5. Нажмите **Save policy**.
 
-You can also add a CORS policy in **MCP** > **Policies**, or in the **Route policies** section of a route in **Traffic** > **Routes**.
+Политику CORS также можно добавить в **MCP** > **Policies** или в разделе **Route policies** маршрута в **Traffic** > **Routes**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -120,7 +120,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -146,7 +146,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:

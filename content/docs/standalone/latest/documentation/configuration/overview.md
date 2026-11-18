@@ -1,59 +1,59 @@
 ---
-title: Overview
+title: Обзор
 weight: 10
-description: Understand agentgateway's top-level configuration sections and how to write, update, and run a configuration file.
+description: "Изучите разделы верхнего уровня конфигурации agentgateway и способы создания, обновления и запуска файла конфигурации."
 next: /configuration/import
 ---
 
-Manage agentgateway through a configuration file. Supported file formats are JSON and YAML.
+Управляйте agentgateway через файл конфигурации. Поддерживаются форматы JSON и YAML.
 
-If you are migrating from LiteLLM, use the [configuration importer]({{< link-hextra path="/documentation/configuration/import/" >}}) to convert supported models, providers, credentials, and routing settings and identify fields that require manual review.
+При миграции с LiteLLM используйте [импорт конфигурации]({{< link-hextra path="/documentation/configuration/import/" >}}) для преобразования поддерживаемых моделей, провайдеров, учётных данных и настроек маршрутизации, а также выявления полей, требующих ручной проверки.
 
-## Configuration sections {#sections}
+## Разделы конфигурации {#sections}
 
-Agentgateway configuration has a few top level sections:
+Конфигурация agentgateway содержит несколько разделов верхнего уровня:
 
-* `config` configures top level settings. These options are the only ones that are not dynamically configured.
-* `gateways` provides the entry point for traffic, defining the ports and listeners that routes and features attach to. For more information, see [Gateways]({{< link-hextra path="/documentation/configuration/gateways/" >}}).
-* `routes` and `tcpRoutes` define how traffic that reaches a gateway is matched and forwarded to backends.
-* `llm` provides a simplified, model-centric configuration for routing requests to LLM providers. For more information, see [LLM configuration modes]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
-* `mcp` provides a simplified configuration for connecting to MCP servers without requiring individual routes and backends.
-* `ui` exposes the agentgateway UI on a gateway instead of only on the admin interface.
-* `binds` is the deprecated predecessor to `gateways`, which nests listeners and routes under each port. Use `gateways` and `routes` instead. For help converting, see [Migrate from binds]({{< link-hextra path="/documentation/configuration/gateways/#migrate-from-binds" >}}).
-* `services` and `workloads` can be used for very advanced cases where backends need to be represented as complex objects rather than simple URLs. However, it is recommended to [use agentgateway on Kubernetes](https://agentgateway.dev/docs/kubernetes/) for these purposes.
+* `config` задаёт параметры верхнего уровня. Только эти параметры не обновляются динамически.
+* `gateways` определяет точки входа трафика: порты и слушатели, к которым подключаются маршруты и функции. Подробнее см. в разделе [Шлюзы]({{< link-hextra path="/documentation/configuration/gateways/" >}}).
+* `routes` и `tcpRoutes` определяют сопоставление трафика, поступающего на шлюз, и его передачу бэкендам.
+* `llm` предоставляет упрощённую конфигурацию на основе моделей для маршрутизации запросов к провайдерам LLM. Подробнее см. в разделе [Режимы конфигурации LLM]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
+* `mcp` предоставляет упрощённую конфигурацию подключения к MCP-серверам без отдельных маршрутов и бэкендов.
+* `ui` открывает веб-интерфейс agentgateway на шлюзе, а не только на административном интерфейсе.
+* `binds` — устаревший предшественник `gateways`, размещающий слушатели и маршруты внутри каждого порта. Используйте `gateways` и `routes`. Инструкции по преобразованию см. в разделе [Миграция с binds]({{< link-hextra path="/documentation/configuration/gateways/#migrate-from-binds" >}}).
+* `services` и `workloads` предназначены для сложных сценариев, где бэкенды требуется представлять составными объектами вместо простых URL. Для таких задач рекомендуется [использовать agentgateway в Kubernetes](https://agentgateway.dev/docs/kubernetes/).
 
 
-### Example configuration file {#example-file}
+### Пример файла конфигурации {#example-file}
 
 ```yaml
 {{% github url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/mcp-basic/config.yaml" %}}
 ```
 
-## Update configuration {#add}
+## Обновление конфигурации {#add}
 
-To update configuration, you can write to the configuration file or use the agentgateway UI.
+Чтобы обновить конфигурацию, измените файл конфигурации или используйте веб-интерфейс agentgateway.
 
-* **Write to the file**: Most changes that you make to the file are automatically picked up by agentgateway, with the exception of the top-level `config` section.
-* **UI**: In the default `file` storage mode, the UI saves your changes to the configuration file. Form saves edit the file in place and keep your comments. If agentgateway cannot edit the file in place, it rewrites the whole file, and the comments are lost. The **Raw Configuration** page saves your text exactly as you enter it. In `hybrid` storage mode, the UI saves to a database instead. For more information, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}). You can open the agentgateway UI on port 15000.
+* **Изменение файла**: agentgateway автоматически применяет большинство изменений файла, кроме изменений раздела верхнего уровня `config`.
+* **Веб-интерфейс**: в режиме хранения `file`, используемом по умолчанию, изменения сохраняются в файл конфигурации. Формы изменяют файл на месте, сохраняя комментарии. Если редактирование на месте невозможно, agentgateway перезаписывает весь файл, и комментарии теряются. Страница **Raw Configuration** сохраняет текст в точности в введённом виде. В режиме `hybrid` веб-интерфейс сохраняет данные в базу данных. Подробнее см. в разделе [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}). Веб-интерфейс agentgateway можно открыть на порту 15000.
 
-## Run your configuration {#run}
+## Запуск с конфигурацией {#run}
 
-To run agentgateway, install the agentgateway binary and pass the file with the `-f` option, such as the following example command.
+Для запуска agentgateway установите исполняемый файл и передайте файл конфигурации с параметром `-f`, как в следующем примере.
 
 ```shell
 agentgateway -f config.yaml
 ```
 
-## Configuration overview
+## Обзор конфигурации {#configuration-overview}
 
-Agentgateway's core configuration is made up of gateways, {{< gloss "Listener" >}}listeners{{< /gloss >}}, {{< gloss "Route" >}}routes{{< /gloss >}}, and {{< gloss "Backend" >}}backends{{< /gloss >}}.
+Основная конфигурация agentgateway состоит из шлюзов, {{< gloss "Listener" >}}слушателей{{< /gloss >}}, {{< gloss "Route" >}}маршрутов{{< /gloss >}} и {{< gloss "Backend" >}}бэкендов{{< /gloss >}}.
 
-* **Gateways** are the main entry point for incoming traffic. Each gateway is a named port. For a simple setup, you might have just a single gateway. More complex setups might have multiple gateways to serve different ports.
-* **Listeners** subdivide a gateway when one port must serve multiple domains with different TLS certificates.
-* **Routes** define how incoming traffic is matched and forwarded to backends. Routes attach to gateways by name.
-* **Backends** are the targets that receive traffic from agentgateway. Backends can be simple URLs or more complex backends, like an MCP server or {{< gloss "Provider" >}}LLM provider{{< /gloss >}}.
+* **Шлюзы** — основные точки входа трафика. Каждый шлюз представляет именованный порт. Для простой конфигурации достаточно одного шлюза. В сложных конфигурациях несколько шлюзов могут обслуживать разные порты.
+* **Слушатели** разделяют шлюз, когда один порт должен обслуживать несколько доменов с разными сертификатами TLS.
+* **Маршруты** определяют сопоставление входящего трафика и его передачу бэкендам. Маршруты подключаются к шлюзам по имени.
+* **Бэкенды** — цели, получающие трафик от agentgateway. Это могут быть простые URL или более сложные объекты, например MCP-сервер либо {{< gloss "Provider" >}}провайдер LLM{{< /gloss >}}.
 
-A minimal configuration that accepts HTTP traffic on port 3000 and forwards it to a backend running on `localhost:8000` looks like the following example.
+Следующий пример показывает минимальную конфигурацию приёма HTTP-трафика на порту 3000 и его передачи бэкенду на `localhost:8000`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}

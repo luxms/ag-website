@@ -1,20 +1,20 @@
 ---
-title: Export logs over OTLP
+title: Экспорт журналов по OTLP
 weight: 20
-description: Export agentgateway access logs as OTLP LogRecord objects to an OpenTelemetry Collector or any compatible backend.
+description: "Экспортируйте журналы доступа agentgateway как объекты OTLP LogRecord в OpenTelemetry Collector или любой совместимый бэкенд."
 ---
 
-Log export happens in addition to stdout output, so you can send logs to a collector without losing local visibility.
+Экспорт журналов дополняет вывод stdout: журналы можно отправлять коллектору, сохраняя локальный просмотр.
 
-This guide walks through setting up an OpenTelemetry Collector to receive access logs from agentgateway.
+В этом руководстве вы настроите OpenTelemetry Collector для приёма журналов доступа agentgateway.
 
-The way you set up the collector depends on how you installed agentgateway.
+Способ настройки коллектора зависит от способа установки agentgateway.
 
-## Binary and Docker installations {#binary-docker}
+## Установка из исполняемого файла и Docker {#binary-docker}
 
-Run the OTel Collector as a Docker container on the same host as agentgateway.
+Запустите OTel Collector в контейнере Docker на хосте agentgateway.
 
-1. Create an `otel-collector-config.yaml` file that defines an OTLP receiver and a logs pipeline.
+1. Создайте `otel-collector-config.yaml` с приёмником OTLP и конвейером журналов.
    ```sh
    cat > otel-collector-config.yaml << 'EOF'
    receivers:
@@ -35,9 +35,9 @@ Run the OTel Collector as a Docker container on the same host as agentgateway.
          exporters: [debug]
    EOF
    ```
-   Replace the `debug` exporter with the exporter for your logging backend (for example, Loki, Elasticsearch, or an OTLP-compatible storage system).
+   Замените экспортёр `debug` экспортёром своего бэкенда журналов, например Loki, Elasticsearch или OTLP-совместимого хранилища.
 
-2. Start the OTel Collector container and mount your config file.
+2. Запустите контейнер OTel Collector и смонтируйте файл конфигурации.
    ```sh
    docker run -d --name otel-collector \
      -p 4317:4317 \
@@ -45,21 +45,21 @@ Run the OTel Collector as a Docker container on the same host as agentgateway.
      otel/opentelemetry-collector:latest
    ```
 
-3. Configure agentgateway to send access logs to the collector. You can make this change in the UI or in your configuration file.
+3. Настройте отправку журналов доступа agentgateway коллектору через веб-интерфейс или файл конфигурации.
 
    {{< tabs >}}
    {{% tab name="UI" %}}
-   Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+   Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 
-   1. Open the **Settings** > **Observability** page, such as [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), and click the **Access logs** card.
-   2. In the **OTLP export** section, select **Export logs over OTLP**.
-   3. Keep `localhost:4317` for the **Collector host** and **gRPC** for the **Protocol**.
+   1. Откройте **Settings** > **Observability**, например [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), и нажмите карточку **Access logs**.
+   2. В разделе **OTLP export** выберите **Export logs over OTLP**.
+   3. Оставьте `localhost:4317` в **Collector host** и **gRPC** в **Protocol**.
 
-      {{< reuse-image src="img/ui-access-logs-otlp.png" srcDark="img/ui-access-logs-otlp-dark.png" alt="Access logs drawer with Export logs over OTLP selected, the collector host localhost:4317, and the gRPC protocol" >}}
+      {{< reuse-image src="img/ui-access-logs-otlp.png" srcDark="img/ui-access-logs-otlp-dark.png" alt="Панель журналов доступа с включённым Export logs over OTLP, хостом коллектора localhost:4317 и протоколом gRPC" >}}
 
-   4. Click **Save policy**. The UI saves the `frontendPolicies.accessLog.otlp` section in your configuration.
+   4. Нажмите **Save policy**. Веб-интерфейс сохраняет раздел `frontendPolicies.accessLog.otlp` конфигурации.
    {{% /tab %}}
-   {{% tab name="Config file" %}}
+   {{% tab name="Файл конфигурации" %}}
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    frontendPolicies:
@@ -73,28 +73,28 @@ Run the OTel Collector as a Docker container on the same host as agentgateway.
    > [!NOTE]
    > {{< reuse "agw-docs/standalone/observability/docker-collector-host.md" >}}
 
-4. Send a request through agentgateway, then check the collector output to verify that log records are arriving.
+4. Отправьте запрос через agentgateway и убедитесь по выводу коллектора, что записи журналов поступают.
    ```sh
    docker logs otel-collector
    ```
-   Each proxied request appears as a `LogRecord` entry in the collector output. Look for a block that starts with `LogRecord #` and includes attributes such as `gateway`, `http.request.method`, `url.path`, and `http.response.status_code`. The HTTP attributes use the OpenTelemetry semantic convention names. The records belong to the `agentgateway.access` instrumentation scope, which the collector prints in the `InstrumentationScope` line of the `ScopeLogs` block that contains the record.
+   Каждый проксированный запрос появляется как запись `LogRecord` в выводе коллектора. Найдите блок, начинающийся с `LogRecord #`, с атрибутами `gateway`, `http.request.method`, `url.path` и `http.response.status_code`. Атрибуты HTTP используют имена семантических соглашений OpenTelemetry. Записи принадлежат области инструментирования `agentgateway.access`, которую коллектор выводит в строке `InstrumentationScope` содержащего запись блока `ScopeLogs`.
 
-5. When you are done, remove the OTel Collector container.
+5. По завершении удалите контейнер OTel Collector.
    ```sh
    docker rm -f otel-collector
    ```
 
-## Helm installations {#helm}
+## Установка с Helm {#helm}
 
-Deploy the OTel Collector into your cluster by using the OpenTelemetry Helm chart and point agentgateway at its service.
+Разверните OTel Collector в кластере через чарт Helm OpenTelemetry и укажите его сервис в agentgateway.
 
-1. Add the OpenTelemetry Helm repository.
+1. Добавьте репозиторий Helm OpenTelemetry.
    ```sh
    helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
    helm repo update
    ```
 
-2. Create a `values.yaml` file that defines the collector pipeline.
+2. Создайте `values.yaml` с определением конвейера коллектора.
    ```yaml
    mode: deployment
    config:
@@ -115,21 +115,21 @@ Deploy the OTel Collector into your cluster by using the OpenTelemetry Helm char
            processors: [batch]
            exporters: [debug]
    ```
-   Replace the `debug` exporter with the exporter for your logging backend.
+   Замените экспортёр `debug` экспортёром своего бэкенда журналов.
 
-3. Install the OTel Collector chart.
+3. Установите чарт OTel Collector.
    ```sh
    helm install otel-collector open-telemetry/opentelemetry-collector \
      -n monitoring --create-namespace \
      -f values.yaml
    ```
 
-4. Verify that the collector pod is running.
+4. Убедитесь, что под коллектора работает.
    ```sh
    kubectl get pods -n monitoring
    ```
 
-5. Update your agentgateway `values.yaml` to send access logs to the collector service. The chart takes the agentgateway configuration under the top-level `config` field.
+5. Обновите `values.yaml` agentgateway для отправки журналов доступа сервису коллектора. Чарт принимает конфигурацию agentgateway в поле верхнего уровня `config`.
    ```yaml
    config:
      frontendPolicies:
@@ -138,42 +138,42 @@ Deploy the OTel Collector into your cluster by using the OpenTelemetry Helm char
            host: otel-collector.monitoring.svc.cluster.local:4317
    ```
 
-6. Apply the change with a Helm upgrade.
+6. Примените изменение обновлением Helm.
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
-7. Send a request through agentgateway, then check the collector logs to verify that log records are arriving.
+7. Отправьте запрос через agentgateway и убедитесь по журналам коллектора, что записи поступают.
    ```sh
    kubectl logs -n monitoring deployment/otel-collector
    ```
-   Each proxied request appears as a `LogRecord` entry. Look for a block that starts with `LogRecord #` and includes attributes such as `gateway`, `http.request.method`, `url.path`, and `http.response.status_code`. The HTTP attributes use the OpenTelemetry semantic convention names. The records belong to the `agentgateway.access` instrumentation scope, which the collector prints in the `InstrumentationScope` line of the `ScopeLogs` block that contains the record.
+   Каждый проксированный запрос появляется как запись `LogRecord`. Найдите блок, начинающийся с `LogRecord #`, с атрибутами `gateway`, `http.request.method`, `url.path` и `http.response.status_code`. Атрибуты HTTP используют имена семантических соглашений OpenTelemetry. Записи принадлежат области инструментирования `agentgateway.access`, которую коллектор выводит в строке `InstrumentationScope` содержащего запись блока `ScopeLogs`.
 
-8. When you are done, remove the OTel Collector and the monitoring namespace.
+8. По завершении удалите OTel Collector и пространство имён мониторинга.
    ```sh
    helm uninstall otel-collector -n monitoring
    kubectl delete namespace monitoring
    ```
 
-## Other configurations
+## Другие конфигурации {#other-configurations}
 
-Review other common configurations when exporting access logs to an OTLP-compatible backend. 
+Ознакомьтесь с другими распространёнными настройками экспорта журналов доступа в OTLP-совместимый бэкенд.
 
-### Filter logs before export
+### Фильтрация журналов перед экспортом {#filter-logs-before-export}
 
-You can filter which access logs are exported to your OTLP backend by setting the `accessLog.otlp.filter` field. When `otlp.filter` is not set, the top-level `filter` (`frontendPolicies.accessLog.filter`) is used as a fallback for OTLP export as well. When `otlp.filter` is set, it takes precedence over the top-level filter for OTLP export only, so you can send a different subset of logs to your OTLP backend than to stdout and the database.
+Фильтруйте экспортируемые журналы полем `accessLog.otlp.filter`. Без `otlp.filter` экспорт OTLP использует общий `filter` (`frontendPolicies.accessLog.filter`). Если `otlp.filter` задан, он переопределяет общий фильтр только для OTLP. Поэтому в бэкенд OTLP можно отправлять другой набор журналов, чем в stdout и базу данных.
 
-The following example sends only error responses to the OTLP collector while logging all requests to stdout.
+Следующий пример отправляет коллектору OTLP только ошибки, записывая все запросы в stdout.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Access logs** card.
-2. In the **OTLP export** section, select **Export logs over OTLP**, and keep `localhost:4317` for the **Collector host**.
-3. Enter `response.code >= 400` in the **OTLP filter** field. To set the top-level filter instead, use the **Filter** field in the **Log fields** section.
+1. Откройте **Settings** > **Observability** и нажмите карточку **Access logs**.
+2. В **OTLP export** выберите **Export logs over OTLP** и оставьте `localhost:4317` в **Collector host**.
+3. Введите `response.code >= 400` в **OTLP filter**. Для общего фильтра используйте **Filter** в разделе **Log fields**.
 
-   {{< reuse-image src="img/ui-access-logs-otlp-filter.png" srcDark="img/ui-access-logs-otlp-filter-dark.png" alt="Access logs drawer with Export logs over OTLP selected, the collector host localhost:4317, the gRPC protocol, and the OTLP filter response.code >= 400" >}}
+   {{< reuse-image src="img/ui-access-logs-otlp-filter.png" srcDark="img/ui-access-logs-otlp-filter-dark.png" alt="Панель журналов доступа с экспортом OTLP, хостом localhost:4317, протоколом gRPC и фильтром response.code >= 400" >}}
 
-4. Click **Save policy**.
+4. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -185,7 +185,7 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-The following example logs only error responses to stdout, the database, and the OTLP collector. Because no `otlp.filter` is set, the top-level filter applies to all three backends.
+Следующий пример записывает только ошибки в stdout, базу данных и коллектор OTLP. Поскольку `otlp.filter` не задан, общий фильтр действует на все три назначения.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -196,7 +196,7 @@ frontendPolicies:
       host: localhost:4317
 ```
 
-The following example logs only error responses to stdout and the database, but sends all requests to the OTLP collector. To override the top-level filter for OTLP, set `otlp.filter` explicitly.
+Следующий пример записывает только ошибки в stdout и базу данных, но отправляет все запросы коллектору OTLP. Для переопределения общего фильтра задайте `otlp.filter` явно.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -208,13 +208,13 @@ frontendPolicies:
       filter: 'true'
 ```
 
-### Customize exported fields
+### Настройка экспортируемых полей {#customize-exported-fields}
 
-You can add or remove fields to the log entry that you export to the OTLP endpoint. The following example adds a `trace_id` field from the `x-trace-id` request header and removes the `server.address` field.
+Добавляйте или удаляйте поля записи журнала, экспортируемой в OTLP. Следующий пример добавляет `trace_id` из заголовка запроса `x-trace-id` и удаляет `server.address`.
 
-The `remove` list matches the attribute names in the OTLP record, which are the OpenTelemetry semantic convention names, such as `server.address`, `url.path`, and `http.response.status_code`. The stdout log keeps the `http.host`, `http.path`, and `http.status` names, and the OTLP `fields` setting does not change it. A name that does not appear in the OTLP record, such as `http.host`, removes nothing.
+Список `remove` сопоставляет имена атрибутов записи OTLP по семантическим соглашениям OpenTelemetry: `server.address`, `url.path`, `http.response.status_code`. Журнал stdout сохраняет `http.host`, `http.path` и `http.status`; настройка OTLP `fields` его не меняет. Имя, отсутствующее в записи OTLP, например `http.host`, ничего не удаляет.
 
-The UI has no field for `otlp.fields`, so set it in your configuration file.
+В веб-интерфейсе нет поля `otlp.fields`, поэтому задайте его в файле конфигурации.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}

@@ -1,30 +1,30 @@
 ---
-title: Regex filters
+title: Фильтры регулярных выражений
 weight: 10
-description: Match and redact prompt content with custom regex patterns or agentgateway's built-in PII detectors.
+description: Находите и скрывайте содержимое промптов с помощью собственных регулярных выражений или встроенных детекторов персональных данных agentgateway.
 ---
 
-Use custom regex patterns and built-in PII detectors to filter LLM requests and responses.
+Фильтруйте запросы и ответы LLM с помощью собственных регулярных выражений и встроенных детекторов персональных данных (PII).
 
-## About regex prompt templating
+## О проверках промптов регулярными выражениями {#about-regex-prompt-templating}
 
-Regex-based prompt guards let you inspect LLM requests and responses against custom regex patterns or built-in PII detectors. Use the `reject` action to block requests that match a pattern, or the `mask` action to redact sensitive data in responses before they reach the client.
+Проверки промптов на основе регулярных выражений анализируют запросы и ответы LLM по вашим шаблонам или встроенным детекторам PII. Действие `reject` блокирует запросы с совпадениями, а `mask` скрывает конфиденциальные данные ответов до их передачи клиенту.
 
-### Built-in prompt guard patterns {#built-in-patterns}
+### Встроенные шаблоны проверки промптов {#built-in-patterns}
 
-Agentgateway includes the following built-in patterns for common PII types that you can reference in your prompt guards. 
+Agentgateway содержит следующие встроенные шаблоны распространённых типов PII для использования в проверках промптов.
 
-| Pattern | Description |
+| Шаблон | Описание |
 | -- | -- |
-| `email` | Email addresses |
-| `phoneNumber` | Phone numbers |
-| `ssn` | Social Security Numbers |
-| `creditCard` | Credit card numbers that pass the Luhn checksum. Digit groups can be separated by spaces or hyphens. The checksum runs before the guard action, so a number that fails it is not masked, rejected, or audited. |
-| `caSin` | Canadian Social Insurance Numbers |
+| `email` | Адреса электронной почты |
+| `phoneNumber` | Номера телефонов |
+| `ssn` | Номера социального страхования США |
+| `creditCard` | Номера банковских карт, проходящие проверку Луна. Группы цифр могут разделяться пробелами или дефисами. Проверка суммы выполняется до действия, поэтому не прошедший её номер не маскируется, не отклоняется и не фиксируется аудитом. |
+| `caSin` | Номера социального страхования Канады |
 
-### Custom regex patterns
+### Собственные регулярные выражения {#custom-regex-patterns}
 
-Use custom patterns to match credentials, secrets, or application-specific sensitive data.
+Используйте собственные шаблоны для поиска учётных данных, секретов и конфиденциальных данных приложения.
 
 ```yaml
 llm:
@@ -57,15 +57,15 @@ llm:
             }
 ```
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-## PII detection
+## Обнаружение персональных данных {#pii-detection}
 
-The following example rejects requests that contain PII data, such as Social Security Numbers (using a custom keyword pattern) or email addresses (using the built-in `email` pattern). When a request is blocked, agentgateway returns a custom error response.
+Следующий пример отклоняет запросы с персональными данными: номерами социального страхования по собственному шаблону ключевых слов или адресами почты по встроенному шаблону `email`. При блокировке agentgateway возвращает заданный ответ об ошибке.
 
-1. Create a configuration file with regex prompt guard policies.
+1. Создайте файл конфигурации с политиками проверки промптов регулярными выражениями.
    ```yaml
    cat <<'EOF' > config.yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -116,20 +116,20 @@ The following example rejects requests that contain PII data, such as Social Sec
    EOF
    ```
 
-   | Setting | Description |
+   | Параметр | Описание |
    | -- | -- |
-   | `regex.action` | The action to take when a pattern matches. Use `mask` to redact matched content, `reject` to block the request, or `audit` to record the match and forward the content unchanged. Defaults to `mask`. For more information about `audit`, see [Audit mode](../overview/#audit). |
-   | `regex.rules` | List of patterns to match against. |
-   | `pattern` | A custom regex pattern. |
-   | `builtin` | A built-in PII pattern. See [Built-in patterns](#built-in-patterns) for available options. |
-   | `rejection` | Custom response returned when a request is blocked. Specify an HTTP `status` code, response `headers`, and a `body`. |
+   | `regex.action` | Действие при совпадении шаблона: `mask` скрывает найденное, `reject` блокирует запрос, `audit` фиксирует совпадение и передаёт контент без изменений. По умолчанию — `mask`. Подробнее об `audit` см. [Режим аудита](../overview/#audit). |
+   | `regex.rules` | Список проверяемых шаблонов. |
+   | `pattern` | Собственное регулярное выражение. |
+   | `builtin` | Встроенный шаблон PII. Доступные варианты см. в разделе [Встроенные шаблоны](#built-in-patterns). |
+   | `rejection` | Ответ при блокировке запроса. Задайте код HTTP `status`, заголовки ответа `headers` и тело `body`. |
 
-2. Start the agentgateway.
+2. Запустите agentgateway.
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. In a new terminal, send a request to your LLM provider. Verify that the request succeeds. 
+3. В новом терминале отправьте запрос провайдеру LLM и убедитесь, что он успешен.
    ```sh
    curl http://localhost:4000/v1/chat/completions \
      -H "Content-Type: application/json" \
@@ -139,7 +139,7 @@ The following example rejects requests that contain PII data, such as Social Sec
      }'
    ```
 
-   Example output: 
+   Пример вывода:
    ```console
    :0},"prompt_tokens_details":{"cached_tokens":0,
    "audio_tokens":0}},"choices":[{"message":
@@ -153,7 +153,7 @@ The following example rejects requests that contain PII data, such as Social Sec
    "system_fingerprint":"fp_a1ddba3226"}
    ```
 
-4. Send a request containing the SSN keyword. The prompt guard blocks the request and returns your custom error response.
+4. Отправьте запрос с ключевым словом SSN. Проверка промптов блокирует его и возвращает заданный ответ об ошибке.
    ```sh
    curl http://localhost:4000/v1/chat/completions \
      -H "Content-Type: application/json" \
@@ -163,7 +163,7 @@ The following example rejects requests that contain PII data, such as Social Sec
      }'
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    {
      "error": {
@@ -174,7 +174,7 @@ The following example rejects requests that contain PII data, such as Social Sec
    }
    ```
 
-5. Send another request with an email address. The prompt guard blocks it by using the built-in `email` pattern.
+5. Отправьте ещё один запрос с адресом электронной почты. Проверка блокирует его по встроенному шаблону `email`.
    ```sh
    curl http://localhost:4000/v1/chat/completions \
      -H "Content-Type: application/json" \
@@ -184,7 +184,7 @@ The following example rejects requests that contain PII data, such as Social Sec
      }'
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    {
      "error": {
@@ -195,14 +195,14 @@ The following example rejects requests that contain PII data, such as Social Sec
    }
    ```
 
-## Mask PII in responses
+## Маскирование персональных данных в ответах {#mask-pii-in-responses}
 
-You can also filter LLM responses to redact sensitive data before it reaches the client. When a match is found, agentgateway replaces built-in pattern matches with `<ENTITY_TYPE>` (for example, `<CREDIT_CARD>`) and custom pattern matches with `<masked>`. The following example masks credit card numbers in responses.
+Также можно фильтровать ответы LLM, скрывая конфиденциальные данные до передачи клиенту. Найденные по встроенным шаблонам данные agentgateway заменяет на `<ENTITY_TYPE>`, например `<CREDIT_CARD>`, а по собственным — на `<masked>`. Следующий пример маскирует номера банковских карт в ответах.
 
 > [!WARNING]
-> Masking applies only to a buffered response. When the client sets `"stream": true`, the LLM response is streamed, and agentgateway cannot rewrite content that is already on its way to the client. A response guard that uses `action: mask` passes the matched content through unmodified, and the client receives no error. To protect a streamed response, use `action: reject` and set `streaming: Enabled`. For more information, see [Streaming guardrails]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#streaming-guardrails" >}}).
+> Маскирование применяется только к буферизованному ответу. При `"stream": true` ответ LLM передаётся потоком, и agentgateway не может переписать контент, уже отправляемый клиенту. Проверка ответа с `action: mask` пропускает найденное содержимое без изменений, а клиент не получает ошибки. Для защиты потокового ответа используйте `action: reject` и `streaming: Enabled`. Подробнее см. [Потоковые защитные проверки]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#streaming-guardrails" >}}).
 
-1. Create a configuration that masks phone numbers in LLM responses by using the built-in `phoneNumber` pattern.
+1. Создайте конфигурацию маскирования телефонных номеров в ответах LLM по встроенному шаблону `phoneNumber`.
    ```yaml
    cat <<'EOF' > config.yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -222,12 +222,12 @@ You can also filter LLM responses to redact sensitive data before it reaches the
    EOF
    ```
 
-2. Start the agentgateway.
+2. Запустите agentgateway.
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. In a new terminal, send a request to your LLM provider with a phone number and verify that the number is masked in your response. 
+3. В новом терминале отправьте провайдеру LLM запрос с номером телефона и убедитесь, что в ответе он замаскирован.
    ```sh
    curl http://localhost:4000/v1/chat/completions \
      -H "Content-Type: application/json" \
@@ -237,7 +237,7 @@ You can also filter LLM responses to redact sensitive data before it reaches the
      }'
    ```
 
-   Example output:
+   Пример вывода:
    ```console {hl_lines=[8]}
    {"model":"gpt-4o-mini-2024-07-18","usage":
    {"prompt_tokens":18,"completion_tokens":57,
@@ -259,13 +259,13 @@ You can also filter LLM responses to redact sensitive data before it reaches the
    "system_fingerprint":"fp_a1ddba3226"}%    
    ```
 
-## Scan tool call arguments {#scope}
+## Проверка аргументов вызовов инструментов {#scope}
 
-By default, a request guard reads the system prompt, regular message text, and tool call results. Tool call arguments are not scanned. The following example adds `toolInput` to `scope` so that the guard also rejects PII in tool call arguments.
+По умолчанию проверка запроса читает системный промпт, обычный текст сообщений и результаты вызовов инструментов. Аргументы вызовов не проверяются. Следующий пример добавляет `toolInput` в `scope`, чтобы также отклонять PII в аргументах инструментов.
 
-For what each scope value covers and the limits on the field, see [Guard scope]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
+Содержимое каждого значения области и ограничения поля см. в разделе [Область проверки]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
 
-1. Create a configuration that rejects a request when the system prompt, messages, tool call results, or tool call arguments contain a Social Security number.
+1. Создайте конфигурацию, отклоняющую запросы с номером социального страхования в системном промпте, сообщениях, результатах или аргументах вызовов инструментов.
    ```yaml
    cat <<'EOF' > config-scope.yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -291,14 +291,14 @@ For what each scope value covers and the limits on the field, see [Guard scope](
    ```
 
    > [!NOTE]
-   > Setting `scope` replaces the default. To keep the default content and add tool call arguments, list all four values. Use `reject` rather than `mask` for `toolInput`, because masking tool call arguments can produce invalid JSON.
+   > Задание `scope` заменяет область по умолчанию. Чтобы сохранить её и добавить аргументы инструментов, перечислите все четыре значения. Для `toolInput` используйте `reject`, а не `mask`: маскирование аргументов может нарушить JSON.
 
-2. Start the agentgateway with the new configuration.
+2. Запустите agentgateway с новой конфигурацией.
    ```sh
    agentgateway -f config-scope.yaml
    ```
 
-3. Send a request whose tool call arguments contain a Social Security number. The guard rejects it before the request reaches the provider.
+3. Отправьте запрос с номером социального страхования в аргументах вызова инструмента. Проверка отклонит его до обращения к провайдеру.
    ```sh
    curl -s http://localhost:4000/v1/chat/completions \
    --header 'Content-Type: application/json' \
@@ -312,7 +312,7 @@ For what each scope value covers and the limits on the field, see [Guard scope](
    }' | jq .
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    {"error": {"message": "Request contains PII", "code": "pii_detected"}}
    ```

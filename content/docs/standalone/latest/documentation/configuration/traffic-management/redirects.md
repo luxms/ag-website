@@ -1,21 +1,21 @@
 ---
-title: Redirects
+title: Перенаправления
 weight: 11
-description: Return a redirect response that rewrites the scheme, host, path, or status code before a request reaches any backend.
+description: "Возвращайте ответ перенаправления с изменённой схемой, хостом, путём или кодом состояния до обращения к бэкенду."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}} {{< badge content="Backend" path="/documentation/configuration/backends/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}} {{< badge content="Бэкенд" path="/documentation/configuration/backends/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-Request {{< gloss "Redirect" >}}redirects{{< /gloss >}} allow returning a direct response redirecting users to another location.
+{{< gloss "Redirect" >}}Перенаправления{{< /gloss >}} позволяют вернуть прямой ответ, направляющий пользователя на другой адрес.
 
-Start the `path.full` and `path.prefix` values with `/`. If you use `path.prefix` on a route that does not delegate to a route group, every match on the route must use `pathPrefix`. Agentgateway rejects a configuration that does not follow these rules.
+Значения `path.full` и `path.prefix` должны начинаться с `/`. Если маршрут использует `path.prefix` и не делегирует обработку группе маршрутов, все его условия сопоставления должны использовать `pathPrefix`. Agentgateway отклоняет конфигурацию, которая нарушает эти правила.
 
-For example, the following configuration will return a `307 Temporary Redirect` response with the header `location: https://example.com/new-path`:
+Например, следующая конфигурация возвращает ответ `307 Temporary Redirect` с заголовком `location: https://example.com/new-path`:
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -35,7 +35,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:

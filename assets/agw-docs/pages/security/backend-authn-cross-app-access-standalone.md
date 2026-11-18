@@ -1,14 +1,14 @@
-## About
+## О методе {#about}
 
-The `crossAppAccess` backend authentication method implements the [OAuth Identity Assertion Authorization Grant](https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/), also called "ID-JAG" or "Cross App Access" (XAA). With this method, agentgateway calls a downstream API as the authenticated end user, without requiring the user to interactively log in to that downstream app. This pattern is common in agentic scenarios where an agent calls other apps' APIs on behalf of the user, such as per-user access to MCP servers ([MCP enterprise-managed authorization](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization)).
+Метод аутентификации в бэкенде `crossAppAccess` реализует [OAuth Identity Assertion Authorization Grant](https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/), также называемый ID-JAG или Cross App Access (XAA). Agentgateway вызывает API другого приложения от имени аутентифицированного конечного пользователя, не требуя от него интерактивного входа в это приложение. Это распространено в агентных сценариях, где агент обращается к API других приложений от имени пользователя, например для доступа к серверам MCP с правами конкретного пользователя ([корпоративно управляемая авторизация MCP](https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization)).
 
-The gateway acts as a confidential OAuth client and performs a two-leg exchange on each backend call:
+Шлюз действует как конфиденциальный клиент OAuth и выполняет двухэтапный обмен при каждом вызове бэкенда:
 
-1. **Authenticate the user.** The inbound request carries the user's OIDC ID token, validated by the {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[`jwtAuth` policy]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[`jwtAuth` policy]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}. The validated token is the subject of the exchange. The `jwtAuth` policy must validate an OIDC ID token, not an arbitrary access token, because the identity provider expects an ID token as the subject.
-2. **Exchange the token.** The gateway performs two sequential exchanges:
-   1. **RFC 8693 token exchange.** The gateway calls the user's identity provider (IdP) authorization server with an [RFC 8693](https://datatracker.ietf.org/doc/html/rfc8693) token exchange and receives an ID-JAG assertion that is bound to the resource authorization server.
-   2. **RFC 7523 JWT-bearer grant.** The gateway presents the ID-JAG to the resource's authorization server with an [RFC 7523](https://datatracker.ietf.org/doc/html/rfc7523) JWT-bearer grant and receives a Bearer access token that is scoped to the downstream API.
-3. **Attach and cache.** The Bearer token is added as `Authorization: Bearer <token>` to the upstream request and cached until shortly before it expires.
+1. **Аутентификация пользователя.** Входящий запрос содержит ID-токен OIDC пользователя, проверяемый {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[политикой `jwtAuth`]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[политикой `jwtAuth`]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}. Проверенный токен становится субъектом обмена. Политика `jwtAuth` должна проверять ID-токен OIDC, а не произвольный токен доступа, поскольку провайдер удостоверений ожидает именно ID-токен в качестве субъекта.
+2. **Обмен токена.** Шлюз последовательно выполняет два обмена:
+   1. **Обмен токенами RFC 8693.** Шлюз обращается к серверу авторизации провайдера удостоверений (IdP) пользователя с обменом [RFC 8693](https://datatracker.ietf.org/doc/html/rfc8693) и получает утверждение ID-JAG, привязанное к серверу авторизации ресурса.
+   2. **Разрешение JWT-bearer RFC 7523.** Шлюз предъявляет ID-JAG серверу авторизации ресурса через разрешение JWT-bearer [RFC 7523](https://datatracker.ietf.org/doc/html/rfc7523) и получает Bearer-токен доступа с областью действия API целевого приложения.
+3. **Добавление и кеширование.** Bearer-токен добавляется как `Authorization: Bearer <token>` к запросу вышестоящему сервису и кешируется до момента незадолго перед истечением срока действия.
 
 ```mermaid
 flowchart LR
@@ -20,34 +20,34 @@ flowchart LR
     AGW -- "Authorization: Bearer<br>access token" --> API[Downstream API]
 ```
 
-Cross App Access differs from [OAuth token exchange]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}) in that it crosses a trust boundary: the IdP and the resource's authorization server are separate parties, so the gateway performs two exchanges and holds two client registrations, one at each token endpoint. For a single-leg exchange at one authorization server, use `oauthTokenExchange` instead.
+Cross App Access отличается от [обмена токенами OAuth]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}) пересечением границы доверия: IdP и сервер авторизации ресурса — разные стороны, поэтому шлюз выполняет два обмена и имеет две регистрации клиента, по одной на каждой конечной точке токенов. Для одноэтапного обмена на одном сервере авторизации используйте `oauthTokenExchange`.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-The following walkthrough runs a complete Cross App Access flow locally, with a Keycloak container that acts as both the IdP and the resource authorization server.
+Следующее руководство запускает полный поток Cross App Access локально: контейнер Keycloak выступает и IdP, и сервером авторизации ресурса.
 
-1. Make sure that you have the following tools installed.
+1. Убедитесь, что установлены следующие инструменты.
 
-   - [agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}})
+   - [Исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}})
    - [Docker](https://docs.docker.com/get-started/get-docker/)
-   - `python3` and `curl`
+   - `python3` и `curl`
 
-2. Clone the [agentgateway repository](https://github.com/agentgateway/agentgateway) and navigate to the example setup scripts.
+2. Клонируйте [репозиторий agentgateway](https://github.com/agentgateway/agentgateway) и перейдите к скриптам настройки примера.
 
    ```sh
    git clone https://github.com/agentgateway/agentgateway.git
    cd agentgateway/examples/traffic-cross-app-access/keycloak
    ```
 
-## Local example
+## Локальный пример {#local-example}
 
-In this example, you deploy Keycloak to act as the IdP that authenticates the user as well as the authorization server for the token exchange.
+В примере Keycloak работает как IdP для аутентификации пользователя и как сервер авторизации для обмена токенами.
 
-### Set up Keycloak as the IdP
+### Настройка Keycloak в качестве IdP {#set-up-keycloak-as-the-idp}
 
-Run and configure a local Keycloak that supports ID-JAG issuance. The demo uses a Keycloak build with the experimental `identity-assertion-jwt` feature, packaged as the `ceposta/keycloak:id-jag` container image.
+Запустите и настройте локальный Keycloak с поддержкой выдачи ID-JAG. Демонстрация использует сборку Keycloak с экспериментальной возможностью `identity-assertion-jwt`, упакованную в образ контейнера `ceposta/keycloak:id-jag`.
 
-1. Start Keycloak on port `8480`. The same port is mapped inside and outside the container so that the token issuer URL is consistent everywhere, which the self-referential demo setup requires.
+1. Запустите Keycloak на порту `8480`. Внутри и снаружи контейнера используется один порт, чтобы URL издателя токена везде совпадал: этого требует тестовая инсталляция, ссылающаяся на себя.
 
    ```sh
    docker run --name kc-idjag --rm -d -p 8480:8480 \
@@ -55,19 +55,19 @@ Run and configure a local Keycloak that supports ID-JAG issuance. The demo uses 
      ceposta/keycloak:id-jag start-dev --http-port=8480
    ```
 
-2. Wait for Keycloak to be ready. Startup can take a few minutes, such as when the image platform does not match your machine and runs emulated.
+2. Дождитесь готовности Keycloak. Запуск может занять несколько минут, например если платформа образа отличается от вашей машины и используется эмуляция.
 
    ```sh
    until [ "$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8480/realms/master)" = "200" ]; do sleep 5; done; echo "Keycloak ready"
    ```
 
-3. Configure Keycloak with the demo realm. The script creates the `idjag-demo` realm, the `alice`/`alice` user, an `agent-client` (the gateway's requesting client, which mints the ID-JAG through token exchange), and a `resource-client` (the resource authorization server client, which consumes the ID-JAG through the JWT-bearer grant).
+3. Настройте Keycloak с демонстрационной областью. Скрипт создаёт область `idjag-demo`, пользователя `alice`/`alice`, `agent-client` (запрашивающий клиент шлюза, создающий ID-JAG через обмен токенами) и `resource-client` (клиент сервера авторизации ресурса, принимающий ID-JAG через разрешение JWT-bearer).
 
    ```sh
    KCADM="$PWD/docker/kcadm.sh" ./configure-keycloak.sh
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    Keycloak configured:
@@ -78,44 +78,44 @@ Run and configure a local Keycloak that supports ID-JAG issuance. The demo uses 
      IdP           : self-idjag       (self-referential JWT_AUTHORIZATION_GRANT)
    ```
 
-4. Allow HTTP access to the realm. When Keycloak runs in Docker, requests that arrive through the port mapping can be treated as external, and Keycloak then rejects them with an `HTTPS required` error.
+4. Разрешите доступ к области по HTTP. При работе Keycloak в Docker запросы через сопоставление портов могут считаться внешними и отклоняться с ошибкой `HTTPS required`.
 
    ```sh
    ./docker/kcadm.sh update realms/idjag-demo -s sslRequired=NONE
    ```
 
-5. Start the echo backend, which acts as the downstream API and reflects the request headers that it receives, so that you can inspect the token the gateway forwards.
+5. Запустите эхо-бэкенд, играющий роль API целевого приложения. Он возвращает полученные заголовки запроса, чтобы вы могли проверить токен, переданный шлюзом.
 
    ```sh
    python3 echo-backend.py &
    ```
 
-### Configure the gateway
+### Настройка шлюза {#configure-the-gateway}
 
-Run agentgateway with the Cross App Access policy.
+Запустите agentgateway с политикой Cross App Access.
 
-1. Review the gateway configuration.
+1. Изучите конфигурацию шлюза.
    
-   - `jwtAuth` validates the inbound OIDC ID token.
-   - `crossAppAccess` configures the two token endpoints: 
-     - `identityProvider` authenticates as `agent-client`.
-     - `resourceAuthorizationServer` authenticates as `resource-client`. 
-   - `audience` must equal the resource identifier that the resource client is registered with.
+   - `jwtAuth` проверяет входящий ID-токен OIDC.
+   - `crossAppAccess` настраивает две конечные точки токенов:
+     - `identityProvider` аутентифицируется как `agent-client`.
+     - `resourceAuthorizationServer` аутентифицируется как `resource-client`.
+   - `audience` должно совпадать с идентификатором ресурса, с которым зарегистрирован клиент ресурса.
 
    {{% github-yaml url="https://agentgateway.dev/examples/traffic-cross-app-access/keycloak/gateway.yaml" %}}
 
-2. Export the client secrets that the configuration reads as environment variables, and start the gateway. The gateway fetches the realm's JWKS at startup, so configure Keycloak before you start the gateway.
+2. Экспортируйте секреты клиентов, читаемые конфигурацией из переменных окружения, и запустите шлюз. При запуске шлюз получает JWKS области, поэтому сначала настройте Keycloak.
 
    ```sh
    export KC_AGENT_SECRET=agent-secret KC_RESOURCE_SECRET=resource-secret
    agentgateway -f ./gateway.yaml
    ```
 
-### Verify the exchange
+### Проверка обмена {#verify-the-exchange}
 
-Send a request through the gateway as the demo user and confirm that the downstream API receives a different, backend-scoped access token.
+Отправьте запрос через шлюз от имени демонстрационного пользователя и убедитесь, что API целевого приложения получает другой токен доступа, предназначенный бэкенду.
 
-1. In another terminal, mint alice's OIDC ID token from Keycloak. This token is the inbound credential and the subject of the exchange.
+1. В другом терминале получите ID-токен OIDC пользователя alice из Keycloak. Это входящие учётные данные и субъект обмена.
 
    ```sh
    ID_TOKEN=$(curl -s -X POST "http://localhost:8480/realms/idjag-demo/protocol/openid-connect/token" \
@@ -125,7 +125,7 @@ Send a request through the gateway as the demo user and confirm that the downstr
    echo "${ID_TOKEN:0:40}..."
    ```
 
-2. Send a request to the gateway with the ID token. The gateway validates the token, performs the two-leg exchange at Keycloak, and forwards the request to the echo backend with the resulting access token. The command decodes the token that the backend received.
+2. Отправьте запрос шлюзу с ID-токеном. Шлюз проверит его, выполнит двухэтапный обмен в Keycloak и передаст запрос эхо-бэкенду с полученным токеном доступа. Команда декодирует токен, полученный бэкендом.
 
    ```sh
    curl -s http://localhost:3030/todos -H "Authorization: Bearer $ID_TOKEN" | python3 -c '
@@ -137,73 +137,73 @@ Send a request through the gateway as the demo user and confirm that the downstr
          "| azp:", p["azp"], "| scope:", p["scope"])'
    ```
 
-   In the example output, the backend received a Bearer access token for `alice` that is authorized for the `resource-client` party with the `todos.read` scope. The inbound ID token was stripped and never reached the backend.
+   В примере вывода бэкенд получил Bearer-токен доступа для `alice`, авторизованный для стороны `resource-client` с областью `todos.read`. Входящий ID-токен удалён и не попал в бэкенд.
 
    ```
    backend received a Bearer token for alice | azp: resource-client | scope: email todos.read profile
    ```
 
-3. Confirm that the gateway rejects requests without a valid ID token before any exchange happens.
+3. Убедитесь, что шлюз отклоняет запросы без допустимого ID-токена до начала обмена.
 
    ```sh
    curl -s -o /dev/null -w "no token   -> %{http_code}\n" http://localhost:3030/todos
    curl -s -o /dev/null -w "bad token  -> %{http_code}\n" http://localhost:3030/todos -H "Authorization: Bearer not.a.jwt"
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    no token   -> 400
    bad token  -> 401
    ```
 
-4. Clean up the demo when you are done. The `lsof` command stops the echo backend that runs in the background on port `9000` and the gateway on port `3030`.
+4. По завершении удалите демонстрационные ресурсы. Команда `lsof` останавливает фоновый эхо-бэкенд на порту `9000` и шлюз на порту `3030`.
 
    ```sh
    docker rm -f kc-idjag
    lsof -ti tcp:9000,3030 | xargs kill
    ```
 
-## Try it against hosted providers
+## Проверка с размещёнными провайдерами {#try-it-against-hosted-providers}
 
-The [`traffic-cross-app-access` examples](https://github.com/agentgateway/agentgateway/tree/main/examples/traffic-cross-app-access) in the agentgateway repository include two more demos of the same policy against real, separate trust domains.
+[Примеры `traffic-cross-app-access`](https://github.com/agentgateway/agentgateway/tree/main/examples/traffic-cross-app-access) в репозитории agentgateway включают ещё две демонстрации той же политики с настоящими раздельными доменами доверия.
 
 ### xaa.dev
 
-The [`xaa-dev`](https://github.com/agentgateway/agentgateway/tree/main/examples/traffic-cross-app-access/xaa-dev) example uses the public [xaa.dev](https://xaa.dev) playground, with the hosted IdenX IdP issuing the ID-JAG and a hosted resource authorization server protecting a Todo API. Registration is free, and the interactive login mints the inbound ID token. Note that the exchange endpoints use the `https://` host form, while the route backend uses `host:port` with an explicit `backendTLS` policy.
+Пример [`xaa-dev`](https://github.com/agentgateway/agentgateway/tree/main/examples/traffic-cross-app-access/xaa-dev) использует общедоступную площадку [xaa.dev](https://xaa.dev): размещённый IdP IdenX выдаёт ID-JAG, а размещённый сервер авторизации ресурса защищает Todo API. Регистрация бесплатна, интерактивный вход создаёт входящий ID-токен. Конечные точки обмена используют форму хоста `https://`, а бэкенд маршрута — `host:port` с явно заданной политикой `backendTLS`.
 
-### Okta and Auth0
+### Okta и Auth0 {#okta-and-auth0}
 
-The [`okta-auth0`](https://github.com/agentgateway/agentgateway/tree/main/examples/traffic-cross-app-access/okta-auth0) example uses an enterprise topology with Okta as the IdP (Cross App Access early access) and Auth0 as the resource authorization server (XAA beta).
+Пример [`okta-auth0`](https://github.com/agentgateway/agentgateway/tree/main/examples/traffic-cross-app-access/okta-auth0) использует корпоративную схему с Okta как IdP (ранний доступ Cross App Access) и Auth0 как сервером авторизации ресурса (бета-версия XAA).
 
-## Configuration reference
+## Справочник конфигурации {#configuration-reference}
 
-The following table describes the most common `crossAppAccess` fields. For the full set of fields, see the [configuration reference]({{< link-hextra path="/reference/configuration/" >}}).
+Таблица описывает наиболее распространённые поля `crossAppAccess`. Полный набор полей см. в [справочнике конфигурации]({{< link-hextra path="/reference/configuration/" >}}).
 
-| Field | Description |
+| Поле | Описание |
 | -- | -- |
-| `identityProvider` | The user's IdP authorization server token endpoint. Agentgateway sends the authenticated ID token as the RFC 8693 `subject_token`. Set the endpoint as a `host` in `host:port` form, or in `https://host` form to automatically enable TLS, and set the token endpoint `path`, which defaults to `/`. Optional connection `policies` such as `backendTLS` can be attached. |
-| `resourceAuthorizationServer` | The resource authorization server token endpoint, in the same shape as `identityProvider`. This leg uses the RFC 7523 JWT-bearer grant, with the ID-JAG from the IdP leg sent as the assertion. This is a separate client registration from the IdP one. |
-| `clientAuth` | Client authentication for each token endpoint. Supported methods are `clientSecretBasic`, `clientSecretPost`, and `privateKeyJwt`. |
-| `audience` | Required identifier of the resource authorization server. The issued ID-JAG is bound to this value. |
-| `resources` | Optional protected resource or API identifiers ([RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707)), sent on the token exchange leg. Configure these explicitly when the authorization server expects them. |
-| `scopes` | Optional scopes to request on the IdP leg. The authorization server might grant a subset. These scopes are the ceiling for the ID-JAG. |
-| `accessTokenScopes` | Optional scopes to request on the resource authorization server leg, when the ID-JAG is exchanged for the access token. Omit the field to send `scopes` on both legs. Set it to an empty list to send no `scope` parameter on this leg. Naming a scope that is not in `scopes` is likely to be rejected as `invalid_scope`, because the ID-JAG is granted only the scopes in `scopes`. For more information, see [Scope the access token separately](#access-token-scopes). |
-| `cache` | Optional token cache configuration. Defaults to an in-memory cache with 8192 entries. Set `cache.defaultTtl` as a fallback for when the token response omits `expires_in` (defaults to `300s`), and `cache.maxEntries: 0` to disable caching. The cache duration is capped by the subject token's JWT `exp` claim when present. |
+| `identityProvider` | Конечная точка токенов сервера авторизации IdP пользователя. Agentgateway отправляет аутентифицированный ID-токен как `subject_token` RFC 8693. Задайте конечную точку через `host` в формате `host:port` либо `https://host` для автоматического включения TLS и укажите `path` конечной точки токенов (по умолчанию `/`). Можно добавить необязательные `policies` соединения, например `backendTLS`. |
+| `resourceAuthorizationServer` | Конечная точка токенов сервера авторизации ресурса, той же структуры, что `identityProvider`. На этом этапе используется разрешение JWT-bearer RFC 7523 с ID-JAG, полученным от IdP, в качестве утверждения. Это отдельная регистрация клиента, отличная от регистрации в IdP. |
+| `clientAuth` | Аутентификация клиента для каждой конечной точки токенов. Поддерживаются `clientSecretBasic`, `clientSecretPost` и `privateKeyJwt`. |
+| `audience` | Обязательный идентификатор сервера авторизации ресурса. Выданный ID-JAG привязан к этому значению. |
+| `resources` | Необязательные идентификаторы защищённых ресурсов или API ([RFC 8707](https://datatracker.ietf.org/doc/html/rfc8707)), отправляемые на этапе обмена токенами. Задавайте явно, если их ожидает сервер авторизации. |
+| `scopes` | Необязательные области доступа, запрашиваемые на этапе IdP. Сервер авторизации может предоставить подмножество. Это верхняя граница областей доступа для ID-JAG. |
+| `accessTokenScopes` | Необязательные области доступа на этапе сервера авторизации ресурса при обмене ID-JAG на токен доступа. Если не задано, на обоих этапах отправляется `scopes`. Пустой список отключает параметр `scope` на этом этапе. Область, отсутствующая в `scopes`, скорее всего будет отклонена как `invalid_scope`, поскольку ID-JAG получает только области из `scopes`. Подробнее см. [Отдельная настройка областей токена доступа](#access-token-scopes). |
+| `cache` | Необязательные настройки кеша токенов. По умолчанию кеш в памяти на 8192 записи. Задайте `cache.defaultTtl` как запасное время, если в ответе нет `expires_in` (по умолчанию `300s`), или `cache.maxEntries: 0` для отключения кеширования. Длительность кеширования ограничена утверждением JWT `exp` токена субъекта, если оно есть. |
 
-## Scope the access token separately {#access-token-scopes}
+## Отдельная настройка областей токена доступа {#access-token-scopes}
 
-Cross App Access sends `scope` on both exchanges by default: to the IdP when it asks for the ID-JAG, and to the resource authorization server when it redeems that ID-JAG for an access token. Authorization servers disagree about whether the second `scope` is welcome. Keycloak uses it to request optional client scopes, as in the local example on this page. Others, including Okta Custom Authorization Server, reject a redemption request that carries a `scope` parameter at all, because the ID-JAG's own scope claim is already authoritative.
+По умолчанию Cross App Access отправляет `scope` при обоих обменах: IdP при запросе ID-JAG и серверу авторизации ресурса при обмене ID-JAG на токен доступа. Серверы авторизации по-разному относятся ко второму `scope`. Keycloak использует его для запроса необязательных областей клиента, как в локальном примере на странице. Другие, включая Okta Custom Authorization Server, вообще отклоняют запрос получения токена с параметром `scope`, поскольку утверждение области доступа самого ID-JAG уже определяет разрешённый набор.
 
-Set `accessTokenScopes` to control the second leg on its own.
+Задайте `accessTokenScopes` для независимого управления вторым этапом.
 
-| `accessTokenScopes` | Agentgateway sends |
+| `accessTokenScopes` | Что отправляет agentgateway |
 | -- | -- |
-| Omitted | `scopes` on both legs. This is the default. |
-| `[]` | No `scope` parameter on the redemption leg. Use this form with an authorization server that rejects the parameter. |
-| A list of scopes | Those scopes on the redemption leg, and `scopes` on the IdP leg. |
+| Не задано | `scopes` на обоих этапах. Поведение по умолчанию. |
+| `[]` | На этапе получения токена нет параметра `scope`. Используйте с сервером авторизации, отклоняющим этот параметр. |
+| Список областей доступа | Указанные области на этапе получения токена и `scopes` на этапе IdP. |
 
-In the following example, the gateway requests `todos.read` from the IdP and sends no `scope` when it redeems the ID-JAG.
+В следующем примере шлюз запрашивает `todos.read` у IdP и не отправляет `scope` при обмене ID-JAG.
 
 ```yaml
 crossAppAccess:
@@ -213,11 +213,11 @@ crossAppAccess:
   accessTokenScopes: []
 ```
 
-The ID-JAG is granted only the scopes that the IdP approved from `scopes`, and that set is the ceiling for the redemption leg. Asking for more is likely to fail with `invalid_scope`. Agentgateway logs a warning at startup when `accessTokenScopes` names a scope that is absent from `scopes`, but it does not reject the configuration, because the IdP is free to grant more than was requested.
+ID-JAG получает только области, одобренные IdP из `scopes`; этот набор ограничивает этап получения токена. Запрос дополнительных областей, скорее всего, завершится ошибкой `invalid_scope`. Agentgateway записывает предупреждение при запуске, если `accessTokenScopes` содержит область, отсутствующую в `scopes`, но не отклоняет конфигурацию, поскольку IdP вправе предоставить больше запрошенного.
 
-## Private key JWT client authentication
+## Аутентификация клиента JWT с закрытым ключом {#private-key-jwt-client-authentication}
 
-Enterprise IdPs such as Okta commonly require the `privateKeyJwt` client authentication method, in which the gateway authenticates with a signed JWT assertion instead of a client secret. Because token endpoints are configured as backend references rather than raw URLs, `privateKeyJwt` requires an explicit `assertionAudience`.
+Корпоративные IdP, например Okta, часто требуют метод аутентификации клиента `privateKeyJwt`, при котором шлюз использует подписанное утверждение JWT вместо секрета клиента. Поскольку конечные точки токенов задаются ссылками на бэкенды, а не простыми URL, `privateKeyJwt` требует явно заданного `assertionAudience`.
 
 ```yaml
 clientAuth:
@@ -230,15 +230,15 @@ clientAuth:
   assertionAudience: https://chat.example.com/oauth2/token
 ```
 
-## Limitations
+## Ограничения {#limitations}
 
-The following parts of the Identity Assertion Authorization Grant draft are not yet supported:
+Следующие части проекта Identity Assertion Authorization Grant пока не поддерживаются:
 
-- DPoP sender-constrained tokens (RFC 9449).
-- `.well-known` endpoint discovery (RFC 8414, endpoints must be configured explicitly).
-- SAML or refresh-token subject types (only OIDC ID tokens are used as the subject).
+- Токены DPoP, привязанные к отправителю (RFC 9449).
+- Обнаружение конечных точек `.well-known` (RFC 8414; точки нужно задавать явно).
+- SAML или refresh-токены как типы субъекта (используются только ID-токены OIDC).
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-- Exchange the incoming credential for a per-backend token at a single authorization server with [OAuth token exchange]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}).
-- Validate incoming JWTs with the {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT authentication]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT authentication]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}} policy.
+- Обменивайте входящие учётные данные на токен конкретного бэкенда на одном сервере авторизации через [обмен токенами OAuth]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}).
+- Проверяйте входящие JWT политикой {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[аутентификации JWT]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[аутентификации JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}.

@@ -1,7 +1,7 @@
 ---
-title: Connect to AWS Bedrock AgentCore
+title: Подключение к AWS Bedrock AgentCore
 weight: 50
-description: Route requests to an Amazon Bedrock AgentCore agent runtime through agentgateway.
+description: "Маршрутизируйте запросы к среде выполнения агентов Amazon Bedrock AgentCore через agentgateway."
 ---
 
 {{< reuse "agw-docs/pages/agentgateway/agent/agentcore-standalone.md" >}}

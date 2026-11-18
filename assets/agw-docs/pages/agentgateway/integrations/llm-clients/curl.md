@@ -1,22 +1,22 @@
-Test and interact with agentgateway using curl.
+Тестируйте agentgateway и взаимодействуйте с ним с помощью curl.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Install curl (pre-installed on macOS and Linux).
+2. Установите curl (в macOS и Linux он уже установлен).
 
 {{< reuse "agw-docs/snippets/llm-client-setup-callout.md" >}}
 
-## Example agentgateway configuration
+## Пример конфигурации agentgateway {#example-agentgateway-configuration}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-You can configure agentgateway in the UI or in your configuration file.
+Настройте agentgateway через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
+{{% tab name="Веб-интерфейс" %}}
 {{< reuse "agw-docs/standalone/llm/clients/ui-openai-port-3000.md" >}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/curl-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -25,7 +25,7 @@ You can configure agentgateway in the UI or in your configuration file.
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/curl-config.md" >}}
 {{% /version %}}
 
-## Send a request
+## Отправка запроса {#send-a-request}
 
 ```sh
 curl http://localhost:3000/v1/chat/completions \
@@ -38,7 +38,7 @@ curl http://localhost:3000/v1/chat/completions \
   }' | jq
 ```
 
-Example output:
+Пример вывода:
 
 ```json
 {
@@ -64,9 +64,9 @@ Example output:
 }
 ```
 
-## Authentication
+## Аутентификация {#authentication}
 
-If agentgateway requires authentication, include an `Authorization` header.
+Если agentgateway требует аутентификацию, добавьте заголовок `Authorization`.
 
 ```sh
 curl http://localhost:3000/v1/chat/completions \
@@ -78,9 +78,9 @@ curl http://localhost:3000/v1/chat/completions \
   }' | jq
 ```
 
-## Streaming responses
+## Потоковые ответы {#streaming-responses}
 
-Use the `-N` flag to disable output buffering for streaming.
+Используйте флаг `-N`, чтобы отключить буферизацию вывода при потоковой передаче.
 
 ```sh
 curl http://localhost:3000/v1/chat/completions \

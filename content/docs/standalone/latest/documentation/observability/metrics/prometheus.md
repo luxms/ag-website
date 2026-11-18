@@ -1,27 +1,27 @@
 ---
 title: Prometheus
 weight: 30
-description: Scrape agentgateway metrics with Prometheus.
+description: "Собирайте метрики agentgateway с помощью Prometheus."
 aliases:
   - ../../../integrations/observability/prometheus/
 ---
 
-[Prometheus](https://prometheus.io/) is an open-source monitoring system that scrapes and stores time-series metrics. It is the standard way to collect and query agentgateway metrics, and is the data source behind the [Grafana dashboard]({{< link-hextra path="/documentation/observability/metrics/grafana/" >}}). Prometheus is well-suited for agentgateway because it efficiently handles high-cardinality label sets, such as per-route, per-model, and per-provider breakdowns. Its query language (PromQL) makes it easy to build alerts and dashboards from those labels.
+[Prometheus](https://prometheus.io/) — открытая система мониторинга для сбора и хранения метрик временных рядов. Это стандартный способ сбора и запросов метрик agentgateway и источник данных [панели Grafana]({{< link-hextra path="/documentation/observability/metrics/grafana/" >}}). Prometheus подходит для agentgateway благодаря эффективной обработке меток с большим числом комбинаций: по маршрутам, моделям и провайдерам. Язык PromQL позволяет строить оповещения и панели по этим меткам.
 
-Agentgateway is built to work with Prometheus out of the box:
+Agentgateway готов к работе с Prometheus:
 
-- It exposes a `/metrics` endpoint on port `15020` in the [OpenMetrics](https://openmetrics.io/) format, which Prometheus can scrape directly.
-- All metrics use the `agentgateway_` prefix and carry consistent route identifier labels so you can filter and aggregate by gateway, listener, and route without additional configuration.
-- On Kubernetes, the agentgateway chart annotates proxy pods with `prometheus.io/scrape: "true"` and `prometheus.io/port: "15020"` for Prometheus installs that use annotation-based discovery, and ships an optional `PodMonitor` for installs that run the Prometheus Operator.
+- Он предоставляет конечную точку `/metrics` на порту `15020` в формате [OpenMetrics](https://openmetrics.io/) для прямого сбора Prometheus.
+- Все метрики используют префикс `agentgateway_` и согласованные метки идентификаторов маршрутов, позволяющие фильтровать и агрегировать по шлюзу, слушателю и маршруту без дополнительной настройки.
+- В Kubernetes чарт agentgateway добавляет подам прокси аннотации `prometheus.io/scrape: "true"` и `prometheus.io/port: "15020"` для обнаружения по аннотациям, а также необязательный `PodMonitor` для Prometheus Operator.
 
-## Set up Prometheus
+## Настройка Prometheus {#set-up-prometheus}
 
-Set up a Prometheus instance and use PromQL queries to query them. The steps to set up Prometheus vary depending on the way you installed agentgateway. 
+Настройте экземпляр Prometheus и выполняйте запросы PromQL. Шаги настройки зависят от способа установки agentgateway.
 
 {{< tabs >}}
-{{% tab name="Binary and Docker" %}}
+{{% tab name="Исполняемый файл и Docker" %}}
 
-1. Create a Prometheus configuration file that scrapes agentgateway.
+1. Создайте конфигурацию Prometheus для сбора метрик agentgateway.
 
    ```yaml
    cat > prometheus.yml <<EOF
@@ -34,7 +34,7 @@ Set up a Prometheus instance and use PromQL queries to query them. The steps to 
    EOF
    ```
 
-2. Run Prometheus with Docker. The `--add-host` flag lets the container reach agentgateway on your machine as `host.docker.internal`, which Docker Engine on Linux does not provide by default.
+2. Запустите Prometheus через Docker. Флаг `--add-host` даёт контейнеру доступ к agentgateway на вашем компьютере по имени `host.docker.internal`, которое Docker Engine в Linux не предоставляет по умолчанию.
 
    ```sh
    docker run -d --name prometheus \
@@ -44,19 +44,19 @@ Set up a Prometheus instance and use PromQL queries to query them. The steps to 
      prom/prometheus:latest
    ```
 
-3. Open the Prometheus UI at [http://localhost:9090](http://localhost:9090).
+3. Откройте веб-интерфейс Prometheus по адресу [http://localhost:9090](http://localhost:9090).
 
-4. Run a PromQL query to verify that agentgateway metrics are being scraped. In the Prometheus UI, enter the following query and click **Execute**.
+4. Выполните запрос PromQL для проверки сбора метрик agentgateway. Введите следующий запрос в веб-интерфейсе Prometheus и нажмите **Execute**.
 
    ```promql
    agentgateway_requests_total
    ```
 
-   The result shows the total number of requests that are handled by agentgateway, broken down by gateway, listener, route, and status.
+   Результат показывает общее число запросов agentgateway с разбивкой по шлюзу, слушателю, маршруту и статусу.
 
    {{< reuse-image src="img/prometheus-query.png" srcDark="img/prometheus-query-dark.png"  >}}
 
-5. When you are done, remove the Prometheus container.
+5. По завершении удалите контейнер Prometheus.
 
    ```sh
    docker rm -f prometheus
@@ -65,31 +65,31 @@ Set up a Prometheus instance and use PromQL queries to query them. The steps to 
 {{% /tab %}}
 {{% tab name="Kubernetes (Helm)" %}}
 
-The recommended way to run Prometheus on Kubernetes is with the `kube-prometheus-stack` Helm chart, which installs Prometheus, Alertmanager, and Grafana together.
+Для запуска Prometheus в Kubernetes рекомендуется чарт Helm `kube-prometheus-stack`, совместно устанавливающий Prometheus, Alertmanager и Grafana.
 
-The Prometheus Operator that this chart installs discovers scrape targets through `PodMonitor` and `ServiceMonitor` resources, not through the `prometheus.io/scrape` pod annotations. To scrape agentgateway, enable the `PodMonitor` that the agentgateway chart ships, and label it with the Prometheus release name so that the operator selects it.
+Установленный чартом Prometheus Operator обнаруживает цели сбора через `PodMonitor` и `ServiceMonitor`, а не аннотации подов `prometheus.io/scrape`. Включите `PodMonitor` чарта agentgateway и добавьте метку с именем релиза Prometheus, чтобы оператор выбрал его.
 
-1. Add the Prometheus community Helm repository.
+1. Добавьте репозиторий Helm сообщества Prometheus.
 
    ```sh
    helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
    helm repo update
    ```
 
-2. Install the `kube-prometheus-stack` chart.
+2. Установите чарт `kube-prometheus-stack`.
 
    ```sh
    helm install kube-prometheus-stack prometheus-community/kube-prometheus-stack \
      -n monitoring --create-namespace
    ```
 
-3. Verify that the pods are running.
+3. Убедитесь, что поды работают.
 
    ```sh
    kubectl get pods -n monitoring
    ```
 
-4. Enable the agentgateway `PodMonitor` so that Prometheus scrapes the proxy's metrics endpoint. The `release` label must match the name of your `kube-prometheus-stack` release.
+4. Включите `PodMonitor` agentgateway для сбора метрик прокси. Метка `release` должна совпадать с именем релиза `kube-prometheus-stack`.
 
    ```sh
    helm upgrade -i {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -101,31 +101,31 @@ The Prometheus Operator that this chart installs discovers scrape targets throug
      --set monitoring.extraLabels.release=kube-prometheus-stack
    ```
 
-5. Verify that the `PodMonitor` was created.
+5. Убедитесь, что `PodMonitor` создан.
 
    ```sh
    kubectl get podmonitor -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
-6. Port-forward the Prometheus UI service.
+6. Перенаправьте порт сервиса веб-интерфейса Prometheus.
 
    ```sh
    kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090:9090
    ```
 
-7. Open the Prometheus UI [http://localhost:9090](http://localhost:9090) to query metrics.
+7. Откройте веб-интерфейс Prometheus [http://localhost:9090](http://localhost:9090) для запросов метрик.
 
-8. Run a PromQL query to verify that agentgateway metrics are being scraped. In the Prometheus UI, enter the following query and click **Execute**.
+8. Выполните запрос PromQL для проверки сбора метрик agentgateway. Введите следующий запрос в веб-интерфейсе Prometheus и нажмите **Execute**.
 
    ```promql
    agentgateway_requests_total
    ```
 
-   The result shows the total number of requests handled by agentgateway, broken down by gateway, listener, route, and status.
+   Результат показывает общее число запросов agentgateway с разбивкой по шлюзу, слушателю, маршруту и статусу.
 
    {{< reuse-image src="img/prometheus-query.png" srcDark="img/prometheus-query-dark.png"  >}}
 
-9. When you are done, remove the stack and the namespace.
+9. По завершении удалите стек и пространство имён.
 
    ```sh
    helm uninstall kube-prometheus-stack -n monitoring
@@ -135,15 +135,15 @@ The Prometheus Operator that this chart installs discovers scrape targets throug
 {{% /tab %}}
 {{< /tabs >}}
 
-## Relabel scraped metrics {#relabel-metrics}
+## Перемаркировка собранных метрик {#relabel-metrics}
 
-Add Prometheus Operator relabeling rules to the PodMonitor that the standalone Helm chart creates. The chart supports two kinds of rules:
-* `relabelings` apply to the scrape target before Prometheus scrapes it, such as to change the labels that come from the pod.
-* `metricRelabelings` apply to each scraped metric before Prometheus stores it, such as to drop a metric or a label.
+Добавьте правила перемаркировки Prometheus Operator в PodMonitor автономного чарта Helm. Поддерживаются два типа:
+* `relabelings` действуют на цель до сбора, например изменяют метки пода.
+* `metricRelabelings` действуют на каждую собранную метрику перед сохранением, например удаляют метрику или метку.
 
-To stop the proxy from exposing a metric at all, use the [`metrics.remove` setting]({{< link-hextra path="/documentation/observability/metrics/overview/#remove-metrics" >}}) instead. Use `metricRelabelings` when the metric must stay on the metrics endpoint, such as for another scraper, but one Prometheus instance does not need it.
+Для полного прекращения публикации метрики прокси используйте [настройку `metrics.remove`]({{< link-hextra path="/documentation/observability/metrics/overview/#remove-metrics" >}}). Используйте `metricRelabelings`, если метрика должна оставаться на конечной точке, например для другого сборщика, но не нужна конкретному экземпляру Prometheus.
 
-1. Save the relabeling rules in a values file. The following example drops the `agentgateway_upstream_call_duration_seconds` histogram before Prometheus stores it.
+1. Сохраните правила перемаркировки в файл значений. Следующий пример удаляет гистограмму `agentgateway_upstream_call_duration_seconds` перед сохранением в Prometheus.
 
    ```yaml
    cat <<'EOF' > relabel-values.yaml
@@ -157,12 +157,12 @@ To stop the proxy from exposing a metric at all, use the [`metrics.remove` setti
    EOF
    ```
 
-   | Value | Description |
+   | Значение | Описание |
    | --- | --- |
-   | `monitoring.podMonitor.relabelings` | A list of Prometheus Operator relabeling rules that apply to the proxy target before it is scraped. |
-   | `monitoring.podMonitor.metricRelabelings` | A list of Prometheus Operator relabeling rules that apply to the scraped proxy metrics before they are stored. |
+   | `monitoring.podMonitor.relabelings` | Список правил перемаркировки Prometheus Operator для цели прокси до сбора метрик. |
+   | `monitoring.podMonitor.metricRelabelings` | Список правил перемаркировки Prometheus Operator для собранных метрик прокси до сохранения. |
 
-2. Upgrade the Helm release with the relabeling values.
+2. Обновите релиз Helm со значениями перемаркировки.
 
    ```sh
    helm upgrade {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -173,30 +173,30 @@ To stop the proxy from exposing a metric at all, use the [`metrics.remove` setti
      -f relabel-values.yaml
    ```
 
-3. After the next scrape, verify in the Prometheus UI that the following query returns no new data.
+3. После следующего сбора убедитесь в веб-интерфейсе Prometheus, что запрос не возвращает новых данных.
 
    ```promql
    agentgateway_upstream_call_duration_seconds_count
    ```
 
-## Native and classic histograms {#histogram-types}
+## Нативные и классические гистограммы {#histogram-types}
 
-Duration and size metrics, such as `agentgateway_request_duration_seconds` and `agentgateway_gen_ai_client_token_usage`, are Prometheus histograms, which count observations in buckets. Prometheus supports two kinds of histograms:
-* **Classic histograms** use a fixed set of bucket boundaries. Each bucket is its own time series with a `_bucket` suffix and an `le` label, next to `_sum` and `_count` series. The proxy emits classic histograms by default.
-* **[Native histograms](https://prometheus.io/docs/specs/native_histograms/)** choose exponential bucket boundaries automatically and store all buckets in one time series. They give higher-resolution percentiles, usually at a lower storage cost. They are exposed only through the Prometheus protobuf format.
+Метрики длительности и размера, например `agentgateway_request_duration_seconds` и `agentgateway_gen_ai_client_token_usage`, — гистограммы Prometheus со счётчиками наблюдений по интервалам. Поддерживаются два типа:
+* **Классические гистограммы** используют фиксированные границы интервалов. Каждый интервал — отдельный временной ряд с суффиксом `_bucket` и меткой `le`, рядом с рядами `_sum` и `_count`. По умолчанию прокси публикует классические гистограммы.
+* **[Нативные гистограммы](https://prometheus.io/docs/specs/native_histograms/)** автоматически выбирают экспоненциальные границы интервалов и хранят их в одном ряду. Они дают более точные процентили, обычно при меньшем объёме хранения. Предоставляются только в формате Prometheus protobuf.
 
-The proxy can emit classic histograms, native histograms, or both. Emitting both lets you move dashboards and alerts to native histograms gradually. The [pre-built Grafana dashboard]({{< link-hextra path="/documentation/observability/metrics/grafana/" >}}) calculates percentiles from the classic `_bucket` series, so keep classic histograms while you use it.
+Прокси может публиковать классические, нативные или оба типа гистограмм. Оба типа позволяют постепенно переводить панели и оповещения на нативные гистограммы. [Готовая панель Grafana]({{< link-hextra path="/documentation/observability/metrics/grafana/" >}}) вычисляет процентили по классическим рядам `_bucket`, поэтому сохраняйте их при использовании панели.
 
-### Scrape native histograms {#native-histograms}
+### Сбор нативных гистограмм {#native-histograms}
 
-To get higher-resolution percentiles in Prometheus, make the proxy emit native histograms, and make the PodMonitor that the standalone Helm chart creates scrape them. Both settings are off by default.
+Для более точных процентилей в Prometheus включите публикацию нативных гистограмм прокси и их сбор PodMonitor автономного чарта Helm. Обе настройки по умолчанию отключены.
 
-Before you begin, make sure that you have the following:
-* agentgateway installed with the standalone Helm chart, and the PodMonitor enabled as described in [Set up Prometheus](#set-up-prometheus).
-* Prometheus v3.8.0 or later.
-* Prometheus Operator v0.88.0 or later, which adds the `scrapeNativeHistograms` field to the PodMonitor CRD.
+Перед началом убедитесь в наличии следующего:
+* agentgateway установлен автономным чартом Helm, PodMonitor включён по инструкции [Настройка Prometheus](#set-up-prometheus).
+* Prometheus v3.8.0 или новее.
+* Prometheus Operator v0.88.0 или новее, добавляющий `scrapeNativeHistograms` в CRD PodMonitor.
 
-1. Save the histogram settings in a values file.
+1. Сохраните настройки гистограмм в файл значений.
 
    ```yaml
    cat <<'EOF' > histogram-values.yaml
@@ -211,13 +211,13 @@ Before you begin, make sure that you have the following:
    EOF
    ```
 
-   | Value | Description |
+   | Значение | Описание |
    | --- | --- |
-   | `config.config.histograms` | The histograms that the proxy emits: `classic`, `native`, or `both`. The default value is `classic`. The example uses `both` so that the pre-built Grafana dashboard keeps working. |
-   | `monitoring.podMonitor.scrapeNativeHistograms` | Scrapes native histograms. When set to `true`, the chart adds `PrometheusProto` to the PodMonitor scrape protocols. The default value is `false`. |
-   | `monitoring.podMonitor.scrapeClassicHistograms` | Scrapes classic histograms. The default value is `true`. |
+   | `config.config.histograms` | Публикуемые гистограммы: `classic`, `native` или `both`. По умолчанию `classic`. Пример использует `both` для сохранения работы готовой панели Grafana. |
+   | `monitoring.podMonitor.scrapeNativeHistograms` | Собирает нативные гистограммы. При `true` чарт добавляет `PrometheusProto` в протоколы сбора PodMonitor. По умолчанию `false`. |
+   | `monitoring.podMonitor.scrapeClassicHistograms` | Собирает классические гистограммы. По умолчанию `true`. |
 
-2. Upgrade the Helm release with the histogram values. The proxy reads `config.histograms` only at startup, so the upgrade restarts the proxy pods.
+2. Обновите релиз Helm со значениями гистограмм. Прокси читает `config.histograms` только при запуске, поэтому обновление перезапускает поды.
 
    ```sh
    helm upgrade {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -228,25 +228,25 @@ Before you begin, make sure that you have the following:
      -f histogram-values.yaml
    ```
 
-3. Verify that the PodMonitor scrapes native histograms. In the output, `scrapeNativeHistograms` is `true`, and the `scrapeProtocols` list starts with `PrometheusProto`.
+3. Убедитесь, что PodMonitor собирает нативные гистограммы. В выводе `scrapeNativeHistograms` равно `true`, а `scrapeProtocols` начинается с `PrometheusProto`.
 
    ```sh
    kubectl get podmonitor -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o yaml
    ```
 
-4. Send a few requests through agentgateway. Then, in the Prometheus UI, run the following query. The query uses the metric name without the `_bucket` suffix, so it returns a result only when Prometheus stores a native histogram.
+4. Отправьте несколько запросов через agentgateway. Затем выполните следующий запрос в веб-интерфейсе Prometheus. Имя метрики без `_bucket` возвращает результат только при хранении нативной гистограммы.
 
    ```promql
    histogram_quantile(0.95, sum(rate(agentgateway_request_duration_seconds[5m])))
    ```
 
-## Other configurations
+## Другие конфигурации {#other-configurations}
 
-Review other common Prometheus configurations. 
+Ознакомьтесь с другими распространёнными конфигурациями Prometheus.
 
-### Docker Compose
+### Docker Compose {#docker-compose}
 
-To run agentgateway, Prometheus, and Grafana together as a single stack, use Docker Compose instead of individual containers.
+Для совместного запуска agentgateway, Prometheus и Grafana одним стеком используйте Docker Compose вместо отдельных контейнеров.
 
 ```yaml
 services:
@@ -279,9 +279,9 @@ volumes:
   grafana-data:
 ```
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
 {{< cards >}}
-  {{< card path="/documentation/observability/metrics/grafana/" title="Grafana dashboard" subtitle="Visualize agentgateway metrics with the pre-built Grafana dashboard" >}}
-  {{< card path="/documentation/observability/metrics/reference/" title="Metrics reference" subtitle="Full list of agentgateway metrics and labels" >}}
+  {{< card path="/documentation/observability/metrics/grafana/" title="Панель Grafana" subtitle="Отображайте метрики agentgateway на готовой панели Grafana" >}}
+  {{< card path="/documentation/observability/metrics/reference/" title="Справочник метрик" subtitle="Полный список метрик и меток agentgateway" >}}
 {{< /cards >}}

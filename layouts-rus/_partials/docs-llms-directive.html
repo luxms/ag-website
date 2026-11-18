@@ -1,0 +1,13 @@
+{{- $outputs := site.Params.themeExtras.outputs | default dict -}}
+{{- $hasMd := $outputs.markdown | default true -}}
+{{- $llmsHref := partial "utils/llms-href.html" . -}}
+{{- if or $llmsHref $hasMd -}}
+<p class="hx:sr-only">
+  {{- with $llmsHref -}}
+    Полный указатель документации: <a href="{{ . }}">llms.txt</a>.
+  {{- end }}
+  {{- if $hasMd }}
+    Версии всех страниц документации в Markdown доступны при добавлении .md к URL страницы.
+  {{- end -}}
+</p>
+{{- end -}}

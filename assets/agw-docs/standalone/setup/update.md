@@ -1,48 +1,48 @@
-The steps differ by installation method, because each method delivers the configuration file to the proxy in a different way.
+Шаги зависят от способа установки: каждый из них доставляет файл конфигурации прокси по-разному.
 
-## About
+## Обзор {#about}
 
-In standalone mode, one configuration file is the source of truth for the proxy. Agentgateway watches that file and reloads it when the contents change, so most changes take effect without restarting the process.{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} Agentgateway also watches the secret files that the configuration references, such as a `params.apiKey` file, a `basicAuth.htpasswd` file, a `backendAuth.gcp.credential` file, or an OAuth `clientAuth` secret or signing key file, and reloads when one of them changes.{{< /version >}}
+В автономном режиме единственным источником конфигурации прокси служит один файл. Agentgateway отслеживает его и перезагружает при изменении содержимого, поэтому большинство изменений вступает в силу без перезапуска процесса.{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} Agentgateway также отслеживает файлы секретов, на которые ссылается конфигурация, например файл `params.apiKey`, `basicAuth.htpasswd`, `backendAuth.gcp.credential` или файл секрета либо ключа подписи OAuth `clientAuth`, и перезагружает конфигурацию при их изменении.{{< /version >}}
 
 ```txt
 INFO state_manager  Watching config file: /config/config.yaml
 INFO state_manager  loaded config from File("/config/config.yaml")
 ```
 
-Two things are worth knowing before you edit.
+Перед редактированием учитывайте два момента.
 
-* **Not every field reloads.** The top-level `config` section holds startup settings, such as `adminAddr`, `storage`, `database`, `logging`, and `tracing`. Agentgateway applies those only when the process starts, with the exception of `config.modelCatalog`{{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} and `config.standardAttributes`{{< /version >}}, which reload dynamically. Everything else, including `gateways`, `routes`, `llm`, `mcp`, and `ui`, reloads in place. For more information, see [Fields that require a restart](#restart-required).
-* **The UI might write to this file.** In the default storage mode in binary and Docker deployments, agentgateway writes the resources that you manage in the UI back to the same file. Your file is an output as well as an input. To keep the file read-only, or to send UI edits to a database instead, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).
+* **Не все поля перезагружаются.** Раздел верхнего уровня `config` содержит параметры запуска, например `adminAddr`, `storage`, `database`, `logging` и `tracing`. Agentgateway применяет их только при запуске процесса, кроме `config.modelCatalog`{{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} и `config.standardAttributes`{{< /version >}}, которые перезагружаются динамически. Остальные поля, включая `gateways`, `routes`, `llm`, `mcp` и `ui`, перезагружаются без перезапуска. Подробнее см. [Поля, требующие перезапуска](#restart-required).
+* **Интерфейс может записывать изменения в этот файл.** В режиме хранения по умолчанию при запуске исполняемого файла или Docker agentgateway записывает управляемые через интерфейс ресурсы обратно в тот же файл. Он служит не только входом, но и выходом. О режиме только для чтения и сохранении изменений интерфейса в базе данных см. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-To check that agentgateway applied a change, read the `configReload` field of the `/api/runtime` endpoint. Do not use the `/api/config/effective` endpoint for this check. That endpoint reads your configuration file from disk, and in `hybrid` storage mode merges the resources from the database, so it shows your edit even when agentgateway rejected it. To see what agentgateway runs, including the startup-only settings in the `config` section, use the `/config_dump` endpoint on the admin address. For more information, see [Inspect agentgateway configuration]({{< link-hextra path="/documentation/operations/inspect-config/" >}}).
+Чтобы проверить применение изменения, прочитайте поле `configReload` конечной точки `/api/runtime`. Не используйте для этого `/api/config/effective`: она читает файл с диска, а в режиме хранения `hybrid` объединяет его с ресурсами базы данных, поэтому показывает изменение даже при его отклонении agentgateway. Чтобы увидеть действующую конфигурацию, включая параметры запуска из раздела `config`, используйте `/config_dump` на административном адресе. Подробнее см. [Просмотр конфигурации agentgateway]({{< link-hextra path="/documentation/operations/inspect-config/" >}}).
 {{< /version >}}
 
-### Fields that require a restart {#restart-required}
+### Поля, требующие перезапуска {#restart-required}
 
-The top-level `config` section is read at startup. If you change a field in it, agentgateway reloads the file but keeps running with the previous value, and the change takes effect only after the process restarts. For example, setting `config.storage.mode` on a running instance leaves the storage mode unchanged until you restart. Agentgateway reloads `config.modelCatalog` dynamically, so a catalog change does not need a restart.{{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} The `config.standardAttributes` setting also reloads dynamically. Changes to the standard request-log user and group attributes take effect without restarting the process.{{< /version >}}
+Раздел верхнего уровня `config` читается при запуске. Если изменить его поле, agentgateway перезагрузит файл, но продолжит работать с прежним значением до перезапуска процесса. Например, задание `config.storage.mode` работающему экземпляру не меняет режим хранения до перезапуска. Agentgateway динамически перезагружает `config.modelCatalog`, поэтому изменение каталога не требует перезапуска.{{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} Параметр `config.standardAttributes` также перезагружается динамически. Изменения стандартных атрибутов пользователя и группы для журналов запросов вступают в силу без перезапуска процесса.{{< /version >}}
 
-The steps for each installation method include the restart command for that method.
+Шаги для каждого способа установки включают соответствующую команду перезапуска.
 
-### Check a file before you apply it
+### Проверка файла перед применением {#check-a-file-before-you-apply-it}
 
-At any point, you can check a configuration file for errors without starting the proxy. This check is useful before you edit a running instance, and before you render a file into a Helm values file.
+В любой момент можно проверить файл конфигурации на ошибки без запуска прокси. Это полезно перед изменением работающего экземпляра и перед включением файла в файл значений Helm.
 
 ```sh
 agentgateway --validate-only -f config.yaml
 ```
 
-## Binary {#binary}
+## Бинарный файл {#binary}
 
-Edit the file that you passed to `agentgateway -f`, or the generated file in your user config directory if you started agentgateway with no arguments.
+Отредактируйте файл, переданный `agentgateway -f`, либо сгенерированный файл в каталоге пользовательской конфигурации, если agentgateway запущен без аргументов.
 
-1. Find the file that the running process loaded. Agentgateway logs the path on startup.
+1. Найдите файл, загруженный работающим процессом. Agentgateway записывает путь при запуске.
 
    ```txt
    INFO state_manager  loaded config from File("/home/example/.config/agentgateway/config.yaml")
    ```
 
-2. Edit the file in your editor. The following example adds a route to the `default` gateway.
+2. Откройте файл в редакторе. Следующий пример добавляет маршрут к шлюзу `default`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -57,26 +57,26 @@ Edit the file that you passed to `agentgateway -f`, or the generated file in you
      - host: httpbin.org:80
    ```
 
-3. Save the file. Agentgateway reloads it, and logs the reload.
+3. Сохраните файл. Agentgateway перезагрузит его и запишет событие в журнал.
 
    ```txt
    INFO state_manager  loaded config from File("/home/example/.config/agentgateway/config.yaml")
    ```
 
-4. **Optional**: If you changed a [startup-only field](#restart-required) in the top-level `config` section, restart the process. Stop the current process, such as with `ctrl+c`, then start it again.
+4. **Необязательно**: если вы изменили [поле, применяемое только при запуске](#restart-required), в разделе верхнего уровня `config`, перезапустите процесс. Остановите его, например сочетанием `ctrl+c`, и запустите снова.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
 {{% version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-5. Confirm that the running configuration includes your change. Agentgateway serves the configuration that it loaded on the admin API, so this check also shows anything that a database overlay contributes in `hybrid` storage mode.
+5. Убедитесь, что действующая конфигурация включает изменение. Agentgateway предоставляет загруженную конфигурацию через административный API, поэтому проверка также показывает ресурсы, добавляемые слоем базы данных в режиме хранения `hybrid`.
 
    ```sh
    curl -s http://localhost:15000/api/config/effective | jq
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {
@@ -101,16 +101,16 @@ Edit the file that you passed to `agentgateway -f`, or the generated file in you
    ```
 
    > [!NOTE]
-   > This API is the one that the UI itself calls, so it is served wherever the UI is served: the admin interface at `localhost:15000` by default, and the port of any gateway that the `ui` section lists. It is not the same as the admin interface's debugging endpoints, such as `/config_dump`, which are served only on the admin address. For more information, see [The UI and the admin interface are not the same thing]({{< link-hextra path="/documentation/setup/ui/#admin-interface" >}}).
+   > Этот API вызывает сам интерфейс, поэтому он доступен везде, где доступен интерфейс: по умолчанию через административный интерфейс на `localhost:15000` и на порту каждого шлюза из раздела `ui`. Он отличается от отладочных конечных точек административного интерфейса, например `/config_dump`, доступных только на административном адресе. Подробнее см. [Веб-интерфейс и административный интерфейс — разные вещи]({{< link-hextra path="/documentation/setup/ui/#admin-interface" >}}).
 {{% /version %}}
 {{% version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-5. Confirm that agentgateway applied your change. The `configReload` field of the `/api/runtime` endpoint reports whether the last reload succeeded.
+5. Убедитесь, что agentgateway применил изменение. Поле `configReload` конечной точки `/api/runtime` сообщает об успехе последней перезагрузки.
 
    ```sh
    curl -s http://localhost:15000/api/runtime | jq .configReload
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {
@@ -119,7 +119,7 @@ Edit the file that you passed to `agentgateway -f`, or the generated file in you
    }
    ```
 
-   If agentgateway rejects the file, it keeps serving the previous configuration. The `synchronized` field is `false`, and `lastError` holds the reason. Fix the error, and save the file again.
+   Если agentgateway отклоняет файл, он продолжает обслуживать запросы с прежней конфигурацией. Поле `synchronized` равно `false`, а `lastError` содержит причину. Исправьте ошибку и снова сохраните файл.
 
    ```json
    {
@@ -129,52 +129,52 @@ Edit the file that you passed to `agentgateway -f`, or the generated file in you
    ```
 
    > [!NOTE]
-   > The `/api/runtime` endpoint is served wherever the UI is served: the admin interface at `localhost:15000` by default, and the port of any gateway that the `ui` section lists.
+   > Конечная точка `/api/runtime` доступна везде, где доступен интерфейс: по умолчанию через административный интерфейс на `localhost:15000` и на порту каждого шлюза из раздела `ui`.
 {{% /version %}}
 
 ## Docker {#docker}
 
-The container reads the configuration from the path that you mounted, so you edit the file on your host and the container picks it up.
+Контейнер читает конфигурацию по подключённому пути, поэтому вы редактируете файл на хосте, а контейнер подхватывает изменения.
 
-1. Edit the file in the directory or at the path that you mounted. If you mounted a directory at `/config`, the file is `config.yaml` inside it.
+1. Отредактируйте файл в подключённом каталоге или по подключённому пути. Если каталог подключён к `/config`, внутри него используется файл `config.yaml`.
 
    ```sh
    vi agentgateway-config/config.yaml
    ```
 
-2. Save the file. Agentgateway reloads it inside the container. Check the container logs to confirm.
+2. Сохраните файл. Agentgateway перезагрузит его внутри контейнера. Проверьте журналы контейнера для подтверждения.
 
    ```sh
    docker logs <container-name> | tail -5
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    INFO state_manager  loaded config from File("/config/config.yaml")
    ```
 
-3. **Optional**: If you mounted the configuration read-only, or if the change is to a [startup-only field](#restart-required) in the top-level `config` section, restart the container instead.
+3. **Необязательно**: если конфигурация подключена только для чтения или изменено [поле, применяемое только при запуске](#restart-required), в разделе верхнего уровня `config`, перезапустите контейнер.
 
    ```sh
    docker restart <container-name>
    ```
 
 {{% version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-4. Confirm that the running configuration includes your change. Reach the admin API on a gateway port that you published, such as port 4000 in the generated configuration, because the admin address binds to the container's own loopback interface and is not reachable from your host. For more information, see [Reach the UI in a container]({{< link-hextra path="/documentation/operations/debug/#docker-admin-addr" >}}).
+4. Убедитесь, что действующая конфигурация включает изменение. Обращайтесь к административному API через опубликованный порт шлюза, например 4000 в сгенерированной конфигурации: административный адрес привязан к loopback-интерфейсу самого контейнера и недоступен с хоста. Подробнее см. [Доступ к интерфейсу в контейнере]({{< link-hextra path="/documentation/operations/debug/#docker-admin-addr" >}}).
 
    ```sh
    curl -s http://localhost:4000/api/config/effective | jq
    ```
 {{% /version %}}
 {{% version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-4. Confirm that agentgateway applied your change. Reach the admin API on a gateway port that you published, such as port 4000 in the generated configuration, because the admin address binds to the container's own loopback interface and is not reachable from your host. For more information, see [Reach the UI in a container]({{< link-hextra path="/documentation/operations/debug/#docker-admin-addr" >}}).
+4. Убедитесь, что agentgateway применил изменение. Обращайтесь к административному API через опубликованный порт шлюза, например 4000 в сгенерированной конфигурации: административный адрес привязан к loopback-интерфейсу самого контейнера и недоступен с хоста. Подробнее см. [Доступ к интерфейсу в контейнере]({{< link-hextra path="/documentation/operations/debug/#docker-admin-addr" >}}).
 
    ```sh
    curl -s http://localhost:4000/api/runtime | jq .configReload
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {
@@ -183,25 +183,25 @@ The container reads the configuration from the path that you mounted, so you edi
    }
    ```
 
-   If `synchronized` is `false`, agentgateway rejected the file and kept the previous configuration. The `lastError` field holds the reason.
+   Если `synchronized` равно `false`, agentgateway отклонил файл и сохранил прежнюю конфигурацию. Поле `lastError` содержит причину.
 {{% /version %}}
 
 ## Helm {#helm}
 
-With the Helm chart, you do not edit a file on the proxy. The `config` Helm value holds the entire agentgateway configuration file, and the chart renders it into the ConfigMap that the pod mounts. To change the configuration, change your values and upgrade the release.
+При использовании Helm-чарта файл на прокси не редактируется напрямую. Значение Helm `config` содержит весь файл конфигурации agentgateway, а чарт записывает его в ConfigMap, подключённый к поду. Для изменения конфигурации измените значения и обновите релиз.
 
 {{< version exclude-if="1.5.x" >}}
-Whether the upgrade restarts the pods depends on what you changed. The chart hashes only the settings that agentgateway reads at startup, which is agentgateway's own nested `config` section apart from `config.modelCatalog`. A change to one of those settings changes the hash, and the pods roll. A change to anything else, such as `gateways`, `routes`, `llm`, `mcp`, `ui`, or `config.modelCatalog`, reaches the running pods through the mounted ConfigMap, and agentgateway reloads it without a restart. For the fields that fall on each side of this line, see [Fields that require a restart](#restart-required).
+Перезапуск подов при обновлении зависит от изменённых параметров. Чарт хеширует только параметры, читаемые agentgateway при запуске: собственный вложенный раздел `config` agentgateway, кроме `config.modelCatalog`. Изменение такого параметра меняет хеш и запускает последовательное обновление подов. Остальные изменения, например `gateways`, `routes`, `llm`, `mcp`, `ui` или `config.modelCatalog`, попадают в работающие поды через подключённый ConfigMap и перезагружаются agentgateway без перезапуска. Разделение полей описано в разделе [Поля, требующие перезапуска](#restart-required).
 
 > [!WARNING]
-> The default replicas for your agentgateway Deployment is `1`. To avoid a brief interruption in traffic when a change does roll the pods, increase the `replicaCount` setting to a value greater than `1`. This way, one of the pods can continue serving traffic while the new configuration is rolled out.
+> По умолчанию число реплик Deployment agentgateway равно `1`. Чтобы избежать краткого прерывания трафика при изменении, вызывающем обновление подов, увеличьте `replicaCount` до значения больше `1`. Тогда один из подов сможет продолжать обслуживать трафик, пока развёртывается новая конфигурация.
 {{< /version >}}
 {{< version include-if="1.5.x" >}}
 > [!WARNING]
-> The default replicas for your agentgateway Deployment is `1`. To avoid a brief interruption in traffic during the rollout, increase the `replicaCount` setting to a value greater than `1`. This way, one of the pods can continue serving traffic while the new configuration is rolled out.
+> По умолчанию число реплик Deployment agentgateway равно `1`. Чтобы избежать краткого прерывания трафика при обновлении, увеличьте `replicaCount` до значения больше `1`. Тогда один из подов сможет продолжать обслуживать трафик, пока развёртывается новая конфигурация.
 {{< /version >}}
 
-1. Create or edit a Helm values file, such as `values.yaml`. Agentgateway's own top-level fields include a section that is also named `config`. That section ends up nested inside the `config` Helm value. For possible agentgateway settings, check out the schema and interactive explorer tool in the [Configuration reference docs]({{< link-hextra path="/reference/configuration/" >}}).
+1. Создайте или отредактируйте файл значений Helm, например `values.yaml`. Собственные поля верхнего уровня agentgateway включают раздел, также называемый `config`. Он оказывается вложенным в значение Helm `config`. Доступные настройки agentgateway приведены в схеме и интерактивном инструменте просмотра в [справочнике конфигурации]({{< link-hextra path="/reference/configuration/" >}}).
 
    ```yaml
    cat <<'EOF' > values.yaml
@@ -222,18 +222,18 @@ Whether the upgrade restarts the pods depends on what you changed. The chart has
    EOF
    ```
 
-2. Pass the file to Helm during the upgrade.
+2. Передайте файл Helm при обновлении.
 
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
-3. Confirm that the ConfigMap holds your change.
+3. Убедитесь, что ConfigMap содержит изменение.
 
    ```sh
    kubectl get configmap {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}-config \
      -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.data.config\.yaml}'
    ```
 
-4. **Optional**: To restart the pods without a configuration change, such as to pick up a change in a mounted Secret, roll out the Deployment.{{< version include-if="1.5.x" >}} The Helm upgrade in the previous step already restarts the pods when the ConfigMap changes.{{< /version >}}{{< version exclude-if="1.5.x" >}} The Helm upgrade in the previous step rolls the pods on its own only when you change a setting that agentgateway reads at startup.{{< /version >}}
+4. **Необязательно**: чтобы перезапустить поды без изменения конфигурации, например для подхвата изменения подключённого Secret, выполните последовательный перезапуск Deployment.{{< version include-if="1.5.x" >}} Обновление Helm на предыдущем шаге уже перезапускает поды при изменении ConfigMap.{{< /version >}}{{< version exclude-if="1.5.x" >}} Обновление Helm на предыдущем шаге самостоятельно обновляет поды только при изменении параметра, читаемого agentgateway при запуске.{{< /version >}}
 
    ```sh
    kubectl rollout restart deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -241,38 +241,38 @@ Whether the upgrade restarts the pods depends on what you changed. The chart has
    ```
 
 {{% version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-5. Confirm that the running configuration includes your change.
+5. Убедитесь, что действующая конфигурация включает изменение.
 
-   1. Port-forward the admin address.
+   1. Настройте перенаправление административного порта.
 
       ```sh
       kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
         deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} 15000:15000
       ```
 
-   2. Check what the admin API serves. In `hybrid` storage mode, this check shows the ConfigMap baseline merged with the resources that the UI stored in the database.
+   2. Проверьте данные административного API. В режиме хранения `hybrid` проверка показывает базовую конфигурацию ConfigMap, объединённую с ресурсами, сохранёнными интерфейсом в базе данных.
 
       ```sh
       curl -s http://localhost:15000/api/config/effective | jq
       ```
 {{% /version %}}
 {{% version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-5. Confirm that agentgateway applied your change.
+5. Убедитесь, что agentgateway применил изменение.
 
-   1. Port-forward the admin address.
+   1. Настройте перенаправление административного порта.
 
       ```sh
       kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
         deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} 15000:15000
       ```
 
-   2. Check whether the last reload succeeded. The ConfigMap change can take a minute to reach the pod.
+   2. Проверьте успех последней перезагрузки. Доставка изменения ConfigMap в под может занять минуту.
 
       ```sh
       curl -s http://localhost:15000/api/runtime | jq .configReload
       ```
 
-      Example output:
+      Пример вывода:
 
       ```json
       {
@@ -281,15 +281,15 @@ Whether the upgrade restarts the pods depends on what you changed. The chart has
       }
       ```
 
-      If `synchronized` is `false`, agentgateway rejected the configuration and kept the previous one. The `lastError` field holds the reason.
+      Если `synchronized` равно `false`, agentgateway отклонил конфигурацию и сохранил прежнюю. Поле `lastError` содержит причину.
 
-   3. Optional: Review the configuration that agentgateway runs, such as the startup settings in the `config` section.
+   3. Необязательно: просмотрите действующую конфигурацию agentgateway, например параметры запуска из раздела `config`.
 
       ```sh
       curl -s http://localhost:15000/config_dump | jq '.config.logging'
       ```
 
-      Example output:
+      Пример вывода:
 
       ```json
       {
@@ -306,32 +306,32 @@ Whether the upgrade restarts the pods depends on what you changed. The chart has
 {{% /version %}}
 
 > [!IMPORTANT]
-> The upgrade replaces the whole configuration file, not just the fields that you changed. A value that you leave out of the values file returns to its chart default, so pass your complete values file on every upgrade, or use `--reuse-values` to keep the values from the previous revision. In the chart's `database` mode, which runs agentgateway in `hybrid` storage mode, the upgrade replaces only the ConfigMap baseline, and the resources that the UI stored in the database are unaffected.
+> Обновление заменяет весь файл конфигурации, а не только изменённые поля. Значение, отсутствующее в файле значений, возвращается к значению чарта по умолчанию. Поэтому при каждом обновлении передавайте полный файл значений либо используйте `--reuse-values` для сохранения значений предыдущей ревизии. В режиме чарта `database`, запускающем agentgateway в режиме хранения `hybrid`, обновление заменяет только базовую конфигурацию ConfigMap, не затрагивая ресурсы, сохранённые интерфейсом в базе данных.
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-## Update resources with agctl {#agctl}
+## Обновление ресурсов с agctl {#agctl}
 
-To update individual resources through the API of the running gateway, use `agctl standalone apply`. For where the CLI writes in each storage mode, see [Storage behavior]({{< link-hextra path="/documentation/operations/config-resources/#storage-behavior" >}}).
+Для обновления отдельных ресурсов через API работающего шлюза используйте `agctl standalone apply`. О месте записи CLI в каждом режиме хранения см. [Поведение хранилища]({{< link-hextra path="/documentation/operations/config-resources/#storage-behavior" >}}).
 
-1. [Install agctl and connect it to your gateway]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}).
-2. Export the resource that you want to change. Replace `example-model` with a model from the output of `agctl standalone get llm.model`.
+1. [Установите agctl и подключите его к шлюзу]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}).
+2. Экспортируйте нужный ресурс. Замените `example-model` моделью из вывода `agctl standalone get llm.model`.
 
    ```sh
    agctl standalone get llm.model example-model -o yaml --no-metadata > model.yaml
    ```
 
-3. Edit the `value` fields of the resource, and then apply the resource.
+3. Отредактируйте поля `value` ресурса и примените его.
 
    ```sh
    agctl standalone apply -f model.yaml
    agctl standalone get llm.model example-model -o yaml
    ```
 
-The `apply` command takes resource documents with a `kind` and a `value`, as shown in [Manage config resources]({{< link-hextra path="/documentation/operations/config-resources/#apply" >}}). It does not accept a complete `config.yaml` file. To change startup settings, such as `config.database` or `config.adminAddr`, edit the configuration file and restart agentgateway as described earlier on this page.
+Команда `apply` принимает документы ресурсов с `kind` и `value`, как показано в разделе [Управление ресурсами конфигурации]({{< link-hextra path="/documentation/operations/config-resources/#apply" >}}). Она не принимает полный файл `config.yaml`. Для изменения параметров запуска, например `config.database` или `config.adminAddr`, отредактируйте файл конфигурации и перезапустите agentgateway, как описано выше.
 {{< /version >}}
 
-## Next steps
+## Следующие шаги {#next-steps}
 
-* [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}) to change whether the UI can write to your configuration.
-* [Upgrade agentgateway]({{< link-hextra path="/documentation/operations/upgrade/" >}}) to a new agentgateway version.
-* [Inspect agentgateway configuration]({{< link-hextra path="/documentation/operations/inspect-config/" >}}) to see what a running instance loaded.
+* [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}): изменение возможности записи конфигурации через интерфейс.
+* [Обновление agentgateway]({{< link-hextra path="/documentation/operations/upgrade/" >}}) до новой версии.
+* [Просмотр конфигурации agentgateway]({{< link-hextra path="/documentation/operations/inspect-config/" >}}): проверка конфигурации, загруженной работающим экземпляром.

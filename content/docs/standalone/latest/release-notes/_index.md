@@ -1,13 +1,13 @@
 ---
-title: Release notes
+title: Примечания к выпуску
 weight: 120
-description: Review what changed in each agentgateway release.
+description: Изменения в выпусках agentgateway.
 disableCards: true
 ---
 
-Review what's new, changed, and fixed in each agentgateway release.
+Узнайте о новых возможностях, изменениях и исправлениях в выпусках agentgateway.
 
 {{< cards >}}
-  {{< card path="/release-notes/release-notes" title="Release notes" subtitle="What's new, changed, and fixed in each release" icon="newspaper" >}}
-  {{< card link="https://github.com/agentgateway/agentgateway/releases" title="Changelog" subtitle="Full commit-level changelog and downloads on GitHub" icon="github" >}}
+  {{< card path="/release-notes/release-notes" title="Примечания к выпуску" subtitle="Новые возможности, изменения и исправления" icon="newspaper" >}}
+  {{< card link="https://github.com/agentgateway/agentgateway/releases" title="Журнал изменений" subtitle="Полный список коммитов и файлы для загрузки на GitHub" icon="github" >}}
 {{< /cards >}}

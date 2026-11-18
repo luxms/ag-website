@@ -1,10 +1,10 @@
-1. Set your API key in the terminal where you will run agentgateway.
+1. Задайте ключ API в терминале, в котором будете запускать agentgateway.
 
    ```sh
    export META_API_KEY='<your-api-key>'
    ```
 
-2. Create a `config.yaml` file with the following configuration.
+2. Создайте файл `config.yaml` со следующей конфигурацией.
 
    ```sh
    cat > config.yaml <<'EOF'
@@ -22,27 +22,27 @@
    EOF
    ```
 
-   | Setting | Description |
+   | Параметр | Описание |
    |---------|-------------|
-   | `name` | The model name to match in incoming requests. Use `*` to accept any model name. |
-   | `provider` | The provider preset. Set to `meta`. |
-   | `params.apiKey` | Your Meta Model API key. Use `$META_API_KEY` to read the key from the environment. |
-   | `params.model` | Optional. The upstream model to use for every matching request. Omit to use the model from the request. |
-   | `params.baseUrl` | Optional. Overrides the provider URL. Defaults to `https://api.meta.ai/v1`. |
+   | `name` | Имя модели для сопоставления с входящими запросами. Используйте `*`, чтобы принимать любое имя модели. |
+   | `provider` | Преднастройка провайдера. Укажите `meta`. |
+   | `params.apiKey` | Ваш ключ Meta Model API. Используйте `$META_API_KEY`, чтобы читать ключ из окружения. |
+   | `params.model` | Необязательно. Модель провайдера для всех соответствующих запросов. Не задавайте поле, чтобы использовать модель из запроса. |
+   | `params.baseUrl` | Необязательно. Переопределяет URL провайдера. По умолчанию используется `https://api.meta.ai/v1`. |
 
-3. Validate the configuration.
+3. Проверьте конфигурацию.
 
    ```sh
    agentgateway -f config.yaml --validate-only
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    Configuration is valid!
    ```
 
-4. Start agentgateway.
+4. Запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml

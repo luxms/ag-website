@@ -1,26 +1,26 @@
 ---
-title: Set up CEL guardrails
+title: Настройка защитных правил CEL
 weight: 20
-description: Reject and mask MCP tool calls in-process with CEL expression guardrails.
+description: "Отклоняйте вызовы инструментов MCP и маскируйте данные внутри процесса с помощью защитных правил на основе выражений CEL."
 ---
 
-Reject and mask Model Context Protocol (MCP) tool calls with Common Expression Language (CEL) expressions inside agentgateway. CEL guardrails require no external policy server.
+Отклоняйте вызовы инструментов Model Context Protocol (MCP) и маскируйте данные с помощью выражений Common Expression Language (CEL) внутри agentgateway. Защитные правила CEL не требуют внешнего сервера политик.
 
-For an overview, see [Guardrail processors]({{< link-hextra path="/documentation/mcp/guardrails/processors" >}}). To use an external policy server, see [Set up remote guardrails]({{< link-hextra path="/documentation/mcp/guardrails/setup" >}}).
+Обзор см. в разделе [Процессоры защитных правил]({{< link-hextra path="/documentation/mcp/guardrails/processors" >}}). Для использования внешнего сервера политик см. [Настройка удалённых защитных правил]({{< link-hextra path="/documentation/mcp/guardrails/setup" >}}).
 
-In this guide, you configure three CEL guardrails for the `echo` tool of a sample MCP server:
+В этом руководстве вы настроите три защитных правила CEL для инструмента `echo` тестового MCP-сервера:
 
-* Reject messages containing `DO_NOT_SEND` in the request phase.
-* Mask email addresses before sending the request to the MCP server.
-* Mask demo secrets in the response before returning it to the client.
+* Отклонение сообщений с `DO_NOT_SEND` на этапе запроса.
+* Маскирование адресов электронной почты перед передачей запроса MCP-серверу.
+* Маскирование тестовых секретов в ответе перед возвратом клиенту.
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-## Set up CEL guardrails
+## Настройка защитных правил CEL {#set-up-cel-guardrails}
 
-1. Create a `config.yaml` file with a local stdio MCP server and three CEL processors in the route's `mcpGuardrails` policy.
+1. Создайте файл `config.yaml` с локальным MCP-сервером stdio и тремя процессорами CEL в политике `mcpGuardrails` маршрута.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    gateways:
@@ -90,24 +90,24 @@ In this guide, you configure three CEL guardrails for the `echo` tool of a sampl
              args: ["@modelcontextprotocol/server-everything"]
    ```
 
-   Review the following table to understand the `mcpGuardrails` policy.
+   Следующая таблица описывает политику `mcpGuardrails`.
 
-   | Setting | Description |
+   | Параметр | Описание |
    |---------|-------------|
-   | `kind: expression` | Run the processor in-process as a CEL expression. |
-   | `methods` | The MCP methods that run through the processor, and the phase for each. `tools/call: request` runs the processor before the call reaches the MCP server. `tools/call: response` runs the processor after the MCP server returns a result. |
-   | `condition` | Optional CEL expression that must be `true` for the processor to act. When the condition is `false`, the processor passes the message through unchanged. |
-   | `reject` | Rejection message for the client. The first processor checks for `DO_NOT_SEND` before masking changes the message. |
-   | `transform` | CEL expression that replaces `mcp.params` (request) or `mcp.result` (response). The `merge` function preserves other fields. Use `regexReplaceAll` to mask every match, or `regexReplace` to mask only the first. |
+   | `kind: expression` | Выполняет процессор внутри процесса как выражение CEL. |
+   | `methods` | Методы MCP, обрабатываемые процессором, и этап для каждого. `tools/call: request` запускает процессор перед передачей вызова MCP-серверу. `tools/call: response` — после получения результата от MCP-сервера. |
+   | `condition` | Необязательное выражение CEL, которое должно вернуть `true` для срабатывания процессора. При `false` процессор пропускает сообщение без изменений. |
+   | `reject` | Сообщение об отклонении для клиента. Первый процессор проверяет наличие `DO_NOT_SEND` до изменения сообщения маскированием. |
+   | `transform` | Выражение CEL, заменяющее `mcp.params` (запрос) или `mcp.result` (ответ). Функция `merge` сохраняет остальные поля. Используйте `regexReplaceAll` для маскирования всех совпадений или `regexReplace` только для первого. |
 
-2. Run agentgateway with the configuration file.
+2. Запустите agentgateway с файлом конфигурации.
    ```sh
    agentgateway -f config.yaml
    ```
 
-## Verify the guardrails
+## Проверка защитных правил {#verify-the-guardrails}
 
-1. Initialize an MCP session and save the session ID.
+1. Инициализируйте сеанс MCP и сохраните его идентификатор.
    ```sh
    export MCP_SESSION_ID=$(curl -s -D - http://localhost:3000/mcp \
      -H "Content-Type: application/json" \
@@ -118,7 +118,7 @@ In this guide, you configure three CEL guardrails for the `echo` tool of a sampl
    echo $MCP_SESSION_ID
    ```
 
-2. Send `notifications/initialized` to complete the MCP handshake before calling tools.
+2. Отправьте `notifications/initialized`, чтобы завершить установление сеанса MCP перед вызовом инструментов.
    ```sh
    curl -s http://localhost:3000/mcp \
      -H "Content-Type: application/json" \
@@ -128,7 +128,7 @@ In this guide, you configure three CEL guardrails for the `echo` tool of a sampl
      -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
    ```
 
-3. Call the `echo` tool with a message that contains two email addresses and two demo secrets.
+3. Вызовите инструмент `echo` с сообщением, содержащим два адреса электронной почты и два тестовых секрета.
    ```sh
    curl -s http://localhost:3000/mcp \
      -H "Content-Type: application/json" \
@@ -138,13 +138,13 @@ In this guide, you configure three CEL guardrails for the `echo` tool of a sampl
      -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"echo","arguments":{"message":"Contact alice@example.com and bob@example.org; tokens demo-secret-abc and demo-secret-xyz"}}}'
    ```
 
-   Verify that the result masks both email addresses and both secrets. The request guardrail masks the addresses; the response guardrail masks the secrets. This response uses server-sent events (`Content-Type: text/event-stream`).
+   Убедитесь, что в результате замаскированы оба адреса и оба секрета. Защитное правило запроса маскирует адреса, а правило ответа — секреты. Ответ использует server-sent events (`Content-Type: text/event-stream`).
    ```console
    event: message
    data: {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"Echo: Contact [EMAIL] and [EMAIL]; tokens [SECRET] and [SECRET]"}]}}
    ```
 
-4. Call the `echo` tool with a message that contains `DO_NOT_SEND`.
+4. Вызовите `echo` с сообщением, содержащим `DO_NOT_SEND`.
    ```sh
    curl -s http://localhost:3000/mcp \
      -H "Content-Type: application/json" \
@@ -154,17 +154,17 @@ In this guide, you configure three CEL guardrails for the `echo` tool of a sampl
      -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"echo","arguments":{"message":"DO_NOT_SEND alice@example.com"}}}'
    ```
 
-   Verify that the call is rejected before it reaches the MCP server. The tool result contains `isError: true` and the configured rejection message. Agentgateway returns this request-phase rejection as plain JSON (`Content-Type: application/json`) with HTTP 200.
+   Убедитесь, что вызов отклонён до обращения к MCP-серверу. Результат инструмента содержит `isError: true` и настроенное сообщение об отклонении. Agentgateway возвращает это отклонение на этапе запроса как обычный JSON (`Content-Type: application/json`) с HTTP 200.
    ```console
    {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"Messages containing DO_NOT_SEND may not be sent upstream"}],"isError":true}}
    ```
 
-## Cleanup
+## Очистка {#cleanup}
 
 {{< reuse "agw-docs/snippets/cleanup.md" >}}
 
-1. Stop the agentgateway process with `Ctrl+C`.
-2. Delete the configuration file.
+1. Остановите процесс agentgateway сочетанием `Ctrl+C`.
+2. Удалите файл конфигурации.
    ```sh
    rm config.yaml
    ```

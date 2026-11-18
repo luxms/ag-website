@@ -1,80 +1,80 @@
 
-## Source Code
+## Исходный код {#source-code}
 
 * <https://github.com/agentgateway/agentgateway>
 
-## Values
+## Значения {#values}
 
-| Key | Type | Description |
+| Ключ | Тип | Описание |
 |-----|------|-------------|
-| affinity | object | The affinity rules for scheduling the agentgateway proxy pod.<br/><br/>The default value is `{}`. |
-| autoscaling | object | Configures HorizontalPodAutoscaler for your Deployment.<br/><br/>The default value is `{"annotations":{},"behavior":{},"enabled":false,"maxReplicas":3,"minReplicas":1,"targetCPUUtilizationPercentage":80,"targetMemoryUtilizationPercentage":80}`. |
-| commonLabels | object | Additional labels to add to all resources that the Helm chart creates.<br/><br/>The default value is `{}`. |
-| config | object | The standalone agentgateway configuration to serve, in the same format as a local agentgateway config file. Changes outside the nested 'config' section, plus 'config.modelCatalog', are applied without restarting the pods. Changes to other nested 'config' settings restart the pods because agentgateway reads them only at startup. The chart manages the 'config.storage' and 'config.database' sections for you based on the 'mode' value, so do not set them here.<br/><br/>The default value is `{}`. |
-| database.postgres.url | string | The PostgreSQL connection string that the the chart renders into the ConfigMap. Required in database mode.<br/><br/>The default value is `""`. |
-| dnsConfig | object | The DNS configuration for the agentgateway proxy pod, which is merged with the settings that the kubelet derives from the pod's dnsPolicy. For example, 'options: [{name: ndots, value: "3"}]'.<br/><br/>The default value is `{}`. |
-| extraContainers | list | Additional containers to run in the agentgateway proxy pod, such as a sidecar.<br/><br/>The default value is `[]`. |
-| extraEnv | list | Additional environment variables to set on the agentgateway proxy container.<br/><br/>The default value is `[]`. |
-| extraInitContainers | list | Additional init containers to run in the agentgateway proxy pod.<br/><br/>The default value is `[]`. |
-| extraVolumeMounts | list | Additional volume mounts to add to the agentgateway proxy container.<br/><br/>The default value is `[]`. |
-| extraVolumes | list | Additional volumes to add to the agentgateway proxy pod.<br/><br/>The default value is `[]`. |
-| fullnameOverride | string | Override the full name of the resources that the Helm chart creates.<br/><br/>The default value is `""`. |
-| gateway.extraServices | list | Additional services that select the same agentgateway proxy pods, such as a separate service for the Admin UI.<br/><br/>The default value is `[]`. |
-| gateway.service.allocateLoadBalancerNodePorts | string | Allocate node ports for a load balancer service.<br/><br/>The default value is `nil`. |
-| gateway.service.annotations | object | Annotations to add to the gateway service.<br/><br/>The default value is `{}`. |
-| gateway.service.clusterIP | string | The cluster IP to assign to the gateway service.<br/><br/>The default value is `""`. |
-| gateway.service.clusterIPs | list | The list of cluster IPs to assign to the gateway service.<br/><br/>The default value is `[]`. |
-| gateway.service.enabled | bool | Create the primary Kubernetes service for the gateway listener, named after the Helm release.<br/><br/>The default value is `true`. |
-| gateway.service.externalIPs | list | The external IPs to route to the gateway service.<br/><br/>The default value is `[]`. |
-| gateway.service.externalName | string | The external name for a service of type ExternalName.<br/><br/>The default value is `""`. |
-| gateway.service.externalTrafficPolicy | string | Whether the gateway service routes external traffic to node-local or cluster-wide endpoints.<br/><br/>The default value is `""`. |
-| gateway.service.extraLabels | object | Additional labels to add to the gateway service.<br/><br/>The default value is `{}`. |
-| gateway.service.healthCheckNodePort | string | The node port for the load balancer's health check.<br/><br/>The default value is `nil`. |
-| gateway.service.internalTrafficPolicy | string | Whether the gateway service routes internal traffic to node-local or cluster-wide endpoints.<br/><br/>The default value is `""`. |
-| gateway.service.ipFamilies | list | The IP families to assign to the gateway service.<br/><br/>The default value is `[]`. |
-| gateway.service.ipFamilyPolicy | string | The IP family policy for the gateway service.<br/><br/>The default value is `""`. |
-| gateway.service.loadBalancerClass | string | The load balancer implementation class for the gateway service.<br/><br/>The default value is `""`. |
-| gateway.service.loadBalancerIP | string | The load balancer IP to request for the gateway service.<br/><br/>The default value is `""`. |
-| gateway.service.loadBalancerSourceRanges | list | The client IP ranges that are allowed to access the load balancer.<br/><br/>The default value is `[]`. |
-| gateway.service.ports | list | The ports to expose on the gateway service. Each target port must match a listener port in your agentgateway configuration.<br/><br/>The default value is `[{"name":"http","port":80,"protocol":"TCP","targetPort":4000}]`. |
-| gateway.service.publishNotReadyAddresses | bool | Send traffic to the gateway service's endpoints even when the pods are not ready.<br/><br/>The default value is `false`. |
-| gateway.service.sessionAffinity | string | The session affinity for the gateway service.<br/><br/>The default value is `""`. |
-| gateway.service.sessionAffinityConfig | object | The session affinity configuration for the gateway service.<br/><br/>The default value is `{}`. |
-| gateway.service.trafficDistribution | string | The traffic distribution preference for the gateway service, such as 'PreferClose'.<br/><br/>The default value is `""`. |
-| gateway.service.type | string | The type of the gateway service.<br/><br/>The default value is `"LoadBalancer"`. |
-| image.pullPolicy | string | The image pull policy for the agentgateway proxy image.<br/><br/>The default value is `"IfNotPresent"`. |
-| image.registry | string | The registry to pull the agentgateway proxy image from.<br/><br/>The default value is `"cr.agentgateway.dev"`. |
-| image.repository | string | The repository of the agentgateway proxy image.<br/><br/>The default value is `"agentgateway"`. |
-| image.tag | string | The tag of the agentgateway proxy image. If unset, the chart uses the chart's app version.<br/><br/>The default value is `""`. |
-| imagePullSecrets | list | Set a list of image pull secrets for Kubernetes to use when pulling the agentgateway container image from your own private registry instead of the default agentgateway registry.<br/><br/>The default value is `[]`. |
-| mode | string | How agentgateway persists its configuration. In 'readonly' mode, the chart serves the static configuration in the 'config' value from a read-only ConfigMap. In 'database' mode, the chart treats that configuration as a baseline and stores the changes that you make in the Admin UI in PostgreSQL.<br/><br/>The default value is `"readonly"`. |
-| monitoring.annotations | object | Annotations to add to the PodMonitor.<br/><br/>The default value is `{}`. |
-| monitoring.enabled | bool | Enable the integration to create a PodMonitor and expose the metrics container port.<br/><br/>The default value is `false`. |
-| monitoring.extraLabels | object | Additional labels to add to the PodMonitor.<br/><br/>The default value is `{}`. |
-| monitoring.podMonitor.enabled | bool | Create the PodMonitor resource.<br/><br/>The default value is `true`. |
-| monitoring.podMonitor.interval | string | How often Prometheus scrapes the agentgateway proxy's metrics.<br/><br/>The default value is `"15s"`. |
-| monitoring.podMonitor.metricRelabelings | list | Relabeling rules applied to scraped metrics before ingestion.    See the [Prometheus metric_relabel_configs docs](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#metric_relabel_configs).<br/><br/>The default value is `[]`. |
-| monitoring.podMonitor.relabelings | list | Relabeling rules applied to the scrape target before metrics are ingested.    See the [Prometheus relabel_config docs](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#relabel_config).<br/><br/>The default value is `[]`. |
-| monitoring.podMonitor.scrapeClassicHistograms | bool | Scrape classic (legacy bucket) histograms.<br/><br/>The default value is `true`. |
-| monitoring.podMonitor.scrapeNativeHistograms | bool | Scrape native (exponential, high-resolution) histograms. Requires Prometheus >= v3.8.0.<br/><br/>The default value is `false`. |
-| nameOverride | string | Override the name to the Helm base release, which by default is 'agentgateway-standalone'.<br/><br/>The default value is `""`. |
-| namespaceOverride | string | Install the agentgateway resources in a different namespace than the Helm release namespace.<br/><br/>The default value is `""`. |
-| nodeSelector | object | The node labels that a node must have for the agentgateway proxy pod to be scheduled on it.<br/><br/>The default value is `{}`. |
-| oidc.cookieSecretName | string | The name of an existing secret that has the 'OIDC_COOKIE_SECRET' key. Defaults to '<release name>-oidc'. The secret is required when 'oidc.enabled' is true.<br/><br/>The default value is `""`. |
-| oidc.enabled | bool | Inject the OIDC cookie secret environment variable. Enable this when configuring OIDC authentication.<br/><br/>The default value is `false`. |
-| podAnnotations | object | Annotations to add to the agentgateway proxy pod. The defaults let Prometheus scrape the proxy's metrics endpoint.<br/><br/>The default value is `{"prometheus.io/path":"/metrics","prometheus.io/port":"15020","prometheus.io/scrape":"true"}`. |
-| podDisruptionBudget | object | podDisruptionBudget allows you to define minimum and maximum available pods during voluntary disruptions.<br/><br/>The default value is `{"enabled":false,"maxUnavailable":"","minAvailable":1,"unhealthyPodEvictionPolicy":""}`. |
-| podDisruptionBudget.maxUnavailable | string | Takes precedence over minAvailable when set to a non-zero number or non-empty string.<br/><br/>The default value is `""`. |
-| podDisruptionBudget.unhealthyPodEvictionPolicy | string | UnhealthyPodEvictionPolicy defines the criteria for when unhealthy pods should be considered for eviction.<br/><br/>The default value is `""`. |
-| podLabels | object | Labels to add to the agentgateway proxy pod.<br/><br/>The default value is `{}`. |
-| podSecurityContext | object | The pod-level security context for the agentgateway proxy pod.<br/><br/>The default value is `{}`. |
-| replicaCount | int | The number of agentgateway proxy pods to run. Both storage modes support multiple replicas.<br/><br/>The default value is `1`. |
-| resources | object | The compute resource requests and limits for the agentgateway proxy container.<br/><br/>The default value is `{"requests":{"cpu":"100m","memory":"128Mi"}}`. |
-| revisionHistoryLimit | string | The number of old ReplicaSets to retain so that you can roll back a Deployment. If unset, Kubernetes defaults to 10. Set to 0 to keep no history.<br/><br/>The default value is `nil`. |
-| securityContext | object | The container-level security context for the agentgateway proxy container.<br/><br/>The default value is `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsNonRoot":true}`. |
-| serviceAccount.annotations | object | Annotations to add to the service account. Use these annotations to bind a cloud IAM role to the pod, such as 'eks.amazonaws.com/role-arn' for IAM roles for service accounts (IRSA) on Amazon EKS, or 'iam.gke.io/gcp-service-account' for Workload Identity on Google GKE.<br/><br/>The default value is `{}`. |
-| serviceAccount.create | bool | Create a service account for the agentgateway proxy pod. The proxy needs no Kubernetes API permissions, so this service account is only a pod identity, such as for binding a cloud IAM role or attaching image pull secrets. Set to false to use a service account that you manage outside the chart, such as when your cluster policy does not allow Helm releases to create identities, and set 'name' to that service account.<br/><br/>The default value is `true`. |
-| serviceAccount.name | string | The name of the service account. If 'create' is true, this value names the service account that the chart creates, and defaults to the name of the Helm release. If 'create' is false, this value must name a service account that already exists in the release namespace, because the chart does not create one. Note that if 'create' is false and you leave this value unset, the pod runs with the namespace's 'default' service account.<br/><br/>The default value is `""`. |
-| session.secretName | string | The name of an existing secret that has the 'key' entry used for the session key.<br/><br/>The default value is `""`. |
-| strategy | object | Override the Kubernetes Deployment strategy for the agentgateway proxy.<br/><br/>The default value is `{}`. |
-| tolerations | list | The tolerations to apply to the agentgateway proxy pod.<br/><br/>The default value is `[]`. |
+| affinity | object | Правила affinity для размещения пода прокси agentgateway.<br/><br/>Значение по умолчанию: `{}`. |
+| autoscaling | object | Настройка HorizontalPodAutoscaler для Deployment.<br/><br/>Значение по умолчанию: `{"annotations":{},"behavior":{},"enabled":false,"maxReplicas":3,"minReplicas":1,"targetCPUUtilizationPercentage":80,"targetMemoryUtilizationPercentage":80}`. |
+| commonLabels | object | Дополнительные метки для всех ресурсов, создаваемых Helm-чартом.<br/><br/>Значение по умолчанию: `{}`. |
+| config | object | Конфигурация автономного agentgateway в том же формате, что и локальный файл конфигурации. Изменения вне вложенного раздела 'config', а также изменения 'config.modelCatalog' применяются без перезапуска подов. Изменения остальных вложенных настроек 'config' вызывают перезапуск подов, поскольку agentgateway читает их только при запуске. Чарт управляет разделами 'config.storage' и 'config.database' на основе значения 'mode', поэтому не задавайте их здесь.<br/><br/>Значение по умолчанию: `{}`. |
+| database.postgres.url | string | Строка подключения PostgreSQL, которую чарт помещает в ConfigMap. Обязательна в режиме database.<br/><br/>Значение по умолчанию: `""`. |
+| dnsConfig | object | Настройки DNS пода прокси agentgateway, объединяемые с настройками, которые kubelet получает из dnsPolicy пода. Например, 'options: [{name: ndots, value: "3"}]'.<br/><br/>Значение по умолчанию: `{}`. |
+| extraContainers | list | Дополнительные контейнеры для запуска в поде прокси agentgateway, например sidecar.<br/><br/>Значение по умолчанию: `[]`. |
+| extraEnv | list | Дополнительные переменные окружения контейнера прокси agentgateway.<br/><br/>Значение по умолчанию: `[]`. |
+| extraInitContainers | list | Дополнительные init-контейнеры для запуска в поде прокси agentgateway.<br/><br/>Значение по умолчанию: `[]`. |
+| extraVolumeMounts | list | Дополнительные точки монтирования томов в контейнере прокси agentgateway.<br/><br/>Значение по умолчанию: `[]`. |
+| extraVolumes | list | Дополнительные тома в поде прокси agentgateway.<br/><br/>Значение по умолчанию: `[]`. |
+| fullnameOverride | string | Переопределение полного имени ресурсов, создаваемых Helm-чартом.<br/><br/>Значение по умолчанию: `""`. |
+| gateway.extraServices | list | Дополнительные сервисы, выбирающие те же поды прокси agentgateway, например отдельный сервис для Admin UI.<br/><br/>Значение по умолчанию: `[]`. |
+| gateway.service.allocateLoadBalancerNodePorts | string | Выделение портов узлов для сервиса балансировщика нагрузки.<br/><br/>Значение по умолчанию: `nil`. |
+| gateway.service.annotations | object | Аннотации сервиса шлюза.<br/><br/>Значение по умолчанию: `{}`. |
+| gateway.service.clusterIP | string | IP-адрес кластера, назначаемый сервису шлюза.<br/><br/>Значение по умолчанию: `""`. |
+| gateway.service.clusterIPs | list | Список IP-адресов кластера, назначаемых сервису шлюза.<br/><br/>Значение по умолчанию: `[]`. |
+| gateway.service.enabled | bool | Создание основного сервиса Kubernetes для слушателя шлюза с именем релиза Helm.<br/><br/>Значение по умолчанию: `true`. |
+| gateway.service.externalIPs | list | Внешние IP-адреса, трафик с которых направляется в сервис шлюза.<br/><br/>Значение по умолчанию: `[]`. |
+| gateway.service.externalName | string | Внешнее имя сервиса типа ExternalName.<br/><br/>Значение по умолчанию: `""`. |
+| gateway.service.externalTrafficPolicy | string | Определяет, направляет ли сервис шлюза внешний трафик на конечные точки локального узла или всего кластера.<br/><br/>Значение по умолчанию: `""`. |
+| gateway.service.extraLabels | object | Дополнительные метки сервиса шлюза.<br/><br/>Значение по умолчанию: `{}`. |
+| gateway.service.healthCheckNodePort | string | Порт узла для проверки работоспособности балансировщиком нагрузки.<br/><br/>Значение по умолчанию: `nil`. |
+| gateway.service.internalTrafficPolicy | string | Определяет, направляет ли сервис шлюза внутренний трафик на конечные точки локального узла или всего кластера.<br/><br/>Значение по умолчанию: `""`. |
+| gateway.service.ipFamilies | list | Семейства IP-адресов, назначаемые сервису шлюза.<br/><br/>Значение по умолчанию: `[]`. |
+| gateway.service.ipFamilyPolicy | string | Политика семейств IP-адресов сервиса шлюза.<br/><br/>Значение по умолчанию: `""`. |
+| gateway.service.loadBalancerClass | string | Класс реализации балансировщика нагрузки для сервиса шлюза.<br/><br/>Значение по умолчанию: `""`. |
+| gateway.service.loadBalancerIP | string | IP-адрес балансировщика нагрузки, запрашиваемый для сервиса шлюза.<br/><br/>Значение по умолчанию: `""`. |
+| gateway.service.loadBalancerSourceRanges | list | Диапазоны IP-адресов клиентов, которым разрешён доступ к балансировщику нагрузки.<br/><br/>Значение по умолчанию: `[]`. |
+| gateway.service.ports | list | Порты, публикуемые сервисом шлюза. Каждый целевой порт должен совпадать с портом слушателя в конфигурации agentgateway.<br/><br/>Значение по умолчанию: `[{"name":"http","port":80,"protocol":"TCP","targetPort":4000}]`. |
+| gateway.service.publishNotReadyAddresses | bool | Отправка трафика на конечные точки сервиса шлюза, даже если поды ещё не готовы.<br/><br/>Значение по умолчанию: `false`. |
+| gateway.service.sessionAffinity | string | Привязка сессий для сервиса шлюза.<br/><br/>Значение по умолчанию: `""`. |
+| gateway.service.sessionAffinityConfig | object | Настройки привязки сессий для сервиса шлюза.<br/><br/>Значение по умолчанию: `{}`. |
+| gateway.service.trafficDistribution | string | Предпочтительный способ распределения трафика для сервиса шлюза, например 'PreferClose'.<br/><br/>Значение по умолчанию: `""`. |
+| gateway.service.type | string | Тип сервиса шлюза.<br/><br/>Значение по умолчанию: `"LoadBalancer"`. |
+| image.pullPolicy | string | Политика загрузки образа прокси agentgateway.<br/><br/>Значение по умолчанию: `"IfNotPresent"`. |
+| image.registry | string | Реестр, из которого загружается образ прокси agentgateway.<br/><br/>Значение по умолчанию: `"cr.agentgateway.dev"`. |
+| image.repository | string | Репозиторий образа прокси agentgateway.<br/><br/>Значение по умолчанию: `"agentgateway"`. |
+| image.tag | string | Тег образа прокси agentgateway. Если не задан, чарт использует свою версию приложения.<br/><br/>Значение по умолчанию: `""`. |
+| imagePullSecrets | list | Список секретов, используемых Kubernetes при загрузке образа контейнера agentgateway из вашего частного реестра вместо стандартного реестра agentgateway.<br/><br/>Значение по умолчанию: `[]`. |
+| mode | string | Способ сохранения конфигурации agentgateway. В режиме 'readonly' чарт предоставляет статическую конфигурацию из значения 'config' через ConfigMap только для чтения. В режиме 'database' чарт использует эту конфигурацию как базовую и сохраняет изменения, внесённые в Admin UI, в PostgreSQL.<br/><br/>Значение по умолчанию: `"readonly"`. |
+| monitoring.annotations | object | Аннотации PodMonitor.<br/><br/>Значение по умолчанию: `{}`. |
+| monitoring.enabled | bool | Включение интеграции, создающей PodMonitor и публикующей порт метрик контейнера.<br/><br/>Значение по умолчанию: `false`. |
+| monitoring.extraLabels | object | Дополнительные метки PodMonitor.<br/><br/>Значение по умолчанию: `{}`. |
+| monitoring.podMonitor.enabled | bool | Создание ресурса PodMonitor.<br/><br/>Значение по умолчанию: `true`. |
+| monitoring.podMonitor.interval | string | Периодичность сбора метрик прокси agentgateway системой Prometheus.<br/><br/>Значение по умолчанию: `"15s"`. |
+| monitoring.podMonitor.metricRelabelings | list | Правила изменения меток, применяемые к собранным метрикам перед приёмом. См. [документацию Prometheus по metric_relabel_configs](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#metric_relabel_configs).<br/><br/>Значение по умолчанию: `[]`. |
+| monitoring.podMonitor.relabelings | list | Правила изменения меток цели сбора перед приёмом метрик. См. [документацию Prometheus по relabel_config](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#relabel_config).<br/><br/>Значение по умолчанию: `[]`. |
+| monitoring.podMonitor.scrapeClassicHistograms | bool | Сбор классических гистограмм с традиционными интервалами.<br/><br/>Значение по умолчанию: `true`. |
+| monitoring.podMonitor.scrapeNativeHistograms | bool | Сбор нативных гистограмм (экспоненциальных, с высоким разрешением). Требуется Prometheus >= v3.8.0.<br/><br/>Значение по умолчанию: `false`. |
+| nameOverride | string | Переопределение базового имени релиза Helm, по умолчанию — 'agentgateway-standalone'.<br/><br/>Значение по умолчанию: `""`. |
+| namespaceOverride | string | Установка ресурсов agentgateway в пространство имён, отличное от пространства имён релиза Helm.<br/><br/>Значение по умолчанию: `""`. |
+| nodeSelector | object | Метки, которые должен иметь узел для размещения на нём пода прокси agentgateway.<br/><br/>Значение по умолчанию: `{}`. |
+| oidc.cookieSecretName | string | Имя существующего секрета с ключом 'OIDC_COOKIE_SECRET'. По умолчанию — '<release name>-oidc'. Секрет обязателен, если 'oidc.enabled' равно true.<br/><br/>Значение по умолчанию: `""`. |
+| oidc.enabled | bool | Передача переменной окружения с секретом cookie OIDC. Включите при настройке аутентификации OIDC.<br/><br/>Значение по умолчанию: `false`. |
+| podAnnotations | object | Аннотации пода прокси agentgateway. Значения по умолчанию позволяют Prometheus собирать метрики с конечной точки прокси.<br/><br/>Значение по умолчанию: `{"prometheus.io/path":"/metrics","prometheus.io/port":"15020","prometheus.io/scrape":"true"}`. |
+| podDisruptionBudget | object | podDisruptionBudget позволяет определить минимальное и максимальное число доступных подов при добровольных прерываниях работы.<br/><br/>Значение по умолчанию: `{"enabled":false,"maxUnavailable":"","minAvailable":1,"unhealthyPodEvictionPolicy":""}`. |
+| podDisruptionBudget.maxUnavailable | string | Имеет приоритет над minAvailable, если задано ненулевое число или непустая строка.<br/><br/>Значение по умолчанию: `""`. |
+| podDisruptionBudget.unhealthyPodEvictionPolicy | string | UnhealthyPodEvictionPolicy задаёт критерии, по которым неработоспособные поды могут рассматриваться для вытеснения.<br/><br/>Значение по умолчанию: `""`. |
+| podLabels | object | Метки пода прокси agentgateway.<br/><br/>Значение по умолчанию: `{}`. |
+| podSecurityContext | object | Контекст безопасности на уровне пода прокси agentgateway.<br/><br/>Значение по умолчанию: `{}`. |
+| replicaCount | int | Количество запускаемых подов прокси agentgateway. Оба режима хранения поддерживают несколько реплик.<br/><br/>Значение по умолчанию: `1`. |
+| resources | object | Запросы и ограничения вычислительных ресурсов контейнера прокси agentgateway.<br/><br/>Значение по умолчанию: `{"requests":{"cpu":"100m","memory":"128Mi"}}`. |
+| revisionHistoryLimit | string | Количество сохраняемых старых ReplicaSet для отката Deployment. Если не задано, Kubernetes использует значение 10. Задайте 0, чтобы не хранить историю.<br/><br/>Значение по умолчанию: `nil`. |
+| securityContext | object | Контекст безопасности на уровне контейнера прокси agentgateway.<br/><br/>Значение по умолчанию: `{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]},"readOnlyRootFilesystem":true,"runAsNonRoot":true}`. |
+| serviceAccount.annotations | object | Аннотации сервисной учётной записи. Используйте их для привязки облачной роли IAM к поду, например 'eks.amazonaws.com/role-arn' для IAM roles for service accounts (IRSA) в Amazon EKS или 'iam.gke.io/gcp-service-account' для Workload Identity в Google GKE.<br/><br/>Значение по умолчанию: `{}`. |
+| serviceAccount.create | bool | Создание сервисной учётной записи для пода прокси agentgateway. Прокси не нужны права Kubernetes API, поэтому эта учётная запись служит только идентификатором пода, например для привязки облачной роли IAM или секретов загрузки образов. Задайте false, чтобы использовать учётную запись, управляемую вне чарта (например, если политика кластера запрещает релизам Helm создавать учётные записи), и укажите её в 'name'.<br/><br/>Значение по умолчанию: `true`. |
+| serviceAccount.name | string | Имя сервисной учётной записи. Если 'create' равно true, задаёт имя создаваемой чартом учётной записи; по умолчанию совпадает с именем релиза Helm. Если 'create' равно false, должна быть указана существующая учётная запись в пространстве имён релиза, поскольку чарт её не создаёт. Если при 'create' равном false оставить значение незаданным, под использует учётную запись 'default' своего пространства имён.<br/><br/>Значение по умолчанию: `""`. |
+| session.secretName | string | Имя существующего секрета с записью 'key', используемой как ключ сессии.<br/><br/>Значение по умолчанию: `""`. |
+| strategy | object | Переопределение стратегии Kubernetes Deployment для прокси agentgateway.<br/><br/>Значение по умолчанию: `{}`. |
+| tolerations | list | Допуски tolerations, применяемые к поду прокси agentgateway.<br/><br/>Значение по умолчанию: `[]`. |

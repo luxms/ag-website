@@ -1,15 +1,11 @@
 ---
-linkTitle: "Version 1.7.x"
-title: Version 1.7.x
-description: Use agentgateway as a standalone binary.
-# PDF export. See content/docs/kubernetes/latest/_index.md for why the opt-in is
-# one page and why the whole output set is listed rather than just html + book.
-# The two sections are separate trees and publish separate manuals, so each
-# carries its own opt-in.
-outputs: ["html", "rss", "markdown", "llms", "book"]
+linkTitle: "Версия 1.7"
+title: agentgateway 1.7 — автономный режим
+description: Использование agentgateway в автономном режиме (standalone).
+outputs: ["html", "markdown"]
 ---
 
-Welcome to the documentation for using the standalone binary of the agentgateway open source project! 
+Добро пожаловать в документацию по работе с исполняемым файлом проекта agentgateway с открытым исходным кодом.
 
 <br />
 

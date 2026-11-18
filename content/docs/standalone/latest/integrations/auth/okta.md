@@ -1,49 +1,49 @@
 ---
 title: Okta
 weight: 50
-description: Protect MCP servers with Okta as the authorization server.
+description: Защитите серверы MCP с помощью Okta в качестве сервера авторизации.
 ---
 
-[Okta](https://www.okta.com/) is an enterprise identity platform. Agentgateway includes a native `okta` MCP authentication provider so that you can use Okta as the authorization server for your MCP servers.
+[Okta](https://www.okta.com/) — корпоративная платформа управления удостоверениями. Agentgateway включает встроенного провайдера аутентификации MCP `okta`, позволяющего использовать Okta как сервер авторизации для серверов MCP.
 
-In this guide, you create an authorization server and app integrations in Okta, protect a sample MCP server with the `okta` provider, and verify that agentgateway rejects unauthenticated requests and admits tokens that Okta issues.
+В этом руководстве вы создадите сервер авторизации и интеграции приложений в Okta, защитите тестовый сервер MCP провайдером `okta` и убедитесь, что agentgateway отклоняет неаутентифицированные запросы и принимает токены, выданные Okta.
 
-## Why the Okta provider is needed {#why}
+## Зачем нужен провайдер Okta {#why}
 
-MCP clients follow the [MCP authorization specification](https://modelcontextprotocol.io/specification/draft/basic/authorization), which relies on OAuth behaviors that Okta implements differently.
+Клиенты MCP следуют [спецификации авторизации MCP](https://modelcontextprotocol.io/specification/draft/basic/authorization), которая опирается на поведение OAuth, реализованное в Okta иначе.
 
-When you set `provider.okta`, agentgateway bridges these gaps as follows:
+При заданном `provider.okta` agentgateway устраняет эти различия следующим образом:
 
-- Serves authorization server metadata from Okta's OpenID Connect discovery document, because Okta does not support the [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414.html) path-based issuer format.
-- Appends your first configured audience to Okta's authorization endpoint as an `audience` query parameter, because Okta does not support [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html) resource indicators. You verify this in [Step 3](#verify).
-- Proxies Dynamic Client Registration through the gateway, because Okta does not send CORS headers on its registration endpoint. Okta's registration endpoint is relative to your org URL rather than the issuer, so agentgateway rewrites it to `https://<your-org>.okta.com/oauth2/v1/clients`.
+- Предоставляет метаданные сервера авторизации из документа обнаружения OpenID Connect Okta, поскольку Okta не поддерживает формат issuer с путём из [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414.html).
+- Добавляет первую настроенную аудиторию в конечную точку авторизации Okta как параметр запроса `audience`, поскольку Okta не поддерживает индикаторы ресурсов [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html). Вы проверите это на [шаге 3](#verify).
+- Проксирует динамическую регистрацию клиентов через шлюз, поскольку Okta не отправляет заголовки CORS на своей конечной точке регистрации. Конечная точка регистрации Okta задаётся относительно URL организации, а не issuer, поэтому agentgateway переписывает её в `https://<your-org>.okta.com/oauth2/v1/clients`.
 
 > [!IMPORTANT]
-> Unlike the other providers, Okta requires you to set `jwks` explicitly. Okta publishes its keys at `{issuer}/v1/keys`, but agentgateway derives `{issuer}/.well-known/jwks.json` for the `okta` provider, which Okta does not serve. If you omit `jwks`, token validation fails because agentgateway cannot fetch the signing keys.
+> В отличие от других провайдеров, Okta требует явно задать `jwks`. Okta публикует ключи по адресу `{issuer}/v1/keys`, но agentgateway вычисляет `{issuer}/.well-known/jwks.json` для провайдера `okta`, а этот адрес Okta не обслуживает. Если не задать `jwks`, проверка токена завершится сбоем, поскольку agentgateway не сможет получить ключи подписи.
 
-For the underlying `mcpAuthentication` fields, see [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
 
-## Before you begin {#before-you-begin}
+## Перед началом работы {#before-you-begin}
 
-1. [Install the agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Install [Node.js](https://nodejs.org/) so that `npx` can run the sample MCP server.
-3. Make sure that you have access to an [Okta org](https://developer.okta.com/signup/) and permission to create an authorization server and app integrations in the Okta Admin Console. A free developer org is sufficient.
+1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
+2. Установите [Node.js](https://nodejs.org/), чтобы `npx` мог запустить тестовый сервер MCP.
+3. Убедитесь, что у вас есть доступ к [организации Okta](https://developer.okta.com/signup/) и разрешение на создание сервера авторизации и интеграций приложений в Okta Admin Console. Достаточно бесплатной организации для разработчиков.
 
-## Step 1: Set up Okta {#register}
+## Шаг 1: Настройте Okta {#register}
 
-Create an authorization server and the app integrations that your clients use, then collect the values that agentgateway needs.
+Создайте сервер авторизации и интеграции приложений, используемые клиентами, затем соберите значения, необходимые agentgateway.
 
-1. In the Okta Admin Console, go to **Security > API > Authorization Servers**. Use the built-in `default` server, or add one for your MCP server. Note the **Audience** value on the server's **Settings** tab.
+1. В Okta Admin Console перейдите в **Security > API > Authorization Servers**. Используйте встроенный сервер `default` или добавьте отдельный для сервера MCP. Запишите значение **Audience** на вкладке **Settings** сервера.
 
-2. On the authorization server's **Scopes** tab, add a scope that your MCP server enforces, such as `agentgateway`.
+2. На вкладке **Scopes** сервера авторизации добавьте область доступа, проверяемую сервером MCP, например `agentgateway`.
 
-3. On the authorization server's **Claims** tab, add a `groups` claim so that a user's group memberships appear in the access token. You use this claim in [Step 5](#authorization).
+3. На вкладке **Claims** сервера авторизации добавьте утверждение `groups`, чтобы принадлежность пользователя к группам отражалась в токене доступа. Вы используете его на [шаге 5](#authorization).
 
-4. Go to **Applications > Applications** and click **Create App Integration**. Select **OIDC - OpenID Connect**, then select **Native Application** for local MCP clients or **Single-Page Application** for browser-based clients. Both are public clients that use PKCE, which is what MCP clients require. Under **Grant type**, select **Authorization Code** and **Refresh Token**. Under **Sign-in redirect URIs**, add the callback URLs of the MCP clients that you plan to connect. Assign the app to the users or groups that need access, then click **Save**.
+4. Перейдите в **Applications > Applications** и нажмите **Create App Integration**. Выберите **OIDC - OpenID Connect**, затем **Native Application** для локальных клиентов MCP или **Single-Page Application** для браузерных клиентов. Оба варианта — публичные клиенты с PKCE, что и требуется клиентам MCP. В **Grant type** выберите **Authorization Code** и **Refresh Token**. В **Sign-in redirect URIs** добавьте URL обратных вызовов клиентов MCP, которые планируете подключить. Назначьте приложение пользователям или группам, которым нужен доступ, затем нажмите **Save**.
 
-5. Create a second app integration of type **API Services**, and assign it to a group named `AI-Users`. You use this application to request a token from the command line in [Step 4](#token), which keeps the verification steps scriptable. Note its **Client ID** and **Client Secret**.
+5. Создайте вторую интеграцию приложения типа **API Services** и назначьте её группе `AI-Users`. Вы используете это приложение для запроса токена из командной строки на [шаге 4](#token), что позволяет выполнять проверки скриптами. Запишите его **Client ID** и **Client Secret**.
 
-6. Save the values that the rest of this guide uses.
+6. Сохраните значения для дальнейших шагов руководства.
 
    ```sh
    export OKTA_ORG_URL='https://your-org.okta.com'
@@ -53,21 +53,21 @@ Create an authorization server and the app integrations that your clients use, t
    export OKTA_CLIENT_SECRET='<your-api-services-client-secret>'
    ```
 
-   | Variable | Where to find it |
+   | Переменная | Где найти |
    | -------- | ---------------- |
-   | `OKTA_ORG_URL` | Your Okta org URL, including `https://` and with no trailing slash. |
-   | `OKTA_ISSUER` | The authorization server URL. Replace `default` if you created your own server. |
-   | `OKTA_AUDIENCE` | The **Audience** on the authorization server's **Settings** tab. |
-   | `OKTA_CLIENT_ID` and `OKTA_CLIENT_SECRET` | The **General** tab of the API Services application from step 5. |
+   | `OKTA_ORG_URL` | URL организации Okta, включая `https://` и без завершающей косой черты. |
+   | `OKTA_ISSUER` | URL сервера авторизации. Замените `default`, если создали свой сервер. |
+   | `OKTA_AUDIENCE` | **Audience** на вкладке **Settings** сервера авторизации. |
+   | `OKTA_CLIENT_ID` и `OKTA_CLIENT_SECRET` | Вкладка **General** приложения API Services из шага 5. |
 
-   Agentgateway expands `${...}` references when it loads a configuration file, so the same variables also fill in the `config.yaml` that you create next. If a variable is unset, agentgateway exits with `environment variable not found` rather than starting with a broken configuration.
+   Agentgateway подставляет значения ссылок `${...}` при загрузке файла конфигурации, поэтому те же переменные заполнят и `config.yaml`, который вы создадите далее. Если переменная не задана, agentgateway завершается с сообщением `environment variable not found`, а не запускается с неработоспособной конфигурацией.
 
    > [!TIP]
-   > To confirm the issuer and the JWKS URL for your authorization server, open its metadata document at `${OKTA_ISSUER}/.well-known/openid-configuration` and check the `issuer` and `jwks_uri` fields.
+   > Чтобы проверить issuer и URL JWKS сервера авторизации, откройте документ метаданных по адресу `${OKTA_ISSUER}/.well-known/openid-configuration` и проверьте поля `issuer` и `jwks_uri`.
 
-## Step 2: Configure and start agentgateway {#configure}
+## Шаг 2: Настройте и запустите agentgateway {#configure}
 
-1. Create a `config.yaml` file that exposes a sample MCP server on port 3000 and protects it with the `okta` provider.
+1. Создайте файл `config.yaml`, предоставляющий тестовый сервер MCP на порту 3000 и защищающий его провайдером `okta`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -102,21 +102,21 @@ Create an authorization server and the app integrations that your clients use, t
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-   | Setting | Description |
+   | Настройка | Описание |
    | ------- | ----------- |
-   | `issuer` | The authorization server URL, with no trailing slash. This value must match the `iss` claim in the token. |
-   | `audiences` | The **Audience** of your authorization server. The first entry is the value that agentgateway sends to Okta as the `audience` query parameter, so list it first. |
-   | `provider.okta` | Enables the Okta-specific behavior described in [Why the Okta provider is needed](#why). Takes no fields. |
-   | `jwks.url` | Required for Okta. Set it to `{issuer}/v1/keys`, because the URL that agentgateway derives for the `okta` provider is not a path that Okta serves. |
-   | `resourceMetadata` | The protected resource metadata that agentgateway serves to MCP clients, which you inspect in [Step 3](#verify). |
+   | `issuer` | URL сервера авторизации без завершающей косой черты. Значение должно совпадать с утверждением `iss` в токене. |
+   | `audiences` | **Audience** сервера авторизации. Первая запись — значение, которое agentgateway отправляет в Okta как параметр запроса `audience`, поэтому укажите его первым. |
+   | `provider.okta` | Включает специальное поведение Okta, описанное в разделе [Зачем нужен провайдер Okta](#why). Не принимает полей. |
+   | `jwks.url` | Обязательно для Okta. Задайте `{issuer}/v1/keys`, поскольку URL, вычисляемый agentgateway для провайдера `okta`, не соответствует пути, обслуживаемому Okta. |
+   | `resourceMetadata` | Метаданные защищённого ресурса, предоставляемые agentgateway клиентам MCP; вы проверите их на [шаге 3](#verify). |
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    info  state_manager  loaded config from File("config.yaml")
@@ -124,11 +124,11 @@ Create an authorization server and the app integrations that your clients use, t
    info  proxy::gateway started bind  bind="bind/3000"
    ```
 
-## Step 3: Verify that unauthenticated requests are rejected {#verify}
+## Шаг 3: Проверьте отклонение неаутентифицированных запросов {#verify}
 
-Agentgateway runs in the foreground, so run the following commands in another terminal.
+Agentgateway работает на переднем плане, поэтому выполните следующие команды в другом терминале.
 
-1. Send an MCP `initialize` request without a token.
+1. Отправьте запрос MCP `initialize` без токена.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -137,7 +137,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway returns `401` with a `WWW-Authenticate` header that points MCP clients at the protected resource metadata.
+   Agentgateway возвращает `401` с заголовком `WWW-Authenticate`, который указывает клиентам MCP на метаданные защищённого ресурса.
 
    ```
    HTTP/1.1 401 Unauthorized
@@ -146,25 +146,25 @@ Agentgateway runs in the foreground, so run the following commands in another te
    {"error":"unauthorized","error_description":"JWT token required"}
    ```
 
-2. Follow that pointer to see the metadata that the gateway serves.
+2. Перейдите по этому указателю, чтобы увидеть метаданные, предоставляемые шлюзом.
 
    ```sh
    curl -s http://localhost:3000/.well-known/oauth-protected-resource/mcp
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {"resource":"http://localhost:3000/mcp","authorization_servers":["http://localhost:3000/mcp"],"mcp_protocol_version":"2025-06-18","resource_type":"mcp-server","bearer_methods_supported":["header"],"scopes_supported":["agentgateway"]}
    ```
 
-3. Confirm the two rewrites that the `okta` provider makes to the authorization server metadata.
+3. Проверьте два изменения, которые провайдер `okta` вносит в метаданные сервера авторизации.
 
    ```sh
    curl -s http://localhost:3000/.well-known/oauth-authorization-server
    ```
 
-   The `authorization_endpoint` carries an `audience` query parameter that Okta's own discovery document does not include, and the `registration_endpoint` points back at the gateway rather than at Okta.
+   `authorization_endpoint` содержит параметр запроса `audience`, которого нет в собственном документе обнаружения Okta, а `registration_endpoint` указывает обратно на шлюз, а не на Okta.
 
    ```json
    ...
@@ -172,7 +172,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
    "registration_endpoint": "http://localhost:3000/.well-known/oauth-authorization-server/client-registration",
    ```
 
-4. Register a client through that endpoint to confirm that the proxy works. Agentgateway forwards the request to your org-relative registration path, `${OKTA_ORG_URL}/oauth2/v1/clients`.
+4. Зарегистрируйте клиента через эту конечную точку, чтобы убедиться в работе прокси. Agentgateway пересылает запрос в путь регистрации относительно организации, `${OKTA_ORG_URL}/oauth2/v1/clients`.
 
    ```sh
    curl -s -X POST http://localhost:3000/.well-known/oauth-authorization-server/client-registration \
@@ -180,18 +180,18 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"client_name":"mcp-inspector","redirect_uris":["http://localhost:6274/oauth/callback"],"grant_types":["authorization_code"],"response_types":["code"],"token_endpoint_auth_method":"none"}'
    ```
 
-   Okta returns the registered client, including a generated `client_id`.
+   Okta возвращает зарегистрированного клиента, включая сгенерированный `client_id`.
 
    ```json
    ...
    "client_id":"0oa1b2c3d4e5f6g7h8i9"
    ```
 
-## Step 4: Call the MCP server with a token {#token}
+## Шаг 4: Вызовите сервер MCP с токеном {#token}
 
-MCP clients complete the OAuth flow themselves. To get a token by hand, use the client credentials flow with the API Services application from [Step 1](#register).
+Клиенты MCP самостоятельно выполняют поток OAuth. Чтобы получить токен вручную, используйте поток client credentials с приложением API Services из [шага 1](#register).
 
-1. Request a token from your authorization server.
+1. Запросите токен у сервера авторизации.
 
    ```sh
    export TOKEN="$(curl -s -X POST "${OKTA_ISSUER}/v1/token" \
@@ -204,7 +204,7 @@ MCP clients complete the OAuth flow themselves. To get a token by hand, use the 
      | jq -r .access_token)"
    ```
 
-2. Send the token as a bearer token.
+2. Отправьте токен как токен Bearer.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -214,7 +214,7 @@ MCP clients complete the OAuth flow themselves. To get a token by hand, use the 
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway fetches Okta's keys from the `jwks.url` that you configured, validates the token, and returns the MCP server's response.
+   Agentgateway получает ключи Okta по настроенному `jwks.url`, проверяет токен и возвращает ответ сервера MCP.
 
    ```
    HTTP/1.1 200 OK
@@ -226,13 +226,13 @@ MCP clients complete the OAuth flow themselves. To get a token by hand, use the 
    ```
 
    > [!TIP]
-   > The client credentials flow is a convenience for this guide. Real MCP clients use the authorization code flow with PKCE, which the gateway advertises through the metadata that you inspected in [Step 3](#verify).
+   > Поток client credentials используется здесь для удобства. Настоящие клиенты MCP используют поток authorization code с PKCE, о котором шлюз сообщает через метаданные, проверенные на [шаге 3](#verify).
 
-## Step 5: Restrict access by group {#authorization}
+## Шаг 5: Ограничьте доступ по группе {#authorization}
 
-Because MCP authentication runs at the route level, you can use claims from the validated Okta token in an [authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}) policy. Okta includes a user's group memberships in the `groups` claim when you add the groups claim to your authorization server, which you did in [Step 1](#register).
+Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Okta в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}). Okta включает принадлежность пользователя к группам в утверждение `groups`, если вы добавили утверждение групп в сервер авторизации, как на [шаге 1](#register).
 
-1. Add an `authorization` policy alongside `mcpAuthentication` in your `config.yaml` that requires membership in the `AI-Users` group.
+1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую членство в группе `AI-Users`.
 
    ```yaml
      policies:
@@ -257,20 +257,20 @@ Because MCP authentication runs at the route level, you can use claims from the 
          - '"AI-Users" in jwt.groups'
    ```
 
-2. Restart agentgateway to apply the policy. Because the API Services application is assigned to `AI-Users`, the request from [Step 4](#token) still succeeds.
+2. Перезапустите agentgateway для применения политики. Поскольку приложение API Services назначено группе `AI-Users`, запрос из [шага 4](#token) по-прежнему проходит успешно.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. To confirm that the rule is enforced, create another **API Services** application that is not assigned to `AI-Users`. Save its credentials.
+3. Чтобы убедиться в применении правила, создайте ещё одно приложение **API Services**, не назначенное группе `AI-Users`. Сохраните его учётные данные.
 
    ```sh
    export OKTA_UNAUTHORIZED_CLIENT_ID='<second-api-services-client-id>'
    export OKTA_UNAUTHORIZED_CLIENT_SECRET='<second-api-services-client-secret>'
    ```
 
-4. Request a token with that application and repeat the request.
+4. Запросите токен с помощью этого приложения и повторите запрос.
 
    ```sh
    export NO_GROUP_TOKEN="$(curl -s -X POST "${OKTA_ISSUER}/v1/token" \
@@ -289,18 +289,18 @@ Because MCP authentication runs at the route level, you can use claims from the 
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   The token is valid, so authentication succeeds, but the authorization rule denies the request with `403`.
+   Токен действителен, поэтому аутентификация проходит успешно, но правило авторизации отклоняет запрос с кодом `403`.
 
    ```
    403
    ```
 
-## Connect an MCP client {#connect}
+## Подключение клиента MCP {#connect}
 
-Point your MCP client at the gateway's MCP endpoint, `http://localhost:3000/mcp`. The client discovers the authorization server through the gateway, registers through the gateway-proxied registration endpoint that you verified in [Step 3](#verify), and redirects the user to Okta to log in and consent.
+Направьте клиент MCP на конечную точку MCP шлюза, `http://localhost:3000/mcp`. Клиент обнаружит сервер авторизации через шлюз, зарегистрируется через проксируемую шлюзом конечную точку регистрации, проверенную на [шаге 3](#verify), и перенаправит пользователя в Okta для входа и предоставления согласия.
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
-- [Okta developer documentation](https://developer.okta.com/)
-- [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [MCP authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Документация Okta для разработчиков](https://developer.okta.com/)
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})

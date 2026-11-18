@@ -1,42 +1,42 @@
-Keep provider API keys on the gateway and give each client a revocable virtual key. Add token budgets and usage tracking as needed.
+Храните ключи API провайдеров на шлюзе, а каждому клиенту выдавайте отзывной виртуальный ключ. При необходимости добавьте бюджеты токенов и учёт использования.
 
-## About
+## Обзор {#about}
 
-Clients use virtual keys to authenticate to agentgateway. The gateway replaces each virtual key with the provider key before forwarding the request. Clients never receive the provider key, and the provider never receives the virtual key.
+Клиенты используют виртуальные ключи для аутентификации в agentgateway. Перед пересылкой запроса шлюз заменяет виртуальный ключ ключом провайдера. Клиенты не получают ключ провайдера, а провайдер — виртуальный ключ.
 
-Each client has its own key, so you can revoke one client's access without rotating the provider key or reconfiguring other clients. Provider-key rotation happens on the gateway host.
+У каждого клиента свой ключ, поэтому его доступ можно отозвать без ротации ключа провайдера или перенастройки других клиентов. Ротация ключа провайдера выполняется на хосте шлюза.
 
-### How virtual keys work
+### Как работают виртуальные ключи {#how-virtual-keys-work}
 
 {{% reuse "agw-docs/snippets/llm-provider-key-flow.md" %}}
 
-### Security considerations
+### Вопросы безопасности {#security-considerations}
 
-The gateway host holds every provider key. Protect it as you would any other secret store.
+Хост шлюза хранит все ключи провайдеров. Защищайте его как любое хранилище секретов.
 
-* **Restrict access to the files.** Run agentgateway as a dedicated user, and make the key file and the configuration file readable only by that user.
-* **Do not store raw virtual keys.** Store a `keyHash` for each virtual key instead of the raw `key`, so that a copy of the configuration file does not contain usable keys.
-* **Encrypt client traffic.** Virtual keys are bearer credentials. Serve clients over TLS, or keep the gateway on a private network.
-* **Protect the UI and admin API.** Anyone who can reach them can create and read virtual keys.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}} Use UI access policies to choose which users can manage keys.{{< /version >}} {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x" >}}For more information, see [Secure the UI]({{< link-hextra path="/documentation/setup/ui/secure-ui/" >}}).{{< /version >}}
-* **Keep agentgateway up to date** with security patches.
+* **Ограничьте доступ к файлам.** Запускайте agentgateway от отдельного пользователя и разрешите чтение файла ключа и конфигурации только ему.
+* **Не храните исходные виртуальные ключи.** Сохраняйте `keyHash` каждого ключа вместо исходного `key`, чтобы копия файла конфигурации не содержала пригодных для использования ключей.
+* **Шифруйте клиентский трафик.** Виртуальный ключ даёт доступ предъявителю. Обслуживайте клиентов через TLS либо держите шлюз в частной сети.
+* **Защитите интерфейс и административный API.** Любой, кто имеет к ним доступ, может создавать и читать виртуальные ключи.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}} Политики доступа к интерфейсу определяют, кто может управлять ключами.{{< /version >}} {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x" >}}Подробнее см. [Защита интерфейса]({{< link-hextra path="/documentation/setup/ui/secure-ui/" >}}).{{< /version >}}
+* **Своевременно обновляйте agentgateway**, устанавливая исправления безопасности.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-You also need an OpenAI API key. The examples read it from `OPENAI_API_KEY`.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}} For file-based credentials and rotation without a restart, see [Provider API keys]({{< link-hextra path="/documentation/llm/api-keys/" >}}).{{< /version >}}
+Также нужен ключ API OpenAI. Примеры читают его из `OPENAI_API_KEY`.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}} О файловых учётных данных и ротации без перезапуска см. [Ключи API провайдеров]({{< link-hextra path="/documentation/llm/api-keys/" >}}).{{< /version >}}
 
-## Set up virtual keys {#set-up-virtual-keys}
+## Настройка виртуальных ключей {#set-up-virtual-keys}
 
 <span id="set-up-virtual-keys-ui"></span><span id="set-up-virtual-keys-config-file"></span>
 
-Turn on API key authentication, and create two virtual keys, one for Alice and one for Bob. You can do this interactively in the built-in [UI]({{< link-hextra path="/documentation/setup/ui/" >}}), {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}from the command line with [agctl](#agctl), {{< /version >}}or declaratively in your config file. The UI is convenient for exploring and one-off changes. The config file is the source of truth for GitOps workflows.
+Включите аутентификацию по ключу API и создайте два виртуальных ключа — для Alice и Bob. Это можно сделать интерактивно во встроенном [интерфейсе]({{< link-hextra path="/documentation/setup/ui/" >}}), {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}из командной строки через [agctl](#agctl), {{< /version >}}или декларативно в файле конфигурации. Интерфейс удобен для ознакомления и разовых изменений. Для GitOps источником истины служит файл конфигурации.
 
-### Step 1: Create the virtual keys {#step-1-configure-api-key-authentication}
+### Шаг 1. Создайте виртуальные ключи {#step-1-configure-api-key-authentication}
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Create a configuration with an LLM model, but no API key authentication. You add the authentication and the keys in the UI.
+{{% tab name="Интерфейс" %}}
+1. Создайте конфигурацию с моделью LLM, но без аутентификации по ключу API. Аутентификацию и ключи вы добавите через интерфейс.
 
    ```yaml
    cat <<'EOF' > config.yaml
@@ -50,35 +50,35 @@ Turn on API key authentication, and create two virtual keys, one for Alice and o
    EOF
    ```
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. Open [http://localhost:15000/ui/llm/keys](http://localhost:15000/ui/llm/keys) (**LLM > Virtual API Keys**).
-4. Click **Enable API key auth**. For the **Validation mode**, select **Strict**, and click **Enable API key auth** again. Strict mode requires a valid API key for all requests.
-5. Click **New key**, and create Alice's key.
-   1. Enter `alice` for the **Name**.
-   2. For the **Key value**, select **Use custom key**, and enter `vk-alice-4f9c2a`. To have agentgateway generate the key instead, keep the auto-generate option, and use the generated value in the later steps.
-   3. Expand **Metadata**, enter `user` and `alice`, and click **Add**.
-   4. Click **Save key**.
+3. Откройте [http://localhost:15000/ui/llm/keys](http://localhost:15000/ui/llm/keys) (**LLM > Virtual API Keys**).
+4. Нажмите **Enable API key auth**. Выберите **Strict** в **Validation mode** и снова нажмите **Enable API key auth**. Строгий режим требует действительного ключа API для всех запросов.
+5. Нажмите **New key** и создайте ключ Alice.
+   1. Введите `alice` в **Name**.
+   2. Для **Key value** выберите **Use custom key** и введите `vk-alice-4f9c2a`. Чтобы ключ сгенерировал agentgateway, оставьте автоматическую генерацию и используйте полученное значение далее.
+   3. Раскройте **Metadata**, введите `user` и `alice`, нажмите **Add**.
+   4. Нажмите **Save key**.
 
-   {{< reuse-image-light src="img/ui-virtual-keys-new.png" alt="Create virtual key drawer with name, key value, and metadata" >}}
-   {{< reuse-image-dark srcDark="img/ui-virtual-keys-new-dark.png" alt="Create virtual key drawer with name, key value, and metadata" >}}
+   {{< reuse-image-light src="img/ui-virtual-keys-new.png" alt="Панель создания виртуального ключа с именем, значением ключа и метаданными" >}}
+   {{< reuse-image-dark srcDark="img/ui-virtual-keys-new-dark.png" alt="Панель создания виртуального ключа с именем, значением ключа и метаданными" >}}
 
-6. Copy the key. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}In the **Copy your new API key** dialog, click **Copy**, and click **Done**. The UI does not show the key again.{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}In the key list, click **Copy** for the key.{{< /version >}}
-7. Click **New key**, and create Bob's key in the same way as Alice's key. Enter `bob` for the **Name**, the custom key `vk-bob-8d1e7b`, and the metadata `user` and `bob`. Then, copy the key.
+6. Скопируйте ключ. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}В диалоге **Copy your new API key** нажмите **Copy**, затем **Done**. Интерфейс больше не покажет ключ.{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}В списке ключей нажмите **Copy** для этого ключа.{{< /version >}}
+7. Нажмите **New key** и аналогично создайте ключ Bob. Введите `bob` в **Name**, собственный ключ `vk-bob-8d1e7b` и метаданные `user` и `bob`. Затем скопируйте ключ.
 
-   The **Virtual API Keys** page lists both keys. From here, you can show, copy, edit, or delete each one.
+   Страница **Virtual API Keys** показывает оба ключа. Здесь можно показать, скопировать, изменить или удалить каждый из них.
 
-   {{< reuse-image-light src="img/ui-virtual-keys-list.png" alt="UI Virtual API Keys page listing configured keys and metadata" >}}
-   {{< reuse-image-dark srcDark="img/ui-virtual-keys-list-dark.png" alt="UI Virtual API Keys page listing configured keys and metadata" >}}
+   {{< reuse-image-light src="img/ui-virtual-keys-list.png" alt="Страница Virtual API Keys со списком настроенных ключей и метаданных" >}}
+   {{< reuse-image-dark srcDark="img/ui-virtual-keys-list-dark.png" alt="Страница Virtual API Keys со списком настроенных ключей и метаданных" >}}
 
-The UI writes the same `apiKey` policy as the **Config file** tab{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}, with one difference. It saves a hash of each key (`keyHash`), not the raw value. To save the raw value, select **Store raw key**. If you open the UI over plain HTTP from a host other than `localhost`, the UI cannot hash keys and always saves the raw value{{< /version >}}. Give the keys to your users to send in an `Authorization: Bearer $VIRTUAL_KEY` header.
+Интерфейс записывает ту же политику `apiKey`, что и вкладка **Файл конфигурации**{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}, с одним отличием: он сохраняет хеш ключа (`keyHash`), а не исходное значение. Для сохранения исходного значения выберите **Store raw key**. При открытии интерфейса по обычному HTTP с хоста, отличного от `localhost`, хеширование недоступно, и всегда сохраняется исходное значение{{< /version >}}. Передайте ключи пользователям для отправки в заголовке `Authorization: Bearer $VIRTUAL_KEY`.
 {{% /tab %}}
-{{% tab name="Config file" %}}
-Create a configuration with API key authentication. This example creates two virtual keys for Alice and Bob.
+{{% tab name="Файл конфигурации" %}}
+Создайте конфигурацию с аутентификацией по ключу API. Пример создаёт виртуальные ключи Alice и Bob.
 
 ```yaml
 cat <<'EOF' > config.yaml
@@ -102,16 +102,16 @@ llm:
 EOF
 ```
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `apiKey.mode` | The API key authentication mode. `strict` requires a valid API key for all requests. `optional` (default) validates the key if one is present but allows unauthenticated requests. `permissive` never rejects requests, which is useful when later steps such as authorization or logging rely on API key claims. |
-| `apiKey.keys` | List of API keys. Each key has a `key` value and optional `metadata`. |
-| `key` | The API key value that users include in the `Authorization: Bearer <key>` header. |
-| `metadata` | Optional metadata associated with the key, such as a user identifier or tier. |
-| `models[].name` | The models that the gateway serves. Use `*` for all provider models, or list model names to restrict access. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x" >}}For per-key restrictions, see [Restrict model access](#restrict-model-access).{{< /version >}} |
-| `params.apiKey` | The provider key that replaces the virtual key in outgoing requests.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}} For file-based rotation without a restart, see [Rotate a provider key]({{< link-hextra path="/documentation/llm/api-keys/#rotate" >}}).{{< /version >}} |
+| `apiKey.mode` | Режим аутентификации по ключу API. `strict` требует действительного ключа во всех запросах. `optional` (по умолчанию) проверяет ключ при наличии, но разрешает неаутентифицированные запросы. `permissive` никогда не отклоняет запросы: это полезно, если последующие этапы авторизации или журналирования используют утверждения ключа API. |
+| `apiKey.keys` | Список ключей API. У каждого есть значение `key` и необязательные `metadata`. |
+| `key` | Значение ключа API, включаемое пользователями в заголовок `Authorization: Bearer <key>`. |
+| `metadata` | Необязательные метаданные ключа, например идентификатор пользователя или уровень. |
+| `models[].name` | Модели, обслуживаемые шлюзом. Используйте `*` для всех моделей провайдера или перечислите имена для ограничения доступа. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x" >}}Об ограничениях отдельных ключей см. [Ограничение доступа к моделям](#restrict-model-access).{{< /version >}} |
+| `params.apiKey` | Ключ провайдера, заменяющий виртуальный ключ в исходящих запросах.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}} О ротации через файл без перезапуска см. [Ротация ключа провайдера]({{< link-hextra path="/documentation/llm/api-keys/#rotate" >}}).{{< /version >}} |
 
-Start agentgateway.
+Запустите agentgateway.
 
 ```sh
 agentgateway -f config.yaml
@@ -119,26 +119,26 @@ agentgateway -f config.yaml
 {{% /tab %}}
 {{< /tabs >}}
 
-### Step 2: Test the virtual keys {#step-3-test-the-virtual-keys}
+### Шаг 2. Проверьте виртуальные ключи {#step-3-test-the-virtual-keys}
 
-You can test the keys in the UI playground or with curl. Both work the same way, whether you created the keys in the UI or in the config file.
+Проверить ключи можно на площадке интерфейса или через curl. Оба способа одинаково работают для ключей, созданных через интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="Playground" %}}
+{{% tab name="Площадка" %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-1. Open **LLM** > **Chat Playground** in the UI, such as [http://localhost:15000/ui/llm/playground](http://localhost:15000/ui/llm/playground).
-2. If you see a **Browser access is not allowed** notice, click **Apply CORS**. The UI adds a CORS policy for the UI's address to `llm.policies`, so that the playground can call the gateway from the browser.
-3. In the **Specific model** field, enter `gpt-3.5-turbo`. The `*` model accepts any model name, so the playground needs a specific name to send.
-4. From the **Virtual API key** dropdown, select Alice's key. The dropdown lists only the keys that are stored as raw values. If the UI saved the key as a hash, select **Raw value**, and paste Alice's key into the **Raw API key** field.
-5. In the **User message** field, enter `Hello!`, and click **Send**. Verify that the reply from the model appears.
-6. From the **Virtual API key** dropdown, select **Raw value**, and enter `invalid-key` in the **Raw API key** field. Send the message again. Verify that the playground shows **Playground request failed** with the error `authentication failed`.
+1. Откройте **LLM** > **Chat Playground** в интерфейсе, например [http://localhost:15000/ui/llm/playground](http://localhost:15000/ui/llm/playground).
+2. Если отображается уведомление **Browser access is not allowed**, нажмите **Apply CORS**. Интерфейс добавляет политику CORS для своего адреса в `llm.policies`, чтобы площадка могла обращаться к шлюзу из браузера.
+3. Введите `gpt-3.5-turbo` в **Specific model**. Модель `*` принимает любое имя модели, поэтому площадке нужно конкретное имя для отправки.
+4. В списке **Virtual API key** выберите ключ Alice. Список содержит только ключи, сохранённые в исходном виде. Если сохранён хеш, выберите **Raw value** и вставьте ключ Alice в **Raw API key**.
+5. Введите `Hello!` в **User message** и нажмите **Send**. Убедитесь, что появился ответ модели.
+6. В списке **Virtual API key** выберите **Raw value**, введите `invalid-key` в **Raw API key**. Отправьте сообщение снова. Убедитесь, что площадка показывает **Playground request failed** с ошибкой `authentication failed`.
 {{% /version %}}
 {{% version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-The playground steps need agentgateway 1.7 or later. Use the **curl** tab.
+Шаги для площадки требуют agentgateway 1.7 или новее. Используйте вкладку **curl**.
 {{% /version %}}
 {{% /tab %}}
 {{% tab name="curl" %}}
-1. Send a request with Alice's API key. Verify that the request succeeds.
+1. Отправьте запрос с ключом API Alice и убедитесь в успехе.
 
    ```sh
    curl -s http://localhost:4000/v1/chat/completions \
@@ -150,7 +150,7 @@ The playground steps need agentgateway 1.7 or later. Use the **curl** tab.
      }' | jq .
    ```
 
-   Example successful response:
+   Пример успешного ответа:
    ```json
    {
      "choices": [{
@@ -167,7 +167,7 @@ The playground steps need agentgateway 1.7 or later. Use the **curl** tab.
    }
    ```
 
-2. Send a request without a valid API key. Verify that the request is rejected with a 401 status.
+2. Отправьте запрос без действительного ключа API. Убедитесь, что он отклонён со статусом 401.
 
    ```sh
    curl -s -o /dev/null -w "%{http_code}" http://localhost:4000/v1/chat/completions \
@@ -179,37 +179,37 @@ The playground steps need agentgateway 1.7 or later. Use the **curl** tab.
      }'
    ```
 
-   Expected response:
+   Ожидаемый ответ:
    ```
    HTTP/1.1 401 Unauthorized
    ```
 {{% /tab %}}
 {{< /tabs >}}
 
-## Manage client access
+## Управление доступом клиентов {#manage-client-access}
 
-Control access for individual clients without reconfiguring the others.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}} You can also rotate the provider key without changing any client.{{< /version >}}
+Управляйте доступом отдельных клиентов без перенастройки остальных.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}} Можно также менять ключ провайдера без изменений у клиентов.{{< /version >}}
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x" >}}
-### Restrict model access {#restrict-model-access}
+### Ограничение доступа к моделям {#restrict-model-access}
 
-The `*` model serves every model the provider offers. To restrict access for all clients, replace it with named model entries.
+Модель `*` предоставляет все модели провайдера. Чтобы ограничить доступ всем клиентам, замените её записями с конкретными именами моделей.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
+{{% tab name="Интерфейс" %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-1. Open **LLM** > **Virtual API Keys**, and click the **Edit key** icon for Bob's key.
-2. Expand **Model access**, and select **Selected models**.
-3. In the **Allowed model patterns** field, enter `gpt-3.5-turbo`, and click **Add**.
-4. Click **Save key**.
-5. In the **Chat Playground**, select Bob's key, enter `gpt-4o` in the **Specific model** field, and send a message. Verify that the playground shows **Playground request failed** with the message `Model is not allowed for this API key`.
+1. Откройте **LLM** > **Virtual API Keys** и нажмите **Edit key** для ключа Bob.
+2. Раскройте **Model access** и выберите **Selected models**.
+3. Введите `gpt-3.5-turbo` в **Allowed model patterns** и нажмите **Add**.
+4. Нажмите **Save key**.
+5. В **Chat Playground** выберите ключ Bob, введите `gpt-4o` в **Specific model** и отправьте сообщение. Убедитесь, что площадка показывает **Playground request failed** с сообщением `Model is not allowed for this API key`.
 {{% /version %}}
 {{% version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-The UI steps for this section need agentgateway 1.7 or later. Use the **Config file** tab.
+Шаги интерфейса в этом разделе требуют agentgateway 1.7 или новее. Используйте вкладку **Файл конфигурации**.
 {{% /version %}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
-1. To restrict a specific key, add `allowedModels` to that key. This example keeps Bob's access to the model used by this guide.
+{{% tab name="Файл конфигурации" %}}
+1. Для ограничения отдельного ключа добавьте к нему `allowedModels`. Пример оставляет Bob доступ к модели этого руководства.
 
    ```yaml
    keys:
@@ -223,7 +223,7 @@ The UI steps for this section need agentgateway 1.7 or later. Use the **Config f
      - gpt-3.5-turbo
    ```
 
-2. Send a request with Bob's key for a model outside `allowedModels`. Verify that agentgateway returns `403`. Requests for a model absent from `llm.models` get `404`.
+2. Отправьте с ключом Bob запрос к модели вне `allowedModels`. Убедитесь, что agentgateway возвращает `403`. Запросы к модели, отсутствующей в `llm.models`, получают `404`.
 
    ```sh
    curl -s http://localhost:4000/v1/chat/completions \
@@ -232,7 +232,7 @@ The UI steps for this section need agentgateway 1.7 or later. Use the **Config f
      -d '{"model": "gpt-4o", "messages": [{"role": "user", "content": "Hello!"}]}'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {"error":{"message":"Model is not allowed for this API key","type":"invalid_request_error","code":"model_not_allowed"}}
@@ -240,26 +240,26 @@ The UI steps for this section need agentgateway 1.7 or later. Use the **Config f
 {{% /tab %}}
 {{< /tabs >}}
 
-For model patterns and budget interactions, see [Limit model access per key]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/#limit-model-access-per-key" >}}).
+О шаблонах моделей и взаимодействии с бюджетами см. [Ограничение доступа к моделям для ключа]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/#limit-model-access-per-key" >}}).
 {{< /version >}}
 
-### Revoke a virtual key {#revoke-a-virtual-key}
+### Отзыв виртуального ключа {#revoke-a-virtual-key}
 
-Revoke one client's access without restarting agentgateway or changing other keys.
+Отзовите доступ одного клиента без перезапуска agentgateway и изменения других ключей.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
+{{% tab name="Интерфейс" %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-1. Open **LLM** > **Virtual API Keys**, and click the **Delete key** icon for Bob's key. In the **Delete virtual API key?** dialog, click **Delete key**.
-2. In the **Chat Playground**, select **Raw value** from the **Virtual API key** dropdown, and enter Bob's key, `vk-bob-8d1e7b`. Send a message. Verify that the playground shows **Playground request failed** with the error `authentication failed`.
-3. Restore Bob's key before continuing with the budget examples. Click **New key**, and create Bob's key again in the same way as in [Step 1](#step-1-configure-api-key-authentication).
+1. Откройте **LLM** > **Virtual API Keys**, нажмите **Delete key** для ключа Bob. В диалоге **Delete virtual API key?** нажмите **Delete key**.
+2. В **Chat Playground** выберите **Raw value** из списка **Virtual API key** и введите ключ Bob `vk-bob-8d1e7b`. Отправьте сообщение. Убедитесь, что площадка показывает **Playground request failed** с ошибкой `authentication failed`.
+3. Восстановите ключ Bob перед примерами бюджетов. Нажмите **New key** и создайте его снова, как на [шаге 1](#step-1-configure-api-key-authentication).
 {{% /version %}}
 {{% version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-The UI steps for this section need agentgateway 1.7 or later. Use the **Config file** tab.
+Шаги интерфейса в этом разделе требуют agentgateway 1.7 или новее. Используйте вкладку **Файл конфигурации**.
 {{% /version %}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
-1. Remove Bob's entry from `llm.policies.apiKey.keys` and save the configuration. Keep Alice's entry:
+{{% tab name="Файл конфигурации" %}}
+1. Удалите запись Bob из `llm.policies.apiKey.keys` и сохраните конфигурацию. Оставьте запись Alice:
 
    ```yaml
    keys:
@@ -268,7 +268,7 @@ The UI steps for this section need agentgateway 1.7 or later. Use the **Config f
        user: alice
    ```
 
-2. Send a request with Bob's key. Verify that agentgateway returns `401`.
+2. Отправьте запрос с ключом Bob. Убедитесь, что agentgateway возвращает `401`.
 
    ```sh
    curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4000/v1/chat/completions \
@@ -277,38 +277,38 @@ The UI steps for this section need agentgateway 1.7 or later. Use the **Config f
      -d '{"model": "gpt-3.5-turbo", "messages": [{"role": "user", "content": "Hello!"}]}'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    401
    ```
 
-3. Restore Bob's key before continuing with the budget examples.
+3. Восстановите ключ Bob перед примерами бюджетов.
 {{% /tab %}}
 {{< /tabs >}}
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-### Rotate a virtual key {#rotate-a-virtual-key}
+### Ротация виртуального ключа {#rotate-a-virtual-key}
 
-Replace one client's key, such as after a suspected leak. The key keeps its name, metadata, model access, and budget settings. Agentgateway tracks budget usage by the key value, so the budgets of a rotated key start again from zero.
+Замените ключ клиента, например при подозрении на утечку. Имя, метаданные, доступ к моделям и настройки бюджетов сохраняются. Agentgateway отслеживает использование бюджета по значению ключа, поэтому после ротации бюджеты начинаются с нуля.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open **LLM** > **Virtual API Keys**, and click the **Edit key** icon for Alice's key.
-2. Replace the key value.
-   * If the key starts with `agw_sk_`, such as a key that the UI generated, click **Regenerate**. The UI generates a new `agw_sk_` value.
-   * For a custom key, such as `vk-alice-4f9c2a`, click **Edit**. Replace the value in the **Key value** field with the new value, such as `vk-alice-7c2e5b`.
+{{% tab name="Интерфейс" %}}
+1. Откройте **LLM** > **Virtual API Keys** и нажмите **Edit key** для ключа Alice.
+2. Замените значение ключа.
+   * Если ключ начинается с `agw_sk_`, как сгенерированные интерфейсом ключи, нажмите **Regenerate**. Интерфейс создаёт новое значение `agw_sk_`.
+   * Для собственного ключа, например `vk-alice-4f9c2a`, нажмите **Edit**. Замените значение в **Key value** новым, например `vk-alice-7c2e5b`.
 
-   {{< reuse-image-light src="img/ui-llm-key-rotate.png" alt="Edit virtual key drawer for alice with a new value in the Key value field, a Keep existing button, and the Store raw key option" >}}
-   {{< reuse-image-dark srcDark="img/ui-llm-key-rotate-dark.png" alt="Edit virtual key drawer for alice with a new value in the Key value field, a Keep existing button, and the Store raw key option" >}}
+   {{< reuse-image-light src="img/ui-llm-key-rotate.png" alt="Панель Edit virtual key для alice с новым значением в Key value, кнопкой Keep existing и параметром Store raw key" >}}
+   {{< reuse-image-dark srcDark="img/ui-llm-key-rotate-dark.png" alt="Панель Edit virtual key для alice с новым значением в Key value, кнопкой Keep existing и параметром Store raw key" >}}
 
-3. Optional: Select **Store raw key** to save the key value instead of a hash. If you keep the default, the UI saves only a hash of the key (`keyHash`). The UI can hash the key only when you open it over HTTPS or from `localhost`. If you open the UI over plain HTTP from another host, such as `http://192.168.1.10:15000/ui`, the UI selects **Store raw key** and you cannot clear it.
-4. Click **Save key**. If the UI saved a hash, the **Copy your new API key** dialog shows the new key. Click **Copy**, and click **Done**. The UI does not show the key again.
-5. Give the new key to Alice. Requests with the old key now fail with `401`.
-6. Optional: The budget examples on this page use Alice's original key, `vk-alice-4f9c2a`. To continue with these examples after you set a custom key in step 2, edit Alice's key again, click **Edit**, and replace the value with `vk-alice-4f9c2a`. If you clicked **Regenerate** instead, use the new `agw_sk_` key in place of `vk-alice-4f9c2a`. In production, do not reuse a key that might have leaked.
+3. Необязательно: выберите **Store raw key** для сохранения значения вместо хеша. По умолчанию интерфейс сохраняет только хеш (`keyHash`). Хеширование доступно только по HTTPS или с `localhost`. При открытии по обычному HTTP с другого хоста, например `http://192.168.1.10:15000/ui`, **Store raw key** выбирается автоматически и не отключается.
+4. Нажмите **Save key**. Если сохранён хеш, диалог **Copy your new API key** показывает новый ключ. Нажмите **Copy**, затем **Done**. Больше интерфейс ключ не покажет.
+5. Передайте новый ключ Alice. Запросы со старым ключом теперь завершаются с `401`.
+6. Необязательно: примеры бюджетов на этой странице используют исходный ключ Alice `vk-alice-4f9c2a`. Если на шаге 2 вы задали собственный ключ, для продолжения примеров отредактируйте ключ снова, нажмите **Edit** и замените значение на `vk-alice-4f9c2a`. Если выбрали **Regenerate**, используйте новый ключ `agw_sk_` вместо `vk-alice-4f9c2a`. В рабочей среде не используйте повторно ключ с возможной утечкой.
 {{% /tab %}}
-{{% tab name="Config file" %}}
-1. Replace the `key` value of Alice's entry in `llm.policies.apiKey.keys`, and save the configuration. Agentgateway reloads the file without a restart.
+{{% tab name="Файл конфигурации" %}}
+1. Замените значение `key` записи Alice в `llm.policies.apiKey.keys` и сохраните конфигурацию. Agentgateway перезагрузит файл без перезапуска.
 
    ```yaml
    keys:
@@ -320,7 +320,7 @@ Replace one client's key, such as after a suspected leak. The key keeps its name
        user: bob
    ```
 
-2. Send a request with Alice's old key. Verify that agentgateway returns `401`.
+2. Отправьте запрос со старым ключом Alice. Убедитесь, что agentgateway возвращает `401`.
 
    ```sh
    curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4000/v1/chat/completions \
@@ -329,33 +329,33 @@ Replace one client's key, such as after a suspected leak. The key keeps its name
      -d '{"model": "gpt-3.5-turbo", "messages": [{"role": "user", "content": "Hello!"}]}'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    401
    ```
 
-3. Give the new key to Alice.
-4. Optional: The budget examples on this page use Alice's original key, `vk-alice-4f9c2a`. To continue with these examples, change the value back to `vk-alice-4f9c2a`. In production, do not reuse a key that might have leaked.
+3. Передайте новый ключ Alice.
+4. Необязательно: примеры бюджетов используют исходный ключ Alice `vk-alice-4f9c2a`. Для продолжения примеров верните значение `vk-alice-4f9c2a`. В рабочей среде не используйте повторно ключ с возможной утечкой.
 {{% /tab %}}
 {{< /tabs >}}
 {{< /version >}}
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}
-### Rotate a provider key {#rotate-a-provider-key}
+### Ротация ключа провайдера {#rotate-a-provider-key}
 
-Replace the provider credential on the gateway host. Clients keep their virtual keys.
+Замените учётные данные провайдера на хосте шлюза. Клиенты сохраняют свои виртуальные ключи.
 
-1. Follow [Rotate a provider key]({{< link-hextra path="/documentation/llm/api-keys/#rotate" >}}) to replace the credential and revoke the old provider key.
-2. Send a request with an existing virtual key. Verify that it still succeeds.
+1. Следуйте разделу [Ротация ключа провайдера]({{< link-hextra path="/documentation/llm/api-keys/#rotate" >}}), чтобы заменить учётные данные и отозвать старый ключ.
+2. Отправьте запрос с существующим виртуальным ключом и убедитесь в успехе.
 {{< /version >}}
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}
-### Key owners {#key-owners}
+### Владельцы ключей {#key-owners}
 
-Agentgateway records an owner for each virtual key that a logged-in user creates. Owners apply to keys that users create in the UI on a gateway{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}, or with an `agctl` profile that authenticates to that gateway{{< /version >}}. The owner is the [logged-in user]({{< link-hextra path="/documentation/setup/ui/secure-ui/#signed-in-user" >}}) of the request. Agentgateway stores the owner in the `agentgateway.dev/owner` metadata field of the key. A key that you create on the admin interface, or in your configuration file, has no owner.
+Agentgateway записывает владельца каждого виртуального ключа, созданного вошедшим пользователем. Это относится к ключам, созданным в интерфейсе на шлюзе{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}} или через профиль `agctl` с аутентификацией на этом шлюзе{{< /version >}}. Владелец — [вошедший пользователь]({{< link-hextra path="/documentation/setup/ui/secure-ui/#signed-in-user" >}}) запроса. Он сохраняется в поле метаданных `agentgateway.dev/owner` ключа. У ключа, созданного через административный интерфейс или в файле конфигурации, владельца нет.
 
-The following example shows the metadata of a key that a user created in the UI. The owner is the `sub` claim of the user's OIDC session, which Keycloak sets to a UUID.
+Пример показывает метаданные ключа, созданного пользователем в интерфейсе. Владелец — утверждение `sub` сессии OIDC, которое Keycloak задаёт как UUID.
 
 ```yaml
 llm:
@@ -370,21 +370,21 @@ llm:
           agentgateway.dev/owner: 1ed4bac1-9a81-4867-a81f-04cfc58bf0b2
 ```
 
-Owners work in the following ways:
+Поведение владельцев:
 
-* **Owners record who created each key.** Your UI access policies decide who can edit or delete keys. To set up roles, such as a group that manages keys and a group that can only view them, see [Choose what users can do]({{< link-hextra path="/documentation/setup/ui/secure-ui/#access-model" >}}).
-* **The owner stays with the key.** When another user edits the key, agentgateway keeps the original owner, so you always know where the key came from.
-* **Request logs and analytics group usage by owner.** By default, the owner becomes the `agentgateway.user` of each request that uses the key, ahead of the `user` and `name` metadata of the key. Each request log also records the key name in the `agw.api_key.name` attribute, so you can break down usage per key, such as when an administrator creates a key for each team. To choose a different user value, set the `config.standardAttributes.user` field. For more information, see [Choose how users are identified]({{< link-hextra path="/documentation/setup/ui/secure-ui/#signed-in-user" >}}).
+* **Владелец фиксирует создателя ключа.** Право редактировать и удалять ключи определяется политиками доступа к интерфейсу. О ролях, например группе управления ключами и группе только для просмотра, см. [Выбор прав пользователей]({{< link-hextra path="/documentation/setup/ui/secure-ui/#access-model" >}}).
+* **Владелец остаётся с ключом.** При редактировании другим пользователем agentgateway сохраняет исходного владельца, поэтому происхождение ключа известно всегда.
+* **Журналы запросов и аналитика группируют использование по владельцу.** По умолчанию владелец становится `agentgateway.user` каждого запроса с ключом, имея приоритет над метаданными `user` и `name`. Журнал также записывает имя ключа в атрибуте `agw.api_key.name`, позволяя разбивать использование по ключам, например когда администратор создаёт ключ каждой команде. Для другого значения пользователя задайте поле `config.standardAttributes.user`. Подробнее см. [Выбор способа идентификации пользователей]({{< link-hextra path="/documentation/setup/ui/secure-ui/#signed-in-user" >}}).
 {{< /version >}}
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-## Set up virtual keys (agctl) {#agctl}
+## Настройка виртуальных ключей (agctl) {#agctl}
 
-Generate, restrict, update, and revoke virtual keys from the command line with `agctl standalone`. The CLI can also give each key a dollar or token budget, and report the budget usage and spending of each key. Before you begin, [install agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}).
+Генерируйте, ограничивайте, обновляйте и отзывайте виртуальные ключи из командной строки через `agctl standalone`. CLI также задаёт бюджеты в долларах или токенах и показывает использование бюджетов и расходы ключей. Сначала [установите agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}).
 
-### Step 1: Configure the gateway {#agctl-configure}
+### Шаг 1. Настройте шлюз {#agctl-configure}
 
-1. Create a separate configuration file with a database and an API key policy that has no keys yet. The database stores the budget usage of each key, and records LLM requests for analytics. In the default `file` storage mode, the CLI writes the keys that you create into this configuration file.
+1. Создайте отдельный файл конфигурации с базой данных и политикой ключей API, пока без ключей. База хранит использование бюджета каждого ключа и запросы LLM для аналитики. В режиме хранения `file` по умолчанию CLI записывает создаваемые ключи в этот файл.
 
    ```yaml
    cat <<'EOF' > config-agctl.yaml
@@ -405,22 +405,22 @@ Generate, restrict, update, and revoke virtual keys from the command line with `
    EOF
    ```
 
-   | Setting | Description |
+   | Параметр | Описание |
    | -- | -- |
-   | `config.database.url` | The database that stores budget usage and request logs. A budget requires this field. Setting only `config.logging.database.url` does not meet this requirement. |
-   | `apiKey.keys` | The keys that you define in the file. Start with an empty list, and create the keys with the CLI. |
+   | `config.database.url` | База данных использования бюджетов и журналов запросов. Обязательна для бюджета. Одного `config.logging.database.url` недостаточно. |
+   | `apiKey.keys` | Ключи, определённые в файле. Начните с пустого списка и создайте ключи через CLI. |
 
-2. Start agentgateway. If agentgateway still runs from a previous section, stop it first. Keep agentgateway running, and run the CLI commands in another terminal.
+2. Запустите agentgateway. Если он ещё работает с предыдущего раздела, сначала остановите его. Оставьте agentgateway работающим, а команды CLI выполняйте в другом терминале.
 
    ```sh
    agentgateway -f config-agctl.yaml
    ```
 
-### Step 2: Create a key {#agctl-create}
+### Шаг 2. Создайте ключ {#agctl-create}
 
-The CLI prints the generated key once, and stores only a SHA-256 hash of the key. You cannot retrieve the key later.
+CLI показывает сгенерированный ключ один раз и сохраняет только его хеш SHA-256. Получить ключ позднее невозможно.
 
-1. Create a key named `team-a` that can use `gpt-4o` models and has a daily token budget. The command saves the key in the `VIRTUAL_KEY` environment variable.
+1. Создайте ключ `team-a` с доступом к моделям `gpt-4o` и суточным бюджетом токенов. Команда сохраняет ключ в переменной окружения `VIRTUAL_KEY`.
 
    ```sh
    VIRTUAL_KEY="$(agctl standalone keys create team-a \
@@ -429,38 +429,38 @@ The CLI prints the generated key once, and stores only a SHA-256 hash of the key
      --budget-action block)"
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    API key "team-a" created. Save it now; it cannot be shown again.
    ```
 
-   The `VIRTUAL_KEY` variable exists only in your current shell. Before you close the terminal, store the key somewhere safe, such as a secrets manager, and give it to the client that uses it.
+   Переменная `VIRTUAL_KEY` существует только в текущей оболочке. До закрытия терминала сохраните ключ в безопасном месте, например менеджере секретов, и передайте использующему его клиенту.
 
-   | Flag | Description |
+   | Флаг | Описание |
    | -- | -- |
-   | `--model` | A model name or wildcard pattern that the key can use, such as `gpt-4o*`. Repeat the flag for several patterns. If you omit the flag, the key can use every model. |
-   | `--budget` | The amount and window of a budget, such as `1000tokens/24h` or `10usd/24h`. If you omit the window, it defaults to `30d`. Repeat the flag to add independent budgets. The CLI names each budget after its unit and window, such as `tokens-24h`. A `usd` budget charges a request only if the [model cost catalog]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}) prices its model. |
-   | `--budget-action` | `block` rejects requests after the key uses up a budget. The default, `audit`, records the overage but allows the requests. |
+   | `--model` | Имя модели или подстановочный шаблон, разрешённый ключу, например `gpt-4o*`. Повторите флаг для нескольких шаблонов. Без флага ключ может использовать любую модель. |
+   | `--budget` | Сумма и окно бюджета, например `1000tokens/24h` или `10usd/24h`. Если окно опущено, используется `30d`. Повторите флаг для независимых бюджетов. CLI именует бюджет по единице и окну, например `tokens-24h`. Бюджет `usd` списывает запрос только при наличии цены его модели в [каталоге стоимости]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}). |
+   | `--budget-action` | `block` отклоняет запросы после исчерпания бюджета. Значение по умолчанию `audit` записывает превышение, но пропускает запросы. |
 
-2. List the keys. The `KEY` column shows a hint of the key, not the full value.
+2. Выведите список ключей. Столбец `KEY` показывает подсказку, а не полное значение.
 
    ```sh
    agctl standalone keys
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    NAME    KEY             MODELS   BUDGETS          CREATED           ID
    team-a  agw_sk_...8mk2  gpt-4o*  1000 tokens/24h  2026-10-20 15:50  2672111b-2804-471c-8575-763e41c2d91c
    ```
 
-Budget windows are aligned to the Unix epoch, not to the time that you create the key. For more information about how budgets charge requests, see [Per-key budgets]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}).
+Окна бюджетов выровнены по эпохе Unix, а не времени создания ключа. Подробнее о списании запросов см. [Бюджеты отдельных ключей]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}).
 
-### Step 3: Test the key {#agctl-test}
+### Шаг 3. Проверьте ключ {#agctl-test}
 
-1. Send a request for a model that the key can use. Agentgateway forwards the request to the provider, and charges the token usage of the response to the budget of the key. If the request returns a `401` status right after you create the key, retry the request. New keys reach the traffic path asynchronously.
+1. Отправьте запрос к разрешённой ключу модели. Agentgateway передаёт запрос провайдеру и списывает число токенов ответа из бюджета ключа. Если сразу после создания ключа запрос возвращает `401`, повторите его: новые ключи попадают в обработку трафика асинхронно.
 
    ```sh
    curl -s http://localhost:4000/v1/chat/completions \
@@ -469,7 +469,7 @@ Budget windows are aligned to the Unix epoch, not to the time that you create th
      -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Hello!"}]}'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {
@@ -488,7 +488,7 @@ Budget windows are aligned to the Unix epoch, not to the time that you create th
    }
    ```
 
-2. Send a request for a model that the key cannot use. Agentgateway rejects the request with a `403` status before the request reaches the provider.
+2. Отправьте запрос к запрещённой ключу модели. Agentgateway отклоняет его со статусом `403` до обращения к провайдеру.
 
    ```sh
    curl -s http://localhost:4000/v1/chat/completions \
@@ -497,51 +497,51 @@ Budget windows are aligned to the Unix epoch, not to the time that you create th
      -d '{"model":"gpt-5","messages":[{"role":"user","content":"Hello!"}]}'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {"error":{"message":"Model is not allowed for this API key","type":"invalid_request_error","code":"model_not_allowed"}}
    ```
 
-### Step 4: Check usage and spending {#agctl-usage}
+### Шаг 4. Проверьте использование и расходы {#agctl-usage}
 
-1. Check the budget usage of the key. To list the budgets of every key, omit the `--key` flag.
+1. Проверьте использование бюджета ключа. Для бюджетов всех ключей не задавайте флаг `--key`.
 
    ```sh
    agctl standalone budgets --key team-a
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    KEY     BUDGET      USED       LIMIT        REMAINING   RESETS            STATUS  ACTION
    team-a  tokens-24h  19 tokens  1000 tokens  981 tokens  2026-10-20 20:00  ok      block
    ```
 
-   The `RESETS` column shows the end of the current window in your local time. The command reports per-key budgets only, not `localRateLimit` token buckets.
+   Столбец `RESETS` показывает конец текущего окна в местном времени. Команда сообщает только бюджеты отдельных ключей, а не корзины токенов `localRateLimit`.
 
-2. Summarize the requests, tokens, and cost of each user. The rejected request from the previous step counts as an error.
+2. Получите сводку запросов, токенов и стоимости по пользователям. Отклонённый запрос предыдущего шага учитывается как ошибка.
 
    ```sh
    agctl standalone analytics --by agentgateway.user --since 24h
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    AGENTGATEWAY.USER  REQUESTS  ERRORS  TOKENS  COST       AVG TTFT  TOK/S  CACHE HIT
    team-a             2         1       19      $0.000007  -         -      0.0%
    ```
 
-   Agentgateway attributes each request to the [owner](#key-owners) of the key. If the key has no owner, agentgateway uses the `user` or `name` metadata of the key. For more groupings, see [CLI analytics]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/#cli" >}}).
+   Agentgateway относит запрос к [владельцу](#key-owners) ключа. Если владельца нет, используются метаданные `user` или `name`. Другие группировки см. в разделе [Аналитика CLI]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/#cli" >}}).
 
-3. List the requests that agentgateway recorded.
+3. Выведите сохранённые agentgateway запросы.
 
    ```sh
    agctl standalone logs --since 1h
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    TIME                 STATUS  DURATION  PROVIDER  MODEL        TOKENS(IN/OUT)  COST       ID
@@ -549,100 +549,100 @@ Budget windows are aligned to the Unix epoch, not to the time that you create th
    2026-10-20 15:50:34  403     0ms       -         -            -               -          01a15add-9aba-720e-a3dd-a11287a94806
    ```
 
-   For filters and request details, see [View LLM request logs with agctl]({{< link-hextra path="/documentation/observability/access-logs/view/#cli" >}}).
+   О фильтрах и деталях запросов см. [Просмотр журналов запросов LLM через agctl]({{< link-hextra path="/documentation/observability/access-logs/view/#cli" >}}).
 
-### Step 5: Update a key {#agctl-update}
+### Шаг 5. Обновите ключ {#agctl-update}
 
-To change the metadata, model restrictions, or budgets of a key without changing the key itself, export the key, edit it, and apply it again. The update replaces the whole value of the key, so keep every field that you want to retain.
+Чтобы изменить метаданные, ограничения моделей или бюджеты без замены самого ключа, экспортируйте ключ, отредактируйте и примените снова. Обновление заменяет всё содержимое ключа: сохраняйте все нужные поля.
 
-1. Export the key.
+1. Экспортируйте ключ.
 
    ```sh
    agctl standalone get llm.apiKey team-a -o yaml --no-metadata > team-a.yaml
    ```
 
-2. Edit `team-a.yaml`. For example, add `group: engineering` under `value.metadata`. Keep the top-level `id`, the `value.keyHash` field, and the existing metadata. Do not change the metadata fields that start with `agentgateway.dev/`. To change a budget, edit its `value.budgets[].limit.amount` field. Keep the name and window of the budget so that agentgateway keeps its usage count.
-3. Apply the update.
+2. Отредактируйте `team-a.yaml`. Например, добавьте `group: engineering` в `value.metadata`. Сохраните верхнеуровневый `id`, поле `value.keyHash` и существующие метаданные. Не меняйте поля метаданных, начинающиеся с `agentgateway.dev/`. Для изменения бюджета отредактируйте его `value.budgets[].limit.amount`. Сохраните имя и окно бюджета, чтобы agentgateway сохранил счётчик использования.
+3. Примените обновление.
 
    ```sh
    agctl standalone apply -f team-a.yaml
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    llm.apiKey/2672111b-2804-471c-8575-763e41c2d91c applied
    ```
 
-The key in `VIRTUAL_KEY` still works, because its hash did not change. The `keys create` command has no flags for other metadata, such as `user` or `group`. To add this metadata to a key, use this update workflow.
+Ключ в `VIRTUAL_KEY` продолжает работать, поскольку хеш не изменился. У команды `keys create` нет флагов для других метаданных, например `user` или `group`. Добавляйте их этим способом обновления.
 
-### Step 6: Revoke a key {#agctl-revoke}
+### Шаг 6. Отзовите ключ {#agctl-revoke}
 
-1. Delete the key by name. If several keys have the same name, use the ID from `agctl standalone keys` instead.
+1. Удалите ключ по имени. Если несколько ключей имеют одинаковое имя, используйте идентификатор из `agctl standalone keys`.
 
    ```sh
    agctl standalone delete llm.apiKey team-a
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    llm.apiKey/team-a deleted
    ```
 
-2. Repeat the request from [Step 3](#agctl-test). Agentgateway rejects the request with a `401` status. Requests that are already in progress when you delete the key can still complete.
+2. Повторите запрос [шага 3](#agctl-test). Agentgateway отклоняет его со статусом `401`. Запросы, уже выполнявшиеся при удалении ключа, могут завершиться.
 
-   Example output:
+   Пример вывода:
 
    ```text
    authentication failed
    ```
 
-   The agentgateway logs record the reason, `api key authentication failure: invalid credentials`.
+   Журналы agentgateway записывают причину `api key authentication failure: invalid credentials`.
 
-To rotate a key, create a replacement key with a new name, update the client, and then revoke the old key.
+Для ротации создайте заменяющий ключ с новым именем, обновите клиента и отзовите старый ключ.
 {{< /version >}}
 
-## Configure token budgets
+## Настройка бюджетов токенов {#configure-token-budgets}
 
-Token budgets are optional. Continue here to limit token usage across clients, then give each key its own budget. Keep your existing keys, provider credentials, and model restrictions when adding these policies.
+Бюджеты токенов необязательны. Далее можно ограничить использование токенов всеми клиентами, а затем выделить бюджет каждому ключу. При добавлении политик сохраняйте существующие ключи, учётные данные провайдеров и ограничения моделей.
 
 > [!WARNING]
-> `localRateLimit` is a **gateway-wide** limit, not a per-key limit. It enforces a single shared token budget across **all** requests and API keys.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}} To give each virtual key its own budget instead, add a `key` field to the rule, as shown in [Step 4](#per-key-budget).{{< /version >}}
+> `localRateLimit` — ограничение **всего шлюза**, а не отдельного ключа. Оно задаёт один общий бюджет токенов для **всех** запросов и ключей API.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}} Чтобы выделить бюджет каждому виртуальному ключу, добавьте в правило поле `key`, как на [шаге 4](#per-key-budget).{{< /version >}}
 
-### How rate limiting works
+### Как работает ограничение частоты {#how-rate-limiting-works}
 
-Agentgateway checks token-based rate limits in two phases:
+Agentgateway проверяет ограничения по токенам в два этапа:
 
-**At request time:**
+**На этапе запроса:**
 
 {{< reuse "agw-docs/snippets/ratelimit-requesttime.md" >}}
 
-**At response time:**
+**На этапе ответа:**
 
 {{< reuse "agw-docs/snippets/ratelimit-responsetime.md" >}}
 
-### Step 1: Add a token budget
+### Шаг 1. Добавьте бюджет токенов {#step-1-add-a-token-budget}
 
 {{< tabs >}}
-{{% tab name="UI" %}}
+{{% tab name="Интерфейс" %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-1. Open **LLM** > **Policies**, such as [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies), and click the **Local rate limit** tile.
-2. Select **Tokens** for the **Limit type**.
-3. Fill out the other fields.
+1. Откройте **LLM** > **Policies**, например [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies), и нажмите плитку **Local rate limit**.
+2. Выберите **Tokens** в **Limit type**.
+3. Заполните остальные поля.
    1. **Fill interval**: `60s`
    2. **Max tokens**: `10`
    3. **Tokens per fill**: `1`
-4. Click **Save policy**.
+4. Нажмите **Save policy**.
 
-The UI writes the same `localRateLimit` rule as the **Config file** tab.
+Интерфейс записывает то же правило `localRateLimit`, что и вкладка **Файл конфигурации**.
 {{% /version %}}
 {{% version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-The UI steps for this section need agentgateway 1.7 or later. Use the **Config file** tab.
+Шаги интерфейса в этом разделе требуют agentgateway 1.7 или новее. Используйте вкладку **Файл конфигурации**.
 {{% /version %}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
-Add `localRateLimit` under `llm.policies` in `config.yaml`. Keep the existing `apiKey` policy and model configuration.
+{{% tab name="Файл конфигурации" %}}
+Добавьте `localRateLimit` в `llm.policies` файла `config.yaml`. Сохраните существующую политику `apiKey` и конфигурацию моделей.
 
 ```yaml
 llm:
@@ -656,25 +656,25 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `localRateLimit` | Applies a token-based rate limit to all incoming LLM requests. |
-| `maxTokens` | The maximum number of tokens that are available to use. |
-| `tokensPerFill` | The number of tokens that are added during a refill. |
-| `fillInterval` | The number of seconds after which the token bucket is refilled. |
-| `type` | The type of rate limiting to apply. Use `tokens` for token-based rate limiting, or `requests` for request-based rate limiting. |
+| `localRateLimit` | Применяет ограничение по токенам ко всем входящим запросам LLM. |
+| `maxTokens` | Максимальное число доступных токенов. |
+| `tokensPerFill` | Число токенов, добавляемых при пополнении. |
+| `fillInterval` | Число секунд между пополнениями корзины токенов. |
+| `type` | Тип ограничения. `tokens` — по токенам, `requests` — по запросам. |
 
-### Step 2: Verify rate limits
+### Шаг 2. Проверьте ограничения частоты {#step-2-verify-rate-limits}
 
-1. Start agentgateway with the updated configuration.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}} If you saved the policy in the UI, skip this step, because the UI applies the change without a restart.{{< /version >}}
+1. Запустите agentgateway с обновлённой конфигурацией.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}} Если политика сохранена через интерфейс, пропустите шаг: изменение применяется без перезапуска.{{< /version >}}
    ```sh
    agentgateway -f config.yaml
    ```
 
-2. Send a prompt to the LLM. At the time the prompt is sent, the number of tokens required for the completion is unknown. Make sure to include a virtual key in the authorization header. Because `tokenize: true` is not set on the model, the prompt count is not estimated. As a result, the prompt is allowed.
+2. Отправьте промпт в LLM. При отправке число токенов будущего ответа неизвестно. Обязательно передайте виртуальный ключ в заголовке авторизации. Поскольку `tokenize: true` для модели не задан, число токенов промпта не оценивается. Поэтому промпт пропускается.
 
    > [!NOTE]
-   > The LLM typically returns the number of tokens required for completion in its response. Agentgateway uses this number and counts it against the rate limit.
+   > LLM обычно возвращает число токенов ответа в самом ответе. Agentgateway учитывает его в ограничении частоты.
 
    ```sh
    curl http://localhost:4000/v1/chat/completions \
@@ -691,7 +691,7 @@ llm:
      }'
    ```
 
-   Example output:
+   Пример вывода:
    ```json
    {
      "choices": [
@@ -711,7 +711,7 @@ llm:
    }
    ```
 
-3. Repeat the same request. This time, the request is rate limited because the tokens used in the first request exceeded the budget.
+3. Повторите запрос. Теперь он ограничивается, поскольку токены первого запроса превысили бюджет.
    ```sh
    curl http://localhost:4000/v1/chat/completions \
      -H 'Content-Type: application/json' \
@@ -727,30 +727,30 @@ llm:
      }'
    ```
 
-   Example output:
+   Пример вывода:
    ```
    rate limit exceeded
    ```
 
-### Step 3: Enable request-time token estimation
+### Шаг 3. Включите оценку токенов на этапе запроса {#step-3-enable-request-time-token-estimation}
 
-By default, agentgateway does not estimate token counts at request time. To reject requests before they reach the LLM, set `tokenize: true` on your model.
+По умолчанию agentgateway не оценивает токены на этапе запроса. Чтобы отклонять запросы до обращения к LLM, задайте `tokenize: true` на модели.
 
-For more information about rate limiting configuration options, see [Rate limits]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/" >}}).
+Другие параметры описаны в разделе [Ограничения частоты]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/" >}}).
 
 {{< tabs >}}
-{{% tab name="UI" %}}
+{{% tab name="Интерфейс" %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-1. Open **LLM** > **Models**, and click the **Edit model** icon for the `*` model.
-2. The form has no field for `tokenize`. Click the **Raw** icon (`<>`) in the drawer header, and add `tokenize: true` under `params`.
-3. Click **Save model**. Requests are rejected immediately if the estimated prompt tokens exceed the available budget.
+1. Откройте **LLM** > **Models** и нажмите **Edit model** для модели `*`.
+2. В форме нет поля `tokenize`. Нажмите значок **Raw** (`<>`) в заголовке панели и добавьте `tokenize: true` в `params`.
+3. Нажмите **Save model**. Запрос немедленно отклоняется, если оценка числа токенов промпта превышает доступный бюджет.
 {{% /version %}}
 {{% version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-The UI steps for this section need agentgateway 1.7 or later. Use the **Config file** tab.
+Шаги интерфейса в этом разделе требуют agentgateway 1.7 или новее. Используйте вкладку **Файл конфигурации**.
 {{% /version %}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
-1. Add `tokenize: true` to the model's `params` in `config.yaml`. Keep the existing provider credentials. Requests are rejected immediately if the estimated prompt tokens exceed the available budget.
+{{% tab name="Файл конфигурации" %}}
+1. Добавьте `tokenize: true` в `params` модели в `config.yaml`. Сохраните учётные данные провайдера. Запрос немедленно отклоняется, если оценка числа токенов промпта превышает доступный бюджет.
    
    ```yaml
    llm:
@@ -764,9 +764,9 @@ The UI steps for this section need agentgateway 1.7 or later. Use the **Config f
 {{% /tab %}}
 {{< /tabs >}}
 
-Then, verify the change.
+Затем проверьте изменение.
 
-1. Send a request. Use Bob's virtual key because Alice's virtual key already reached the rate limit in the previous step. This time, the request is rate limited because the estimated tokens exceed the budget.
+1. Отправьте запрос с виртуальным ключом Bob: ключ Alice уже достиг ограничения на предыдущем шаге. Теперь запрос ограничивается, поскольку оценка токенов превышает бюджет.
    
    ```sh
    curl http://localhost:4000/v1/chat/completions \
@@ -783,32 +783,32 @@ Then, verify the change.
      }'
    ```
 
-   Example output:
+   Пример вывода:
    ```
    rate limit exceeded
    ```
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}
-### Step 4: Give each key its own budget {#per-key-budget}
+### Шаг 4. Выделите каждому ключу отдельный бюджет {#per-key-budget}
 
-So far, all of the virtual keys share one token budget, so the busiest key exhausts the budget for everyone else. To give each key its own budget, add a `key` field to the rate limit rule. The `key` field takes a CEL expression, and each distinct value that the expression returns gets its own token bucket with the limits of that rule. Use `apiKey.user` to read the `user` metadata from the authenticated key.
+Пока все виртуальные ключи используют один бюджет, самый активный ключ исчерпывает его для остальных. Для отдельных бюджетов добавьте поле `key` в правило ограничения. Поле `key` принимает выражение CEL, и каждое уникальное возвращаемое значение получает свою корзину токенов с лимитами этого правила. Используйте `apiKey.user` для чтения метаданных `user` аутентифицированного ключа.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
+{{% tab name="Интерфейс" %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-1. Open **LLM** > **Policies**, and click the **Local rate limit** tile.
-2. The form edits a rule without a `key`. Click the **Raw** icon (`<>`) in the drawer header, and add `key: apiKey.user` to the rule.
-3. Click **Save policy**.
-4. Remove `tokenize: true` from the `*` model to compare the result with [Step 1](#step-1-add-a-token-budget). Use the **Raw** editor of the model, as in [Step 3](#step-3-enable-request-time-token-estimation), and click **Save model**.
+1. Откройте **LLM** > **Policies** и нажмите **Local rate limit**.
+2. Форма редактирует правило без `key`. Нажмите **Raw** (`<>`) в заголовке панели и добавьте `key: apiKey.user` в правило.
+3. Нажмите **Save policy**.
+4. Удалите `tokenize: true` из модели `*`, чтобы сравнить результат с [шагом 1](#step-1-add-a-token-budget). Используйте редактор **Raw** модели, как на [шаге 3](#step-3-enable-request-time-token-estimation), и нажмите **Save model**.
 
-The UI applies the changes without a restart.
+Интерфейс применяет изменения без перезапуска.
 {{% /version %}}
 {{% version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-The UI steps for this section need agentgateway 1.7 or later. Use the **Config file** tab.
+Шаги интерфейса в этом разделе требуют agentgateway 1.7 или новее. Используйте вкладку **Файл конфигурации**.
 {{% /version %}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
-1. Add `key: apiKey.user` to the rate limit rule. Remove `tokenize: true` from the model to compare the result with [Step 1](#step-1-add-a-token-budget). Keep the other authentication and model settings.
+{{% tab name="Файл конфигурации" %}}
+1. Добавьте `key: apiKey.user` в правило ограничения. Удалите `tokenize: true` из модели, чтобы сравнить результат с [шагом 1](#step-1-add-a-token-budget). Сохраните остальные настройки аутентификации и моделей.
 
    ```yaml
    llm:
@@ -821,7 +821,7 @@ The UI steps for this section need agentgateway 1.7 or later. Use the **Config f
          key: apiKey.user
    ```
 
-2. Restart agentgateway with the updated configuration.
+2. Перезапустите agentgateway с обновлённой конфигурацией.
 
    ```sh
    agentgateway -f config.yaml
@@ -829,9 +829,9 @@ The UI steps for this section need agentgateway 1.7 or later. Use the **Config f
 {{% /tab %}}
 {{< /tabs >}}
 
-Then, verify that each key has its own budget.
+Проверьте, что у каждого ключа отдельный бюджет.
 
-1. Send a prompt with Alice's virtual key. The request is allowed, because the keyed rule starts Alice with a full bucket.
+1. Отправьте промпт с ключом Alice. Запрос разрешён: правило с ключом начинает для Alice с полной корзины.
 
    ```sh
    curl http://localhost:4000/v1/chat/completions \
@@ -848,7 +848,7 @@ Then, verify that each key has its own budget.
      }'
    ```
 
-   Example output:
+   Пример вывода:
    ```json
    {
      "choices": [
@@ -868,7 +868,7 @@ Then, verify that each key has its own budget.
    }
    ```
 
-2. Repeat the same request to exhaust Alice's budget. The tokens that the first response used exceed the 10-token bucket, so this request is rate limited.
+2. Повторите запрос, чтобы исчерпать бюджет Alice. Токены первого ответа превышают корзину в 10 токенов, поэтому запрос ограничивается.
 
    ```sh
    curl http://localhost:4000/v1/chat/completions \
@@ -885,12 +885,12 @@ Then, verify that each key has its own budget.
      }'
    ```
 
-   Example output:
+   Пример вывода:
    ```
    rate limit exceeded
    ```
 
-3. Send the same request with Bob's virtual key. Unlike in [Step 3](#step-3-enable-request-time-token-estimation), where Alice's usage rate limited Bob, the request succeeds, because Bob's key now has its own token bucket that Alice's requests do not draw from.
+3. Отправьте тот же запрос с ключом Bob. В отличие от [шага 3](#step-3-enable-request-time-token-estimation), где использование Alice блокировало Bob, запрос успешен: теперь у Bob собственная корзина, которую запросы Alice не расходуют.
 
    ```sh
    curl http://localhost:4000/v1/chat/completions \
@@ -907,7 +907,7 @@ Then, verify that each key has its own budget.
      }'
    ```
 
-   Example output:
+   Пример вывода:
    ```json
    {
      "choices": [
@@ -927,32 +927,32 @@ Then, verify that each key has its own budget.
    }
    ```
 
-Review the following behavior before you rely on a keyed budget.
+Перед использованием бюджета по ключу учитывайте следующее.
 
-* **Keys that cannot be evaluated**: Requests whose key is empty, or whose expression cannot be evaluated, such as an unauthenticated request when the key reads `apiKey.user`, all share one bucket. An empty key does not exempt a request from the limit.
-* **How many buckets are kept, and where they live**: {{< reuse "agw-docs/snippets/ratelimit-key-buckets.md" >}} For a virtual key whose bucket was dropped, the next request starts from a full bucket. For a budget that is shared across instances, use [remote rate limits]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#remote" >}}).
+* **Ключи, которые невозможно вычислить**: запросы с пустым ключом или невычислимым выражением, например неаутентифицированный запрос при чтении `apiKey.user`, используют одну общую корзину. Пустой ключ не освобождает запрос от ограничения.
+* **Количество и размещение корзин**: {{< reuse "agw-docs/snippets/ratelimit-key-buckets.md" >}} После удаления корзины виртуального ключа следующий запрос начинает с полной корзины. Для общего бюджета нескольких экземпляров используйте [удалённые ограничения частоты]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#remote" >}}).
 
-For more information, including how to key a limit on a JWT claim or on the requested model, see [Per-key limits]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#per-key" >}}).
+Подробнее, включая ключи по утверждениям JWT и запрошенной модели, см. [Ограничения по ключам]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#per-key" >}}).
 {{< /version >}}
 
-## Monitor per-key spending
+## Мониторинг расходов по ключам {#monitor-per-key-spending}
 
-Usage tracking is optional and does not require a token budget.
+Учёт использования необязателен и не требует бюджета токенов.
 
-{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}The UI cannot set the `config.metrics` fields that this section uses, so the steps use the configuration file only. To see the spending of each key in the UI instead, use the [cost dashboard]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}).{{< /version >}}
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}Интерфейс не может задать используемые здесь поля `config.metrics`, поэтому шаги выполняются только через файл конфигурации. Для просмотра расходов каждого ключа в интерфейсе используйте [панель стоимости]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}).{{< /version >}}
 
-Agentgateway exposes token usage as Prometheus metrics on its stats endpoint, which listens on port `15020` by default (not the `15000` admin port). The `agentgateway_gen_ai_client_token_usage` metric is a histogram that records the tokens used per request.
+Agentgateway предоставляет использование токенов как метрики Prometheus на конечной точке статистики, по умолчанию на порту `15020` (не административном порту `15000`). Метрика `agentgateway_gen_ai_client_token_usage` — гистограмма числа токенов на запрос.
 
-By default, this metric is broken down by dimensions such as the model (`gen_ai_request_model`) and token type (`gen_ai_token_type`), but *not* by key. To attribute usage to each virtual key, add a label such as `user_id` that reads the `user` metadata from the authenticated key, then query Prometheus.
+По умолчанию метрика разбивается по модели (`gen_ai_request_model`), типу токенов (`gen_ai_token_type`) и другим измерениям, но *не* по ключу. Для атрибуции каждому ключу добавьте метку, например `user_id`, читающую метаданные `user` аутентифицированного ключа, и запросите Prometheus.
 
 > [!NOTE]
-> The token usage metric only appears after a request *succeeds* and the LLM returns a usage count. Requests that are rejected (for example, a `401` from an invalid key or a `429` from the rate limit) never reach the LLM, so they do not produce token usage metrics.
+> Метрика использования токенов появляется только после *успешного* запроса, когда LLM возвращает число токенов. Отклонённые запросы, например `401` из-за недействительного ключа или `429` из-за ограничения частоты, не достигают LLM и не создают метрик использования токенов.
 
-### Add a per-key metric label
+### Добавление метки метрик по ключу {#add-a-per-key-metric-label}
 
-You can add a per-key metric label such as to track metrics by user ID. Note that the `user_id` label is high cardinality: every unique value creates a new metric series, which increases Prometheus memory and storage. This is acceptable for tens or hundreds of keys, but avoid attaching unbounded identifiers at large scale. Prefer lower-cardinality dimensions like tier or team when possible.
+Добавьте метку по ключу, например для отслеживания метрик по идентификатору пользователя. Метка `user_id` имеет высокую кардинальность: каждое уникальное значение создаёт новый временной ряд, увеличивая потребление памяти и хранилища Prometheus. Для десятков или сотен ключей это допустимо, но в крупных системах избегайте неограниченных идентификаторов. По возможности используйте измерения с меньшим числом значений, например уровень или команду.
 
-1. Update your configuration to add a `user_id` metric label. The `add` field maps a label name to a CEL expression that is evaluated per request. Use `apiKey.user` to read the `user` metadata from the authenticated key. Add this block to `config.yaml` without replacing the existing authentication or budget policies.
+1. Добавьте в конфигурацию метку метрик `user_id`. Поле `add` сопоставляет имя метки с выражением CEL, вычисляемым для каждого запроса. Используйте `apiKey.user` для чтения метаданных `user` аутентифицированного ключа. Добавьте блок в `config.yaml`, сохранив существующие политики аутентификации и бюджетов.
 
    ```yaml
    config:
@@ -962,20 +962,20 @@ You can add a per-key metric label such as to track metrics by user ID. Note tha
            user_id: apiKey.user
    ```
 
-   | Setting | Description |
+   | Параметр | Описание |
    | -- | -- |
-   | `config.metrics.fields.add` | A map of metric label names to CEL expressions. Each expression is evaluated per request and its result is attached as a Prometheus label on the metrics. |
-   | `user_id: apiKey.user` | Adds a `user_id` label whose value is the `user` metadata from the authenticated API key. If the expression cannot be evaluated (for example, on an unauthenticated request), the label value is `unknown`. |
+   | `config.metrics.fields.add` | Карта имён меток метрик и выражений CEL. Выражение вычисляется для каждого запроса, а результат добавляется к метрикам как метка Prometheus. |
+   | `user_id: apiKey.user` | Добавляет метку `user_id` со значением метаданных `user` аутентифицированного ключа API. Если выражение не вычисляется, например при неаутентифицированном запросе, значение равно `unknown`. |
 
-2. Restart agentgateway with the updated configuration, then send successful requests with each key so the metrics have per-key data to report. Because the earlier rate-limit budget is small, raise `maxTokens` or wait for the bucket to refill so the requests are not rejected.
+2. Перезапустите agentgateway и отправьте успешные запросы с каждым ключом, чтобы получить данные метрик. Предыдущий бюджет мал: увеличьте `maxTokens` или дождитесь пополнения корзины, чтобы запросы не отклонялись.
 
-3. Verify that the `user_id` label is attached to the token usage metric. Read the metrics endpoint and filter for the token usage sum.
+3. Убедитесь, что метка `user_id` добавлена к метрике использования токенов. Прочитайте конечную точку метрик и отфильтруйте сумму использования токенов.
 
    ```sh
    curl -s http://localhost:15020/metrics | grep gen_ai_client_token_usage_sum
    ```
 
-   Each series now carries a `user_id` label that matches the `user` metadata of the key that made the request. For example, after sending requests with Alice's and Bob's keys:
+   Каждый ряд теперь содержит метку `user_id`, соответствующую метаданным `user` использованного ключа. Например, после запросов с ключами Alice и Bob:
 
    ```
    agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input",gen_ai_request_model="gpt-3.5-turbo",...,user_id="alice"} 21.0
@@ -984,11 +984,11 @@ You can add a per-key metric label such as to track metrics by user ID. Note tha
    agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="output",gen_ai_request_model="gpt-3.5-turbo",...,user_id="bob"} 9.0
    ```
 
-### Query with Prometheus
+### Запросы через Prometheus {#query-with-prometheus}
 
-The raw curl output in the previous step is a quick sanity check, but it returns only Prometheus exposition text. To run aggregations such as totals over time or estimated cost, use PromQL. PromQL runs inside a Prometheus server that scrapes the agentgateway metrics endpoint. You cannot send PromQL to the `/metrics` endpoint directly, so in standalone mode you run your own Prometheus.
+Вывод curl на предыдущем шаге позволяет быстро проверить результат, но содержит только текст метрик Prometheus. Для агрегирования, например итогов во времени или оценки стоимости, используйте PromQL. Он выполняется в сервере Prometheus, собирающем метрики agentgateway. Напрямую отправить PromQL в `/metrics` нельзя, поэтому в автономном режиме нужен собственный Prometheus.
 
-1. Create a Prometheus scrape configuration that targets the agentgateway stats endpoint.
+1. Создайте конфигурацию сбора метрик Prometheus с конечной точкой статистики agentgateway.
 
    ```yaml
    cat <<'EOF' > prometheus.yml
@@ -1003,9 +1003,9 @@ The raw curl output in the previous step is a quick sanity check, but it returns
    ```
 
    > [!NOTE]
-   > Use `host.docker.internal:15020` when you run Prometheus in Docker, as in the next step. If you run the Prometheus binary directly on your machine, use `localhost:15020` instead.
+   > При запуске Prometheus в Docker, как на следующем шаге, используйте `host.docker.internal:15020`. При запуске бинарного файла Prometheus прямо на машине используйте `localhost:15020`.
 
-2. Start Prometheus with this configuration.
+2. Запустите Prometheus с этой конфигурацией.
 
    ```sh
    docker run --rm -p 9090:9090 \
@@ -1013,21 +1013,21 @@ The raw curl output in the previous step is a quick sanity check, but it returns
      prom/prometheus
    ```
 
-3. Verify that Prometheus is scraping agentgateway. Open [http://localhost:9090/targets](http://localhost:9090/targets) and confirm that the `agentgateway` target is **UP**. You might need to restart the container or refresh the page.
+3. Убедитесь, что Prometheus собирает метрики agentgateway. Откройте [http://localhost:9090/targets](http://localhost:9090/targets) и проверьте состояние **UP** цели `agentgateway`. Может потребоваться перезапуск контейнера или обновление страницы.
 
    {{< reuse-image-light src="img/prom-agw.png">}}
    {{< reuse-image-dark srcDark="img/prom-agw-dark.png">}}
 
-4. Query token usage per key. The following query returns the total tokens consumed by each virtual key. The token usage metric carries a separate series per token type, so match both `input` and `output` in a *single* selector with `=~` and sum them. 
+4. Запросите использование токенов по ключам. Следующий запрос возвращает общее число токенов каждого виртуального ключа. Метрика имеет отдельный ряд для каждого типа токенов, поэтому выберите `input` и `output` в *одном* селекторе через `=~` и сложите их.
    
    {{< tabs >}}
-   {{% tab name="Query"%}}
+   {{% tab name="Запрос"%}}
    ```promql
    sum by (user_id) (agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type=~"input|output"})
    ```
    {{% /tab %}}
-   {{% tab name="Prometheus UI"%}}
-   Open the [Prometheus expression browser](http://localhost:9090/query?) and run a PromQL query
+   {{% tab name="Интерфейс Prometheus"%}}
+   Откройте [браузер выражений Prometheus](http://localhost:9090/query?) и выполните запрос PromQL
 
    {{< reuse-image-light src="img/prom-agw-query.png">}}
    {{< reuse-image-dark srcDark="img/prom-agw-query-dark.png">}}
@@ -1040,7 +1040,7 @@ The raw curl output in the previous step is a quick sanity check, but it returns
      | jq .
    ```
    
-   Example output:
+   Пример вывода:
    ```json
    {
      "status": "success",
@@ -1072,15 +1072,15 @@ The raw curl output in the previous step is a quick sanity check, but it returns
    {{% /tab %}}
    {{< /tabs >}}
 
-5. Estimate costs by multiplying token counts by your provider's pricing. Input and output tokens are usually priced differently, so aggregate each type separately, then add the two results. Each `sum by (user_id)` collapses the `gen_ai_token_type` label, so the `+` matches on `user_id`.
+5. Оцените стоимость, умножив число токенов на цены провайдера. Входные и выходные токены обычно имеют разные цены: агрегируйте каждый тип отдельно и сложите результаты. Каждая `sum by (user_id)` убирает метку `gen_ai_token_type`, поэтому `+` сопоставляет по `user_id`.
 
    > [!NOTE]
-   > Queries that use `rate()` or `increase()` over a range such as `[24h]` need that much scrape history to return meaningful values. While testing locally, query the raw `_sum` counters or use a shorter range such as `[5m]`.
+   > Запросам с `rate()` или `increase()` на диапазоне, например `[24h]`, нужна история сбора такой же длины для осмысленных значений. При локальном тестировании запрашивайте исходные счётчики `_sum` или используйте короткий диапазон, например `[5m]`.
    > 
-   > This query *estimates* cost for OpenAI GPT-3.5 by applying your own pricing to token counts. To have agentgateway compute the *realized* USD cost per request from a model cost catalog, see [Model costs]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}).
+   > Запрос *оценивает* стоимость OpenAI GPT-3.5 по вашим ценам и числу токенов. О расчёте *фактической для запроса* стоимости в долларах по каталогу моделей см. [Стоимость моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}).
 
    {{< tabs >}}
-   {{% tab name="Query"%}}
+   {{% tab name="Запрос"%}}
 
    ```promql
    # Estimated cost per key (assuming $0.50 per 1M input tokens, $1.50 per 1M output tokens)
@@ -1089,8 +1089,8 @@ The raw curl output in the previous step is a quick sanity check, but it returns
    sum by (user_id) (agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="output"} / 1000000 * 1.50)
    ```
    {{% /tab %}}
-   {{% tab name="Prometheus UI"%}}
-   Open the [Prometheus expression browser](http://localhost:9090/query?) and run a PromQL query
+   {{% tab name="Интерфейс Prometheus"%}}
+   Откройте [браузер выражений Prometheus](http://localhost:9090/query?) и выполните запрос PromQL
 
    {{< reuse-image-light src="img/prom-agw-query-add.png">}}
    {{< reuse-image-dark srcDark="img/prom-agw-query-add-dark.png">}}
@@ -1103,7 +1103,7 @@ The raw curl output in the previous step is a quick sanity check, but it returns
      | jq .
    ```
    
-   Example output:
+   Пример вывода:
    ```json
    {
      "status": "success",

@@ -1,9 +1,9 @@
 ---
-title: GCP backend authentication
+title: Аутентификация в бэкендах GCP
 weight: 20
-description: Authenticate to a Google Cloud service from the gateway with a Google-issued token.
+description: "Аутентифицируйтесь в сервисе Google Cloud от имени шлюза с помощью токена, выданного Google."
 ---
 
-Attaches to: {{< badge content="Backend" path="/documentation/configuration/backends/" >}}
+Применяется к: {{< badge content="Бэкенд" path="/documentation/configuration/backends/" >}}
 
 {{< reuse "agw-docs/pages/security/backend-authn-gcp-standalone.md" >}}

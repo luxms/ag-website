@@ -1,17 +1,17 @@
 ---
 title: Goose
-description: Route Goose's LLM traffic through agentgateway to govern an autonomous agent's model and tool calls.
+description: Направляйте трафик LLM Goose через agentgateway, чтобы управлять вызовами моделей и инструментов автономного агента.
 ---
 
-[Goose](https://github.com/aaif-goose/goose) is an open-source, on-machine AI agent from Block that combines LLM reasoning with tool execution via the Model Context Protocol (MCP). Routing Goose's LLM calls through agentgateway gives you a single place to apply rate limits, capture audit logs, and switch providers without reconfiguring the agent.
+[Goose](https://github.com/aaif-goose/goose) — локальный ИИ-агент с открытым исходным кодом от Block, который сочетает рассуждения LLM с выполнением инструментов через Model Context Protocol (MCP). Направляя вызовы LLM Goose через agentgateway, вы получаете единое место для применения ограничений частоты, сбора журналов аудита и смены провайдеров без перенастройки агента.
 
-## What you get
+## Что вы получите {#what-you-get}
 
-- A consistent OpenAI-compatible endpoint Goose can target with its `openai` provider, regardless of the upstream model.
-- API keys held by agentgateway, not pasted into Goose's config file.
-- Per-request metrics and access logs for every LLM call the agent makes.
+- Единая OpenAI-совместимая конечная точка, к которой Goose может обращаться через своего провайдера `openai`, независимо от вышестоящей модели.
+- Ключи API хранятся в agentgateway, а не вставляются в файл конфигурации Goose.
+- Метрики и журналы доступа для каждого вызова LLM, выполняемого агентом.
 
-## Architecture
+## Архитектура {#architecture}
 
 ```
 ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
@@ -20,28 +20,28 @@ description: Route Goose's LLM traffic through agentgateway to govern an autonom
 └─────────────────┘     └─────────────────┘     └─────────────────┘
 ```
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-1. [Install the agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Install Goose by following the [Goose installation guide](https://goose-docs.ai/docs/getting-started/installation/).
-3. Have an LLM provider API key, such as an [OpenAI API key](https://platform.openai.com/api-keys).
+1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
+2. Установите Goose по [руководству по установке Goose](https://goose-docs.ai/docs/getting-started/installation/).
+3. Подготовьте ключ API провайдера LLM, например [ключ API OpenAI](https://platform.openai.com/api-keys).
 
-## Steps
+## Шаги {#steps}
 
 {{% steps %}}
 
-### Step 1: Configure agentgateway
+### Шаг 1: Настройте agentgateway {#step-1-configure-agentgateway}
 
-You can configure agentgateway in the UI or in your configuration file.
+Agentgateway можно настроить в веб-интерфейсе или в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
+{{% tab name="Веб-интерфейс" %}}
 {{< reuse "agw-docs/standalone/llm/clients/ui-openai-port-3000.md" >}}
 
-Agentgateway is already running with the new configuration, so skip Step 2.
+Agentgateway уже работает с новой конфигурацией, поэтому пропустите шаг 2.
 {{% /tab %}}
-{{% tab name="Config file" %}}
-Create a `config.yaml`:
+{{% tab name="Файл конфигурации" %}}
+Создайте `config.yaml`:
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -56,16 +56,16 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Step 2: Start agentgateway
+### Шаг 2: Запустите agentgateway {#step-2-start-agentgateway}
 
 ```sh
 export OPENAI_API_KEY='<your-api-key>'
 agentgateway -f config.yaml
 ```
 
-### Step 3: Point Goose at agentgateway
+### Шаг 3: Направьте Goose на agentgateway {#step-3-point-goose-at-agentgateway}
 
-Goose reads provider settings from environment variables or from `~/.config/goose/config.yaml`. Configure Goose to use the OpenAI provider with agentgateway as the host.
+Goose читает настройки провайдера из переменных среды или `~/.config/goose/config.yaml`. Настройте Goose на использование провайдера OpenAI с agentgateway в качестве хоста.
 
 ```sh
 export GOOSE_PROVIDER=openai
@@ -74,16 +74,16 @@ export OPENAI_HOST=http://localhost:3000
 export OPENAI_API_KEY=placeholder
 ```
 
-The following table describes each environment variable:
+В следующей таблице описаны переменные среды:
 
-| Variable | Description |
+| Переменная | Описание |
 |---|---|
-| `GOOSE_PROVIDER` | The LLM provider Goose uses. Set to `openai` so Goose speaks the OpenAI-compatible API. |
-| `GOOSE_MODEL` | The model to use. Must be set — Goose will not start without a model configured. |
-| `OPENAI_HOST` | The base URL of the agentgateway proxy. |
-| `OPENAI_API_KEY` | Must be non-empty for Goose to start, but it is not used to call OpenAI — agentgateway holds the real key. |
+| `GOOSE_PROVIDER` | Провайдер LLM, используемый Goose. Задайте `openai`, чтобы Goose использовал OpenAI-совместимый API. |
+| `GOOSE_MODEL` | Используемая модель. Значение обязательно — Goose не запустится без настроенной модели. |
+| `OPENAI_HOST` | Базовый URL прокси agentgateway. |
+| `OPENAI_API_KEY` | Для запуска Goose требуется непустое значение, но оно не используется при вызове OpenAI — настоящий ключ хранит agentgateway. |
 
-Equivalent `~/.config/goose/config.yaml`:
+Эквивалентный `~/.config/goose/config.yaml`:
 
 ```yaml
 GOOSE_PROVIDER: openai
@@ -91,21 +91,21 @@ GOOSE_MODEL: gpt-4o
 OPENAI_HOST: http://localhost:3000
 ```
 
-### Step 4: Run Goose
+### Шаг 4: Запустите Goose {#step-4-run-goose}
 
-Start an interactive session:
+Начните интерактивную сессию:
 
 ```sh
 goose session
 ```
 
-Or send a one-shot prompt to verify the connection:
+Или отправьте однократный промпт для проверки подключения:
 
 ```sh
 goose run --text "say hello"
 ```
 
-Watch the agentgateway logs as Goose makes LLM calls. You should see a log entry showing the request was forwarded to the OpenAI endpoint with the configured model:
+Следите за журналами agentgateway, пока Goose выполняет вызовы LLM. Должна появиться запись о пересылке запроса в конечную точку OpenAI с настроенной моделью:
 
 ```
 info  request gateway=default/default listener=llm route=internal/model:* endpoint=api.openai.com:443 http.method=POST http.path=/v1/chat/completions http.status=200 protocol=llm gen_ai.operation.name=chat gen_ai.provider.name=openai gen_ai.request.model=gpt-4o gen_ai.usage.input_tokens=4419 gen_ai.usage.output_tokens=10 duration=2195ms
@@ -113,12 +113,12 @@ info  request gateway=default/default listener=llm route=internal/model:* endpoi
 
 {{% /steps %}}
 
-## Next steps
+## Следующие шаги {#next-steps}
 
-Goose can also use MCP servers as tools. To proxy and govern MCP tool calls through agentgateway, see the MCP setup guides.
+Goose также может использовать серверы MCP как инструменты. Чтобы проксировать вызовы инструментов MCP через agentgateway и управлять ими, см. руководства по настройке MCP.
 
 {{< cards >}}
-  {{< card path="/documentation/quickstart/mcp/" title="MCP quickstart" subtitle="Front an MCP server with agentgateway." >}}
-  {{< card path="/documentation/llm/cost-controls/virtual-keys/" title="Virtual key management" subtitle="Apply rate limits to LLM and tool traffic." >}}
-  {{< card path="/documentation/llm/observability/" title="LLM observability" subtitle="Metrics, traces, and access logs." >}}
+  {{< card path="/documentation/quickstart/mcp/" title="Быстрый старт с MCP" subtitle="Разместите agentgateway перед сервером MCP." >}}
+  {{< card path="/documentation/llm/cost-controls/virtual-keys/" title="Управление виртуальными ключами" subtitle="Применяйте ограничения частоты к трафику LLM и инструментов." >}}
+  {{< card path="/documentation/llm/observability/" title="Наблюдаемость LLM" subtitle="Метрики, трассировки и журналы доступа." >}}
 {{< /cards >}}

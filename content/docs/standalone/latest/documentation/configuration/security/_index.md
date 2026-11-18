@@ -1,12 +1,12 @@
 ---
-title: Security
+title: Безопасность
 weight: 70
-description: Compare the authentication, authorization, TLS, and rate limiting policies available to protect your gateway.
+description: "Сравните политики аутентификации, авторизации, TLS и ограничения частоты запросов для защиты шлюза."
 prev: /configuration/resiliency
 next: /reference
 ---
 
-Secure backends and routes with different types of security, authentication, authorization, and rate limiting policies.
+Защитите бэкенды и маршруты с помощью политик безопасности, аутентификации, авторизации и ограничения частоты запросов.
 
 {{< reuse "agw-docs/snippets/policy-apply.md" >}}
 

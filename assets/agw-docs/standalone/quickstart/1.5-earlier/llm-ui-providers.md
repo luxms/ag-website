@@ -1,11 +1,11 @@
 {{% steps %}}
 
-### Step 1: Set up provider credentials
+### Шаг 1. Настройте учётные данные провайдера {#step-1-set-up-provider-credentials}
 
-Set up credentials for the provider that you want to use. For production credential options, see the [provider reference]({{< link-hextra path="/integrations/llm/providers/" >}}).
+Настройте учётные данные выбранного провайдера. Варианты для рабочей среды описаны в [справочнике провайдеров]({{< link-hextra path="/integrations/llm/providers/" >}}).
 
 > [!NOTE]
-> Each step in this guide has a tab for every provider that the UI supports. Not all of the tabs fit on the screen at once, so scroll the tab bar to the right to reach the rest. The tabs are in the same order as the **Provider** dropdown list in the UI.
+> Каждый шаг содержит вкладку для каждого поддерживаемого интерфейсом провайдера. Все вкладки не помещаются на экране: прокрутите полосу вправо, чтобы увидеть остальные. Порядок совпадает со списком **Provider** в интерфейсе.
 
 {{< tabs >}}
 {{% tab name="OpenAI" %}}
@@ -24,14 +24,14 @@ export GEMINI_API_KEY='<your-api-key>'
 ```
 {{% /tab %}}
 {{% tab name="Vertex AI" %}}
-Authenticate with Google Application Default Credentials:
+Выполните аутентификацию через Google Application Default Credentials:
 
 ```sh
 gcloud auth application-default login
 ```
 {{% /tab %}}
 {{% tab name="Amazon Bedrock" %}}
-Configure ambient AWS credentials:
+Настройте учётные данные AWS из окружения:
 
 ```sh
 aws configure
@@ -98,7 +98,7 @@ export MISTRAL_API_KEY='<your-api-key>'
 ```
 {{% /tab %}}
 {{% tab name="Ollama" %}}
-Ollama does not require an API key. Make sure that Ollama is running:
+Ollama не требует ключа API. Убедитесь, что Ollama работает:
 
 ```sh
 ollama serve
@@ -121,212 +121,212 @@ export XAI_API_KEY='<your-api-key>'
 {{% /tab %}}
 {{< /tabs >}}
 
-### Step 2: Start agentgateway
+### Шаг 2. Запустите agentgateway {#step-2-start-agentgateway}
 
-You add the model from the UI in the next steps, so you can start agentgateway without a config file. When you run `agentgateway` without specifying a config, it bootstraps a basic config at `~/.config/agentgateway/config.yaml` and uses it automatically.
+Модель будет добавлена через интерфейс на следующих шагах, поэтому agentgateway можно запустить без файла конфигурации. При запуске `agentgateway` без указания конфигурации он создаёт базовую конфигурацию по пути `~/.config/agentgateway/config.yaml` и автоматически использует её.
 
 ```sh
 agentgateway
 ```
 
-Example output:
+Пример вывода:
 
 ```
 info  app  serving UI at http://localhost:4000/ui
 ```
 
-### Step 3: Enable LLM
+### Шаг 3. Включите LLM {#step-3-enable-llm}
 
-1. Open the [agentgateway UI](http://localhost:4000/ui/).
-2. On the first run, the **Welcome to Agentgateway** wizard opens. Click **Enable LLM**, and then click **Continue**.
+1. Откройте [интерфейс agentgateway](http://localhost:4000/ui/).
+2. При первом запуске открывается мастер **Welcome to Agentgateway**. Нажмите **Enable LLM**, затем **Continue**.
 
    {{< reuse-image src="img/ui-welcome-wizard.png" srcDark="img/ui-welcome-wizard-dark.png" >}}
 
-The **Gateway Overview** home page opens, with rows for **LLM**, **MCP**, and **Traffic**.
+Открывается главная страница **Gateway Overview** со строками **LLM**, **MCP** и **Traffic**.
 
-### Step 4: Add a model
+### Шаг 4. Добавьте модель {#step-4-add-a-model}
 
-In the **LLM** section of the navigation menu, click **Models**, and then click **Add model**. Follow the tab for your provider.
+В разделе **LLM** навигации нажмите **Models**, затем **Add model**. Следуйте вкладке вашего провайдера.
 
 {{< tabs >}}
 {{% tab name="OpenAI" %}}
-1. For **Incoming model match**, enter `gpt-3.5-turbo`.
-2. From **Provider**, select **OpenAI**.
-3. For **Provider API key**, select **Env var** and enter `OPENAI_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `gpt-3.5-turbo`.
+2. В **Provider** выберите **OpenAI**.
+3. В **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model.png" srcDark="img/ui-llm-add-model-dark.png" >}}
 {{% /tab %}}
 {{% tab name="Anthropic" %}}
-1. For **Incoming model match**, enter `claude-haiku-4-5`.
-2. From **Provider**, select **Anthropic**.
-3. For **Provider API key**, select **Env var** and enter `ANTHROPIC_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `claude-haiku-4-5`.
+2. В **Provider** выберите **Anthropic**.
+3. В **Provider API key** выберите **Env var** и введите `ANTHROPIC_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-anthropic.png" >}}
 {{% /tab %}}
 {{% tab name="Gemini" %}}
-1. For **Incoming model match**, enter `gemini-2.5-flash`.
-2. From **Provider**, select **Gemini**.
-3. For **Provider API key**, select **Env var** and enter `GEMINI_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `gemini-2.5-flash`.
+2. В **Provider** выберите **Gemini**.
+3. В **Provider API key** выберите **Env var** и введите `GEMINI_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-gemini.png" >}}
 {{% /tab %}}
 {{% tab name="Vertex AI" %}}
-1. For **Incoming model match**, enter `gemini-2.5-flash`.
-2. From **Provider**, select **Vertex AI**.
-3. Keep **Google credentials** set to **ADC**.
-4. For **Vertex project**, enter your Google Cloud project ID. For **Vertex region**, enter `us-central1` or your region.
-5. Click **Save model**.
+1. В **Incoming model match** введите `gemini-2.5-flash`.
+2. В **Provider** выберите **Vertex AI**.
+3. Оставьте **Google credentials** равным **ADC**.
+4. В **Vertex project** введите идентификатор проекта Google Cloud. В **Vertex region** введите `us-central1` или свой регион.
+5. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-vertex.png" >}}
 {{% /tab %}}
 {{% tab name="Amazon Bedrock" %}}
-1. For **Incoming model match**, enter `amazon.nova-lite-v1:0`.
-2. From **Provider**, select **Amazon Bedrock**.
-3. Keep **AWS credentials** set to **Ambient**.
-4. For **AWS region**, enter `us-west-2` or your region.
-5. Click **Save model**.
+1. В **Incoming model match** введите `amazon.nova-lite-v1:0`.
+2. В **Provider** выберите **Amazon Bedrock**.
+3. Оставьте **AWS credentials** равным **Ambient**.
+4. В **AWS region** введите `us-west-2` или свой регион.
+5. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-bedrock.png" >}}
 {{% /tab %}}
 {{% tab name="Azure" %}}
-1. For **Incoming model match**, enter `gpt-4.1`.
-2. From **Provider**, select **Azure**.
-3. For **Azure credentials**, select **API key**. Then select **Env var** and enter `AZURE_API_KEY`.
-4. For **Azure resource name**, enter your Azure OpenAI resource name.
-5. Click **Save model**.
+1. В **Incoming model match** введите `gpt-4.1`.
+2. В **Provider** выберите **Azure**.
+3. В **Azure credentials** выберите **API key**. Затем выберите **Env var** и введите `AZURE_API_KEY`.
+4. В **Azure resource name** введите имя ресурса Azure OpenAI.
+5. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-azure.png" >}}
 {{% /tab %}}
 {{% tab name="GitHub Copilot" %}}
-1. For **Incoming model match**, enter `gpt-4.1`.
-2. From **Provider**, select **GitHub Copilot**.
-3. For **Provider API key**, select **Env var** and enter `GH_COPILOT_TOKEN`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `gpt-4.1`.
+2. В **Provider** выберите **GitHub Copilot**.
+3. В **Provider API key** выберите **Env var** и введите `GH_COPILOT_TOKEN`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-copilot.png" >}}
 {{% /tab %}}
 {{% tab name="Custom" %}}
-1. For **Incoming model match**, enter `my-model`.
-2. From **Provider**, select **Custom**.
-3. For **Provider API key**, select **Env var** and enter `CUSTOM_PROVIDER_API_KEY`.
-4. For **Base URL**, enter your provider's base URL, such as `https://llm.example.com/v1`. Keep **Chat completions** selected.
-5. Click **Save model**.
+1. В **Incoming model match** введите `my-model`.
+2. В **Provider** выберите **Custom**.
+3. В **Provider API key** выберите **Env var** и введите `CUSTOM_PROVIDER_API_KEY`.
+4. В **Base URL** введите базовый URL провайдера, например `https://llm.example.com/v1`. Оставьте **Chat completions** выбранным.
+5. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-custom.png" >}}
 {{% /tab %}}
 {{% tab name="Baseten" %}}
-1. For **Incoming model match**, enter `openai/gpt-oss-120b`.
-2. From **Provider**, select **Baseten**.
-3. For **Provider API key**, select **Env var** and enter `BASETEN_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `openai/gpt-oss-120b`.
+2. В **Provider** выберите **Baseten**.
+3. В **Provider API key** выберите **Env var** и введите `BASETEN_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-baseten.png" >}}
 {{% /tab %}}
 {{% tab name="Cerebras" %}}
-1. For **Incoming model match**, enter `gpt-oss-120b`.
-2. From **Provider**, select **Cerebras**.
-3. For **Provider API key**, select **Env var** and enter `CEREBRAS_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `gpt-oss-120b`.
+2. В **Provider** выберите **Cerebras**.
+3. В **Provider API key** выберите **Env var** и введите `CEREBRAS_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-cerebras.png" >}}
 {{% /tab %}}
 {{% tab name="Cohere" %}}
-1. For **Incoming model match**, enter `command-a-03-2025`.
-2. From **Provider**, select **Cohere**.
-3. For **Provider API key**, select **Env var** and enter `COHERE_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `command-a-03-2025`.
+2. В **Provider** выберите **Cohere**.
+3. В **Provider API key** выберите **Env var** и введите `COHERE_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-cohere.png" >}}
 {{% /tab %}}
 {{% tab name="DeepInfra" %}}
-1. For **Incoming model match**, enter `Qwen/Qwen3-32B`.
-2. From **Provider**, select **DeepInfra**.
-3. For **Provider API key**, select **Env var** and enter `DEEPINFRA_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `Qwen/Qwen3-32B`.
+2. В **Provider** выберите **DeepInfra**.
+3. В **Provider API key** выберите **Env var** и введите `DEEPINFRA_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-deepinfra.png" >}}
 {{% /tab %}}
 {{% tab name="DeepSeek" %}}
-1. For **Incoming model match**, enter `deepseek-v4-flash`.
-2. From **Provider**, select **DeepSeek**.
-3. For **Provider API key**, select **Env var** and enter `DEEPSEEK_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `deepseek-v4-flash`.
+2. В **Provider** выберите **DeepSeek**.
+3. В **Provider API key** выберите **Env var** и введите `DEEPSEEK_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-deepseek.png" >}}
 {{% /tab %}}
 {{% tab name="Fireworks AI" %}}
-1. For **Incoming model match**, enter `accounts/fireworks/models/gpt-oss-120b`.
-2. From **Provider**, select **Fireworks AI**.
-3. For **Provider API key**, select **Env var** and enter `FIREWORKS_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `accounts/fireworks/models/gpt-oss-120b`.
+2. В **Provider** выберите **Fireworks AI**.
+3. В **Provider API key** выберите **Env var** и введите `FIREWORKS_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-fireworks.png" >}}
 {{% /tab %}}
 {{% tab name="Groq" %}}
-1. For **Incoming model match**, enter `llama-3.1-8b-instant`.
-2. From **Provider**, select **Groq**.
-3. For **Provider API key**, select **Env var** and enter `GROQ_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `llama-3.1-8b-instant`.
+2. В **Provider** выберите **Groq**.
+3. В **Provider API key** выберите **Env var** и введите `GROQ_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-groq.png" >}}
 {{% /tab %}}
 {{% tab name="Hugging Face" %}}
-1. For **Incoming model match**, enter `Qwen/Qwen3-32B`.
-2. From **Provider**, select **Hugging Face**.
-3. For **Provider API key**, select **Env var** and enter `HUGGINGFACE_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `Qwen/Qwen3-32B`.
+2. В **Provider** выберите **Hugging Face**.
+3. В **Provider API key** выберите **Env var** и введите `HUGGINGFACE_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-huggingface.png" >}}
 {{% /tab %}}
 {{% tab name="Mistral AI" %}}
-1. For **Incoming model match**, enter `mistral-small-latest`.
-2. From **Provider**, select **Mistral AI**.
-3. For **Provider API key**, select **Env var** and enter `MISTRAL_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `mistral-small-latest`.
+2. В **Provider** выберите **Mistral AI**.
+3. В **Provider API key** выберите **Env var** и введите `MISTRAL_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-mistral.png" >}}
 {{% /tab %}}
 {{% tab name="Ollama" %}}
-1. For **Incoming model match**, enter `llama3.2`.
-2. From **Provider**, select **Ollama**.
-3. Keep **Provider API key** set to **Unset**.
-4. For **Base URL**, use `http://localhost:11434/v1` or the URL of your Ollama server.
-5. Click **Save model**.
+1. В **Incoming model match** введите `llama3.2`.
+2. В **Provider** выберите **Ollama**.
+3. Оставьте **Provider API key** равным **Unset**.
+4. В **Base URL** укажите `http://localhost:11434/v1` или URL сервера Ollama.
+5. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-ollama.png" >}}
 {{% /tab %}}
 {{% tab name="OpenRouter" %}}
-1. For **Incoming model match**, enter `anthropic/claude-haiku-4.5`.
-2. From **Provider**, select **OpenRouter**.
-3. For **Provider API key**, select **Env var** and enter `OPENROUTER_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `anthropic/claude-haiku-4.5`.
+2. В **Provider** выберите **OpenRouter**.
+3. В **Provider API key** выберите **Env var** и введите `OPENROUTER_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-openrouter.png" >}}
 {{% /tab %}}
 {{% tab name="Together AI" %}}
-1. For **Incoming model match**, enter `meta-llama/Llama-3.3-70B-Instruct-Turbo`.
-2. From **Provider**, select **Together AI**.
-3. For **Provider API key**, select **Env var** and enter `TOGETHER_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `meta-llama/Llama-3.3-70B-Instruct-Turbo`.
+2. В **Provider** выберите **Together AI**.
+3. В **Provider API key** выберите **Env var** и введите `TOGETHER_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-togetherai.png" >}}
 {{% /tab %}}
 {{% tab name="xAI" %}}
-1. For **Incoming model match**, enter `grok-4.3`.
-2. From **Provider**, select **xAI**.
-3. For **Provider API key**, select **Env var** and enter `XAI_API_KEY`.
-4. Click **Save model**.
+1. В **Incoming model match** введите `grok-4.3`.
+2. В **Provider** выберите **xAI**.
+3. В **Provider API key** выберите **Env var** и введите `XAI_API_KEY`.
+4. Нажмите **Save model**.
 
 {{< reuse-image src="img/ui-llm-add-model-xai.png" >}}
 {{% /tab %}}
 {{< /tabs >}}
 
-### Step 5: Send a chat completion request
+### Шаг 5. Отправьте запрос chat completion {#step-5-send-a-chat-completion-request}
 
-From another terminal, send a request to the chat completions endpoint.
+Из другого терминала отправьте запрос к конечной точке chat completions.
 
 {{< tabs >}}
 {{% tab name="OpenAI" %}}
@@ -646,138 +646,138 @@ curl http://localhost:4000/v1/chat/completions \
 {{% /tab %}}
 {{< /tabs >}}
 
-You can send the same request from the built-in playground.
+Тот же запрос можно отправить со встроенной площадки.
 
 {{< tabs >}}
 {{% tab name="OpenAI" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `gpt-3.5-turbo`.
-3. In **User message**, enter `Reply with exactly: OpenAI through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `gpt-3.5-turbo`.
+3. В **User message** введите `Reply with exactly: OpenAI through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Anthropic" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `claude-haiku-4-5`.
-3. In **User message**, enter `Reply with exactly: Anthropic through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `claude-haiku-4-5`.
+3. В **User message** введите `Reply with exactly: Anthropic through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Gemini" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `gemini-2.5-flash`.
-3. In **User message**, enter `Reply with exactly: Gemini through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `gemini-2.5-flash`.
+3. В **User message** введите `Reply with exactly: Gemini through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Vertex AI" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `gemini-2.5-flash`.
-3. In **User message**, enter `Reply with exactly: Vertex AI through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `gemini-2.5-flash`.
+3. В **User message** введите `Reply with exactly: Vertex AI through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Amazon Bedrock" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `amazon.nova-lite-v1:0`.
-3. In **User message**, enter `Reply with exactly: Amazon Bedrock through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `amazon.nova-lite-v1:0`.
+3. В **User message** введите `Reply with exactly: Amazon Bedrock through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Azure" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `gpt-4.1`.
-3. In **User message**, enter `Reply with exactly: Azure through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `gpt-4.1`.
+3. В **User message** введите `Reply with exactly: Azure through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="GitHub Copilot" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `gpt-4.1`.
-3. In **User message**, enter `Reply with exactly: GitHub Copilot through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `gpt-4.1`.
+3. В **User message** введите `Reply with exactly: GitHub Copilot through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Custom" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `my-model`.
-3. In **User message**, enter `Reply with exactly: Custom through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `my-model`.
+3. В **User message** введите `Reply with exactly: Custom through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Baseten" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `openai/gpt-oss-120b`.
-3. In **User message**, enter `Reply with exactly: Baseten through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `openai/gpt-oss-120b`.
+3. В **User message** введите `Reply with exactly: Baseten through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Cerebras" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `gpt-oss-120b`.
-3. In **User message**, enter `Reply with exactly: Cerebras through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `gpt-oss-120b`.
+3. В **User message** введите `Reply with exactly: Cerebras through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Cohere" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `command-a-03-2025`.
-3. In **User message**, enter `Reply with exactly: Cohere through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `command-a-03-2025`.
+3. В **User message** введите `Reply with exactly: Cohere through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="DeepInfra" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `Qwen/Qwen3-32B`.
-3. In **User message**, enter `Reply with exactly: DeepInfra through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `Qwen/Qwen3-32B`.
+3. В **User message** введите `Reply with exactly: DeepInfra through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="DeepSeek" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `deepseek-v4-flash`.
-3. In **User message**, enter `Reply with exactly: DeepSeek through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `deepseek-v4-flash`.
+3. В **User message** введите `Reply with exactly: DeepSeek through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Fireworks AI" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `accounts/fireworks/models/gpt-oss-120b`.
-3. In **User message**, enter `Reply with exactly: Fireworks AI through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `accounts/fireworks/models/gpt-oss-120b`.
+3. В **User message** введите `Reply with exactly: Fireworks AI through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Groq" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `llama-3.1-8b-instant`.
-3. In **User message**, enter `Reply with exactly: Groq through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `llama-3.1-8b-instant`.
+3. В **User message** введите `Reply with exactly: Groq through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Hugging Face" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `Qwen/Qwen3-32B`.
-3. In **User message**, enter `Reply with exactly: Hugging Face through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `Qwen/Qwen3-32B`.
+3. В **User message** введите `Reply with exactly: Hugging Face through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Mistral AI" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `mistral-small-latest`.
-3. In **User message**, enter `Reply with exactly: Mistral AI through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `mistral-small-latest`.
+3. В **User message** введите `Reply with exactly: Mistral AI through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Ollama" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `llama3.2`.
-3. In **User message**, enter `Reply with exactly: Ollama through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `llama3.2`.
+3. В **User message** введите `Reply with exactly: Ollama through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="OpenRouter" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `anthropic/claude-haiku-4.5`.
-3. In **User message**, enter `Reply with exactly: OpenRouter through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `anthropic/claude-haiku-4.5`.
+3. В **User message** введите `Reply with exactly: OpenRouter through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="Together AI" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `meta-llama/Llama-3.3-70B-Instruct-Turbo`.
-3. In **User message**, enter `Reply with exactly: Together AI through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `meta-llama/Llama-3.3-70B-Instruct-Turbo`.
+3. В **User message** введите `Reply with exactly: Together AI through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{% tab name="xAI" %}}
-1. Open the [LLM playground](http://localhost:4000/ui/llm/playground/).
-2. From **Model**, select `grok-4.3`.
-3. In **User message**, enter `Reply with exactly: xAI through agentgateway works`.
-4. Click **Send**.
+1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
+2. В **Model** выберите `grok-4.3`.
+3. В **User message** введите `Reply with exactly: xAI through agentgateway works`.
+4. Нажмите **Send**.
 {{% /tab %}}
 {{< /tabs >}}
 
-Example successful playground requests:
+Примеры успешных запросов на площадке:
 
 {{< tabs >}}
 {{% tab name="OpenAI" %}}

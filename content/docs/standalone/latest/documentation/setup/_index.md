@@ -1,9 +1,9 @@
 ---
-title: Setup
+title: Установка и настройка
 weight: 21
-description: Install agentgateway, set up the UI, the database, and configuration storage, and update your configuration.
+description: Установка agentgateway, настройка веб-интерфейса, базы данных и хранилища конфигурации, обновление конфигурации.
 aliases:
   - ../deployment/
 ---
 
-Install agentgateway in your environment, then set up the parts that every installation needs: the UI, the database that the UI's data-backed pages read from, where agentgateway stores the configuration that you manage in that UI, and how you change that configuration later.
+Установите agentgateway в своей среде, затем настройте необходимые компоненты: веб-интерфейс, базу данных, из которой его страницы получают данные, и хранилище конфигурации, управляемой через этот интерфейс. Также определите, как вы будете изменять конфигурацию в дальнейшем.

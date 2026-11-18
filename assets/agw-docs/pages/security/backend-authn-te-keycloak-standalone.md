@@ -1,28 +1,28 @@
-Exchange the user's Keycloak access token that a client sends to the gateway for a new access token at Keycloak, so that the backend receives a token that is issued for its own audience.
+Обменивайте пользовательский токен доступа Keycloak, отправленный клиентом шлюзу, на новый токен Keycloak, чтобы бэкенд получал токен для собственной аудитории.
 
-## About
+## Об обмене {#about}
 
 {{< reuse "agw-docs/snippets/te-keycloak-about.md" >}}
 
-### Keycloak settings {#settings}
+### Настройки Keycloak {#settings}
 
-Keycloak uses the standard RFC 8693 grant, so you configure it with the generic `oauthTokenExchange` method. The following settings are specific to Keycloak.
+Keycloak использует стандартное разрешение RFC 8693 и настраивается общим методом `oauthTokenExchange`. Следующие настройки специфичны для Keycloak.
 
-| Field | Value for Keycloak |
+| Поле | Значение для Keycloak |
 | -- | -- |
-| `host`, `path` | The host and port of Keycloak, and `/realms/REALM/protocol/openid-connect/token`. Keycloak checks the `iss` claim of the incoming token against this URL, so the gateway must reach Keycloak through the same hostname that issued the token. |
-| `policies.backendTLS` | `{}` if Keycloak serves HTTPS. A `host` port of `443` does not enable TLS by itself. |
-| `grantType` | `tokenExchange`, the default. |
-| `subjectToken.tokenType` | `urn:ietf:params:oauth:token-type:access_token`, the default. Keycloak accepts only access tokens as the subject token. |
-| `requestedTokenType` | Omit, or set `urn:ietf:params:oauth:token-type:access_token`. Keycloak also issues an ID token, but rejects the JWT type. |
-| `audiences` | The client IDs of the backends that the exchanged token is for, such as `backend`. Each audience must be available to the gateway's client. If you omit this field, the exchanged token has every audience that is available to the gateway's client. |
-| `scopes` | Optional. Default or optional client scopes of the gateway's client. |
-| `clientAuth` | Required. The client ID and client secret of the gateway's confidential client. Set `method` to `clientSecretBasic`, the default, or `clientSecretPost`. |
+| `host`, `path` | Хост и порт Keycloak и `/realms/REALM/protocol/openid-connect/token`. Keycloak сверяет утверждение `iss` входящего токена с этим URL, поэтому шлюз должен обращаться к Keycloak по тому же имени хоста, которое выдало токен. |
+| `policies.backendTLS` | `{}`, если Keycloak работает по HTTPS. Порт `443` в `host` сам по себе не включает TLS. |
+| `grantType` | `tokenExchange`, значение по умолчанию. |
+| `subjectToken.tokenType` | `urn:ietf:params:oauth:token-type:access_token`, значение по умолчанию. Keycloak принимает в качестве токена субъекта только токены доступа. |
+| `requestedTokenType` | Опустите или задайте `urn:ietf:params:oauth:token-type:access_token`. Keycloak также выдаёт ID-токены, но отклоняет тип JWT. |
+| `audiences` | Идентификаторы клиентов бэкендов, для которых выдаётся токен, например `backend`. Каждая аудитория должна быть доступна клиенту шлюза. Если поле не задано, токен получает все доступные клиенту шлюза аудитории. |
+| `scopes` | Необязательно. Области клиента шлюза, назначенные по умолчанию или необязательные. |
+| `clientAuth` | Обязательно. Идентификатор и секрет конфиденциального клиента шлюза. Задайте `method` как `clientSecretBasic` (по умолчанию) или `clientSecretPost`. |
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-1. [Install the agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Get admin access to a Keycloak server, version 26.2 or later. To run one locally for this guide, start Keycloak in development mode on port `7080`.
+1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
+2. Получите административный доступ к Keycloak 26.2 или новее. Для локального выполнения руководства запустите Keycloak в режиме разработки на порту `7080`.
 
    ```sh
    docker run -d --name keycloak -p 7080:8080 \
@@ -31,8 +31,8 @@ Keycloak uses the standard RFC 8693 grant, so you configure it with the generic 
      quay.io/keycloak/keycloak:{{< reuse "agw-docs/versions/keycloak.md" >}} start-dev
    ```
 
-3. Install [`jq`](https://jqlang.org/download/).
-4. Download the Keycloak distribution and extract its `bin` directory, which has the [`kcadm.sh` admin CLI](https://www.keycloak.org/docs/latest/server_admin/#admin-cli). Then, add the directory to your `PATH`. The admin CLI requires Java 17 or later.
+3. Установите [`jq`](https://jqlang.org/download/).
+4. Скачайте дистрибутив Keycloak и извлеките каталог `bin` с [административным CLI `kcadm.sh`](https://www.keycloak.org/docs/latest/server_admin/#admin-cli). Добавьте каталог в `PATH`. Для CLI требуется Java 17 или новее.
 
    ```sh
    export KEYCLOAK_VERSION={{< reuse "agw-docs/versions/keycloak.md" >}}
@@ -41,19 +41,19 @@ Keycloak uses the standard RFC 8693 grant, so you configure it with the generic 
    export PATH="$PWD/keycloak-$KEYCLOAK_VERSION/bin:$PATH"
    ```
 
-## Step 1: Configure the realm {#realm}
+## Шаг 1: Настройка области {#realm}
 
 {{< reuse "agw-docs/snippets/te-keycloak-realm-setup.md" >}}
 
-## Step 2: Configure token exchange {#token-exchange}
+## Шаг 2: Настройка обмена токенами {#token-exchange}
 
-1. Run the httpbin sample app on port `8000`. The app returns the headers of each request, so you can see the token that the gateway forwards.
+1. Запустите демонстрационное приложение httpbin на порту `8000`. Оно возвращает заголовки запросов, позволяя увидеть передаваемый шлюзом токен.
 
    ```sh
    docker run -d --name httpbin -p 8000:8080 mccutchen/go-httpbin
    ```
 
-2. Create a configuration file. The route forwards requests to httpbin, and the `oauthTokenExchange` policy on the backend exchanges the incoming token at Keycloak first. The shell fills in your realm and client secret. If your Keycloak is not at `localhost:7080`, change `host`, and add `backendTLS` if it serves HTTPS.
+2. Создайте файл конфигурации. Маршрут направляет запросы в httpbin, а политика `oauthTokenExchange` на бэкенде сначала обменивает входящий токен в Keycloak. Оболочка подставляет область и секрет клиента. Если Keycloak находится не по адресу `localhost:7080`, измените `host` и добавьте `backendTLS` при использовании HTTPS.
 
    ```sh
    cat > config.yaml <<EOF
@@ -81,17 +81,17 @@ Keycloak uses the standard RFC 8693 grant, so you configure it with the generic 
    EOF
    ```
 
-   For a description of each setting, see [Keycloak settings](#settings).
+   Описание настроек см. в разделе [Настройки Keycloak](#settings).
 
-3. In a second terminal, change to the directory that has the `config.yaml` file, and run agentgateway with the configuration. Keep the first terminal for the `curl` commands, so that the `INBOUND_TOKEN` variable stays available there.
+3. Во втором терминале перейдите в каталог с файлом `config.yaml` и запустите agentgateway с конфигурацией. Первый терминал оставьте для команд `curl`, чтобы переменная `INBOUND_TOKEN` оставалась там доступна.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-## Step 3: Verify the exchange {#verify}
+## Шаг 3: Проверка обмена {#verify}
 
-In the first terminal, send a request to the httpbin `/headers` endpoint through the gateway, with the user's token, and decode the token that httpbin received. If more than 5 minutes passed since you saved the token in the `$INBOUND_TOKEN` environment variable, get a new token by repeating step 7 of the realm setup.
+В первом терминале отправьте запрос к конечной точке httpbin `/headers` через шлюз с пользовательским токеном и декодируйте токен, полученный httpbin. Если с сохранения токена в переменную `$INBOUND_TOKEN` прошло более 5 минут, получите новый, повторив шаг 7 настройки области.
 
 ```sh
 curl -s http://localhost:3000/headers \
@@ -101,7 +101,7 @@ curl -s http://localhost:3000/headers \
   | jq -R 'gsub("-";"+") | gsub("_";"/") | . + ("=" * ((4 - (length % 4)) % 4)) | @base64d | fromjson | {aud, azp, sub, scope}'
 ```
 
-The backend received the exchanged token, for the `backend` audience with `agentgateway` as the authorized party, not the token that you sent.
+Бэкенд получил токен после обмена для аудитории `backend` с авторизованной стороной `agentgateway`, а не отправленный вами токен.
 
 ```json
 {
@@ -112,32 +112,32 @@ The backend received the exchanged token, for the `backend` audience with `agent
 }
 ```
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-The exchange does not validate the incoming token itself; Keycloak does. To reject an invalid or expired token at the gateway before it calls Keycloak, add a [JWT authentication]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}) policy to the route. Set `preserveToken: true` on that policy, so that the token is still in the request when the exchange runs.
+Сам обмен не проверяет входящий токен — это делает Keycloak. Чтобы отклонять недействительные или истёкшие токены в шлюзе до обращения к Keycloak, добавьте политику [аутентификации JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}) на маршрут. Задайте в ней `preserveToken: true`, чтобы токен сохранялся в запросе к моменту обмена.
 
-## Troubleshooting {#troubleshooting}
+## Устранение неполадок {#troubleshooting}
 
-When Keycloak rejects the exchange, the gateway returns `400` with the body `invalid request`. The response from Keycloak is logged at debug level. To see it, run agentgateway with the `RUST_LOG=info,agentgateway::http::auth::oauth=debug` environment variable, and look for `oauth token exchange rejected by authorization server` or `oauth token exchange rejected gateway credentials` in the output.
+Если Keycloak отклоняет обмен, шлюз возвращает `400` с телом `invalid request`. Ответ Keycloak записывается на уровне debug. Для просмотра запустите agentgateway с переменной окружения `RUST_LOG=info,agentgateway::http::auth::oauth=debug` и найдите `oauth token exchange rejected by authorization server` или `oauth token exchange rejected gateway credentials` в выводе.
 
 {{< reuse "agw-docs/snippets/te-keycloak-errors.md" >}}
 
-## Cleanup
+## Очистка {#cleanup}
 
-1. Stop agentgateway with `Ctrl+C` in its terminal, and remove the httpbin container.
+1. Остановите agentgateway сочетанием `Ctrl+C` в его терминале и удалите контейнер httpbin.
 
    ```sh
    docker rm -f httpbin
    ```
 
-2. Delete the Keycloak resources. If you created the test realm, delete the realm. Otherwise, delete the `agentgateway` client and the client scopes that you created. If you started the local Keycloak container, remove it instead.
+2. Удалите ресурсы Keycloak. Если создавали тестовую область, удалите её. Иначе удалите клиент `agentgateway` и созданные области клиента. Если запускали локальный контейнер Keycloak, удалите его.
 
    ```sh
    kcadm.sh delete realms/$REALM
    docker rm -f keycloak
    ```
 
-3. Optional: Remove the Keycloak distribution that you downloaded.
+3. При необходимости удалите скачанный дистрибутив Keycloak.
 
    ```sh
    rm -rf keycloak-$KEYCLOAK_VERSION

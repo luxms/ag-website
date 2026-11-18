@@ -1,35 +1,35 @@
-Agentgateway runs the same proxy and reads the same configuration file in every installation method. What differs is who starts the process, where the configuration file lives, and whether that file is writable.
+Agentgateway использует один и тот же прокси и читает один и тот же файл конфигурации при любом способе установки. Различаются способ запуска процесса, расположение файла конфигурации и возможность записи в этот файл.
 
-## Choose an installation method
+## Выбор способа установки {#choose-an-installation-method}
 
-Review the following table to choose the method that fits your environment.
+Выберите в таблице способ, который подходит для вашей среды.
 
-| Method | Use it when | Configuration file |
+| Способ | Когда использовать | Файл конфигурации |
 | --- | --- | --- |
-| [Binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}) | You want to run agentgateway on a laptop or a virtual machine, or you are trying agentgateway for the first time. | A local file that you pass with `-f`, or one that agentgateway generates in your user config directory. Writable. |
-| [Docker]({{< link-hextra path="/documentation/setup/install/docker/" >}}) | You want to run agentgateway in a Docker container without the need for a Kubernetes cluster. | A file or directory that you mount into the container. Writable, unless you mount it read-only. |
-| [Helm]({{< link-hextra path="/documentation/setup/install/helm/" >}}) | You want Kubernetes to run and expose the proxy for you, but you do not want a control plane that manages the agentgateway pod for you. | A ConfigMap that Helm renders from your Helm values and mounts read-only. |
+| [Исполняемый файл]({{< link-hextra path="/documentation/setup/install/binary/" >}}) | Вы хотите запустить agentgateway на ноутбуке или виртуальной машине либо знакомитесь с agentgateway впервые. | Локальный файл, который вы передаёте с помощью `-f`, или файл, который agentgateway создаёт в каталоге конфигурации пользователя. Доступен для записи. |
+| [Docker]({{< link-hextra path="/documentation/setup/install/docker/" >}}) | Вы хотите запустить agentgateway в контейнере Docker без кластера Kubernetes. | Файл или каталог, который вы монтируете в контейнер. Доступен для записи, если не смонтирован только для чтения. |
+| [Helm]({{< link-hextra path="/documentation/setup/install/helm/" >}}) | Вы хотите поручить Kubernetes запуск прокси и предоставление доступа к нему, но не хотите использовать плоскость управления для управления подом agentgateway. | ConfigMap, который Helm создаёт из ваших значений Helm и монтирует только для чтения. |
 
-All three methods run agentgateway in standalone mode, where your configuration file is the source of truth. If you want a managed Kubernetes deployment with a control plane, Gateway API support, and dynamic Kubernetes resources instead, see [Kubernetes control plane]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}}).
+Все три способа запускают agentgateway в автономном режиме, где файл конфигурации служит источником истины. Если вам нужно управляемое развёртывание в Kubernetes с плоскостью управления, поддержкой Gateway API и динамическими ресурсами Kubernetes, см. [Плоскость управления Kubernetes]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}}).
 
-## Plan for a database
+## Планирование базы данных {#plan-for-a-database}
 
-Although you can route traffic without a database, many features such as LLM analytics, logs, and API key budgets require a database. You also need a database to store configuration changes outside the agentgateway configuration file. For the full list of features, see [Database]({{< link-hextra path="/documentation/setup/database/" >}}).
+Вы можете маршрутизировать трафик без базы данных, но многие функции, например аналитика LLM, журналы и бюджеты API-ключей, требуют её наличия. База данных также нужна для хранения изменений конфигурации вне файла конфигурации agentgateway. Полный список функций см. в разделе [База данных]({{< link-hextra path="/documentation/setup/database/" >}}).
 
-Choose a database setup for your installation method.
+Выберите настройку базы данных для своего способа установки.
 
-| Method | Database by default | What to do |
+| Способ | База данных по умолчанию | Что нужно сделать |
 | --- | --- | --- |
-| Binary | A SQLite file next to the generated configuration file. | If you pass your own configuration file with `-f`, add `config.database.url`. |
-| Docker | A SQLite file in the mounted directory when you use a generated configuration file. | If you mount your own configuration file, add `config.database.url` and mount a writable directory for SQLite. |
-| Helm | None. | To use database features, deploy PostgreSQL before installing the chart. Follow [Set up a database]({{< link-hextra path="/documentation/setup/install/helm/#database" >}}). |
+| Исполняемый файл | Файл SQLite рядом со сгенерированным файлом конфигурации. | Если вы передаёте свой файл конфигурации с помощью `-f`, добавьте `config.database.url`. |
+| Docker | Файл SQLite в смонтированном каталоге при использовании сгенерированного файла конфигурации. | Если вы монтируете свой файл конфигурации, добавьте `config.database.url` и смонтируйте доступный для записи каталог для SQLite. |
+| Helm | Отсутствует. | Чтобы использовать функции базы данных, разверните PostgreSQL перед установкой чарта. Следуйте инструкциям в разделе [Настройка базы данных]({{< link-hextra path="/documentation/setup/install/helm/#database" >}}). |
 
-## Install on a cloud provider
+## Установка у облачного провайдера {#install-on-a-cloud-provider}
 
-None of the installation methods change on a cloud provider, because agentgateway runs the same proxy and reads the same configuration file everywhere. What changes is which container runtime starts the process, how the process gets an identity, and where its configuration file comes from. For those provider-specific steps, and for the configuration that reaches a provider's managed model service without an API key, see the following guides.
+Способы установки не меняются при использовании облачного провайдера: agentgateway везде запускает один и тот же прокси и читает один и тот же файл конфигурации. Различаются среда выполнения контейнера, которая запускает процесс, способ предоставления процессу удостоверения и источник файла конфигурации. Следующие руководства описывают эти особенности провайдеров и настройку доступа к их управляемым сервисам моделей без API-ключа.
 
-* [AWS]({{< link-hextra path="/integrations/cloud-providers/aws/" >}}) for Amazon ECS, Amazon EKS, and Amazon Bedrock.
-* [Google Cloud]({{< link-hextra path="/integrations/cloud-providers/gcp/" >}}) for Cloud Run, GKE, and Vertex AI.
-* [Azure]({{< link-hextra path="/integrations/cloud-providers/azure/" >}}) for Azure Container Apps, AKS, and Azure OpenAI.
+* [AWS]({{< link-hextra path="/integrations/cloud-providers/aws/" >}}) — Amazon ECS, Amazon EKS и Amazon Bedrock.
+* [Google Cloud]({{< link-hextra path="/integrations/cloud-providers/gcp/" >}}) — Cloud Run, GKE и Vertex AI.
+* [Azure]({{< link-hextra path="/integrations/cloud-providers/azure/" >}}) — Azure Container Apps, AKS и Azure OpenAI.
 
-## Guides
+## Руководства {#guides}

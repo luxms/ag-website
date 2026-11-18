@@ -1,28 +1,28 @@
 ---
-title: Schema validation
+title: Проверка по схеме
 weight: 1
-description: Configure your IDE or editor to validate agentgateway YAML against the JSON schema.
+description: Настройка IDE или редактора для проверки YAML agentgateway по JSON-схеме.
 ---
 
-Many integrated development environments (IDEs) and editors support schema validation for your standalone agentgateway configuration file.
+Многие интегрированные среды разработки (IDE) и редакторы поддерживают проверку файла конфигурации автономного agentgateway по схеме.
 
-## Default schema validation off `main`
+## Проверка по схеме из `main` по умолчанию {#default-schema-validation-off-main}
 
-The examples throughout the docs use the following schema that redirects to the agentgateway config on `main`.
+Примеры в документации используют следующую схему, которая перенаправляет к конфигурации agentgateway в ветке `main`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 ```
 
-## Version-specific schema validation
+## Проверка по схеме конкретной версии {#version-specific-schema-validation}
 
-Replace `$VERSION` in the following schema with the version of agentgateway that you are using, such as `{{< reuse "agw-docs/versions/n-patch.md" >}}`.
+В следующей схеме замените `$VERSION` на используемую версию agentgateway, например `{{< reuse "agw-docs/versions/n-patch.md" >}}`.
 
 ```yaml
 # yaml-language-server: $schema=https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/$VERSION/schema/config.json
 ```
 
-For example:
+Например:
 
 ```yaml
 # yaml-language-server: $schema=https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v0.12.0/schema/config.json

@@ -1,39 +1,39 @@
 ---
-title: Backends
+title: Бэкенды
 weight: 35
-description: Configure backends to route traffic to hostnames, LLM providers, and MCP servers.
+description: "Настройте бэкенды для маршрутизации трафика к хостам, провайдерам LLM и MCP-серверам."
 prev: /configuration/listeners
 ---
 
-Agentgateway {{< gloss "Backend" >}}backends{{< /gloss >}} control where traffic is routed to.
-Agentgateway supports a variety of backends, such as simple hostnames and IP addresses, {{< gloss "Provider" >}}LLM providers{{< /gloss >}}, and MCP servers.
+{{< gloss "Backend" >}}Бэкенды{{< /gloss >}} agentgateway определяют, куда направляется трафик.
+Agentgateway поддерживает разные бэкенды: обычные имена хостов и IP-адреса, {{< gloss "Provider" >}}провайдеров LLM{{< /gloss >}} и MCP-серверы.
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-## Static Hosts
+## Статические хосты {#static-hosts}
 
-You can add static hosts in the UI or in the configuration file.
+Статические хосты можно добавить через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-In the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), static hosts are part of a route. The following steps create the same `api-v2` route as the **Config file** tab. The route sends 80% of requests to `api-v2.example.com:8080` and 20% to `api-v1.example.com:8080`.
+В [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}) статические хосты входят в маршрут. Следующие действия создают тот же маршрут `api-v2`, что и вкладка **Файл конфигурации**. Он направляет 80% запросов в `api-v2.example.com:8080` и 20% в `api-v1.example.com:8080`.
 
-1. Open **Traffic** > **Routes**, and click **Add route**. To change an existing route instead, click the **Edit route** icon for the route.
-2. Select the `default` **Gateway**, and enter `api-v2` for the **Name**. The UI requires a route name.
-3. In the **Backends** section, click **Add backend** two times.
-4. Enter `api-v2.example.com:8080` for the **Host** of the first backend, and `80` for its **Weight**.
-5. Enter `api-v1.example.com:8080` for the **Host** of the second backend, and `20` for its **Weight**.
+1. Откройте **Traffic** > **Routes** и нажмите **Add route**. Для изменения существующего маршрута нажмите его значок **Edit route**.
+2. Выберите `default` в **Gateway** и введите `api-v2` в **Name**. Веб-интерфейс требует имя маршрута.
+3. В разделе **Backends** дважды нажмите **Add backend**.
+4. Введите `api-v2.example.com:8080` в **Host** первого бэкенда и `80` в **Weight**.
+5. Введите `api-v1.example.com:8080` в **Host** второго бэкенда и `20` в **Weight**.
 
-   {{< reuse-image src="img/ui-route-weighted-backends.png" srcDark="img/ui-route-weighted-backends-dark.png" alt="Edit route drawer for the api-v2 route with two host backends weighted 80 and 20" >}}
+   {{< reuse-image src="img/ui-route-weighted-backends.png" srcDark="img/ui-route-weighted-backends-dark.png" alt="Панель редактирования маршрута api-v2 с двумя бэкендами и весами 80 и 20" >}}
 
-6. Click **Save route**.
+6. Нажмите **Save route**.
 
-The UI also writes `gateways: default` and a `/` path prefix match on a new route. Both values are the defaults, so the route behaves the same as the route in the **Config file** tab.
+Для нового маршрута веб-интерфейс также записывает `gateways: default` и сопоставление префикса пути `/`. Это значения по умолчанию, поэтому маршрут работает так же, как на вкладке **Файл конфигурации**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
-The simplest form of backend is a static hostname or IP address. Static hosts are a routing-based backend, so they are configured in a `routes` entry; the simplified `llm` and `mcp` modes model only LLM providers and MCP targets. For example:
+{{% tab name="Файл конфигурации" %}}
+Простейший бэкенд — статическое имя хоста или IP-адрес. Статические хосты относятся к конфигурации на основе маршрутов и задаются в записи `routes`. Упрощённые режимы `llm` и `mcp` описывают только провайдеров LLM и цели MCP. Например:
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -52,11 +52,11 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Backend connection lifetime {#connection-lifetime}
+## Срок жизни соединения с бэкендом {#connection-lifetime}
 
-Use `policies.http.maxConnectionDuration` to stop reusing a connection after a fixed age. Agentgateway opens a fresh connection for subsequent requests and lets requests already using the old connection finish. This is a connection-pool setting, separate from a request timeout.
+Используйте `policies.http.maxConnectionDuration`, чтобы прекратить повторное использование соединения после заданного срока. Agentgateway открывает новое соединение для последующих запросов и позволяет завершиться запросам старого соединения. Это настройка пула соединений, отдельная от тайм-аута запроса.
 
-HTTP/2 PING keepalives detect upstream connections that are no longer responsive, including idle connections. Configure their interval and acknowledgment timeout globally under `config.backend`.
+Проверки HTTP/2 PING выявляют не отвечающие соединения с вышестоящими сервисами, включая неактивные. Настройте интервал и тайм-аут подтверждения глобально в `config.backend`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -76,23 +76,23 @@ routes:
         maxConnectionDuration: 10m
 ```
 
-| Field | Description |
+| Поле | Описание |
 | --- | --- |
-| `config.backend.h2KeepaliveInterval` | Interval between PING frames on upstream HTTP/2 connections, including idle ones. Defaults to `0s`, which disables PING keepalives. Choose an interval that the upstream server permits; some gRPC servers reject frequent PINGs. |
-| `config.backend.h2KeepaliveTimeout` | Time to wait for a PING acknowledgment before closing an unresponsive connection. Defaults to `5s` and applies only when PING keepalives are enabled. |
-| `policies.http.version` | Use HTTP/2 for this backend. PING settings do not apply to HTTP/1 connections. |
-| `policies.http.maxConnectionDuration` | Maximum age for reusing a connection for a new request. When omitted, no maximum age is configured. In-flight requests are not interrupted. |
+| `config.backend.h2KeepaliveInterval` | Интервал между PING в соединениях HTTP/2 с вышестоящими сервисами, включая неактивные. По умолчанию `0s`, что отключает PING. Выберите разрешённый сервером интервал: некоторые gRPC-серверы отклоняют частые PING. |
+| `config.backend.h2KeepaliveTimeout` | Время ожидания подтверждения PING перед закрытием не отвечающего соединения. По умолчанию `5s`; действует только при включённых PING. |
+| `policies.http.version` | Использует HTTP/2 для бэкенда. Настройки PING не действуют для HTTP/1. |
+| `policies.http.maxConnectionDuration` | Максимальный возраст соединения для повторного использования новым запросом. Если не задано, срок не ограничен. Выполняющиеся запросы не прерываются. |
 
-Changes to `config.backend` require a process restart. Per-backend connection policies reload with the rest of the routing configuration.
+Изменения `config.backend` требуют перезапуска процесса. Политики соединений отдельных бэкендов перечитываются вместе с остальной конфигурацией маршрутизации.
 
-## MCP Servers
+## MCP-серверы {#mcp-servers}
 
-The MCP backend allows you to connect to an MCP server.
-Below shows a simple example, exposing a local and remote MCP server.
-See the [MCP connectivity guide]({{< link-hextra path="/documentation/mcp/" >}}) for more information.
+MCP-бэкенд позволяет подключиться к MCP-серверу.
+Ниже приведён простой пример доступа к локальному и удалённому MCP-серверам.
+Подробнее см. в [руководстве по подключению MCP]({{< link-hextra path="/documentation/mcp/" >}}).
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -107,7 +107,7 @@ mcp:
       host: https://example.com/mcp
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -128,12 +128,12 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-### Session routing
+### Маршрутизация сеансов {#session-routing}
 
-By default, MCP backends use stateful session routing, where the gateway tracks session IDs and routes subsequent requests to the same upstream. For upstreams that do not maintain server-side session state, you can set `statefulMode: stateless`. In stateless mode, the gateway automatically wraps each request with an initialization sequence, so the upstream server processes every request independently.
+По умолчанию MCP-бэкенды используют маршрутизацию сеансов с состоянием: шлюз отслеживает идентификаторы сеансов и направляет последующие запросы тому же серверу. Для серверов без состояния сеанса на своей стороне задайте `statefulMode: stateless`. В этом режиме шлюз автоматически добавляет к каждому запросу последовательность инициализации, позволяя серверу обрабатывать запросы независимо.
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -147,7 +147,7 @@ mcp:
         url: https://petstore3.swagger.io/api/v3/openapi.json
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -167,14 +167,14 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-## LLM Providers
+## Провайдеры LLM {#llm-providers}
 
-Agentgateway natively supports connecting to LLM providers, such as OpenAI and Anthropic.
-Below shows a simple example, connecting to OpenAI.
-See the [LLM consumption guide]({{< link-hextra path="/documentation/llm/" >}}) for more information.
+Agentgateway напрямую поддерживает подключение к провайдерам LLM, например OpenAI и Anthropic.
+Ниже приведён простой пример подключения к OpenAI.
+Подробнее см. в [руководстве по использованию LLM]({{< link-hextra path="/documentation/llm/" >}}).
 
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -186,7 +186,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -208,25 +208,25 @@ routes:
 
 ## AWS AgentCore
 
-The AWS backend routes requests to an [Amazon Bedrock AgentCore](https://aws.amazon.com/bedrock/agentcore/) agent runtime. Configure the AWS backend inline in a `routes` entry, as in the following example, or as a named top-level `backends` entry that several routes reference.
+Бэкенд AWS направляет запросы в среду выполнения агентов [Amazon Bedrock AgentCore](https://aws.amazon.com/bedrock/agentcore/). Задайте бэкенд AWS внутри записи `routes`, как в следующем примере, или именованной записью верхнего уровня `backends`, на которую ссылаются несколько маршрутов.
 
-Agentgateway derives the connection details from the `agentRuntimeArn` value: requests are sent over TLS to the `bedrock-agentcore` endpoint in the runtime's AWS region, with the path set to the runtime's invocation endpoint. Agentgateway signs each request with AWS SigV4 under the `bedrock-agentcore` signing name, by using the standard [AWS credential lookup](https://docs.aws.amazon.com/sdkref/latest/guide/access.html) from the environment. To authenticate to a runtime that uses a JWT authorizer instead, set a `policies.backendAuth.key` policy, which replaces the SigV4 signing. For the steps to set up both modes, see [Connect to AWS Bedrock AgentCore]({{< link-hextra path="/documentation/agent/agentcore/" >}}).
+Agentgateway определяет параметры подключения по `agentRuntimeArn`: запросы отправляются по TLS в конечную точку `bedrock-agentcore` региона AWS среды выполнения, по пути её вызова. Agentgateway подписывает каждый запрос AWS SigV4 с именем сервиса `bedrock-agentcore`, используя стандартный [поиск учётных данных AWS](https://docs.aws.amazon.com/sdkref/latest/guide/access.html) в среде. Для среды выполнения с авторизатором JWT задайте `policies.backendAuth.key`, заменяющую подпись SigV4. Инструкции для обоих режимов см. в разделе [Подключение к AWS Bedrock AgentCore]({{< link-hextra path="/documentation/agent/agentcore/" >}}).
 
-The following configuration is from the [`traffic-aws-agentcore` example](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-aws-agentcore) in the agentgateway repository.
+Следующая конфигурация взята из [примера `traffic-aws-agentcore`](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-aws-agentcore) в репозитории agentgateway.
 
 {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/traffic-aws-agentcore/config.yaml" %}}
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `agentRuntimeArn` | The ARN of the AgentCore agent runtime to invoke, in the format `arn:aws:bedrock-agentcore:<region>:<account-id>:runtime/<runtime-id>`. |
-| `qualifier` | Optional runtime version or endpoint qualifier to invoke, which is sent as a `qualifier` query parameter. Omit this setting to use the runtime's `DEFAULT` endpoint. |
-| `policies.requestHeaderModifier` | Optional headers to set before the request is sent upstream, such as the `X-Amzn-Bedrock-AgentCore-Runtime-User-Id` header that identifies the user to the AgentCore runtime. |
+| `agentRuntimeArn` | ARN вызываемой среды выполнения агента AgentCore в формате `arn:aws:bedrock-agentcore:<region>:<account-id>:runtime/<runtime-id>`. |
+| `qualifier` | Необязательная версия среды выполнения или квалификатор конечной точки для вызова, передаваемый параметром запроса `qualifier`. Если не задано, используется конечная точка `DEFAULT` среды выполнения. |
+| `policies.requestHeaderModifier` | Необязательные заголовки перед отправкой запроса серверу, например `X-Amzn-Bedrock-AgentCore-Runtime-User-Id`, идентифицирующий пользователя в среде AgentCore. |
 
-## Session affinity
+## Привязка сеанса {#session-affinity}
 
-When a backend resolves to more than one endpoint, agentgateway load balances across them, and two requests from the same client can land on different endpoints. Set the `sessionAffinity` backend policy to send every request that carries the same value to the same endpoint.
+Если бэкенд разрешается в несколько конечных точек, agentgateway распределяет между ними нагрузку, и запросы одного клиента могут попадать в разные точки. Задайте политику бэкенда `sessionAffinity`, чтобы запросы с одинаковым значением направлялись одной конечной точке.
 
-A `source` CEL expression selects the value. Agentgateway hashes it and maps the hash to an endpoint with weighted rendezvous hashing, so each replica picks the same endpoint for the same value without sharing any state with the other replicas.
+Выражение CEL `source` выбирает значение. Agentgateway хеширует его и сопоставляет конечной точке взвешенным rendezvous-хешированием. Каждая реплика выбирает одинаковую точку для одного значения без обмена состоянием с другими репликами.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -241,31 +241,31 @@ routes:
         source: request.headers["x-session-id"]
 ```
 
-| Field | Required | Description |
+| Поле | Обязательно | Описание |
 | -- | -- | -- |
-| `source` | Yes | CEL expression evaluated against the request. It must return a string or bytes value. Requests that produce the same value are sent to the same healthy endpoint. |
+| `source` | Да | Выражение CEL, вычисляемое для запроса. Должно возвращать строку или байты. Запросы с одинаковым результатом направляются в одну работоспособную конечную точку. |
 
-Common expressions for `source` include the following.
+Типовые выражения `source` приведены ниже.
 
-| Expression | Affinity per |
+| Выражение | Привязка по |
 | -- | -- |
-| `request.headers["x-session-id"]` | Session identifier that the client sends. |
-| `string(source.address)` | Client IP address. |
-| `jwt.sub` | Authenticated user, when a JWT policy runs on the same route. |
+| `request.headers["x-session-id"]` | Идентификатор сеанса, отправленный клиентом. |
+| `string(source.address)` | IP-адрес клиента. |
+| `jwt.sub` | Аутентифицированный пользователь, если на том же маршруте действует политика JWT. |
 
-### What session affinity does not do
+### Ограничения привязки сеанса {#what-session-affinity-does-not-do}
 
-Session affinity is best-effort, and it is **not** session persistence. Agentgateway does not record which endpoint a value was sent to. It recomputes the mapping for each request from the value and the set of healthy endpoints, which has two consequences.
+Привязка сеанса выполняется по возможности и **не гарантирует** постоянство сеанса. Agentgateway не сохраняет, в какую конечную точку направлялось значение. Для каждого запроса соответствие заново вычисляется по значению и набору работоспособных точек. Отсюда следуют два ограничения.
 
-- **The mapping moves when the endpoint set changes.** Adding, removing, or losing an endpoint remaps some values, so a client can be moved to a different endpoint mid-session. Rendezvous hashing keeps that disruption small, because only the values that mapped to the changed endpoint move, but it is not zero.
-- **A request that produces no usable value is not pinned.** Agentgateway falls back to normal load balancing when the expression fails to evaluate, returns a value that is not a string or bytes, or returns an empty value, such as a header the client did not send. The request still succeeds.
+- **При изменении набора конечных точек меняется сопоставление.** Добавление, удаление или потеря точки перераспределяет часть значений, и клиент может перейти в другую точку посреди сеанса. Rendezvous-хеширование ограничивает изменения значениями, связанными с изменившейся точкой, но не исключает их.
+- **Запрос без пригодного значения не привязывается.** Agentgateway использует обычную балансировку, если выражение не вычисляется, возвращает не строку и не байты либо пустое значение, например отсутствующий заголовок клиента. Сам по себе такой переход не приводит к отказу запроса.
 
-Do not use session affinity to hold server-side state that only one endpoint has. Use it to improve cache hit rates, to keep a conversation on one replica when that is a preference rather than a requirement, or to make debugging easier.
+Не используйте привязку сеанса для хранения серверного состояния, доступного только одной точке. Она подходит для повышения доли попаданий в кэш, предпочтительного сохранения разговора на одной реплике или упрощения отладки.
 
 > [!TIP]
-> A fallback is silent by design, so a misconfigured expression looks the same as working affinity from the outside. Each miss is logged at `trace` level with the expression and the reason, so run agentgateway with trace logging when affinity does not appear to take effect. For more information, see [Trace requests]({{< link-hextra path="/documentation/operations/trace-requests/" >}}).
+> Переход к обычной балансировке намеренно незаметен, поэтому ошибочное выражение внешне выглядит как работающая привязка. Каждый промах записывается на уровне `trace` с выражением и причиной. Если привязка не срабатывает, запустите agentgateway с журналированием trace. Подробнее см. [Трассировка запросов]({{< link-hextra path="/documentation/operations/trace-requests/" >}}).
 
-Two other features choose an endpoint before affinity does, and they win when they apply: inference routing, and a stateful MCP session that is already pinned to an upstream. In practice they do not conflict, because they target different backends.
+Две функции выбирают конечную точку раньше привязки и имеют приоритет: маршрутизация инференса и сеанс MCP с состоянием, уже привязанный к серверу. На практике они не конфликтуют, поскольку относятся к разным бэкендам.
 
 > [!NOTE]
-> This policy is unrelated to the MCP [Session routing](#session-routing) section, which controls whether agentgateway keeps an MCP session with the upstream server. Session affinity chooses an endpoint; MCP session routing chooses how the MCP protocol session is managed.
+> Эта политика не связана с разделом [Маршрутизация сеансов](#session-routing) MCP, определяющим, поддерживает ли agentgateway сеанс MCP с сервером. Привязка сеанса выбирает конечную точку; маршрутизация сеансов MCP задаёт управление сеансом протокола MCP.

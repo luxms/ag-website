@@ -1,12 +1,12 @@
-## Usage in streamed replies {#usage-in-streamed-replies}
+## Учёт использования в потоковых ответах {#usage-in-streamed-replies}
 
-Streamed Chat Completions replies through agentgateway always end with a usage chunk, and you cannot turn this chunk off. When you call OpenAI directly, you get the usage chunk only if you set `stream_options.include_usage` to `true`. Through agentgateway, `include_usage` is set to `true` on every streamed request, even if the client sets it to `false`, because the token counts come from the usage data.
+Потоковые ответы Chat Completions через agentgateway всегда заканчиваются фрагментом с данными использования; отключить его нельзя. При прямом обращении к OpenAI этот фрагмент возвращается только при `stream_options.include_usage: true`. При работе через agentgateway параметр `include_usage` устанавливается в `true` для каждого потокового запроса, даже если клиент задаёт `false`, поскольку счётчики токенов берутся из данных использования.
 
-Make sure that your client code handles the usage chunk. The final chunk carries `usage`. For OpenAI-compatible providers and Amazon Bedrock, this chunk has an empty `choices` array, so code that reads `choices[0]` from every chunk throws an error when it reaches the usage chunk. For other providers, such as Anthropic and Gemini, the usage chunk can also contain a choice, such as the chunk with the `finish_reason`. Before you read `choices[0]`, check that the `choices` array is not empty, and read `usage` from any chunk that sets it.
+Убедитесь, что код клиента обрабатывает фрагмент с данными использования. Последний фрагмент содержит `usage`. У провайдеров, совместимых с OpenAI, и Amazon Bedrock в нём пустой массив `choices`, поэтому чтение `choices[0]` из каждого фрагмента вызывает ошибку на последнем. У других провайдеров, например Anthropic и Gemini, фрагмент с `usage` может также содержать элемент `choices`, например вместе с `finish_reason`. Перед чтением `choices[0]` проверяйте, что массив непустой, и читайте `usage` из любого фрагмента, в котором это поле задано.
 
-### Example streamed reply {#streamed-reply-example}
+### Пример потокового ответа {#streamed-reply-example}
 
-The last chunks of a streamed reply from an OpenAI-compatible provider look like the following example. The usage chunk comes right before `data: [DONE]`, and every earlier chunk has `usage: null`.
+Последние фрагменты потокового ответа провайдера, совместимого с OpenAI, выглядят как в следующем примере. Фрагмент с данными использования идёт непосредственно перед `data: [DONE]`, а во всех предыдущих фрагментах задано `usage: null`.
 
 ```text
 data: {"id":"chatcmpl-123","model":"gpt-4o-mini","choices":[{"index":0,"delta":{"content":"Hello!"},"finish_reason":null}],"usage":null}
@@ -18,9 +18,9 @@ data: {"id":"chatcmpl-123","model":"gpt-4o-mini","choices":[],"usage":{"prompt_t
 data: [DONE]
 ```
 
-### Handle the usage chunk in your code {#handle-usage-chunk}
+### Обработка фрагмента с данными использования в коде {#handle-usage-chunk}
 
-The following examples print the streamed reply. The examples read `choices[0]` only when the `choices` array is not empty, and print the token counts from whichever chunk carries `usage`.
+Следующие примеры выводят потоковый ответ. Они читают `choices[0]` только при непустом массиве `choices` и выводят счётчики токенов из фрагмента, содержащего `usage`.
 
 {{< tabs >}}
 {{% tab name="Python" %}}

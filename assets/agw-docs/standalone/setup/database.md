@@ -1,8 +1,8 @@
-## About
+## Обзор {#about}
 
-Agentgateway reads a configuration file at startup, and that file alone is enough for the proxy to route traffic. Some features need a database as well. The two hold different things. The configuration file describes how the proxy behaves. The database holds the data that these features accumulate while agentgateway runs, such as one record for each LLM request.
+Agentgateway читает файл конфигурации при запуске, и одного этого файла достаточно для маршрутизации трафика. Некоторым возможностям также нужна база данных. Они хранят разные сведения: файл описывает поведение прокси, а база данных — данные, накапливаемые во время работы, например запись для каждого запроса LLM.
 
-You set the database in the `config.database` field of your configuration file. Because the field is in the `config` section, agentgateway applies it at startup only, so a change to it takes effect after a restart.
+База данных задаётся полем `config.database` файла конфигурации. Оно находится в разделе `config`, поэтому agentgateway применяет его только при запуске: изменение вступает в силу после перезапуска.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -16,67 +16,67 @@ ui:
   gateways: default
 ```
 
-### Features that need a database
+### Возможности, требующие базы данных {#features-that-need-a-database}
 
-The proxy can route traffic with no database, so traffic use cases work by default. 
+Прокси может маршрутизировать трафик без базы данных, поэтому сценарии обработки трафика работают по умолчанию.
 
-The following features do not work without a database. When you set up a database, the features also share that database.
+Следующие возможности не работают без базы данных. После её настройки они используют общую базу.
 
-| Feature | Description | What happens without a database |
+| Возможность | Описание | Поведение без базы данных |
 | --- | --- | --- |
-| LLM analytics and logs | The UI shows **Analytics** and **Logs** for LLM requests (not other proxy traffic such as HTTP routes to a backend service). The **Analytics** page is also the cost dashboard. To show spend in dollars instead of tokens and calls, add a [model cost catalog]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}) as well as a database. For the controls on the page, see [Cost dashboard]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}). | Agentgateway starts, but each UI page reports `request log database is not configured` and the admin API returns a `500` response. |
-| [`hybrid` configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}) | When enabled, hybrid mode stores UI edit to agentgateway configuration in the database. | Agentgateway does not start: `config.storage.mode=hybrid requires config.database.url`. |
-| [LLM API key budgets]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/" >}}) | API key budgets let you track LLM spend across restarts | Agentgateway does not start: `API key budgets require config.database to be configured`. |
+| Аналитика и журналы LLM | Интерфейс показывает **Analytics** и **Logs** для запросов LLM, но не для другого трафика прокси, например HTTP-маршрутов к сервису бэкенда. Страница **Analytics** также служит панелью стоимости. Чтобы показывать расходы в долларах, а не только токены и вызовы, добавьте [каталог стоимости моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}) вместе с базой данных. Элементы управления описаны в разделе [Панель стоимости]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}). | Agentgateway запускается, но обе страницы сообщают `request log database is not configured`, а административный API возвращает `500`. |
+| [Хранение конфигурации `hybrid`]({{< link-hextra path="/documentation/setup/storage/" >}}) | При включении гибридный режим сохраняет изменения конфигурации agentgateway из интерфейса в базе данных. | Agentgateway не запускается: `config.storage.mode=hybrid requires config.database.url`. |
+| [Бюджеты ключей API LLM]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/" >}}) | Позволяют отслеживать расходы LLM с сохранением данных после перезапусков | Agentgateway не запускается: `API key budgets require config.database to be configured`. |
 
-### Access logging database
+### База данных журналов доступа {#access-logging-database}
 
-Optionally, to keep request logs in a different database from the rest, you can set the `config.logging.database` field. Then, agentgateway writes request logs to the database in `config.logging.database`, and uses `config.database` for the other features.
+Чтобы хранить журналы запросов отдельно от остальных данных, можно задать поле `config.logging.database`. Тогда agentgateway записывает журналы запросов в базу `config.logging.database`, а для остальных возможностей использует `config.database`.
 
-For more information, see [Store logs in a database]({{< link path="/documentation/observability/access-logs/database/" >}}).
+Подробнее см. [Хранение журналов в базе данных]({{< link path="/documentation/observability/access-logs/database/" >}}).
 
 > [!IMPORTANT]
-> The `config.logging.database` field covers request logs only. It does not satisfy `hybrid` storage or API key budgets, because both features use the primary database. If you configure either feature with `config.logging.database` alone, agentgateway fails to start with the error in the preceding table.
+> Поле `config.logging.database` относится только к журналам запросов. Оно не обеспечивает хранение `hybrid` или бюджеты ключей API: обе возможности используют основную базу данных. Если настроить одну из них только с `config.logging.database`, agentgateway не запустится с ошибкой из предыдущей таблицы.
 
-### Choose a database backend
+### Выбор СУБД {#choose-a-database-backend}
 
-Agentgateway selects the backend from the URL. A URL that starts with `postgres://` or `postgresql://` is PostgreSQL. Every other value is a SQLite database file.
+Agentgateway выбирает СУБД по URL. URL, начинающийся с `postgres://` или `postgresql://`, означает PostgreSQL. Любое другое значение — файл базы данных SQLite.
 
-| Backend | Example URL | Use it when |
+| СУБД | Пример URL | Когда использовать |
 | --- | --- | --- |
-| SQLite | `sqlite://./data.db` | You run a single agentgateway instance and want no external service. |
-| PostgreSQL | `postgres://user:password@host:5432/dbname` | You run more than one replica, or you want the data to outlive the instance. |
+| SQLite | `sqlite://./data.db` | Один экземпляр agentgateway без внешнего сервиса. |
+| PostgreSQL | `postgres://user:password@host:5432/dbname` | Несколько реплик или необходимость хранить данные дольше срока жизни экземпляра. |
 
-SQLite writes to a file, so agentgateway needs a writable directory for it. PostgreSQL needs a reachable server and a user that can create tables.
+SQLite записывает данные в файл, поэтому agentgateway нужен доступный для записи каталог. PostgreSQL требует доступного сервера и пользователя с правом создания таблиц.
 
 > [!WARNING]
-> Do not point more than one agentgateway instance at the same SQLite file. Give each instance its own file instead, or use PostgreSQL. With one file for each instance, the **Analytics** page shows the traffic of the instance that you are connected to, not the traffic of the whole deployment.
+> Не направляйте несколько экземпляров agentgateway на один файл SQLite. Выделите каждому свой файл либо используйте PostgreSQL. При отдельном файле для каждого экземпляра страница **Analytics** показывает трафик подключённого экземпляра, а не всего развёртывания.
 
 {{% version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-#### Encrypt PostgreSQL connections with TLS {#postgres-tls}
+#### Шифрование соединений PostgreSQL с TLS {#postgres-tls}
 
-To control TLS for PostgreSQL, add the `sslmode` parameter to the URL. By default, agentgateway encrypts the connection when the server supports TLS, but it does not verify the server certificate. To verify the certificate and the hostname, set `sslmode=verify-full`. Agentgateway then checks the certificate against the trusted root certificates of the operating system. For a server certificate from a private certificate authority (CA), also set `sslrootcert` to the path of the CA certificate. Otherwise, agentgateway fails to start with an `invalid peer certificate: UnknownIssuer` error.
+Для управления TLS PostgreSQL добавьте параметр `sslmode` к URL. По умолчанию agentgateway шифрует соединение, если сервер поддерживает TLS, но не проверяет его сертификат. Для проверки сертификата и имени хоста задайте `sslmode=verify-full`. Тогда agentgateway проверяет сертификат по доверенным корневым сертификатам операционной системы. Для сертификата от частного центра сертификации (CA) также задайте `sslrootcert` как путь к сертификату CA. Иначе agentgateway не запустится с ошибкой `invalid peer certificate: UnknownIssuer`.
 
 ```txt
 postgres://user:password@host:5432/dbname?sslmode=verify-full&sslrootcert=/config/ca.crt
 ```
 {{% /version %}}
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-[Install agentgateway]({{< link-hextra path="/documentation/setup/install/" >}}) as a binary, a Docker container, or a Kubernetes Deployment with Helm.
+[Установите agentgateway]({{< link-hextra path="/documentation/setup/install/" >}}) как исполняемый файл, контейнер Docker или Deployment Kubernetes через Helm.
 
-## Binary and Docker {#binary-docker}
+## Бинарный файл и Docker {#binary-docker}
 
-In the binary and Docker installations, agentgateway writes the SQLite file to a directory that you control, so SQLite needs no extra service.
+При установке исполняемого файла или Docker agentgateway записывает файл SQLite в контролируемый вами каталог, поэтому отдельный сервис не нужен.
 
-### Use the generated database {#generated}
+### Использование сгенерированной базы данных {#generated}
 
-When you start agentgateway with no configuration file, the generated configuration already sets a SQLite database, so no extra step is needed. The binary writes both files to your user config directory. A container writes both to the directory that you mount at the `/config` path.
+При запуске agentgateway без файла конфигурации сгенерированная конфигурация уже задаёт SQLite, поэтому дополнительные шаги не нужны. Бинарный файл записывает оба файла в каталог пользовательской конфигурации, а контейнер — в каталог, подключённый по пути `/config`.
 
-1. Start agentgateway with no configuration file.
+1. Запустите agentgateway без файла конфигурации.
 
    {{< tabs >}}
-   {{% tab name="Binary" %}}
+   {{% tab name="Бинарный файл" %}}
    ```sh
    agentgateway
    ```
@@ -94,7 +94,7 @@ When you start agentgateway with no configuration file, the generated configurat
    {{% /tab %}}
    {{< /tabs >}}
 
-2. Review the generated configuration. The `config.database.url` field points at a SQLite file next to the configuration file. The following example is the file that a container generates. The binary generates the same file, with the absolute path of your user config directory in the URL.
+2. Просмотрите сгенерированную конфигурацию. Поле `config.database.url` указывает на файл SQLite рядом с файлом конфигурации. Следующий пример — файл, создаваемый контейнером. Бинарный файл генерирует такой же файл с абсолютным путём каталога пользовательской конфигурации в URL.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -108,17 +108,17 @@ When you start agentgateway with no configuration file, the generated configurat
      gateways: default
    ```
 
-Because the generated configuration attaches the UI to the `default` gateway, the **Analytics** page is served on the gateway port, such as <http://localhost:4000/ui/llm/analytics>. The generated configuration has no `llm` section yet, so the **LLM** section of the navigation appears only after you add a model.
+Поскольку сгенерированная конфигурация подключает интерфейс к шлюзу `default`, страница **Analytics** доступна на порту шлюза, например <http://localhost:4000/ui/llm/analytics>. Раздела `llm` в ней ещё нет, поэтому **LLM** появляется в навигации только после добавления модели.
 
-### Add a database to your own configuration file {#own-file}
+### Добавление базы данных в собственный файл конфигурации {#own-file}
 
-A configuration file that you write yourself has no database until you add one. Add the `config.database` field, then restart agentgateway.
+В самостоятельно написанном файле базы данных нет, пока вы её не добавите. Добавьте поле `config.database` и перезапустите agentgateway.
 
-1. Add the `config.database.url` field to your configuration file.
+1. Добавьте поле `config.database.url` в файл конфигурации.
 
    {{< tabs >}}
-   {{% tab name="Binary" %}}
-   The path is relative to the directory that you start agentgateway from.
+   {{% tab name="Бинарный файл" %}}
+   Путь задаётся относительно каталога, из которого запускается agentgateway.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -140,7 +140,7 @@ A configuration file that you write yourself has no database until you add one. 
    ```
    {{% /tab %}}
    {{% tab name="Docker" %}}
-   Point the URL at a directory that you mount into the container. The example uses a `/data` path, because a mount of a single configuration file leaves no writable directory for the SQLite file.
+   Направьте URL на каталог, подключаемый в контейнер. В примере используется путь `/data`: подключение одного файла конфигурации не оставляет доступного для записи каталога для SQLite.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -163,18 +163,18 @@ A configuration file that you write yourself has no database until you add one. 
    {{% /tab %}}
    {{< /tabs >}}
 
-2. Restart agentgateway with the updated file.
+2. Перезапустите agentgateway с обновлённым файлом.
 
    {{< tabs >}}
-   {{% tab name="Binary" %}}
-   Stop the current process, such as with `ctrl+c`, then start it again.
+   {{% tab name="Бинарный файл" %}}
+   Остановите текущий процесс, например сочетанием `ctrl+c`, и запустите снова.
 
    ```sh
    agentgateway -f config.yaml
    ```
    {{% /tab %}}
    {{% tab name="Docker" %}}
-   Mount the configuration file and a writable directory for the database.
+   Подключите файл конфигурации и доступный для записи каталог базы данных.
 
    ```sh
    mkdir -p data
@@ -192,29 +192,29 @@ A configuration file that you write yourself has no database until you add one. 
    {{< /tabs >}}
 
 > [!IMPORTANT]
-> If agentgateway cannot create the SQLite file, the process exits with `failed to initialize request log database`. In a container, this error usually means that the directory in the URL is not mounted, or that the mount is read-only. Point the URL at a directory that agentgateway can write to, and mount that directory into the container.
+> Если agentgateway не может создать файл SQLite, процесс завершается с `failed to initialize request log database`. В контейнере это обычно означает, что каталог из URL не подключён или подключён только для чтения. Направьте URL на доступный agentgateway для записи каталог и подключите его в контейнер.
 
 ## Helm {#helm}
 
-The Helm chart mounts your configuration as a read-only ConfigMap. The chart does not install a database. Without a database, the **Analytics** and **Logs** pages report `request log database is not configured`.
+Helm-чарт подключает конфигурацию как ConfigMap только для чтения и не устанавливает базу данных. Без базы данных страницы **Analytics** и **Logs** сообщают `request log database is not configured`.
 
-For a new installation, follow [Set up a database]({{< link-hextra path="/documentation/setup/install/helm/#database" >}}) in the Helm installation guide.
+Для новой установки следуйте разделу [Настройка базы данных]({{< link-hextra path="/documentation/setup/install/helm/#database" >}}) руководства по установке через Helm.
 
-For an existing installation, choose one of the following options.
+Для существующей установки выберите один из вариантов.
 
-| Option | Storage mode | Use it when |
+| Вариант | Режим хранения | Когда использовать |
 | --- | --- | --- |
-| [SQLite on a volume](#helm-sqlite) | The chart's default `readonly` mode | You want the **Analytics** and **Logs** pages, and you keep your Helm values as the only source of configuration. |
-| [PostgreSQL in database mode](#helm-postgres) | The chart's `database` mode | You also want the UI to save configuration changes, or you run more than one replica. |
+| [SQLite на томе](#helm-sqlite) | Режим чарта `readonly` по умолчанию | Нужны страницы **Analytics** и **Logs**, а значения Helm остаются единственным источником конфигурации. |
+| [PostgreSQL в режиме базы данных](#helm-postgres) | Режим чарта `database` | Также нужно сохранять изменения конфигурации через интерфейс либо используется несколько реплик. |
 
-### Add SQLite on a volume {#helm-sqlite}
+### Добавление SQLite на томе {#helm-sqlite}
 
-In the default `readonly` mode, the chart sets the storage mode and nothing else, so a `config.database` field in your Helm values reaches the rendered ConfigMap unchanged. SQLite needs a writable directory, and the proxy container runs with a read-only root filesystem, so mount a volume for the database file.
+В режиме `readonly` по умолчанию чарт задаёт только режим хранения, поэтому поле `config.database` из значений Helm попадает в ConfigMap без изменений. SQLite нужен доступный для записи каталог, а контейнер прокси работает с корневой файловой системой только для чтения, поэтому подключите том для файла базы данных.
 
 > [!NOTE]
-> The chart's own `config` value says not to set `config.storage` or `config.database` yourself. That restriction applies to `database` mode, where the chart derives both fields from the `mode` and `database.postgres.url` values and overwrites what you set. In `readonly` mode, the chart sets `config.storage` only, so your `config.database` value is preserved.
+> Собственное значение чарта `config` указывает не задавать `config.storage` и `config.database` вручную. Ограничение относится к режиму `database`, где чарт выводит оба поля из `mode` и `database.postgres.url` и перезаписывает заданное вами. В режиме `readonly` чарт задаёт только `config.storage`, поэтому значение `config.database` сохраняется.
 
-1. Create a values file that sets the database URL and mounts a volume for it.
+1. Создайте файл значений с URL базы данных и подключением тома для неё.
 
    ```yaml
    cat <<'EOF' > values.yaml
@@ -242,26 +242,26 @@ In the default `readonly` mode, the chart sets the storage mode and nothing else
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-   | Setting | Description |
+   | Параметр | Описание |
    | --- | --- |
-   | `config.config.database.url` | The agentgateway `config.database.url` field. The outer `config` value is the whole configuration file, so the agentgateway `config` section is nested inside it. |
-   | `extraVolumes` and `extraVolumeMounts` | A writable directory for the SQLite file. The proxy container mounts the ConfigMap read-only and runs with a read-only root filesystem, so no other path accepts a write. |
+   | `config.config.database.url` | Поле agentgateway `config.database.url`. Внешнее значение `config` содержит весь файл конфигурации, поэтому раздел agentgateway `config` вложен в него. |
+   | `extraVolumes` и `extraVolumeMounts` | Доступный для записи каталог файла SQLite. Контейнер прокси подключает ConfigMap только для чтения и работает с корневой файловой системой только для чтения, поэтому запись по другим путям невозможна. |
 
    > [!WARNING]
-   > An `emptyDir` volume exists only for the lifetime of the pod. When the pod restarts, the request log data is lost. To keep the data, back the volume with a PersistentVolumeClaim, or use [PostgreSQL](#helm-postgres) instead.
+   > Том `emptyDir` существует только в течение жизни пода. При перезапуске пода данные журналов запросов теряются. Для сохранения данных используйте PersistentVolumeClaim для тома либо [PostgreSQL](#helm-postgres).
 
-2. Upgrade the release with your values file.
+2. Обновите релиз с вашим файлом значений.
 
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
-3. Confirm that the chart rendered the database into the ConfigMap.
+3. Убедитесь, что чарт записал базу данных в ConfigMap.
 
    ```sh
    kubectl get configmap {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}-config \
      -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.data.config\.yaml}'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```yaml
    config:
@@ -280,21 +280,21 @@ In the default `readonly` mode, the chart sets the storage mode and nothing else
    ```
 
 > [!NOTE]
-> This option gives the **Analytics** and **Logs** pages a database, but it does not make the UI writable. The ConfigMap stays read-only, so a UI save still fails. To make the UI writable, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).
+> Этот вариант предоставляет базу данных страницам **Analytics** и **Logs**, но не разрешает запись через интерфейс. ConfigMap остаётся доступным только для чтения, поэтому сохранение по-прежнему завершается ошибкой. О разрешении записи см. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
 
-### Add PostgreSQL in database mode {#helm-postgres}
+### Добавление PostgreSQL в режиме базы данных {#helm-postgres}
 
-The chart's `database` mode sets both `config.database.url` and `config.storage.mode: hybrid` for you. One PostgreSQL instance then serves the request log, the configuration overlay, and API key budgets.{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} If you do not set an MCP session key, agentgateway also generates one and stores it in the `agw_config_resources` table. Every replica then encrypts session IDs with the same key. For more information, see [Session key]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).{{< /version >}}
+Режим чарта `database` задаёт `config.database.url` и `config.storage.mode: hybrid` за вас. Один экземпляр PostgreSQL обслуживает журнал запросов, дополнительный слой конфигурации и бюджеты ключей API.{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} Если ключ сессий MCP не задан, agentgateway также генерирует его и сохраняет в таблице `agw_config_resources`. Тогда все реплики шифруют идентификаторы сессий одним ключом. Подробнее см. [Ключ сессии]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).{{< /version >}}
 
-Deploy PostgreSQL in the namespace of your agentgateway release. For production, use a managed PostgreSQL service or an operator that handles backups and failover. The following steps deploy one PostgreSQL instance for testing.
+Разверните PostgreSQL в пространстве имён релиза agentgateway. Для рабочей среды используйте управляемый сервис PostgreSQL или оператор с резервным копированием и переключением при отказе. Следующие шаги позволяют развернуть один тестовый экземпляр.
 
 {{< reuse "agw-docs/standalone/helm-postgres-deploy.md" >}}
 
-Then, switch the release to `database` mode.
+Затем переключите релиз в режим `database`.
 
-1. Create a values file with the mode, connection URL, and password environment variable.
+1. Создайте файл значений с режимом, URL подключения и переменной окружения пароля.
 
-   The `extraEnv` value loads `POSTGRES_PASSWORD` from the Secret. At startup, the proxy replaces `${POSTGRES_PASSWORD}` in the URL with that environment variable's value. The ConfigMap contains the reference instead of the password.
+   Значение `extraEnv` загружает `POSTGRES_PASSWORD` из Secret. При запуске прокси заменяет `${POSTGRES_PASSWORD}` в URL значением этой переменной окружения. ConfigMap содержит ссылку, а не пароль.
 
    ```yaml
    cat <<'EOF' > values.yaml
@@ -321,20 +321,20 @@ Then, switch the release to `database` mode.
    ```
 
    > [!NOTE]
-   > Do not set `config.config.database` in `database` mode. The chart derives the field from the `mode` and `database.postgres.url` values, and overwrites anything that you set for it yourself.
+   > Не задавайте `config.config.database` в режиме `database`. Чарт выводит поле из значений `mode` и `database.postgres.url` и перезаписывает вручную заданное значение.
 
-2. Upgrade the release with your values file.
+2. Обновите релиз с вашим файлом значений.
 
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
-3. Confirm that the tables exist. Agentgateway creates them on the first startup.
+3. Проверьте наличие таблиц. Agentgateway создаёт их при первом запуске.
 
    ```sh
    kubectl exec -n {{< reuse "agw-docs/snippets/namespace.md" >}} deploy/postgres \
      -- psql -U agw -d agw -c '\dt'
    ```
 
-   Expect the following tables, including `request_logs` for LLM logs and `agw_config_resources` for UI configuration changes:
+   Ожидаются следующие таблицы, включая `request_logs` для журналов LLM и `agw_config_resources` для изменений конфигурации через интерфейс:
 
    ```txt
                           List of relations
@@ -348,17 +348,17 @@ Then, switch the release to `database` mode.
    (5 rows)
    ```
 
-## Verify that agentgateway records requests {#verify}
+## Проверка записи запросов agentgateway {#verify}
 
-Agentgateway records LLM requests only, so send a request to an LLM model to confirm that the database works. These steps need at least one model in the `llm` section of your configuration. For the steps to add one, see the [LLM quickstart]({{< link-hextra path="/documentation/quickstart/llm/" >}}).
+Agentgateway записывает только запросы LLM, поэтому для проверки базы данных отправьте запрос к модели LLM. Для этих шагов нужна хотя бы одна модель в разделе `llm` конфигурации. О её добавлении см. [Быстрый старт с LLM]({{< link-hextra path="/documentation/quickstart/llm/" >}}).
 
-1. Make the gateway port and the admin address reachable from your machine.
+1. Обеспечьте доступ к порту шлюза и административному адресу с вашей машины.
 
    {{< tabs >}}
-   {{% tab name="Binary and Docker" %}}
-   Both addresses are already local. The gateway listens on port 4000, and the admin address on port 15000.
+   {{% tab name="Бинарный файл и Docker" %}}
+   Оба адреса уже локальные. Шлюз слушает порт 4000, административный интерфейс — порт 15000.
    {{% /tab %}}
-   {{% tab name="Port-forward for Helm" %}}
+   {{% tab name="Перенаправление порта для Helm" %}}
    ```sh
    kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
      deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} 4000:4000 15000:15000
@@ -366,7 +366,7 @@ Agentgateway records LLM requests only, so send a request to an LLM model to con
    {{% /tab %}}
    {{< /tabs >}}
 
-2. Send a request to an LLM model through agentgateway.
+2. Отправьте запрос к модели LLM через agentgateway.
 
    ```sh
    curl -s http://localhost:4000/v1/chat/completions \
@@ -377,14 +377,14 @@ Agentgateway records LLM requests only, so send a request to an LLM model to con
      }' | jq .
    ```
 
-3. Review the request log. The admin API is served in the same places as the UI, so use the admin address or the gateway port that serves the UI. For more information, see [Launch the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}).
+3. Просмотрите журнал запросов. Административный API доступен там же, где интерфейс: используйте административный адрес или порт шлюза с интерфейсом. Подробнее см. [Запуск интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}).
 
    ```sh
    curl -s -X POST http://localhost:15000/api/logs/search \
      -H 'Content-Type: application/json' -d '{}' | jq .
    ```
 
-   Example output: Agentgateway records the model, the token counts, and the duration for each request.
+   Пример вывода: для каждого запроса agentgateway записывает модель, число токенов и длительность.
 
    ```json
    {
@@ -408,87 +408,87 @@ Agentgateway records LLM requests only, so send a request to an LLM model to con
    }
    ```
 
-4. Open the **LLM** > **Analytics** page in the UI, such as <http://localhost:15000/ui/llm/analytics>. The request appears in the chart and in the breakdown. For more information about the controls on the page, see [Cost dashboard]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}).
+4. Откройте страницу **LLM** > **Analytics** в интерфейсе, например <http://localhost:15000/ui/llm/analytics>. Запрос появится на диаграмме и в детализации. Элементы управления описаны в разделе [Панель стоимости]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}).
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-## Verify database logging with agctl {#agctl}
+## Проверка журналирования в базе данных через agctl {#agctl}
 
-After you send the LLM request in [Verify that agentgateway records requests](#verify), use agctl to confirm that agentgateway stored the request. First, [install agctl and connect it to your gateway]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}). For a Helm installation, keep the port-forward to the admin address running.
+После отправки запроса LLM в разделе [Проверка записи запросов agentgateway](#verify) используйте agctl для проверки сохранения запроса. Сначала [установите agctl и подключите его к шлюзу]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}). При установке через Helm оставьте перенаправление административного порта работающим.
 
-1. List the recorded requests.
+1. Выведите сохранённые запросы.
 
    ```sh
    agctl standalone logs --limit 10
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    TIME                 STATUS  DURATION  PROVIDER  MODEL        TOKENS(IN/OUT)  COST       ID
    2026-10-20 15:57:26  200     26ms      openai    gpt-4o-mini  10/9            $0.000007  01a15ae3-e0db-7096-9132-9f7b45a0238a
    ```
 
-2. Summarize the recorded traffic.
+2. Получите сводку сохранённого трафика.
 
    ```sh
    agctl standalone analytics --since 1h
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    REQUESTS  ERRORS  TOKENS  COST       AVG TTFT  TOK/S  CACHE HIT
    1         0       19      $0.000007  -         -      0.0%
    ```
 
-Agentgateway writes to the database asynchronously. An empty result can mean that agentgateway did not store the request yet. If the CLI reports that no database is configured, connect the gateway to a database and restart it, as described earlier on this page. For filters and request details, see [View LLM request logs with agctl]({{< link-hextra path="/documentation/observability/access-logs/view/#cli" >}}).
+Agentgateway записывает данные асинхронно. Пустой результат может означать, что запрос ещё не сохранён. Если CLI сообщает об отсутствии настроенной базы данных, подключите её к шлюзу и перезапустите его, как описано выше. О фильтрах и деталях запросов см. [Просмотр журналов запросов LLM через agctl]({{< link-hextra path="/documentation/observability/access-logs/view/#cli" >}}).
 {{< /version >}}
 
 <!--TODO troubleshooting
 
-## Troubleshooting
+## Устранение неполадок {#troubleshooting}
 
-### The Analytics page reports that the database is not configured {#troubleshoot-not-configured}
+### Страница Analytics сообщает, что база данных не настроена {#troubleshoot-not-configured}
 
-**What is happening**
+**Что происходит**
 
-The **Analytics** page and the request log show an error, and the admin API returns a `500` response with the following message.
+Страница **Analytics** и журнал запросов показывают ошибку, а административный API возвращает `500` со следующим сообщением.
 
 ```txt
 "request log database is not configured"
 ```
 
-**Why it is happening**
+**Причина**
 
-The configuration that agentgateway loaded has no `config.database` field and no `config.logging.database` field. A Helm installation has neither by default. A configuration file that you write yourself has neither until you add one.
+В загруженной конфигурации нет поля `config.database` и поля `config.logging.database`. В установке через Helm оба отсутствуют по умолчанию. В самостоятельно написанном файле их тоже нет, пока вы не добавите одно из них.
 
-**How to fix it**
+**Как исправить**
 
-Add a database for your installation method, then restart agentgateway. See [Binary and Docker](#binary-docker) or [Helm](#helm). To confirm which configuration agentgateway loaded, review the configuration dump on the admin address.
+Добавьте базу данных для вашего способа установки и перезапустите agentgateway. См. [Бинарный файл и Docker](#binary-docker) или [Helm](#helm). Чтобы проверить загруженную конфигурацию, просмотрите её дамп на административном адресе.
 
 ```sh
 curl -s http://localhost:15000/config_dump | jq '.config.database'
 ```
 
-### The Analytics page is empty after a request {#troubleshoot-empty}
+### Страница Analytics пуста после запроса {#troubleshoot-empty}
 
-**What is happening**
+**Что происходит**
 
-Agentgateway has a database, the admin API returns a `200` response, and the **Analytics** page still shows no data.
+У agentgateway есть база данных, административный API возвращает `200`, но страница **Analytics** по-прежнему не показывает данных.
 
-**Why it is happening**
+**Причина**
 
-Agentgateway records LLM requests only. A request that agentgateway proxies to an HTTP backend is not recorded, even when the request succeeds.
+Agentgateway записывает только запросы LLM. Запрос, проксируемый к HTTP-бэкенду, не записывается, даже если он выполнен успешно.
 
-**How to fix it**
+**Как исправить**
 
-Send a request to a model that you configured in the `llm` section, then check the page again. For the steps, see [Verify that agentgateway records requests](#verify).
+Отправьте запрос к модели, настроенной в разделе `llm`, и снова проверьте страницу. Шаги приведены в разделе [Проверка записи запросов agentgateway](#verify).
 
-### Agentgateway does not start {#troubleshoot-startup}
+### Agentgateway не запускается {#troubleshoot-startup}
 
-**What is happening**
+**Что происходит**
 
-The process exits, and the logs report one of the following errors.
+Процесс завершается, а журналы сообщают одну из следующих ошибок.
 
 ```txt
 failed to initialize request log database	err=failed to connect sqlite database
@@ -502,21 +502,21 @@ Error: config.storage.mode=hybrid requires config.database.url
 Error: API key budgets require config.database to be configured
 ```
 
-**Why it is happening**
+**Причина**
 
-The first error means that agentgateway cannot create the SQLite file, most often because the directory in the URL does not exist or is not writable. The other two errors mean that a feature that requires `config.database` is configured without it.
+Первая ошибка означает, что agentgateway не может создать файл SQLite, чаще всего из-за отсутствующего или недоступного для записи каталога в URL. Другие две ошибки означают, что возможность, требующая `config.database`, настроена без него.
 
-**How to fix it**
+**Как исправить**
 
-For the SQLite error, point the URL at a directory that agentgateway can write to. In a container, mount that directory. In Helm, add the volume that [Add SQLite on a volume](#helm-sqlite) describes. For the other two errors, add the `config.database.url` field. Note that `config.logging.database` does not satisfy `hybrid` storage or API key budgets, because both features use the primary database.
+При ошибке SQLite направьте URL на доступный agentgateway для записи каталог. В контейнере подключите его. В Helm добавьте том, описанный в разделе [Добавление SQLite на томе](#helm-sqlite). Для остальных двух ошибок добавьте поле `config.database.url`. Помните, что `config.logging.database` не обеспечивает хранение `hybrid` или бюджеты ключей API: обе возможности используют основную базу данных.
 
-To check a configuration file before you start agentgateway, validate it.
+Чтобы проверить файл конфигурации перед запуском agentgateway, выполните его валидацию.
 
 ```sh
 agentgateway --validate-only -f config.yaml
 ```
 
-Example output:
+Пример вывода:
 
 ```txt
 Configuration is valid!
@@ -524,9 +524,9 @@ Configuration is valid!
 
 -->
 
-## Next steps
+## Следующие шаги {#next-steps}
 
-* [Choose where configuration is stored]({{< link-hextra path="/documentation/setup/storage/" >}}) so that the UI can save your changes.
-* [View LLM spend in the cost dashboard]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}).
-* [Set API key budgets]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/" >}}) that persist across restarts.
-* [Review what agentgateway stores]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}) in each request log record.
+* [Выберите место хранения конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}), чтобы интерфейс мог сохранять изменения.
+* [Просмотрите расходы LLM на панели стоимости]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}).
+* [Задайте бюджеты ключей API]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/" >}}), сохраняемые после перезапусков.
+* [Изучите данные, сохраняемые agentgateway]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}) в каждой записи журнала запросов.

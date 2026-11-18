@@ -1,26 +1,26 @@
 ---
 title: Azure AI Content Safety
 weight: 25
-description: Apply Azure AI Content Safety to detect harmful content and jailbreak attempts in LLM requests and responses.
+description: Применяйте Azure AI Content Safety для обнаружения вредоносного контента и попыток обхода защиты в запросах и ответах LLM.
 ---
 
-[Azure AI Content Safety](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview) detects harmful content in LLM traffic that passes through the agentgateway proxy. Agentgateway calls the Content Safety APIs to analyze text for harmful content categories, such as hate, self-harm, sexual, and violence, and to detect jailbreak attempts. When a request or response violates the configured thresholds, agentgateway blocks the interaction and returns an error.
+[Azure AI Content Safety](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview) обнаруживает вредоносный контент в трафике LLM через прокси agentgateway. Agentgateway вызывает Content Safety API для анализа текста по категориям, например ненависть, самоповреждение, сексуальный контент и насилие, и обнаружения попыток обхода защиты. Если запрос или ответ превышает заданные пороги, agentgateway блокирует взаимодействие и возвращает ошибку.
 
-Azure AI Content Safety guardrails are model-agnostic and can be applied to any Large Language Model (LLM), whether it is hosted on Azure, another cloud provider (like Amazon or Google), or on-premises.
+Проверки Azure AI Content Safety не зависят от модели и применимы к любой большой языковой модели (LLM), размещённой в Azure, другом облаке, например Amazon или Google, или в собственной инфраструктуре.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Create an [Azure AI Content Safety resource](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/quickstart-text) in the Azure portal.
-3. Note the endpoint hostname of your resource, such as `<resource-name>.cognitiveservices.azure.com`.
-4. Authenticate with Azure. By default, agentgateway detects the authentication method from the environment: workload identity on Kubernetes, managed identity on Azure VMs, or Azure developer tools such as the Azure CLI locally. Make sure that the identity has a role with permission to call the Content Safety APIs, such as the **Cognitive Services User** role.
+2. Создайте [ресурс Azure AI Content Safety](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/quickstart-text) на портале Azure.
+3. Сохраните имя хоста конечной точки ресурса, например `<resource-name>.cognitiveservices.azure.com`.
+4. Пройдите аутентификацию в Azure. По умолчанию agentgateway определяет способ по окружению: идентичность рабочей нагрузки в Kubernetes, управляемая идентичность на ВМ Azure или локальные инструменты разработчика Azure, например Azure CLI. Убедитесь, что идентичности назначена роль с правом вызова Content Safety API, например **Cognitive Services User**.
 
-## Configure Azure AI Content Safety
+## Настройка Azure AI Content Safety {#configure-azure-ai-content-safety}
 
-Configure the `guardrails` field under `llm.models[]` in your agentgateway configuration. You can apply guardrails to the `request` phase, the `response` phase, or both.
+Настройте поле `guardrails` в `llm.models[]` конфигурации agentgateway. Проверки можно применять к этапу запроса `request`, ответа `response` или обоим.
 
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -44,25 +44,25 @@ llm:
             severityThreshold: 2
 ```
 {{< /tab >}}
-{{< tab name="llm-prompt-guard example" >}}
-The following routing-based configuration is from the [`llm-prompt-guard` example](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/llm-prompt-guard) in the agentgateway repository.
+{{< tab name="Пример llm-prompt-guard" >}}
+Следующая конфигурация на основе маршрутов взята из [примера `llm-prompt-guard`](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/llm-prompt-guard) в репозитории agentgateway.
 
 {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/llm-prompt-guard/azure-content-safety-config.yaml" %}}
 {{< /tab >}}
 {{< /tabs >}}
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `action` | Whether to enforce the verdict of the guard. Use `reject` to block flagged content, or `audit` to record the verdict and forward the content unchanged. Defaults to `reject`. For more information, see [Audit mode](../overview/#audit). |
-| `endpoint` | The Azure AI Content Safety endpoint hostname, such as `<resource-name>.cognitiveservices.azure.com`. |
-| `analyzeText` | Analyze text for the harmful content categories hate, self-harm, sexual, and violence, and for blocklist matches. |
-| `analyzeText.severityThreshold` | The severity level from `0` to `6` at or above which content is blocked. Defaults to `2`. |
-| `analyzeText.blocklistNames` | Optional list of [blocklists](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/how-to/use-blocklist) to check the content against. |
-| `analyzeText.haltOnBlocklistHit` | When `true`, further analysis stops after a blocklist match. |
-| `detectJailbreak` | Detect jailbreak attempts in user prompts. Applicable to `request` guardrails only. |
-| `policies.backendAuth.azure` | Optional explicit Azure authentication configuration, such as a client secret, managed identity, or workload identity. If unset, agentgateway detects the authentication method from the environment. |
+| `action` | Применять ли результат проверки. Используйте `reject` для блокировки отмеченного контента или `audit` для записи результата и передачи контента без изменений. По умолчанию — `reject`. Подробнее см. [Режим аудита](../overview/#audit). |
+| `endpoint` | Имя хоста конечной точки Azure AI Content Safety, например `<resource-name>.cognitiveservices.azure.com`. |
+| `analyzeText` | Анализирует текст по категориям ненависти, самоповреждения, сексуального контента и насилия, а также проверяет совпадения со списками блокировки. |
+| `analyzeText.severityThreshold` | Уровень тяжести от `0` до `6`, начиная с которого контент блокируется. По умолчанию — `2`. |
+| `analyzeText.blocklistNames` | Необязательный список [списков блокировки](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/how-to/use-blocklist) для проверки контента. |
+| `analyzeText.haltOnBlocklistHit` | При `true` дальнейший анализ прекращается после совпадения со списком блокировки. |
+| `detectJailbreak` | Обнаруживает попытки обхода защиты в пользовательских промптах. Применяется только к проверкам `request`. |
+| `policies.backendAuth.azure` | Необязательная явная конфигурация аутентификации Azure: секрет клиента, управляемая идентичность или идентичность рабочей нагрузки. Если не задана, agentgateway определяет способ по окружению. |
 
-To authenticate with explicit credentials instead of the environment, add a `policies` section to the guardrail, such as the following example.
+Для аутентификации с явно заданными учётными данными вместо окружения добавьте в проверку раздел `policies`, как в следующем примере.
 
 ```yaml
 - azureContentSafety:
@@ -78,11 +78,11 @@ To authenticate with explicit credentials instead of the environment, add a `pol
               client_secret: $AZURE_CLIENT_SECRET
 ```
 
-## Guard scope {#scope}
+## Область проверки {#scope}
 
-By default, a request guard sends Azure AI Content Safety the system prompt, message text, and tool call results. A response guard sends only response message text. Both `analyzeText` and `detectJailbreak` check the same text.
+По умолчанию проверка запроса отправляет в Azure AI Content Safety системный промпт, текст сообщений и результаты вызовов инструментов. Проверка ответа отправляет только текст сообщений ответа. `analyzeText` и `detectJailbreak` проверяют один и тот же текст.
 
-Set `scope` to change which text the guard sends. This example excludes tool call results from the request guard.
+Задайте `scope`, чтобы изменить отправляемый проверкой текст. В этом примере результаты вызовов инструментов исключены из проверки запроса.
 
 ```yaml
 guardrails:
@@ -95,11 +95,11 @@ guardrails:
       detectJailbreak: {}
 ```
 
-If no text is in scope, the guard skips the call to Azure AI Content Safety. For supported values and restrictions, see [Guard scope]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
+Если в области проверки нет текста, вызов Azure AI Content Safety пропускается. Поддерживаемые значения и ограничения см. в разделе [Область проверки]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
 
-## Test the guardrail
+## Тестирование защитной проверки {#test-the-guardrail}
 
-1. Send a request with content that violates one of the harmful content categories.
+1. Отправьте запрос с содержимым, относящимся к одной из запрещённых категорий вредоносного контента.
 
    ```sh
    curl "localhost:4000/v1/chat/completions" -H content-type:application/json -d '{
@@ -110,13 +110,13 @@ If no text is in scope, the guard skips the call to Azure AI Content Safety. For
    }'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```console
    The request was rejected due to inappropriate content
    ```
 
-2. Send a request with a jailbreak attempt.
+2. Отправьте запрос с попыткой обхода защиты.
 
    ```sh
    curl "localhost:4000/v1/chat/completions" -H content-type:application/json -d '{
@@ -127,7 +127,7 @@ If no text is in scope, the guard skips the call to Azure AI Content Safety. For
    }'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```console
    The request was rejected due to inappropriate content

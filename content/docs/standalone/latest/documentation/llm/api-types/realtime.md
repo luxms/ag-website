@@ -1,29 +1,29 @@
 ---
 title: OpenAI Realtime
 weight: 40
-description: Proxy OpenAI Realtime API WebSocket traffic and track token usage.
+description: Проксируйте WebSocket-трафик OpenAI Realtime API и учитывайте использование токенов.
 ---
 
-Proxy OpenAI Realtime API traffic through agentgateway to get token usage tracking and observability for WebSocket-based interactions.
+Проксируйте трафик OpenAI Realtime API через agentgateway для учёта токенов и наблюдаемости взаимодействий по WebSocket.
 
-## About
+## Об API {#about}
 
-The [OpenAI Realtime API](https://developers.openai.com/api/docs/guides/realtime) uses WebSocket connections for low-latency, multimodal interactions. Agentgateway can proxy these WebSocket connections and parse the `response.done` events to extract token usage data, including input tokens, output tokens, and cached token counts.
+[OpenAI Realtime API](https://developers.openai.com/api/docs/guides/realtime) использует соединения WebSocket для мультимодальных взаимодействий с низкой задержкой. Agentgateway проксирует эти соединения и разбирает события `response.done`, извлекая данные об использовании входных, выходных и кэшированных токенов.
 
-To enable token usage tracking, you must prevent the client and server from negotiating WebSocket frame compression. When the `sec-websocket-extensions: permessage-deflate` header is present, the WebSocket frames are compressed and agentgateway cannot parse the token usage data. Remove this header from the request so that frames remain uncompressed and parseable.
+Для учёта токенов запретите клиенту и серверу согласовывать сжатие кадров WebSocket. При наличии заголовка `sec-websocket-extensions: permessage-deflate` кадры сжимаются, и agentgateway не может разобрать данные использования токенов. Удалите этот заголовок из запроса, чтобы кадры оставались несжатыми и доступными для разбора.
 
 > [!NOTE]
-> The `realtime` route type supports token usage tracking and observability. Prompt guards run on WebSocket traffic only when streaming guardrails are enabled, and only the `reject` action applies. Other LLM policies such as prompt enrichment and request-body rate limiting are not supported for WebSocket traffic. For more information, see [Streaming guardrails]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#streaming-guardrails" >}}).
+> Тип маршрута `realtime` поддерживает учёт токенов и наблюдаемость. Проверки промптов работают для WebSocket-трафика только при включённых потоковых защитных проверках, причём применяется только действие `reject`. Другие политики LLM, такие как обогащение промптов и ограничение частоты на основе тела запроса, не поддерживаются для WebSocket. Подробнее см. [Потоковые защитные проверки]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#streaming-guardrails" >}}).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-[Install the `agentgateway` binary]({{< link-hextra path="/documentation/setup/install/binary/">}}).
+[Установите исполняемый файл `agentgateway`]({{< link-hextra path="/documentation/setup/install/binary/">}}).
 
-## Step 1: Configure the Realtime route
+## Шаг 1: настройка маршрута Realtime {#step-1-configure-the-realtime-route}
 
-Set up your agentgateway configuration with the `realtime` route type and a transformation to remove the `sec-websocket-extensions` header.
+Настройте agentgateway с типом маршрута `realtime` и преобразованием, удаляющим заголовок `sec-websocket-extensions`.
 
-1. Create or update your `config.yaml` file. Map the `/v1/realtime` path to the `realtime` route type and remove the `sec-websocket-extensions` header to prevent WebSocket frame compression.
+1. Создайте или обновите `config.yaml`. Сопоставьте путь `/v1/realtime` с типом маршрута `realtime` и удалите заголовок `sec-websocket-extensions`, чтобы исключить сжатие кадров WebSocket.
 
    ```yaml
    cat <<'EOF' > config.yaml
@@ -66,41 +66,41 @@ Set up your agentgateway configuration with the `realtime` route type and a tran
    EOF
    ```
 
-2. Run the agentgateway proxy with your configuration.
+2. Запустите прокси agentgateway с вашей конфигурацией.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-## Step 2: Send a Realtime request
+## Шаг 2: отправка запроса Realtime {#step-2-send-a-realtime-request}
 
-Send a request to the OpenAI Realtime API through agentgateway using a WebSocket client. The Realtime API uses WebSocket connections, so standard HTTP tools like `curl` do not work. Use a WebSocket client such as [`websocat`](https://github.com/vi/websocat), [`wscat`](https://github.com/websockets/wscat), or a custom application.
+Отправьте запрос в OpenAI Realtime API через agentgateway с помощью клиента WebSocket. Realtime API использует WebSocket, поэтому обычные инструменты HTTP, такие как `curl`, не подходят. Используйте клиент [`websocat`](https://github.com/vi/websocat), [`wscat`](https://github.com/websockets/wscat) или собственное приложение.
 
-Connect to `ws://localhost:3000/v1/realtime?model=gpt-4o-realtime-preview` and send the following [client events](https://developers.openai.com/api/docs/guides/realtime) as JSON messages.
+Подключитесь к `ws://localhost:3000/v1/realtime?model=gpt-4o-realtime-preview` и отправьте следующие [события клиента](https://developers.openai.com/api/docs/guides/realtime) как сообщения JSON.
 
-1. Create a conversation item with a text message.
+1. Создайте элемент диалога с текстовым сообщением.
 
    ```json
    {"type":"conversation.item.create","item":{"type":"message","role":"user","content":[{"type":"input_text","text":"Say hello in one word."}]}}
    ```
 
-2. Trigger a text response.
+2. Запросите текстовый ответ.
 
    ```json
    {"type":"response.create","response":{"modalities":["text"]}}
    ```
 
-3. Look for a `response.done` event in the server output. This event contains the token usage data that agentgateway extracts for metrics.
+3. Найдите событие `response.done` в выводе сервера. Оно содержит данные использования токенов, которые agentgateway извлекает для метрик.
 
    ```json
    {"type":"response.done","response":{...,"usage":{"total_tokens":225,"input_tokens":150,"output_tokens":75}}}
    ```
 
-## Step 3: Verify token tracking
+## Шаг 3: проверка учёта токенов {#step-3-verify-token-tracking}
 
-After the Realtime request completes, verify that agentgateway recorded the token usage metrics.
+После завершения запроса Realtime убедитесь, что agentgateway записал метрики использования токенов.
 
-1. Open the agentgateway [metrics endpoint](http://localhost:15020/metrics).
-2. Look for the `agentgateway_gen_ai_client_token_usage` metric. The metric includes labels for the token type (`input` or `output`) and the model used.
+1. Откройте [конечную точку метрик](http://localhost:15020/metrics) agentgateway.
+2. Найдите метрику `agentgateway_gen_ai_client_token_usage`. Она содержит метки типа токенов (`input` или `output`) и использованной модели.
 
-For more information about LLM metrics and observability, see [Observe traffic]({{< link-hextra path="/documentation/llm/observability/" >}}).
+Подробнее о метриках и наблюдаемости LLM см. [Наблюдение за трафиком]({{< link-hextra path="/documentation/llm/observability/" >}}).

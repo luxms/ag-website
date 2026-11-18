@@ -1,51 +1,51 @@
-Agentgateway can track LLM spend by mapping each request's provider, model, and token counts to per-token pricing.
+Agentgateway может отслеживать расходы LLM, сопоставляя провайдера, модель и число токенов каждого запроса с тарифами за токены.
 
-Agentgateway extracts token usage from supported LLM APIs automatically. {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}To convert those token counts into cost, configure a model cost catalog.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}To convert those token counts into cost, agentgateway uses a model cost catalog. A built-in catalog prices common public models, and you can add your own catalog sources.{{< /version >}} The catalog maps provider and model names to pricing data so agentgateway can attach realized USD cost to logs, traces, metrics, and CEL expressions.
+Agentgateway автоматически извлекает использование токенов из поддерживаемых API LLM. {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Для перевода числа токенов в стоимость настройте каталог стоимости моделей.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Для перевода числа токенов в стоимость agentgateway использует каталог моделей. Встроенный каталог задаёт цены распространённых публичных моделей, а вы можете добавить свои источники.{{< /version >}} Каталог сопоставляет имена провайдеров и моделей с ценами, позволяя добавлять рассчитанную стоимость в долларах к журналам, трассировкам, метрикам и выражениям CEL.
 
-{{< version exclude-if="1.5.x" >}}For document and optical character recognition (OCR) models that report page usage, such as Mistral OCR on `/v1/ocr`, the catalog can also price each processed page. An `llm.models` gateway detects `/v1/ocr` requests automatically. On a route with an `ai` backend, map the path to the `detect` route type in `policies.ai.routes`, such as `"/v1/ocr": detect`. Otherwise, the request is parsed as a chat completion and fails.{{< /version >}}
+{{< version exclude-if="1.5.x" >}}Для моделей документов и оптического распознавания символов (OCR), сообщающих число страниц, например Mistral OCR на `/v1/ocr`, каталог также может оценивать каждую обработанную страницу. Шлюз `llm.models` автоматически распознаёт запросы `/v1/ocr`. На маршруте с бэкендом `ai` сопоставьте путь с типом маршрута `detect` в `policies.ai.routes`, например `"/v1/ocr": detect`. Иначе запрос разбирается как chat completion и завершается ошибкой.{{< /version >}}
 
 > [!NOTE]
-> Cost analysis is best-effort and may not exactly match your provider bill in scenarios such as price changes, custom pricing, failed requests, or provider-specific billing rules.
+> Анализ стоимости выполняется по доступным данным и может не совпадать со счётом провайдера, например при изменении цен, индивидуальных тарифах, неудачных запросах или специальных правилах биллинга.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-## Configure a model catalog
+## Настройка каталога моделей {#configure-a-model-catalog}
 
 {{% version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" %}}
-Use `config.modelCatalog` to load one or more model cost catalog files. Catalog entries are merged in order, and later entries take precedence. This lets you start with an imported public catalog and then layer local overrides for contracted pricing, internal models, or provider-specific aliases.
+Используйте `config.modelCatalog` для загрузки одного или нескольких файлов каталога. Записи объединяются по порядку, более поздние имеют приоритет. Можно начать с импортированного публичного каталога и добавить локальные переопределения договорных цен, внутренних моделей или псевдонимов провайдеров.
 {{% /version %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" %}}
-Use `config.modelCatalog` to load one or more model cost catalog files. {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} also ships with a built-in catalog, so requests to common public models are priced without any configuration. The built-in catalog is fixed when your agentgateway version is built. Add catalog sources to price newer models, set contracted pricing, or add internal models and provider-specific aliases.
+Используйте `config.modelCatalog` для загрузки одного или нескольких файлов каталога. {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} также поставляется со встроенным каталогом: распространённые публичные модели получают цены без настройки. Встроенный каталог фиксируется при сборке версии agentgateway. Добавьте источники для новых моделей, договорных цен, внутренних моделей и псевдонимов провайдеров.
 
-The proxy combines the built-in catalog and your catalog sources into one catalog.
+Прокси объединяет встроенный каталог и ваши источники в один каталог.
 
-- **Base catalog**: A catalog with a `metadata.generatedAt` timestamp is a complete base catalog. The built-in catalog has this timestamp, and so does every catalog that `agctl catalog import` or the UI **Refresh base costs** button generates. The proxy uses only the base catalog with the newest timestamp and ignores the others. A freshly imported catalog therefore replaces the built-in catalog.
-- **Overlays**: A catalog without `metadata` is an overlay. The proxy applies overlays on top of the base catalog in the order that you list them. A later overlay takes precedence at the model level.
+- **Базовый каталог**: каталог с временной меткой `metadata.generatedAt` — полный базовый каталог. Она есть во встроенном каталоге и в каталогах, созданных `agctl catalog import` или кнопкой **Refresh base costs**. Прокси использует только базовый каталог с самой новой меткой, игнорируя остальные. Поэтому свежий импорт заменяет встроенный каталог.
+- **Дополнительные слои**: каталог без `metadata` применяется поверх базового. Прокси применяет такие слои в порядке перечисления. Поздний слой имеет приоритет на уровне модели.
 
 > [!CAUTION]
-> The proxy ignores imported catalogs that are older than its built-in catalog, without a warning. You can remove your imported catalog if the built-in catalog has the rates that you need. To customize rates, omit `metadata` from your catalog. The proxy then applies your catalog as an overlay, regardless of its age.
+> Прокси без предупреждения игнорирует импортированные каталоги старше встроенного. Если встроенный содержит нужные тарифы, импортированный можно удалить. Для собственных тарифов не задавайте `metadata`: тогда каталог применяется дополнительным слоем независимо от возраста.
 {{% /version %}}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-You can load a catalog in the UI or in your configuration file.
+Загрузить каталог можно через интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open **LLM** > **Costs** in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), such as [http://localhost:15000/ui/llm/costs](http://localhost:15000/ui/llm/costs).
-2. Click **Refresh base costs**. The UI downloads the agentgateway model catalog to a `base-costs.json` file in the same directory as your configuration file, and adds the file to `config.modelCatalog`. The **Catalog sources** table lists the file.
+{{% tab name="Интерфейс" %}}
+1. Откройте **LLM** > **Costs** в [интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), например [http://localhost:15000/ui/llm/costs](http://localhost:15000/ui/llm/costs).
+2. Нажмите **Refresh base costs**. Интерфейс скачивает каталог agentgateway в файл `base-costs.json` рядом с файлом конфигурации и добавляет его в `config.modelCatalog`. Файл появляется в таблице **Catalog sources**.
 
-   {{< reuse-image src="img/ui-cost-catalog.png" srcDark="img/ui-cost-catalog-dark.png" alt="LLM Costs page with the cost catalog sources and custom cost overrides" >}}
+   {{< reuse-image src="img/ui-cost-catalog.png" srcDark="img/ui-cost-catalog-dark.png" alt="Страница LLM Costs с источниками каталога стоимости и собственными переопределениями цен" >}}
 
    > [!CAUTION]
-   > If `config.modelCatalog` already lists a file, the refresh writes the downloaded catalog to the first listed file instead, and replaces its contents. Keep your own rates in a later file or in **Custom costs**, not in the first file.
+   > Если `config.modelCatalog` уже содержит файл, обновление записывает каталог в первый указанный файл, заменяя содержимое. Храните свои тарифы в последующих файлах или **Custom costs**, а не в первом файле.
 
-The UI cannot add a catalog file that you wrote yourself. To load your own catalog files, use the **Config file** tab. For more information about the refresh, see [Import costs (UI)](#import-costs-ui).
+Интерфейс не может добавить самостоятельно написанный файл каталога. Используйте вкладку **Файл конфигурации**. Об обновлении см. [Импорт стоимости через интерфейс](#import-costs-ui).
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения зависит от режима хранения. Подробнее см. [Сохранение изменений из интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/standalone/cost-catalog-configure.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -54,27 +54,27 @@ Whether the UI can save depends on your storage mode. For more information, see 
 {{< reuse "agw-docs/standalone/cost-catalog-configure.md" >}}
 {{% /version %}}
 
-After the catalog is loaded, priced requests include cost data. The access log includes `agw.ai.usage.cost.total`, and CEL exposes cost data as `llm.cost` and `llm.costRates`. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}Catalog metadata for the resolved model is available as `llm.model`.{{< /version >}}
+После загрузки каталога запросы с определённой ценой содержат данные стоимости. Журнал доступа включает `agw.ai.usage.cost.total`, а CEL предоставляет `llm.cost` и `llm.costRates`. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}Метаданные каталога для определённой модели доступны как `llm.model`.{{< /version >}}
 
-For general LLM telemetry setup, see [Observe traffic]({{< link-hextra path="/documentation/llm/observability/" >}}).
+Общая настройка телеметрии LLM описана в разделе [Наблюдение за трафиком]({{< link-hextra path="/documentation/llm/observability/" >}}).
 
-## Import costs (agctl)
+## Импорт стоимости (agctl) {#import-costs-agctl}
 
 <!-- The merged `--source` list is new in 1.6. Every gate in this file must keep
      include/exclude as a complete, matching pair — shortening either to "1.5.x"
      would also match 1.4.x and older, and adding "main" would need an edit every
      release. -->
-Use `agctl {{< reuse "agw-docs/versions/agctl-catalog-cmd.md" >}} import` to generate a catalog file. {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}The command reads from a supported pricing source, and the default source is `models.dev`.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}The `--source` flag takes a comma-separated list, and the sources merge in the order that you list them, so a later source overlays an earlier one. The default is `models.dev,aws-bedrock-mantle`, which prices every provider that the proxy supports and then tags the Amazon Bedrock models.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}The default also includes `vertex-pricing`, which adds Vertex AI service-tier prices.{{< /version >}}
+Используйте `agctl {{< reuse "agw-docs/versions/agctl-catalog-cmd.md" >}} import` для генерации файла каталога. {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Команда читает поддерживаемый источник цен; по умолчанию это `models.dev`.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Флаг `--source` принимает список через запятую. Источники объединяются по порядку: поздний накладывается на ранний. По умолчанию используется `models.dev,aws-bedrock-mantle`: задаются цены всех поддерживаемых прокси провайдеров, затем теги моделей Amazon Bedrock.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}Значение по умолчанию также включает `vertex-pricing` с ценами уровней обслуживания Vertex AI.{{< /version >}}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" %}}
-A source is a catalog to import from, not an LLM provider: each source covers one or more providers and contributes rates, tags, or both. Use `--providers` to import a subset of the providers that a source covers.
+Источник — каталог для импорта, а не провайдер LLM: он охватывает одного или нескольких провайдеров и добавляет тарифы, теги либо оба вида данных. Используйте `--providers` для импорта подмножества провайдеров источника.
 
-| Source | What it contributes |
+| Источник | Добавляемые данные |
 |--------|---------------------|
-| `models.dev` | Rates for every provider that the proxy supports, from [models.dev](https://models.dev). |
-| `aws-bedrock-mantle` | Tags for Amazon Bedrock models only, read from the AWS model cards. This source contributes no rates. The tags record which endpoint serves a model, `runtime` or `mantle`, and which request formats the Mantle endpoint accepts. |
-| `github` | The curated catalog that the agentgateway project publishes at [agentgateway.dev/model-catalog](https://agentgateway.dev/model-catalog), which covers the models that the agentgateway project tracks rather than everything that models.dev lists. Not imported by default. |{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
-| `vertex-pricing` | Service-tier rates for Vertex AI Gemini models, read from Google Cloud pricing. This source augments models that earlier sources already added. |{{< /version >}}
+| `models.dev` | Тарифы всех поддерживаемых прокси провайдеров из [models.dev](https://models.dev). |
+| `aws-bedrock-mantle` | Только теги моделей Amazon Bedrock из карточек моделей AWS, без тарифов. Теги указывают конечную точку модели — `runtime` или `mantle` — и форматы запросов, принимаемые Mantle. |
+| `github` | Поддерживаемый проектом каталог [agentgateway.dev/model-catalog](https://agentgateway.dev/model-catalog). Охватывает модели, отслеживаемые agentgateway, а не весь список models.dev. Не импортируется по умолчанию. |{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
+| `vertex-pricing` | Тарифы уровней обслуживания моделей Vertex AI Gemini из цен Google Cloud. Дополняет модели, уже добавленные предыдущими источниками. |{{< /version >}}
 {{% /version %}}
 
 ```sh
@@ -82,7 +82,7 @@ mkdir -p costs
 agctl {{< reuse "agw-docs/versions/agctl-catalog-cmd.md" >}} import --out ./costs/catalog.json
 ```
 
-To keep the catalog smaller, import only the providers that you use. {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}The following provider IDs are the same in both sources.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}The following provider IDs are the same in the `models.dev` and `github` sources.{{< /version >}}
+Чтобы уменьшить каталог, импортируйте только используемых провайдеров. {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Следующие идентификаторы провайдеров совпадают в обоих источниках.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Следующие идентификаторы совпадают в источниках `models.dev` и `github`.{{< /version >}}
 
 ```sh
 agctl {{< reuse "agw-docs/versions/agctl-catalog-cmd.md" >}} import \
@@ -92,58 +92,58 @@ agctl {{< reuse "agw-docs/versions/agctl-catalog-cmd.md" >}} import \
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}
 > [!IMPORTANT]
-> The `--providers` flag takes the provider IDs of the source that you import from, and the sources name some providers differently. The `github` source uses the agentgateway provider IDs, such as `gcp.gemini` and `aws.bedrock`, while `models.dev` uses its own IDs, such as `google` and `amazon-bedrock`. An ID that the source does not recognize is handled differently too: `models.dev` fails with `no providers matched`, but `github` reports `imported 0 providers` and writes a catalog without that provider. A `--providers` list that omits Bedrock also makes `aws-bedrock-mantle` contribute nothing. Check the provider list in the generated file before you load it.
+> Флаг `--providers` принимает идентификаторы провайдеров импортируемого источника, а источники именуют некоторых провайдеров по-разному. Источник `github` использует идентификаторы agentgateway, например `gcp.gemini` и `aws.bedrock`, а `models.dev` — свои, например `google` и `amazon-bedrock`. Неизвестный идентификатор тоже обрабатывается по-разному: `models.dev` завершается с `no providers matched`, а `github` сообщает `imported 0 providers` и записывает каталог без этого провайдера. Список `--providers` без Bedrock также делает вклад `aws-bedrock-mantle` пустым. Проверьте список провайдеров в сгенерированном файле перед загрузкой.
 {{< /version >}}
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}
 {{< reuse "agw-docs/snippets/model-catalog-import-options.md" >}}
 {{< /version >}}
 
-For all flags, see the {{< version include-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}[`agctl costs import`]({{< link-hextra path="/reference/agctl/agctl-costs-import/" >}}){{< /version >}}{{< version exclude-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}[`agctl catalog import`]({{< link-hextra path="/reference/agctl/agctl-catalog-import/" >}}){{< /version >}} reference.
+Все флаги приведены в справочнике {{< version include-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}[`agctl costs import`]({{< link-hextra path="/reference/agctl/agctl-costs-import/" >}}){{< /version >}}{{< version exclude-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}[`agctl catalog import`]({{< link-hextra path="/reference/agctl/agctl-catalog-import/" >}}){{< /version >}}.
 
-## Import costs (UI)
+## Импорт стоимости через интерфейс {#import-costs-ui}
 
-You can also manage the model cost catalog from the built-in [UI]({{< link-hextra path="/documentation/setup/ui/" >}}).
+Каталогом стоимости также можно управлять во встроенном [интерфейсе]({{< link-hextra path="/documentation/setup/ui/" >}}).
 
 {{< version include-if="1.5.x,1.4.x,1.3.x" >}}
 
 > [!WARNING]
-> The **Refresh base costs** button in the UI changes behavior in version 1.6 and later. Instead of downloading the catalog from `models.dev`, it downloads the catalog from the `main` branch of the agentgateway repository. Existing catalogs continue to work, but make sure not to refresh the model catalog through the UI until you upgrade to version 1.6 or later.
+> Поведение кнопки **Refresh base costs** меняется в версии 1.6 и новее. Вместо каталога из `models.dev` она скачивает каталог из ветки `main` репозитория agentgateway. Существующие каталоги продолжают работать, но не обновляйте каталог через интерфейс до перехода на версию 1.6 или новее.
 {{< /version >}}
 
-1. Open the [UI cost page](http://localhost:15000/ui/llm/costs) (**LLM > Costs**). The page lists your configured **Catalog sources** (files and ConfigMaps, merged in order) and any inline **Custom costs** overrides.
+1. Откройте [страницу стоимости](http://localhost:15000/ui/llm/costs) (**LLM > Costs**). Она показывает **Catalog sources** (файлы и ConfigMap, объединяемые по порядку) и встроенные переопределения **Custom costs**.
 
-   {{< reuse-image-light src="img/ui-cost-catalog.png" alt="UI LLM Costs page showing catalog sources and custom cost overrides" >}}
-   {{< reuse-image-dark srcDark="img/ui-cost-catalog-dark.png" alt="UI LLM Costs page showing catalog sources and custom cost overrides" >}}
+   {{< reuse-image-light src="img/ui-cost-catalog.png" alt="Страница LLM Costs с источниками каталога и собственными переопределениями цен" >}}
+   {{< reuse-image-dark srcDark="img/ui-cost-catalog-dark.png" alt="Страница LLM Costs с источниками каталога и собственными переопределениями цен" >}}
 
-2. Press **Refresh base costs**. {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}The UI downloads the public models.dev catalog and configures `modelCatalog`.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}The UI downloads the agentgateway model catalog, which tracks the `main` branch of the agentgateway repository, and configures `modelCatalog`. The catalog on `main` can gain fields after your release. So that a refresh keeps working, agentgateway ignores catalog fields that it does not recognize, and drops any pricing tier with a condition that it cannot apply.{{< /version >}}
+2. Нажмите **Refresh base costs**. {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}Интерфейс скачивает публичный каталог models.dev и настраивает `modelCatalog`.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}Интерфейс скачивает каталог моделей agentgateway, отслеживающий ветку `main` репозитория, и настраивает `modelCatalog`. В каталоге `main` могут появиться поля после выпуска вашей версии. Чтобы обновление продолжало работать, agentgateway игнорирует неизвестные поля и отбрасывает уровни цен с неприменимым условием.{{< /version >}}
 
-3. To adjust pricing for a specific model, use **Edit** under **Custom costs** to add inline overrides without changing your catalog files.
+3. Для корректировки цены модели нажмите **Edit** в **Custom costs** и добавьте встроенное переопределение без изменения файлов каталога.
 
 {{% version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" %}}
-When you set up a fresh configuration for the first time, the UI automatically performs the refresh step.
+При первой настройке новой конфигурации интерфейс выполняет обновление автоматически.
 {{% /version %}}
 
-After you load a catalog, the same UI visualizes your priced traffic. For more information, see [Cost dashboard]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}).
+После загрузки каталога тот же интерфейс визуализирует оценённый трафик. Подробнее см. [Панель стоимости]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}).
 
-## Override catalog entries
+## Переопределение записей каталога {#override-catalog-entries}
 
-If your provider pricing differs from the imported public catalog, add another catalog file after the imported one. Later catalog sources override earlier sources. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Leave out the `metadata` field in the override file so that the file is applied as an overlay. For more information, see [Configure a model catalog](#configure-a-model-catalog).{{< /version >}}
+Если ваши цены отличаются от импортированных публичных, добавьте ещё один файл после импортированного. Поздние источники переопределяют ранние. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Не задавайте поле `metadata` в файле переопределений, чтобы он применялся как дополнительный слой. Подробнее см. [Настройка каталога моделей](#configure-a-model-catalog).{{< /version >}}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open **LLM** > **Costs**, and click **Edit** in the **Custom costs** section.
-2. Click **Add model cost**, and enter the **Provider** and **Model**, such as `openai` and `gpt-4o-mini`.
-3. Enter the rates in USD per 1M tokens for **Input** and **Output**, such as `0.15` and `0.60`, and optionally for **Cache read** and **Cache write**.
+{{% tab name="Интерфейс" %}}
+1. Откройте **LLM** > **Costs** и нажмите **Edit** в разделе **Custom costs**.
+2. Нажмите **Add model cost** и введите **Provider** и **Model**, например `openai` и `gpt-4o-mini`.
+3. Введите тарифы в долларах за 1 млн токенов для **Input** и **Output**, например `0.15` и `0.60`, и при необходимости для **Cache read** и **Cache write**.
 
-   {{< reuse-image src="img/ui-llm-costs-custom.png" srcDark="img/ui-llm-costs-custom-dark.png" alt="LLM Costs page with Custom costs in edit mode and an openai gpt-4o-mini row with input cost 0.15 and output cost 0.60" >}}
+   {{< reuse-image src="img/ui-llm-costs-custom.png" srcDark="img/ui-llm-costs-custom-dark.png" alt="Страница LLM Costs с редактированием Custom costs и строкой openai gpt-4o-mini с ценами входа 0.15 и выхода 0.60" >}}
 
-4. Click **Save**.
+4. Нажмите **Save**.
 
-The UI writes the custom costs as an `inline` catalog source at the end of `config.modelCatalog`, not as a separate file. Like a later file, the inline source overrides the earlier sources.
+Интерфейс записывает собственные цены как источник каталога `inline` в конце `config.modelCatalog`, а не отдельным файлом. Как и поздний файл, встроенный источник переопределяет предыдущие.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/standalone/cost-catalog-override.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -152,46 +152,46 @@ The UI writes the custom costs as an `inline` catalog source at the end of `conf
 {{< reuse "agw-docs/standalone/cost-catalog-override.md" >}}
 {{% /version %}}
 
-Use overrides for contracted pricing, internally hosted models, or models that do not appear in the imported catalog.
+Используйте переопределения для договорных цен, внутренних моделей и моделей, отсутствующих в импортированном каталоге.
 
 {{% version include-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-You can also load one or more catalog files with the `MODEL_CATALOG_PATHS` environment variable. Set it to a comma-separated list of file paths.
+Также можно загрузить файлы каталога переменной окружения `MODEL_CATALOG_PATHS`. Задайте список путей через запятую.
 
 ```sh
 MODEL_CATALOG_PATHS=./costs/catalog.json,./costs/overrides.json agentgateway -f config.yaml
 ```
 
 > [!WARNING]
-> When `MODEL_CATALOG_PATHS` is set, it replaces any `config.modelCatalog` sources. Use one mechanism or the other.
+> При заданном `MODEL_CATALOG_PATHS` он заменяет все источники `config.modelCatalog`. Используйте только один из механизмов.
 {{% /version %}}
 
 {{% version exclude-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
 > [!WARNING]
-> The `MODEL_CATALOG_PATHS` environment variable is removed. Agentgateway ignores it without an error, so a catalog that you loaded this way stops applying. List your catalog files under `config.modelCatalog` instead.
+> Переменная окружения `MODEL_CATALOG_PATHS` удалена. Agentgateway игнорирует её без ошибки, поэтому загруженный таким способом каталог перестаёт применяться. Перечислите файлы в `config.modelCatalog`.
 {{% /version %}}
 
-## Use cost data
+## Использование данных стоимости {#use-cost-data}
 
-When a request matches an entry in the catalog, agentgateway populates these CEL fields:
+При совпадении запроса с записью каталога agentgateway заполняет поля CEL:
 
-- `llm.cost`: The realized USD cost of the request. Includes `total` plus per-token-type components such as `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `inputAudio`, and `outputAudio`.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}} The components also include `pages`, `cacheWriteDetails`, and `audioDuration`.{{< /version >}} Unset when the model cannot be priced.
-- `llm.costRates`: The effective USD-per-1,000,000-token rates that were applied. Includes the same per-token-type fields when available. Unset when the model cannot be priced.
+- `llm.cost`: рассчитанная стоимость запроса в долларах. Включает `total` и компоненты по типам токенов, например `input`, `output`, `cacheRead`, `cacheWrite`, `reasoning`, `inputAudio` и `outputAudio`.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}} Компоненты также включают `pages`, `cacheWriteDetails` и `audioDuration`.{{< /version >}} Не задано, если стоимость модели определить нельзя.
+- `llm.costRates`: применённые тарифы в долларах за 1 000 000 токенов. Включает те же поля по типам токенов при наличии. Не задано, если стоимость модели определить нельзя.
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
-- `llm.model`: The resolved model's catalog metadata, including `id`, `tags`, `limits`, `modalities`, `capabilities`, and `reasoning`. Unset when no catalog entry matches the request provider and model.
+- `llm.model`: метаданные каталога определённой модели, включая `id`, `tags`, `limits`, `modalities`, `capabilities` и `reasoning`. Не задано, если ни одна запись не соответствует провайдеру и модели запроса.
 {{< /version >}}
 
-{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}`llm.cost.cacheWriteDetails` reports the cost of Anthropic 1-hour and OpenAI 12-hour prompt-cache writes. For more information, see [Cache writes by TTL](#cache-write-details).{{< /version >}}
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}`llm.cost.cacheWriteDetails` сообщает стоимость записи в кеш промптов Anthropic на 1 час и OpenAI на 12 часов. Подробнее см. [Запись в кеш по TTL](#cache-write-details).{{< /version >}}
 
-{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}When an Anthropic Messages response reports `usage.iterations`, the request cost uses a separate calculation for each iteration. If an iteration names a `model` with an exact catalog match, the tokens for that iteration use that model's catalog entry. Otherwise, the iteration uses the response model. The request cost is the sum of those iteration costs.{{< /version >}}
+{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}Если ответ Anthropic Messages сообщает `usage.iterations`, стоимость вычисляется отдельно для каждой итерации. Если итерация указывает `model` с точным совпадением в каталоге, её токены оцениваются по этой записи. Иначе используется модель ответа. Стоимость запроса — сумма стоимостей итераций.{{< /version >}}
 
-{{< version exclude-if="1.7.x,1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}When a response reports a model, cost lookup uses the response model first. If the catalog has no matching entry, lookup uses the request model, then `llm.originalModel`. The lookup order helps a catalog price traffic whose model was rewritten by virtual models, aliases, provider overrides, or request body transformations.{{< /version >}}
+{{< version exclude-if="1.7.x,1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}Если ответ сообщает модель, поиск стоимости сначала использует её. При отсутствии записи поиск использует модель запроса, затем `llm.originalModel`. Такой порядок помогает оценить трафик с моделью, изменённой виртуальными моделями, псевдонимами, переопределениями провайдера или преобразованиями тела запроса.{{< /version >}}
 
-{{< version exclude-if="1.5.x" >}}For page-billed document models, `llm.cost.pages` reports the page-cost component, and `llm.costRates.perPage` reports the USD-per-page rate that was applied.{{< /version >}}
+{{< version exclude-if="1.5.x" >}}Для моделей документов с постраничной оплатой `llm.cost.pages` сообщает компонент стоимости страниц, а `llm.costRates.perPage` — применённый тариф в долларах за страницу.{{< /version >}}
 
-{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}For audio models that bill by duration, `llm.cost.audioDuration` reports the audio-duration cost component, and `llm.costRates.perAudioMinute` reports the USD-per-minute rate that was applied. For transcription and translation requests, `llm.audioSeconds` holds the audio duration in seconds that the provider reported, even when the model cannot be priced. For an example, see [Audio]({{< link-hextra path="/documentation/llm/api-types/audio/" >}}).{{< /version >}}
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}Для аудиомоделей с оплатой по длительности `llm.cost.audioDuration` сообщает компонент стоимости аудио, а `llm.costRates.perAudioMinute` — применённый тариф в долларах за минуту. Для запросов транскрипции и перевода `llm.audioSeconds` содержит сообщённую провайдером длительность в секундах, даже если цену определить нельзя. Пример см. в разделе [Аудио]({{< link-hextra path="/documentation/llm/api-types/audio/" >}}).{{< /version >}}
 
-The request access log includes `agw.ai.usage.cost.total` only for priced LLM requests. When the model cannot be priced, the access log leaves out the field.
-Traces always include the full breakdown:
+Журнал доступа содержит `agw.ai.usage.cost.total` только для запросов LLM с определённой ценой. Если модель оценить нельзя, поле отсутствует.
+Трассировки всегда включают полную детализацию:
 * `agw.ai.usage.cost.total`
 * `agw.ai.usage.cost.input`
 * `agw.ai.usage.cost.output`
@@ -203,7 +203,7 @@ Traces always include the full breakdown:
 {{< version exclude-if="1.5.x" >}}* `agw.ai.usage.cost.pages`{{< /version >}}
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}* `agw.ai.usage.cost.audio_duration`{{< /version >}}
 
-As these are loaded into the CEL context, they can be explicitly emitted as well.
+Эти данные загружаются в контекст CEL, поэтому их можно выводить явно.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -216,7 +216,7 @@ frontendPolicies:
        cost: flatten(llm.cost)
 ```
 
-A priced request produces an access log entry that includes cost data.
+Запрос с определённой ценой создаёт запись журнала доступа с данными стоимости.
 
 ```console
 ... protocol=llm gen_ai.provider.name=openai gen_ai.request.model=gpt-4o-mini
@@ -224,22 +224,22 @@ gen_ai.usage.input_tokens=14 gen_ai.usage.output_tokens=6 agw.ai.usage.cost.tota
 ```
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-### Cache writes by TTL {#cache-write-details}
+### Запись в кеш по TTL {#cache-write-details}
 
-Anthropic and OpenAI price prompt-cache writes by how long the cache entry lives, its time to live (TTL). {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} prices two extended TTLs separately from other cache writes: Anthropic 1-hour writes (`1h`) and OpenAI Responses API 12-hour writes (`12h`).
+Anthropic и OpenAI тарифицируют запись в кеш промптов по времени жизни записи (TTL). {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} отдельно оценивает два увеличенных TTL: запись Anthropic на 1 час (`1h`) и OpenAI Responses API на 12 часов (`12h`).
 
-The cost data reports these writes separately from other cache writes.
+Данные стоимости выделяют эти записи отдельно от остальных записей в кеш.
 
-- `llm.cost.cacheWrite` covers only cache writes without an extended TTL, such as Anthropic 5-minute writes.
-- `llm.cost.cacheWriteDetails` maps each TTL to its cost. The map contains only TTLs with a non-zero cost, so a request without extended-TTL writes has an empty map.
-- `llm.costRates.cacheWriteDetails` maps each TTL to the rate that the catalog sets for it. A TTL that uses the `cacheWrite` rate has no key.
-- Traces add `agw.ai.usage.cost.cache_write_details.1h` and `agw.ai.usage.cost.cache_write_details.12h` only when that cost is non-zero.
+- `llm.cost.cacheWrite` охватывает только запись без увеличенного TTL, например Anthropic на 5 минут.
+- `llm.cost.cacheWriteDetails` сопоставляет TTL со стоимостью. Карта содержит только TTL с ненулевой стоимостью, поэтому у запроса без записей с увеличенным TTL она пуста.
+- `llm.costRates.cacheWriteDetails` сопоставляет TTL с тарифом каталога. TTL, использующий тариф `cacheWrite`, не имеет ключа.
+- Трассировки добавляют `agw.ai.usage.cost.cache_write_details.1h` и `agw.ai.usage.cost.cache_write_details.12h` только при ненулевой стоимости.
 
-The keys start with a digit, so read them with index syntax, such as `llm.cost.cacheWriteDetails['1h']`. A lookup of a missing key fails, and the access log leaves out the field. To log `0` instead, check for the key first.
+Ключи начинаются с цифры: читайте их индексным синтаксисом, например `llm.cost.cacheWriteDetails['1h']`. Поиск отсутствующего ключа завершается ошибкой, и журнал доступа опускает поле. Чтобы вместо этого записать `0`, сначала проверьте наличие ключа.
 
-To set the rates and log the cost of 1-hour cache writes, follow these steps.
+Для задания тарифов и журналирования стоимости записи на 1 час выполните шаги:
 
-1. Add a `cacheWriteDetails` map to a model's `rates` or to a tier's `rates`. Writes for a TTL that the map omits use the `cacheWrite` rate. The built-in catalog already sets these rates for many Anthropic and OpenAI models.
+1. Добавьте карту `cacheWriteDetails` в `rates` модели или `rates` уровня. Записи с неуказанным TTL используют тариф `cacheWrite`. Встроенный каталог уже задаёт эти тарифы многим моделям Anthropic и OpenAI.
 
    ```json
    {
@@ -261,7 +261,7 @@ To set the rates and log the cost of 1-hour cache writes, follow these steps.
    }
    ```
 
-2. Add the cost of 1-hour cache writes as an access log field. The expression checks for the key first, so requests without 1-hour writes log `0`.
+2. Добавьте стоимость записи на 1 час как поле журнала доступа. Выражение сначала проверяет ключ, поэтому запросы без таких записей журналируют `0`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -271,7 +271,7 @@ To set the rates and log the cost of 1-hour cache writes, follow these steps.
          cache_write_1h: "'1h' in llm.cost.cacheWriteDetails ? llm.cost.cacheWriteDetails['1h'] : 0.0"
    ```
 
-3. Send a request that writes to the 1-hour cache, and check the access log for the `cache_write_1h` field. The following log entry is for a request that wrote 400,000 tokens to the 5-minute cache and 600,000 tokens to the 1-hour cache. The 1-hour writes cost `$6`, and the 5-minute writes cost `$2.50`.
+3. Отправьте запрос с записью в кеш на 1 час и проверьте поле `cache_write_1h` журнала. Следующая запись относится к запросу, записавшему 400 000 токенов в кеш на 5 минут и 600 000 — на 1 час. Стоимость записи на 1 час — `$6`, на 5 минут — `$2.50`.
 
    ```console
    ... gen_ai.provider.name=anthropic gen_ai.request.model=claude-opus-5
@@ -280,25 +280,25 @@ To set the rates and log the cost of 1-hour cache writes, follow these steps.
 {{% /version %}}
 
 {{% version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" %}}
-### Service tiers {#service-tiers}
+### Уровни обслуживания {#service-tiers}
 
-Agentgateway normalizes the service tier reported in each LLM response to `standard`, `flex`, `priority`, or `reserved`. CEL expressions access it as `llm.serviceTier`.
+Agentgateway нормализует уровень обслуживания из ответа LLM в `standard`, `flex`, `priority` или `reserved`. В CEL он доступен как `llm.serviceTier`.
 
-Cost calculations match this value to catalog tiers with a `serviceTier` field. Requests without a recorded tier use `standard` rates.
+Расчёт стоимости сопоставляет это значение с уровнями каталога, имеющими поле `serviceTier`. Запросы без записанного уровня используют тарифы `standard`.
 
-| Provider | Reported tier and normalized `llm.serviceTier` |
+| Провайдер | Полученный уровень и нормализованный `llm.serviceTier` |
 |---|---|
-| OpenAI and Azure | `default` becomes `standard`. `flex` stays `flex`. `priority` and `fast` become `priority`. `scale` becomes `reserved`. |
-| Anthropic | `standard` and `priority` stay the same. |
-| Amazon Bedrock | `default` and `standard` become `standard`. `flex`, `priority`, and `reserved` stay the same. |
-| Gemini | `standard`, `flex`, and `priority` stay the same. |
-| Vertex AI | `ON_DEMAND` becomes `standard`. `ON_DEMAND_FLEX` becomes `flex`. `ON_DEMAND_PRIORITY` becomes `priority`. `PROVISIONED_THROUGHPUT` becomes `reserved`. Claude models report the Anthropic tiers, `standard` and `priority`. |
+| OpenAI и Azure | `default` становится `standard`. `flex` остаётся `flex`. `priority` и `fast` становятся `priority`. `scale` становится `reserved`. |
+| Anthropic | `standard` и `priority` не меняются. |
+| Amazon Bedrock | `default` и `standard` становятся `standard`. `flex`, `priority` и `reserved` не меняются. |
+| Gemini | `standard`, `flex` и `priority` не меняются. |
+| Vertex AI | `ON_DEMAND` становится `standard`. `ON_DEMAND_FLEX` становится `flex`. `ON_DEMAND_PRIORITY` становится `priority`. `PROVISIONED_THROUGHPUT` становится `reserved`. Модели Claude сообщают уровни Anthropic `standard` и `priority`. |
 
-Unlisted providers or tiers leave `llm.serviceTier` unset.
+Для неуказанных провайдеров или уровней `llm.serviceTier` остаётся незаданным.
 
-For Bedrock tier requests and the response header used to detect the tier, see [Service tier]({{< link-hextra path="/integrations/llm/providers/bedrock/#service-tier" >}}).
+О запросах уровней Bedrock и заголовке ответа для определения уровня см. [Уровень обслуживания]({{< link-hextra path="/integrations/llm/providers/bedrock/#service-tier" >}}).
 
-To record the tier in the access log, add `llm.serviceTier` as a field.
+Для записи уровня в журнал доступа добавьте поле `llm.serviceTier`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -308,7 +308,7 @@ frontendPolicies:
       service_tier: llm.serviceTier
 ```
 
-Example access log for an OpenAI request served at the priority tier:
+Пример журнала доступа для запроса OpenAI, обслуженного на приоритетном уровне:
 
 ```console
 ... gen_ai.provider.name=openai gen_ai.request.model=gpt-4.1 gen_ai.response.model=gpt-4.1
@@ -316,57 +316,57 @@ gen_ai.usage.input_tokens=10 gen_ai.usage.output_tokens=2 agw.ai.usage.cost.tota
 ```
 {{% /version %}}
 
-## Monitor catalog lookups
+## Мониторинг поиска в каталоге {#monitor-catalog-lookups}
 
-Every cost lookup increments the `agentgateway_cost_catalog_lookups_total` counter. The metric is labeled with lookup `status`, provider, request model, and response model.
+Каждый поиск стоимости увеличивает счётчик `agentgateway_cost_catalog_lookups_total`. Метрика имеет метки статуса поиска `status`, провайдера, модели запроса и модели ответа.
 
-| Status | Meaning |
+| Статус | Значение |
 |--------|---------|
-| `Exact` | The provider and model were found in the catalog and priced. |
-| `Unpriced` | The model was found, but its catalog entry has no rates, such as an entry with only `tags`. |
-| `Missing` | The provider or model was not found in the catalog. |
-| `NoCatalog` | {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}No catalog is configured.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}No catalog was available for the lookup. Because the built-in catalog is always loaded, a running proxy does not report this status.{{< /version >}} |
+| `Exact` | Провайдер и модель найдены в каталоге, стоимость определена. |
+| `Unpriced` | Модель найдена, но запись каталога не имеет тарифов, например содержит только `tags`. |
+| `Missing` | Провайдер или модель не найдены. |
+| `NoCatalog` | {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Каталог не настроен.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Для поиска не было доступного каталога. Поскольку встроенный каталог загружается всегда, работающий прокси не сообщает этот статус.{{< /version >}} |
 
-A rising `Missing` or `Unpriced` count means requests are flowing through models that your catalog does not price. Add the missing providers or models to your catalog and reload.
+Рост `Missing` или `Unpriced` означает запросы к моделям без цены в каталоге. Добавьте отсутствующих провайдеров или модели и перезагрузите каталог.
 
 > [!NOTE]
-> In traces, the corresponding cost-resolution `status` attribute uses lowercase values: `exact`, `unpriced`, `missing`, and `noCatalog`.
+> В трассировках соответствующий атрибут разрешения стоимости `status` использует значения в нижнем регистре: `exact`, `unpriced`, `missing` и `noCatalog`.
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-## Check priced traffic with agctl {#agctl}
+## Проверка оценённого трафика через agctl {#agctl}
 
-After you send an LLM request, use [agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}) to inspect the recorded costs. These commands require a [request-log database]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}).
+После запроса LLM используйте [agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}) для просмотра сохранённой стоимости. Команды требуют [базы данных журналов запросов]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}).
 
 ```sh
 agctl standalone logs --limit 10
 agctl standalone analytics --by provider,model --since 1h
 ```
 
-Example output of the `analytics` command:
+Пример вывода команды `analytics`:
 
 ```text
 PROVIDER  MODEL        REQUESTS  ERRORS  TOKENS  COST       AVG TTFT  TOK/S  CACHE HIT
 openai    gpt-4o-mini  1         0       19      $0.000007  -         -      0.0%
 ```
 
-The `COST` column of the log table shows the cost of each request, and the analytics summary adds up the recorded costs. A request that the catalog does not price shows no cost. Therefore, a low or zero total does not prove that the catalog priced every request. To find unpriced requests, use the catalog lookup metrics in the previous section. For time buckets and identity breakdowns, see [CLI analytics]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/#cli" >}}).
+Столбец `COST` таблицы журналов показывает стоимость каждого запроса, а аналитическая сводка суммирует сохранённые значения. Запрос без цены не показывает стоимость. Поэтому низкий или нулевой итог не доказывает оценку всех запросов. Для поиска запросов без цены используйте метрики поиска в каталоге из предыдущего раздела. О временных интервалах и разбивке по удостоверениям см. [Аналитика CLI]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/#cli" >}}).
 {{< /version >}}
 
-## Enforce budgets
+## Применение бюджетов {#enforce-budgets}
 
-The model catalog provides pricing data for spend visibility. To block or throttle traffic, combine cost visibility with rate limiting or virtual key management.
+Каталог моделей предоставляет цены для наблюдения за расходами. Для блокировки или ограничения трафика сочетайте эти данные с ограничениями частоты или управлением виртуальными ключами.
 
-- Use [Rate limiting]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/" >}}) to cap request or token usage per route, user, or API key.
-- Use [Virtual keys]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}) to issue keys with per-key controls and attribution.
+- Используйте [ограничение частоты]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/" >}}) для лимитов запросов или токенов по маршруту, пользователю или ключу API.
+- Используйте [виртуальные ключи]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}) для выпуска ключей с индивидуальными ограничениями и атрибуцией.
 
-## Advanced: Catalog format
+## Дополнительно: формат каталога {#advanced-catalog-format}
 
-Usually, you do not need to write catalog JSON by hand. Use `agctl {{< reuse "agw-docs/versions/agctl-catalog-cmd.md" >}} import` or the UI to generate the base catalog, then add overrides only when needed.
+Обычно писать JSON каталога вручную не нужно. Сгенерируйте базовый каталог через `agctl {{< reuse "agw-docs/versions/agctl-catalog-cmd.md" >}} import` или интерфейс и добавляйте переопределения только при необходимости.
 
 {{< reuse "agw-docs/snippets/model-catalog-json-format.md" >}}
 
 {{% version exclude-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-## Model tags
+## Теги моделей {#model-tags}
 
 {{< reuse "agw-docs/snippets/model-catalog-tags.md" >}}
 {{% /version %}}

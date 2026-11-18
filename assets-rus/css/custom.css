@@ -1,0 +1,19 @@
+/* The standalone site uses Hextra's normal 64px navigation, not the
+   upstream marketing site's fixed header and its navbar-hiding overrides. */
+:root {
+  --navbar-height: 4rem;
+  --solo-navbar-bottom: 4rem;
+}
+
+.hextra-nav-container nav > a:first-child {
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .hextra-nav-container nav .hextra-search-wrapper {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+}

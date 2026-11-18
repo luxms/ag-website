@@ -1,7 +1,7 @@
 ---
-title: Virtual keys
+title: Виртуальные ключи
 weight: 10
-description: Protect provider credentials with virtual keys, then add optional token budgets and usage tracking.
+description: Защитите учётные данные провайдеров с помощью виртуальных ключей, затем при необходимости добавьте бюджеты токенов и учёт использования.
 ---
 
 {{< reuse "agw-docs/standalone/virtual-keys.md" >}}

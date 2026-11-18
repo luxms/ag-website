@@ -1,7 +1,7 @@
 ---
-title: Install agctl
+title: Установка agctl
 weight: 5
-description: Install the agctl command-line tool for inspecting and debugging agentgateway.
+description: "Установите инструмент командной строки agctl для просмотра состояния и отладки agentgateway."
 ---
 
 > [!WARNING]

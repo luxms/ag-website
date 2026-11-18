@@ -1,24 +1,24 @@
 ---
 title: CSRF
 weight: 11
-description: Protect against cross-site request forgery attacks with origin validation.
+description: "Защититесь от подделки межсайтовых запросов с помощью проверки источника."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-## About CSRF protection
+## О защите от CSRF {#about-csrf-protection}
 
-According to [OWASP](https://community.owasp.org/attacks/csrf), CSRF is defined as follows:
+Согласно [OWASP](https://community.owasp.org/attacks/csrf), CSRF определяется так:
 
-> Cross-Site Request Forgery (CSRF) is an attack that forces an end user to execute unwanted actions on a web application in which they're currently authenticated. With a little help of social engineering (such as sending a link via email or chat), an attacker may trick the users of a web application into executing actions of the attacker's choosing. If the victim is a normal user, a successful CSRF attack can force the user to perform state changing requests like transferring funds, changing their email address, and so forth. If the victim is an administrative account, CSRF can compromise the entire web application.
+> Подделка межсайтовых запросов (CSRF) — атака, заставляющая пользователя выполнять нежелательные действия в веб-приложении, где он уже аутентифицирован. С помощью социальной инженерии, например ссылки в письме или чате, злоумышленник может обманом побудить пользователя выполнить выбранные им действия. Для обычного пользователя успешная атака CSRF может привести к изменяющим состояние запросам: переводу средств, смене адреса электронной почты и другим. Если жертва использует административную учётную запись, CSRF может скомпрометировать всё веб-приложение.
 
-To help prevent CSRF attacks, the CSRF policy implements a multi-layered validation approach to allow or block requests based on their properties. The policy checks that the request's origin matches its destination. If the origin and destination do not match, a 403 Forbidden error code is returned. Unlike CORS, CSRF protection works with all HTTP clients, not just browsers.
+Для предотвращения атак CSRF политика выполняет многоуровневую проверку и разрешает или блокирует запросы по их свойствам. Она проверяет совпадение источника запроса с адресом назначения. При несовпадении возвращается ошибка 403 Forbidden. В отличие от CORS, защита CSRF работает со всеми HTTP-клиентами, а не только с браузерами.
 
-For requests without a `Sec-Fetch-Site` header, the policy compares the host and port in the `Origin` header with the request `Host` header. The policy ignores the scheme, so the origin `https://www.example.com` matches a plain HTTP request to `www.example.com`. The policy treats an `Origin: null` header as a cross-origin request, and rejects it unless `additionalOrigins` contains `null`.
+Для запросов без `Sec-Fetch-Site` политика сравнивает хост и порт в заголовке `Origin` с заголовком `Host`. Схема игнорируется: источник `https://www.example.com` соответствует обычному HTTP-запросу к `www.example.com`. Заголовок `Origin: null` считается межсайтовым запросом и отклоняется, если `additionalOrigins` не содержит `null`.
 
-Review the following diagram to see an example CSRF request flow:
+Следующая диаграмма показывает пример обработки запроса CSRF:
 ```mermaid
 sequenceDiagram
     participant Attacker as Malicious Site<br/>(attacker.com)
@@ -48,33 +48,33 @@ sequenceDiagram
     AGW-->>User: 200 OK
 ```
 
-### Allowed requests
+### Разрешённые запросы {#allowed-requests}
 
-Allowed requests are as follows.
+Разрешаются следующие запросы.
 
-- Safe methods (`GET`, `HEAD`, `OPTIONS`) from any origin
-- Same-origin requests, where the host and port in `Origin` match `Host`, regardless of scheme
-- Requests from origins in `additionalOrigins`
-- Requests with `Sec-Fetch-Site: same-origin` or `Sec-Fetch-Site: none`
+- Безопасные методы (`GET`, `HEAD`, `OPTIONS`) из любого источника.
+- Запросы из того же источника: хост и порт в `Origin` совпадают с `Host` независимо от схемы.
+- Запросы из источников, указанных в `additionalOrigins`.
+- Запросы с `Sec-Fetch-Site: same-origin` или `Sec-Fetch-Site: none`.
 
-### Blocked requests
+### Заблокированные запросы {#blocked-requests}
 
-Blocked requests, which receive a `403 Forbidden` response with the message "CSRF validation failed", are as follows.
+Следующие запросы блокируются ответом `403 Forbidden` с сообщением "CSRF validation failed".
 
-- Cross-site requests with `Sec-Fetch-Site: cross-site` (unless trusted)
-- Cross-site requests where `Origin` doesn't match `Host` (unless trusted)
-- Requests without `Sec-Fetch-Site` and with `Origin: null` (unless trusted)
-- Malformed `Origin` headers in cross-site contexts
+- Межсайтовые запросы с `Sec-Fetch-Site: cross-site`, кроме доверенных.
+- Межсайтовые запросы, где `Origin` не совпадает с `Host`, кроме доверенных.
+- Запросы без `Sec-Fetch-Site` с `Origin: null`, кроме доверенных.
+- Некорректные заголовки `Origin` в межсайтовом контексте.
 
 > [!NOTE]
-> Note that because CSRF attacks specifically target state-changing requests, the filter only acts on HTTP requests that have a state-changing method such as `POST` or `PUT`.
+> Атаки CSRF направлены на запросы, изменяющие состояние, поэтому фильтр действует только на HTTP-запросы с такими методами, как `POST` и `PUT`.
 
-## Configuration
+## Конфигурация {#configuration}
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -91,7 +91,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -109,11 +109,11 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-The `additionalOrigins` setting is a list of trusted origins allowed to make cross-site requests.
-- Format: `"scheme://host[:port]"`. To allow requests that send an `Origin: null` header, add `"null"`.
-- Examples: `"https://www.example.com"`, `"http://localhost:3000"`
+Параметр `additionalOrigins` содержит список доверенных источников, которым разрешены межсайтовые запросы.
+- Формат: `"scheme://host[:port]"`. Для разрешения запросов с заголовком `Origin: null` добавьте `"null"`.
+- Примеры: `"https://www.example.com"`, `"http://localhost:3000"`
 
-For strict CSRF protection to prevent all cross-site requests, set `additionalOrigins` to an empty list, as shown in the following route-level policy.
+Для строгой защиты CSRF, запрещающей все межсайтовые запросы, задайте пустой список `additionalOrigins`, как в следующей политике маршрута.
 
 ```yaml
 policies:

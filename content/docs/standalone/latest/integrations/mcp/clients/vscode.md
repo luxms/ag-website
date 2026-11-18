@@ -1,41 +1,22 @@
 ---
 title: VS Code
 weight: 5
-description: Connect VS Code with GitHub Copilot to agentgateway
+description: Подключите VS Code с GitHub Copilot к agentgateway.
 ---
 
-Configure Visual Studio Code to use **agentgateway** via GitHub Copilot's native MCP support.
+Настройте Visual Studio Code для работы с **agentgateway** через встроенную поддержку MCP в GitHub Copilot.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/standalone/prereq-mcp-clients.md" >}}
 
-* Install **VS Code (1.92+)** with the **GitHub Copilot** extension.
-* Enable **GitHub Copilot Chat**.
-* In the GitHub Copilot Chat, make sure that **Agent Mode** is active (MCP tools are primarily utilized when Copilot is in "Agent" mode).
+* Установите **VS Code (1.92+)** с расширением **GitHub Copilot**.
+* Включите **GitHub Copilot Chat**.
+* В GitHub Copilot Chat убедитесь, что активен **Agent Mode** (инструменты MCP используются преимущественно в режиме «Agent» Copilot).
 
-## Server configuration
+## Конфигурация сервера {#server-configuration}
 
-Configure your MCP server in the `mcp.json` file in the root directory of your project. For more locations, refer to the [VS Code](https://code.visualstudio.com/docs/agent-customization/mcp-servers) docs. If your MCP server is running on a different host and port, update the URL accordingly.
-
-```json
-{
-  "servers": {
-    "agentgateway": {
-      "type": "http",
-      "url": "http://localhost:3000/mcp"
-    }
-  }
-}
-```
-
-## Authentication
-
-You have two ways to handle security, depending on your setup: native MCP authentication flow or manual bearer token.
-
-### Option 1: Native MCP authentication flow
-
-If your agentgateway proxy is configured to use an OIDC/OAuth provider (like Okta or Entra ID), VS Code automatically detects the challenge and prompts you to "Sign In" via a browser pop-up.
+Настройте сервер MCP в файле `mcp.json` в корне проекта. Другие расположения файлов описаны в документации [VS Code](https://code.visualstudio.com/docs/agent-customization/mcp-servers). Если сервер MCP работает на другом хосте или порту, измените URL соответствующим образом.
 
 ```json
 {
@@ -48,9 +29,28 @@ If your agentgateway proxy is configured to use an OIDC/OAuth provider (like Okt
 }
 ```
 
-### Option 2: Manual bearer token
+## Аутентификация {#authentication}
 
-If you prefer to explicitly pass a token, such as for local development or simple API key setups, use the `headers` object.
+В зависимости от конфигурации используйте встроенный процесс аутентификации MCP или передайте bearer-токен вручную.
+
+### Вариант 1: встроенный процесс аутентификации MCP {#option-1-native-mcp-authentication-flow}
+
+Если прокси agentgateway настроен на провайдера OIDC/OAuth, например Okta или Entra ID, VS Code автоматически обнаружит требование аутентификации и предложит **Sign In** во всплывающем окне браузера.
+
+```json
+{
+  "servers": {
+    "agentgateway": {
+      "type": "http",
+      "url": "http://localhost:3000/mcp"
+    }
+  }
+}
+```
+
+### Вариант 2: bearer-токен вручную {#option-2-manual-bearer-token}
+
+Чтобы передать токен явно, например при локальной разработке или простой настройке с ключом API, используйте объект `headers`.
 
 ```json
 {
@@ -66,14 +66,14 @@ If you prefer to explicitly pass a token, such as for local development or simpl
 }
 ```
 
-## Verify the connection
+## Проверка соединения {#verify-the-connection}
 
-In agentgateway, run a configuration that includes the URL that you configured in the `mcp.json` file. 
+Запустите agentgateway с конфигурацией, содержащей URL, указанный в файле `mcp.json`.
 
-In VS Code:
+В VS Code:
 
-1. **Reload Window:** Run `Cmd/Ctrl + Shift + P`, then search for and select **"Developer: Reload Window"**.
-2. **Open Chat:** Open the GitHub Copilot Chat panel.
-3. **Switch to Agent Mode:** Ensure the dropdown at the bottom of the chat is set to **Agent**.
-4. **Check Tools:** Click the **Tools** icon in the chat box menu. In the tools dropdown, filter for `agentgateway` and expand to view the MCP server's available tools.
-5. **Test:** In the chat box, type `#` followed by a tool name, such as `#get_k8s_logs` to see it in action.
+1. **Перезагрузите окно:** нажмите `Cmd/Ctrl + Shift + P`, найдите и выберите **"Developer: Reload Window"**.
+2. **Откройте чат:** откройте панель GitHub Copilot Chat.
+3. **Включите режим агента:** убедитесь, что в списке внизу чата выбран **Agent**.
+4. **Проверьте инструменты:** нажмите значок **Tools** в меню поля чата. В списке инструментов найдите `agentgateway` и раскройте его, чтобы увидеть доступные инструменты сервера MCP.
+5. **Проверьте вызов:** в поле чата введите `#` и имя инструмента, например `#get_k8s_logs`, чтобы выполнить его.

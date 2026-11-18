@@ -1,35 +1,35 @@
 ---
-title: Set up remote guardrails
+title: Настройка удалённых защитных правил
 weight: 30
-description: Gate and mutate MCP method calls with an external ExtMCP policy server.
+description: "Проверяйте и изменяйте вызовы методов MCP с помощью внешнего сервера политик ExtMCP."
 ---
 
-Inspect, rewrite, or reject Model Context Protocol (MCP) calls with an external ExtMCP policy server.
+Проверяйте, изменяйте или отклоняйте вызовы Model Context Protocol (MCP) с помощью внешнего сервера политик ExtMCP.
 
-For an overview, see [Guardrail processors]({{< link-hextra path="/documentation/mcp/guardrails/processors" >}}). To run guardrails inside agentgateway, see [Set up CEL guardrails]({{< link-hextra path="/documentation/mcp/guardrails/cel" >}}).
+Обзор см. в разделе [Процессоры защитных правил]({{< link-hextra path="/documentation/mcp/guardrails/processors" >}}). Для выполнения защитных правил внутри agentgateway см. [Настройка защитных правил CEL]({{< link-hextra path="/documentation/mcp/guardrails/cel" >}}).
 
-In this guide, you route `tools/call` and `tools/list` requests through a sample ExtMCP server that denies any tool whose name contains `forbidden` and annotates each tool description in `tools/list` responses.
+В этом руководстве вы направите запросы `tools/call` и `tools/list` через тестовый сервер ExtMCP. Он запрещает инструменты с `forbidden` в имени и дополняет описание каждого инструмента в ответах `tools/list`.
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-## Set up remote guardrails
+## Настройка удалённых защитных правил {#set-up-remote-guardrails}
 
-1. Start a sample ExtMCP policy server. This example uses a prebuilt gRPC server that denies `tools/call` when the tool name contains `forbidden`, and appends ` [extmcp]` to every tool description in `tools/list` responses. The server listens on port `9001`.
+1. Запустите тестовый сервер политик ExtMCP. В примере используется готовый gRPC-сервер, который запрещает `tools/call` для инструментов с `forbidden` в имени и добавляет ` [extmcp]` к каждому описанию инструмента в ответах `tools/list`. Сервер слушает порт `9001`.
    ```sh
    docker run --rm -p 9001:9001 gcr.io/solo-public/docs/testbox:latest
    ```
 
    > [!NOTE]
-   > **Build your own ExtMCP server**: The sample server is for demonstration only. To build your own, implement the `ExtMcp` gRPC service from the [ExtMCP protocol definition](https://github.com/agentgateway/agentgateway/blob/v1.7.0/crates/protos/proto/ext_mcp.proto). The service has two methods:
+   > **Создание собственного сервера ExtMCP**: тестовый сервер предназначен только для демонстрации. Для создания собственного реализуйте gRPC-сервис `ExtMcp` из [определения протокола ExtMCP](https://github.com/agentgateway/agentgateway/blob/v1.7.0/crates/protos/proto/ext_mcp.proto). Сервис содержит два метода:
    >
-   > * `CheckRequest`: Called in the request phase, before the call reaches the MCP backend. Return the request unchanged, return mutated `params`, or return an `AuthorizationError` to deny the call.
-   > * `CheckResponse`: Called in the response phase, after the MCP backend returns a result. Return the response unchanged, return a mutated `result`, or return an `AuthorizationError` to deny the call.
+   > * `CheckRequest`: Вызывается на этапе запроса, до обращения к MCP-бэкенду. Верните запрос без изменений, изменённые `params` или `AuthorizationError` для запрета вызова.
+   > * `CheckResponse`: Вызывается на этапе ответа, после получения результата от MCP-бэкенда. Верните ответ без изменений, изменённый `result` или `AuthorizationError` для запрета вызова.
    >
-   > Generate gRPC bindings from the proto file and implement both methods. Serve them over cleartext HTTP/2 (h2c) on the port that agentgateway connects to. For more information about the request and response messages, outcomes, and error codes, see [Guardrail processors]({{< link-hextra path="/documentation/mcp/guardrails/processors" >}}).
+   > Сгенерируйте привязки gRPC из proto-файла и реализуйте оба метода. Предоставьте их по незашифрованному HTTP/2 (h2c) на порту подключения agentgateway. Подробнее о сообщениях запросов и ответов, результатах и кодах ошибок см. в разделе [Процессоры защитных правил]({{< link-hextra path="/documentation/mcp/guardrails/processors" >}}).
 
-2. In another terminal, create a `config.yaml` file. The MCP backend exposes a local stdio MCP server, and the `mcpGuardrails` policy on the route sends selected MCP methods through the ExtMCP server.
+2. В другом терминале создайте файл `config.yaml`. MCP-бэкенд предоставляет локальный MCP-сервер stdio, а политика `mcpGuardrails` маршрута направляет выбранные методы MCP через сервер ExtMCP.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    gateways:
@@ -63,25 +63,25 @@ In this guide, you route `tools/call` and `tools/list` requests through a sample
              args: ["@modelcontextprotocol/server-everything"]
    ```
 
-   Review the following table to understand the `mcpGuardrails` policy.
+   Следующая таблица описывает политику `mcpGuardrails`.
 
-   | Setting | Description |
+   | Параметр | Описание |
    |---------|-------------|
-   | `kind: remote` | Use a remote gRPC ExtMCP server to enforce this processor. |
-   | `host` | The address of the ExtMCP policy server. This example points to the sample server from the previous step. |
-   | `failureMode: failClosed` | Deny requests if the policy server is unreachable or returns an error. To allow requests instead, set `failOpen`. |
-   | `methods` | MCP methods and phases to send to the policy server. `tools/call: request` checks tool calls before forwarding them. `tools/list: response` filters or annotates tool lists after the backend responds. See [Methods and phases]({{< link-hextra path="/documentation/mcp/guardrails/processors/#methods" >}}). |
+   | `kind: remote` | Использует удалённый gRPC-сервер ExtMCP для выполнения процессора. |
+   | `host` | Адрес сервера политик ExtMCP. В примере указан тестовый сервер из предыдущего шага. |
+   | `failureMode: failClosed` | Запрещает запросы, если сервер политик недоступен или возвращает ошибку. Чтобы разрешать их, задайте `failOpen`. |
+   | `methods` | Методы MCP и этапы, отправляемые серверу политик. `tools/call: request` проверяет вызовы инструментов перед передачей. `tools/list: response` фильтрует или дополняет списки инструментов после ответа бэкенда. См. [Методы и этапы]({{< link-hextra path="/documentation/mcp/guardrails/processors/#methods" >}}). |
 
-3. Run agentgateway with the configuration file.
+3. Запустите agentgateway с файлом конфигурации.
    ```sh
    agentgateway -f config.yaml
    ```
 
-## Verify the guardrails
+## Проверка защитных правил {#verify-the-guardrails}
 
-Verify that the policy server gates `tools/call` and mutates `tools/list` responses.
+Убедитесь, что сервер политик проверяет `tools/call` и изменяет ответы `tools/list`.
 
-1. Initialize an MCP session and save the session ID.
+1. Инициализируйте сеанс MCP и сохраните его идентификатор.
    ```sh
    export MCP_SESSION_ID=$(curl -s -D - http://localhost:3000/mcp \
      -H "Content-Type: application/json" \
@@ -92,7 +92,7 @@ Verify that the policy server gates `tools/call` and mutates `tools/list` respon
    echo $MCP_SESSION_ID
    ```
 
-2. Send the `notifications/initialized` notification to complete the MCP handshake. The MCP server does not answer other requests, such as `tools/list`, until initialization is complete.
+2. Отправьте уведомление `notifications/initialized` для завершения установления сеанса MCP. До окончания инициализации MCP-сервер не отвечает на другие запросы, например `tools/list`.
    ```sh
    curl -s http://localhost:3000/mcp \
      -H "Content-Type: application/json" \
@@ -102,7 +102,7 @@ Verify that the policy server gates `tools/call` and mutates `tools/list` respon
      -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
    ```
 
-3. List the available tools. Verify that each tool description ends with ` [extmcp]`, which the policy server added in the response phase.
+3. Получите список инструментов. Убедитесь, что описание каждого заканчивается на ` [extmcp]`, добавленное сервером политик на этапе ответа.
    ```sh
    curl -s http://localhost:3000/mcp \
      -H "Content-Type: application/json" \
@@ -112,12 +112,12 @@ Verify that the policy server gates `tools/call` and mutates `tools/list` respon
      -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
    ```
 
-   Example output:
+   Пример вывода:
    ```console {hl_lines=[1]}
    data: {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"echo","description":"Echoes back the input [extmcp]",...}]}}
    ```
 
-4. Call a tool whose name contains `forbidden`. Verify that the policy server denies the call with a JSON-RPC error.
+4. Вызовите инструмент с `forbidden` в имени. Убедитесь, что сервер политик отклоняет вызов с ошибкой JSON-RPC.
    ```sh
    curl -s http://localhost:3000/mcp \
      -H "Content-Type: application/json" \
@@ -127,12 +127,12 @@ Verify that the policy server gates `tools/call` and mutates `tools/list` respon
      -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"forbidden-tool","arguments":{}}}'
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    {"jsonrpc":"2.0","id":3,"error":{"code":-32001,"message":"tool forbidden-tool is not allowed"}}
    ```
 
-5. Call an allowed tool, such as `echo`. Verify that the call succeeds.
+5. Вызовите разрешённый инструмент, например `echo`. Убедитесь, что вызов успешен.
    ```sh
    curl -s http://localhost:3000/mcp \
      -H "Content-Type: application/json" \
@@ -142,13 +142,13 @@ Verify that the policy server gates `tools/call` and mutates `tools/list` respon
      -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"echo","arguments":{"message":"hello"}}}'
    ```
 
-## Cleanup
+## Очистка {#cleanup}
 
 {{< reuse "agw-docs/snippets/cleanup.md" >}}
 
-1. Stop the agentgateway process with `Ctrl+C`.
-2. Stop the sample ExtMCP server with `Ctrl+C` in its terminal.
-3. Delete the configuration file.
+1. Остановите процесс agentgateway сочетанием `Ctrl+C`.
+2. Остановите тестовый сервер ExtMCP сочетанием `Ctrl+C` в его терминале.
+3. Удалите файл конфигурации.
    ```sh
    rm config.yaml
    ```

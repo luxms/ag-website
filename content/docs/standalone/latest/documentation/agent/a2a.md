@@ -1,60 +1,60 @@
 ---
-title: Connect to an agent
+title: Подключение к агенту
 weight: 10
-description: Route to A2A servers and securely expose their skills through agentgateway.
+description: "Маршрутизируйте запросы к A2A-серверам и безопасно предоставляйте доступ к их навыкам через agentgateway."
 ---
 
-Proxy requests to an agent that communicates via the agent-to-agent protocol (A2A).
+Проксируйте запросы к агенту, который использует протокол взаимодействия между агентами (A2A).
 
 {{< reuse "agw-docs/snippets/kgateway-callout.md" >}}
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 2. {{< reuse "agw-docs/snippets/prereq-uv.md" >}}
 
-## Set up the agentgateway {#agentgateway}
+## Настройка agentgateway {#agentgateway}
 
-Create an agentgateway that proxies requests to the ADK agent that you create later.
+Создайте agentgateway для проксирования запросов к агенту ADK, который вы создадите далее.
 
-1. Create a listener and target configuration for your agentgateway. In this example, the agentgateway is configured as follows:
-   * **Listener**: An HTTP listener is configured for the A2A protocol and exposed on port 3000.
-   * **Backend**: The agentgateway targets a backend on your localhost port 9999, which you create in a subsequent step.
+1. Создайте конфигурацию слушателя и цели для agentgateway. В этом примере используются следующие настройки:
+   * **Слушатель**: HTTP-слушатель настроен для протокола A2A и открыт на порту 3000.
+   * **Бэкенд**: agentgateway обращается к бэкенду на локальном порту 9999, который вы создадите на следующем этапе.
    ```yaml
    cat <<EOF > config.yaml
    {{< github url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/traffic-a2a/config.yaml" >}}
    EOF
    ```
 
-2. Create the agentgateway.
+2. Запустите agentgateway.
    ```sh
    agentgateway -f config.yaml
    ```
 
-## Set up an ADK agent {#hello-world-agent}
+## Настройка агента ADK {#hello-world-agent}
 
-The following steps use the [A2A sample repository](https://github.com/a2aproject/a2a-samples).
+В следующих шагах используется [репозиторий примеров A2A](https://github.com/a2aproject/a2a-samples).
 
-1. Clone the A2A sample repository.
+1. Клонируйте репозиторий примеров A2A.
    ```sh
    git clone https://github.com/a2aproject/a2a-samples.git
    ```
 
-2. Run the Hello World agent. The `--with-requirements` flag installs version 1.x of the A2A SDK, which the sample's `requirements.txt` file pins. Without the flag, `uv` uses the older SDK version from the samples repository's lock file, which the sample doesn't work with.
+2. Запустите агент Hello World. Флаг `--with-requirements` устанавливает A2A SDK версии 1.x, закреплённой в файле `requirements.txt` примера. Без этого флага `uv` использует устаревшую версию SDK из файла блокировки репозитория примеров, с которой пример не работает.
 
    ```sh
    uv run --directory a2a-samples/samples/python/agents/helloworld --with-requirements requirements.txt .
    ```
 
-## Verify the A2A connection {#verify}
+## Проверка подключения A2A {#verify}
 
-1. In another terminal, get the agent card through agentgateway.
+1. В другом терминале получите карточку агента через agentgateway.
 
    ```sh
    curl localhost:3000/.well-known/agent-card.json | jq
    ```
 
-   Example output: In the `supportedInterfaces` list, the `url` field is rewritten to point to agentgateway instead of the agent on port 9999.
+   Пример вывода: в списке `supportedInterfaces` поле `url` переписано и указывает на agentgateway вместо агента на порту 9999.
 
    ```json
    {
@@ -102,7 +102,7 @@ The following steps use the [A2A sample repository](https://github.com/a2aprojec
    }
    ```
 
-2. Send a message to the agent through agentgateway. The request uses the `SendMessage` method of the A2A JSON-RPC binding. The `A2A-Version` header selects version 1.0 of the A2A protocol, which the agent requires.
+2. Отправьте сообщение агенту через agentgateway. Запрос использует метод `SendMessage` привязки A2A JSON-RPC. Заголовок `A2A-Version` выбирает версию 1.0 протокола A2A, которую требует агент.
 
    ```sh
    curl -s -X POST http://localhost:3000/ \
@@ -122,7 +122,7 @@ The following steps use the [A2A sample repository](https://github.com/a2aprojec
      }' | jq
    ```
 
-   Example output: The agent completes the task and returns its `Hello, World!` reply in the `artifacts` list.
+   Пример вывода: агент завершает задачу и возвращает ответ `Hello, World!` в списке `artifacts`.
 
    ```json
    {
@@ -183,24 +183,24 @@ The following steps use the [A2A sample repository](https://github.com/a2aprojec
    }
    ```
 
-3. In the terminal where agentgateway is running, verify that you see a request log for the message. The `a2a.method` field shows the `SendMessage` method, and the `a2a.task.state` field shows the final state of the task.
+3. В терминале с запущенным agentgateway убедитесь, что появилось сообщение журнала о запросе. Поле `a2a.method` содержит метод `SendMessage`, а `a2a.task.state` — итоговое состояние задачи.
 
    ```json
    {"level":"info","time":"2026-10-28T12:46:21.057969Z","scope":"request","gateway":"default/default","listener":"listener0","route":"default/route0","endpoint":"localhost:9999","src.addr":"127.0.0.1:43998","http.method":"POST","http.host":"localhost","http.path":"/","http.version":"HTTP/1.1","http.status":200,"protocol":"a2a","a2a.method":"SendMessage","a2a.response.outcome":"success","a2a.result.kind":"task","a2a.task.state":"TASK_STATE_COMPLETED","a2a.context.id":"4af1dc3c-c394-42d7-8c0c-a4d31b2554cc","duration":"1ms","backend":{"name":"/default/default/bind/3000/listener0/default/route0/backend0","endpoint":"localhost:9999","type":"static","protocol":"a2a"}}
    ```
 
-## View the A2A route in the UI {#ui}
+## Просмотр маршрута A2A в веб-интерфейсе {#ui}
 
-The agentgateway UI shows the listener and route that serve your A2A traffic. To send requests to the agent itself, use the steps in the previous section.
+Веб-интерфейс agentgateway показывает слушатель и маршрут, обслуживающие трафик A2A. Для отправки запросов самому агенту используйте инструкции предыдущего раздела.
 
-1. Open the [agentgateway UI on port 15000](http://localhost:15000/ui/).
+1. Откройте [веб-интерфейс agentgateway на порту 15000](http://localhost:15000/ui/).
 
-2. From the navigation menu under **Traffic**, click **Routes**. Verify that you see the route for your A2A listener, with the backend set to the ADK agent on `localhost:9999`.
+2. В навигационном меню раздела **Traffic** нажмите **Routes**. Убедитесь, что отображается маршрут слушателя A2A с бэкендом агента ADK на `localhost:9999`.
 
    {{< reuse-image-light src="img/ui-a2a-route.png" >}}
    {{< reuse-image-dark srcDark="img/ui-a2a-route-dark.png" >}}
 
-3. Click **Gateways** to review the gateway that serves A2A traffic on port 3000.
+3. Нажмите **Gateways**, чтобы просмотреть шлюз, обслуживающий трафик A2A на порту 3000.
 
    {{< reuse-image-light src="img/ui-a2a-listener.png" >}}
    {{< reuse-image-dark srcDark="img/ui-a2a-listener-dark.png" >}}

@@ -1,6 +1,6 @@
-The Collector authenticates as a user-assigned managed identity. AKS projects a signed service account token into the Collector pod, so this path needs no client secret, connection string, instrumentation key, or Application Insights resource.
+Коллектор аутентифицируется как назначенное пользователем управляемое удостоверение. AKS проецирует подписанный токен сервисной учётной записи в под коллектора, поэтому для этого варианта не нужны секрет клиента, строка подключения, ключ инструментирования или ресурс Application Insights.
 
-1. Create and validate the Collector identity, then record its client and principal IDs.
+1. Создайте и проверьте удостоверение коллектора, затем запишите идентификаторы клиента и субъекта.
 
    ```sh
    if [ "${AZURE_NAME_PREFLIGHT_PASSED:-false}" != "true" ]; then
@@ -38,13 +38,13 @@ The Collector authenticates as a user-assigned managed identity. AKS projects a 
    printf '%s\n' 'Collector identity validated.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Collector identity validated.
    ```
 
-2. Retrieve the AKS OIDC issuer and create the federated identity credential for the exact Collector service account subject.
+2. Получите issuer OIDC AKS и создайте федеративные учётные данные удостоверения для точного субъекта сервисной учётной записи коллектора.
 
    ```sh
    aks_json="$(az aks show \
@@ -90,13 +90,13 @@ The Collector authenticates as a user-assigned managed identity. AKS projects a 
    printf '%s\n' 'Collector federation created.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Collector federation created.
    ```
 
-3. Assign `Monitoring Metrics Publisher` at the DCR scope. Despite its name, this role also authorizes native OTLP trace writes to the DCR. The commands keep an existing matching assignment and create one only if none exists. A rerun keeps this guide's creation record; an assignment that existed before the guide is not recorded, so cleanup leaves it in place.
+3. Назначьте `Monitoring Metrics Publisher` в области DCR. Несмотря на название, эта роль также разрешает запись нативных трассировок OTLP в DCR. Команды сохраняют существующее подходящее назначение и создают новое только при его отсутствии. Повторный запуск сохраняет запись о создании в рамках этого руководства; существовавшее ранее назначение не записывается, поэтому очистка оставляет его на месте.
 
    ```sh
    MONITORING_METRICS_PUBLISHER_ROLE_ID="3913510d-42f4-4e42-8a64-420c390055eb" &&
@@ -135,7 +135,7 @@ The Collector authenticates as a user-assigned managed identity. AKS projects a 
    printf '%s\n' 'Collector DCR publish permission verified.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Collector DCR publish permission verified.

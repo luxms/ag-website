@@ -1,8 +1,8 @@
-## Configuration examples
+## Примеры конфигурации {#configuration-examples}
 
-To sign requests to an AWS service, use `aws`. Unlike the other methods, `aws` does not attach a token. It computes an AWS Signature Version 4 signature over the request, so it runs last, after every other policy that changes the request.
+Для подписи запросов к сервису AWS используйте `aws`. В отличие от других методов, `aws` не добавляет токен. Он вычисляет подпись AWS Signature Version 4 для запроса, поэтому выполняется последним, после всех других политик, изменяющих запрос.
 
-Name an access key explicitly, or omit the credential fields to use the standard AWS credential chain.
+Задайте ключ доступа явно или опустите поля учётных данных, чтобы использовать стандартную цепочку источников AWS.
 
 ```yaml
 backendAuth:
@@ -23,31 +23,31 @@ backendAuth:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Field | Description |
+| Поле | Описание |
 | -- | -- |
-| `accessKeyId` and `secretAccessKey` | An explicit access key. Set both together, or omit both to use the credential chain. |
-| `sessionToken` | Session token that goes with a temporary access key. |
-| `region` | Signing region, such as `us-east-1`. Set the field when the target service is in a different region from agentgateway. A typed AWS backend may supply the region on its own. |
-| `serviceName` | Signing service name, such as `bedrock`, `bedrock-agentcore`, or `execute-api`. The field can be any AWS SigV4 signing name, and agentgateway does not validate it against a list. The signing name is the service element of the credential scope, which the AWS [Signature Version 4 signing elements](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-signing-elements.html) documentation describes. A typed AWS backend may supply the name on its own. |
-| `assumeRole` | IAM role to assume before signing. Available with the credential chain only, so do not set an access key alongside it. |
+| `accessKeyId` и `secretAccessKey` | Явно заданный ключ доступа. Укажите оба поля или опустите оба для использования цепочки источников учётных данных. |
+| `sessionToken` | Токен сеанса, соответствующий временному ключу доступа. |
+| `region` | Регион подписи, например `us-east-1`. Задайте поле, если целевой сервис находится в другом регионе, чем agentgateway. Типизированный бэкенд AWS может предоставлять регион самостоятельно. |
+| `serviceName` | Имя сервиса для подписи, например `bedrock`, `bedrock-agentcore` или `execute-api`. Допускается любое имя подписи AWS SigV4: agentgateway не сверяет его со списком. Это компонент сервиса в области действия учётных данных, описанный в документации AWS [Элементы подписи Signature Version 4](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-signing-elements.html). Типизированный бэкенд AWS может предоставлять имя самостоятельно. |
+| `assumeRole` | Роль IAM, принимаемая перед подписью. Доступно только с цепочкой источников учётных данных, поэтому не задавайте ключ доступа одновременно. |
 
-### AWS credential resolution order
+### Порядок поиска учётных данных AWS {#aws-credential-resolution-order}
 
-When you omit `accessKeyId` and `secretAccessKey`, agentgateway uses the [default credential chain](https://docs.aws.amazon.com/sdkref/latest/guide/access.html) of the AWS SDK. The chain tries the following sources in order and stops at the first one that returns credentials.
+Если `accessKeyId` и `secretAccessKey` не заданы, agentgateway использует [цепочку учётных данных по умолчанию](https://docs.aws.amazon.com/sdkref/latest/guide/access.html) AWS SDK. Источники проверяются в следующем порядке до первого, вернувшего учётные данные.
 
-1. **Environment variables:** `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_SESSION_TOKEN`.
-2. **Shared configuration files:** `~/.aws/config` and `~/.aws/credentials`.
-3. **Web identity token:** `AWS_WEB_IDENTITY_TOKEN_FILE` and `AWS_ROLE_ARN`. This is the source that IAM roles for service accounts and EKS Pod Identity use.
-4. **Container credentials:** the credential endpoint that Amazon ECS and other container hosts provide.
-5. **Instance metadata:** IMDSv2 on an EC2 instance.
+1. **Переменные окружения:** `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` и `AWS_SESSION_TOKEN`.
+2. **Общие файлы конфигурации:** `~/.aws/config` и `~/.aws/credentials`.
+3. **Токен веб-удостоверения:** `AWS_WEB_IDENTITY_TOKEN_FILE` и `AWS_ROLE_ARN`. Этот источник используют роли IAM для сервисных учётных записей и EKS Pod Identity.
+4. **Учётные данные контейнера:** конечная точка учётных данных, предоставляемая Amazon ECS и другими средами запуска контейнеров.
+5. **Метаданные экземпляра:** IMDSv2 на экземпляре EC2.
 
-### Assume a role
+### Принятие роли {#assume-a-role}
 
-To sign with a role rather than with the identity of agentgateway, set `assumeRole`. Agentgateway calls the AWS Security Token Service (STS) with the credentials from the chain, and signs with the credentials that STS returns. It caches the assumed credentials and refreshes them before they expire.
+Чтобы подписывать запросы от имени роли, а не удостоверения agentgateway, задайте `assumeRole`. Agentgateway вызывает AWS Security Token Service (STS) с учётными данными из цепочки и подписывает запросы данными, возвращёнными STS. Он кеширует полученные учётные данные и обновляет их до истечения срока действия.
 
-Create the IAM role in AWS before you set the field. The role needs a permissions policy that allows the actions of the service that you call, such as `bedrock:InvokeModel` for Amazon Bedrock. It also needs a trust policy that allows the identity of agentgateway to assume it. Which permissions you attach therefore depends on the service that the backend fronts. For the steps, see [Create a role to delegate permissions to an AWS service](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-service.html) in the AWS documentation.
+Создайте роль IAM в AWS перед настройкой поля. Роли нужна политика разрешений, допускающая действия вызываемого сервиса, например `bedrock:InvokeModel` для Amazon Bedrock. Также нужна политика доверия, позволяющая удостоверению agentgateway принимать роль. Набор разрешений зависит от сервиса за бэкендом. Инструкции см. в документации AWS [Создание роли для делегирования разрешений сервису AWS](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_create_for-service.html).
 
-The session name and the session tags exist for cost attribution. Each accepts a static value, or a CEL expression that agentgateway evaluates against every request, which lets one gateway attribute cost per user or per team.
+Имя и теги сеанса предназначены для отнесения затрат. Каждый принимает статическое значение или выражение CEL, вычисляемое для каждого запроса, чтобы один шлюз мог распределять затраты по пользователям или командам.
 
 ```yaml
 backendAuth:
@@ -67,21 +67,21 @@ backendAuth:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Field | Description |
+| Поле | Описание |
 | -- | -- |
-| `assumeRole.roleArn` | Required ARN of the IAM role to assume. |{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}
-| `assumeRole.externalId` | External ID to pass to STS when the trust policy of the role requires `sts:ExternalId`. The value must be 2 to 1224 characters and match `[\w+=,.@:/-]`. |{{< /version >}}
-| `assumeRole.sessionName` | Session name (`RoleSessionName`) that appears in AWS CloudTrail and in the Cost and Usage Report. Either a static string, or `{expression: <cel>}`. Two to 64 characters, matching `[\w+=,.@-]`. Omit the field and AWS generates a random name. |
-| `assumeRole.tags` | Session tags that agentgateway passes to STS. Each tag sets `key`, plus exactly one of `value` for a static value or `expression` for a CEL expression. STS allows at most 50 tags for one role session. |
+| `assumeRole.roleArn` | Обязательный ARN принимаемой роли IAM. |{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}
+| `assumeRole.externalId` | Внешний идентификатор, передаваемый STS, если политика доверия роли требует `sts:ExternalId`. Значение должно содержать от 2 до 1224 символов и соответствовать `[\w+=,.@:/-]`. |{{< /version >}}
+| `assumeRole.sessionName` | Имя сеанса (`RoleSessionName`), отображаемое в AWS CloudTrail и Cost and Usage Report. Статическая строка или `{expression: <cel>}`. От 2 до 64 символов, соответствующих `[\w+=,.@-]`. Если поле не задано, AWS генерирует случайное имя. |
+| `assumeRole.tags` | Теги сеанса, передаваемые agentgateway в STS. Каждый задаёт `key` и ровно одно из полей: `value` для статического значения или `expression` для выражения CEL. STS допускает не более 50 тегов на сеанс роли. |
 
 > [!NOTE]
-> A session tag reaches the Cost and Usage Report as `resourceTags/user:<TagKey>`, but only after you activate the tag key as a cost allocation tag in the AWS Billing console.
+> Тег сеанса попадает в Cost and Usage Report как `resourceTags/user:<TagKey>` только после активации его ключа в качестве тега распределения затрат в консоли AWS Billing.
 
 > [!WARNING]
-> A CEL expression that does not produce a valid session name or tag value at request time causes agentgateway to reject that request. An expression such as `jwt.sub` therefore makes the route depend on a client authentication policy that populates the JWT claims. The failure is per-request, and `--validate-only` does not catch it.
+> Если выражение CEL при обработке запроса не возвращает допустимое имя сеанса или значение тега, agentgateway отклоняет запрос. Поэтому выражение вроде `jwt.sub` ставит маршрут в зависимость от политики аутентификации клиента, заполняющей утверждения JWT. Ошибка возникает для конкретного запроса, и `--validate-only` её не обнаруживает.
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}
-If the trust policy of the role requires `sts:ExternalId`, set `assumeRole.externalId` to the external ID that the trust policy expects. A value outside the STS limits fails config loading with `external id must be 2-1224 characters` or `external id contains characters STS does not accept`.
+Если политика доверия роли требует `sts:ExternalId`, задайте в `assumeRole.externalId` ожидаемый ею внешний идентификатор. Значение вне ограничений STS приводит к ошибке загрузки конфигурации с сообщением `external id must be 2-1224 characters` или `external id contains characters STS does not accept`.
 
 ```yaml
 assumeRole:

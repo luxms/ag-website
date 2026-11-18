@@ -1,21 +1,21 @@
 ---
-title: Rewrites
+title: Перезапись
 weight: 13
-description: Rewrite the host or path of a request before agentgateway forwards it to a backend.
+description: "Изменяйте хост или путь запроса перед его передачей бэкенду через agentgateway."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-Modify URLs of incoming requests with {{< gloss "Rewrite" >}}rewrite{{< /gloss >}} policies.
+Изменяйте URL входящих запросов с помощью политик {{< gloss "Rewrite" >}}перезаписи{{< /gloss >}}.
 
-Start the `path.full` and `path.prefix` values with `/`. If you use `path.prefix` on a route that does not delegate to a route group, every match on the route must use `pathPrefix`. Agentgateway rejects a configuration that does not follow these rules.
+Значения `path.full` и `path.prefix` должны начинаться с `/`. Если маршрут использует `path.prefix` и не делегирует обработку группе маршрутов, все его условия сопоставления должны использовать `pathPrefix`. Agentgateway отклоняет конфигурацию, которая нарушает эти правила.
 
-For example, the following configuration modifies the request hostname to `example.com` and the request path to `/new-path`.
+Например, следующая конфигурация изменяет имя хоста запроса на `example.com`, а путь — на `/new-path`.
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -33,7 +33,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:

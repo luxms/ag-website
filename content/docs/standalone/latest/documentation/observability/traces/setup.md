@@ -1,35 +1,35 @@
 ---
-title: Set up and customize traces
-weight: 10 
-description: "Configure tracing in agentgateway: enable OTLP export, set up authentication and TLS, control the sampling rate, filter spans, and customize span attributes."
+title: Настройка трассировок
+weight: 10
+description: "Включите экспорт OTLP, настройте аутентификацию и TLS, частоту выборки, фильтрацию спанов и их атрибуты в agentgateway."
 ---
 
-Agentgateway natively exports distributed traces over OTLP (OpenTelemetry Protocol). Traces include HTTP, MCP, and LLM spans with attributes that follow the [OpenTelemetry semantic conventions for generative AI](https://opentelemetry.io/docs/specs/semconv/gen-ai/).
+Agentgateway нативно экспортирует распределённые трассировки по OTLP (OpenTelemetry Protocol). Трассировки включают спаны HTTP, MCP и LLM с атрибутами, соответствующими [семантическим соглашениям OpenTelemetry для генеративного ИИ](https://opentelemetry.io/docs/specs/semconv/gen-ai/).
 
-## Enable tracing
+## Включение трассировки {#enable-tracing}
 
-To enable tracing in agentgateway, add a `tracing` block under the `frontendPolicies` section and point agentgateway to your OTLP-compatible backend. For sample tracing backend setups, see [Sample tracing configurations]({{< link-hextra path="/documentation/observability/traces/configs/" >}}).
+Чтобы включить трассировку в agentgateway, добавьте блок `tracing` в раздел `frontendPolicies` и укажите бэкенд, совместимый с OTLP. Примеры настройки бэкендов трассировки см. в разделе [Примеры конфигураций трассировки]({{< link-hextra path="/documentation/observability/traces/configs/" >}}).
 
-You can enable tracing in the UI or in your configuration file.
+Трассировку можно включить в веб-интерфейсе или в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+{{% tab name="Веб-интерфейс" %}}
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 
-1. Open the **Settings** > **Observability** page, such as [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability).
-2. Click the **Tracing** card.
-3. In the **Tracing** drawer, configure the following fields.
-   1. **Host**: Enter the hostname and port of the OTLP receiver, such as `localhost:4317`.
-   2. **Protocol**: Keep **gRPC**. The UI does not write the default `protocol: grpc` value to your configuration.
-   3. **Random sampling**: Enter `true`.
+1. Откройте страницу **Settings** > **Observability**, например [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability).
+2. Нажмите карточку **Tracing**.
+3. На панели **Tracing** настройте следующие поля.
+   1. **Host**: введите имя хоста и порт приёмника OTLP, например `localhost:4317`.
+   2. **Protocol**: оставьте **gRPC**. Веб-интерфейс не записывает значение по умолчанию `protocol: grpc` в конфигурацию.
+   3. **Random sampling**: введите `true`.
 
-   {{< reuse-image src="img/ui-tracing-enable.png" srcDark="img/ui-tracing-enable-dark.png" alt="Tracing drawer with the gRPC protocol in the Export section and random sampling set to true in the Sampling section" >}}
+   {{< reuse-image src="img/ui-tracing-enable.png" srcDark="img/ui-tracing-enable-dark.png" alt="Панель Tracing: протокол gRPC в разделе Export и random sampling со значением true в разделе Sampling" >}}
 
-4. Click **Save policy**. The **Tracing** card shows **enabled**.
+4. Нажмите **Save policy**. На карточке **Tracing** появится **enabled**.
 
-The UI saves the policy under `frontendPolicies.tracing` in your configuration.
+Веб-интерфейс сохраняет политику в `frontendPolicies.tracing` вашей конфигурации.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -40,36 +40,36 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-| Field | Description |
+| Поле | Описание |
 |-------|-------------|
-| `host` | Hostname and port of the OTLP receiver. The value depends on your agentgateway installation method. For more information, see [Sample tracing backend configurations]({{< link-hextra path="/documentation/observability/traces/configs/" >}}). |
-| `randomSampling` | `true` to sample every request, or a decimal between `0` and `1` for a percentage (for example, `0.1` for 10%). Defaults to `false` (no new traces initiated). For more information, see [Control sampling rate](#sampling). |
+| `host` | Имя хоста и порт приёмника OTLP. Значение зависит от способа установки agentgateway. Подробнее см. [Примеры конфигураций бэкендов трассировки]({{< link-hextra path="/documentation/observability/traces/configs/" >}}). |
+| `randomSampling` | `true` для выборки каждого запроса или десятичное число от `0` до `1` для доли запросов (например, `0.1` для 10%). По умолчанию — `false` (новые трассировки не начинаются). Подробнее см. [Управление частотой выборки](#sampling). |
 
-## Set up authentication and TLS
+## Настройка аутентификации и TLS {#set-up-authentication-and-tls}
 
-When connecting to an OTLP backend that requires authentication, such as a SaaS observability platform, use the `policies.requestHeaderModifier` section to add required authentication headers and `policies.backendTLS` to enable TLS for the connection. You can set them in the UI or in your configuration file.
+При подключении к бэкенду OTLP, требующему аутентификации, например SaaS-платформе наблюдаемости, используйте раздел `policies.requestHeaderModifier` для добавления обязательных заголовков аутентификации и `policies.backendTLS` для включения TLS. Эти параметры можно задать в веб-интерфейсе или в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+{{% tab name="Веб-интерфейс" %}}
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 
-1. Open the **Settings** > **Observability** page, such as [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), and click the **Tracing** card.
-2. In the **Tracing** drawer, configure the following fields.
-   1. **Host**: Enter the hostname and port of your OTLP backend, such as `<your-otlp-endpoint>.com:443`.
-   2. **Backend policies**: Enter the following YAML to enable TLS and set the authentication header.
+1. Откройте страницу **Settings** > **Observability**, например [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), и нажмите карточку **Tracing**.
+2. На панели **Tracing** настройте следующие поля.
+   1. **Host**: введите имя хоста и порт бэкенда OTLP, например `<your-otlp-endpoint>.com:443`.
+   2. **Backend policies**: введите следующий YAML для включения TLS и задания заголовка аутентификации.
       ```yaml
       backendTLS: {}
       requestHeaderModifier:
         set:
           Authorization: "Basic <api-key>"
       ```
-   3. **Protocol**: Select **HTTP**. If your backend uses a path other than the default, enter it in the **Path** field.
-   4. **Random sampling**: Enter `true`.
-3. Click **Save policy**.
+   3. **Protocol**: выберите **HTTP**. Если бэкенд использует путь, отличный от пути по умолчанию, введите его в поле **Path**.
+   4. **Random sampling**: введите `true`.
+3. Нажмите **Save policy**.
 
-For a complete example, see the [Langfuse integration]({{< link-hextra path="/integrations/llm/observability/langfuse/" >}}).
+Полный пример см. в [интеграции Langfuse]({{< link-hextra path="/integrations/llm/observability/langfuse/" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -86,35 +86,35 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-| Field | Description |
+| Поле | Описание |
 |-------|-------------|
-| `policies.requestHeaderModifier.set` | Headers to set on every OTLP export request. Use this to pass API keys or auth tokens to your backend. |
-| `policies.backendTLS` | TLS settings for the backend connection. Set to `{}` to use TLS with system CAs (required for public HTTPS endpoints). |
+| `policies.requestHeaderModifier.set` | Заголовки, задаваемые в каждом запросе экспорта OTLP. Используйте их для передачи ключей API или токенов аутентификации бэкенду. |
+| `policies.backendTLS` | Параметры TLS для соединения с бэкендом. Задайте `{}` для использования TLS с системными центрами сертификации (обязательно для публичных конечных точек HTTPS). |
 
-## Control sampling rate {#sampling}
+## Управление частотой выборки {#sampling}
 
-Use the `randomSampling` setting to control the fraction of requests for which spans are exported. Set `randomSampling: true` to sample 100% of requests, or provide a decimal between `0` and `1` for a percentage.
+Параметр `randomSampling` управляет долей запросов, для которых экспортируются спаны. Задайте `randomSampling: true` для выборки 100% запросов или десятичное число от `0` до `1` для доли запросов.
 
-Three sampling settings decide whether a request is traced, and which one applies depends on the incoming request.
+Три параметра выборки определяют, будет ли запрос трассироваться. Применяемый параметр зависит от входящего запроса.
 
-| Setting | Applies when | Default |
+| Параметр | Когда применяется | По умолчанию |
 |---------|--------------|---------|
-| `randomSampling` | The incoming request does not already carry a trace, so agentgateway must decide whether to start one. | `false` |
-| `clientSampling` | The incoming request has a sampled `traceparent` (the sampled flag is `01`). | `true` |
-| `parentNotSampled` | The incoming request has an unsampled `traceparent` (the sampled flag is `00`). | `false` |
+| `randomSampling` | Входящий запрос ещё не содержит трассировку, поэтому agentgateway должен решить, начинать ли её. | `false` |
+| `clientSampling` | Входящий запрос содержит `traceparent` с признаком включения в выборку (флаг выборки — `01`). | `true` |
+| `parentNotSampled` | Входящий запрос содержит `traceparent` без включения в выборку (флаг выборки — `00`). | `false` |
 
-Only one setting applies to each request. Because `clientSampling` defaults to `true`, agentgateway continues sampled client traces even when `randomSampling` is `false`. An unsampled parent is respected by default. Set `parentNotSampled: true` to trace those requests anyway and propagate a sampled flag (`01`) upstream. Each setting accepts `true`, `false`, or a sampling fraction between `0` and `1`.
+К каждому запросу применяется только один параметр. Поскольку значение `clientSampling` по умолчанию — `true`, agentgateway продолжает клиентские трассировки, включённые в выборку, даже при `randomSampling`, равном `false`. По умолчанию отсутствие выборки у родителя учитывается. Задайте `parentNotSampled: true`, чтобы всё же трассировать такие запросы и передавать флаг выборки (`01`) вышестоящему сервису. Каждый параметр принимает `true`, `false` или долю выборки от `0` до `1`.
 
-In the following example, you want to sample 10% of requests.
+В следующем примере нужно включить в выборку 10% запросов.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Tracing** card.
-2. In the **Sampling** section, enter `0.1` for **Random sampling**.
-3. Optional: Enter a value for **Client sampling** or **Parent not sampled**. Each field accepts `true`, `false`, or a sampling fraction.
-4. Click **Save policy**.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте страницу **Settings** > **Observability** и нажмите карточку **Tracing**.
+2. В разделе **Sampling** введите `0.1` в поле **Random sampling**.
+3. Необязательно: введите значение для **Client sampling** или **Parent not sampled**. Каждое поле принимает `true`, `false` или долю выборки.
+4. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -125,22 +125,22 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Filter spans
+## Фильтрация спанов {#filter-spans}
 
-Use the `filter` field to write a [CEL]({{< link-hextra path="/reference/cel/" >}}) expression that controls which sampled spans are exported. A span is exported only when the expression evaluates to `true`. The filter runs after sampling, so it evaluates spans selected by any of the three sampling settings.
+В поле `filter` задайте выражение [CEL]({{< link-hextra path="/reference/cel/" >}}), определяющее, какие спаны из выборки экспортируются. Спан экспортируется только тогда, когда выражение возвращает `true`. Фильтр выполняется после выборки, поэтому обрабатывает спаны, выбранные любым из трёх параметров выборки.
 
-The following example exports only spans for requests with an HTTP response code of 400 or greater. 
+Следующий пример экспортирует только спаны запросов с кодом HTTP-ответа 400 или выше.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Tracing** card.
-2. In the **Sampling** section, enter `response.code >= 400` in the **Filter** field.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте страницу **Settings** > **Observability** и нажмите карточку **Tracing**.
+2. В разделе **Sampling** введите `response.code >= 400` в поле **Filter**.
 
-   {{< reuse-image src="img/ui-tracing-filter.png" srcDark="img/ui-tracing-filter-dark.png" alt="Tracing drawer with random sampling set to true and the filter response.code >= 400" >}}
+   {{< reuse-image src="img/ui-tracing-filter.png" srcDark="img/ui-tracing-filter-dark.png" alt="Панель Tracing с random sampling, равным true, и фильтром response.code >= 400" >}}
 
-3. Click **Save policy**.
+3. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -152,45 +152,45 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-You can combine conditions to export specific traffic. The following examples show common filter patterns:
+Можно комбинировать условия, чтобы экспортировать определённый трафик. Ниже приведены типичные шаблоны фильтрации:
 
-| Goal | CEL expression |
+| Цель | Выражение CEL |
 |------|----------------|
-| Export only errors | `response.code >= 400` |
-| Export only LLM requests | `gen_ai.provider != ""` |
-| Export by user | `request.headers["x-user-id"] == "user-123"` |
-| Export errors or slow requests | `response.code >= 400 \|\| duration > 5000` |
+| Экспортировать только ошибки | `response.code >= 400` |
+| Экспортировать только запросы LLM | `gen_ai.provider != ""` |
+| Экспортировать по пользователю | `request.headers["x-user-id"] == "user-123"` |
+| Экспортировать ошибки или медленные запросы | `response.code >= 400 \|\| duration > 5000` |
 
-For the full list of available CEL variables, see the [CEL variables reference]({{< link-hextra path="/reference/cel/variables/" >}}).
+Полный список доступных переменных CEL см. в [справочнике переменных CEL]({{< link-hextra path="/reference/cel/variables/" >}}).
 
 
-## Customize span attributes
+## Настройка атрибутов спанов {#customize-span-attributes}
 
-Agentgateway emits standard OpenTelemetry attributes as shown in [Default span attributes]({{< link-hextra path="/documentation/observability/traces/attribute-reference/" >}}). You can [add custom attributes](#add-attributes) to your spans or [remove default ones](#remove-attributes). Note that customizing span attributes does not work on policy call child spans. For more information, see [Policy call child spans]({{< link-hextra path="/documentation/observability/traces/attribute-reference/#policy-child-spans" >}}).
+Agentgateway выдаёт стандартные атрибуты OpenTelemetry, перечисленные в разделе [Атрибуты спанов по умолчанию]({{< link-hextra path="/documentation/observability/traces/attribute-reference/" >}}). Вы можете [добавлять пользовательские атрибуты](#add-attributes) в спаны или [удалять атрибуты по умолчанию](#remove-attributes). Обратите внимание: настройка атрибутов спанов не применяется к дочерним спанам вызовов политик. Подробнее см. [Дочерние спаны вызовов политик]({{< link-hextra path="/documentation/observability/traces/attribute-reference/#policy-child-spans" >}}).
 
-### Add span and resource attributes {#add-attributes}
+### Добавление атрибутов спанов и ресурсов {#add-attributes}
 
-Use the `attributes` field to add custom tags to individual spans. Attribute values are evaluated as CEL expressions on every request, so they can be dynamic. For example, you can use a CEL expression to add the user ID from a request header or the HTTP response code. 
+Поле `attributes` добавляет пользовательские теги в отдельные спаны. Значения атрибутов вычисляются как выражения CEL для каждого запроса, поэтому могут быть динамическими. Например, выражение CEL может добавлять идентификатор пользователя из заголовка запроса или код HTTP-ответа.
 
-Use the `resources` field to describe the agentgateway process itself. Resource values are static values that are added to every span. For example, you can add the name of the agentgateway process, the environment it runs in, what version it is. Your tracing backend uses resource attributes to label and group spans in its service list. The most common resource attribute is `service.name`, which sets the name that is displayed in your tracing backend. It defaults to `agentgateway` if not set.
+Поле `resources` описывает сам процесс agentgateway. Значения ресурсов статичны и добавляются в каждый спан. Например, можно добавить имя процесса agentgateway, среду его выполнения и версию. Бэкенд трассировки использует атрибуты ресурсов для обозначения и группировки спанов в списке сервисов. Самый распространённый атрибут ресурса — `service.name`: он задаёт имя, отображаемое в бэкенде трассировки. Если не задан, по умолчанию используется `agentgateway`.
 
-The following example sets a custom service name and deployment environment in `resources`, and adds the user ID and request path to each individual span by using `attributes`. 
+Следующий пример задаёт собственное имя сервиса и среду развёртывания в `resources`, а с помощью `attributes` добавляет идентификатор пользователя и путь запроса в каждый отдельный спан.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Tracing** card.
-2. In the **Attributes** section, add the resource attributes.
-   1. Under **Resource attributes**, click **service.name**, enter `"my-agentgateway"` as the value, and click **Add**. Keep the double quotes, because the value is a CEL string.
-   2. Click **deployment.environment**, enter `"production"` as the value, and click **Add**.
-3. Under **Span attributes**, add the span attributes.
-   1. Enter `user.id` as the name and `request.headers["x-user-id"]` as the value, and click **Add**.
-   2. Enter `request.path` as the name and `request.path` as the value, and click **Add**.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте страницу **Settings** > **Observability** и нажмите карточку **Tracing**.
+2. В разделе **Attributes** добавьте атрибуты ресурсов.
+   1. В разделе **Resource attributes** нажмите **service.name**, введите `"my-agentgateway"` в качестве значения и нажмите **Add**. Сохраните двойные кавычки: значение является строкой CEL.
+   2. Нажмите **deployment.environment**, введите `"production"` в качестве значения и нажмите **Add**.
+3. В разделе **Span attributes** добавьте атрибуты спанов.
+   1. Введите `user.id` как имя и `request.headers["x-user-id"]` как значение, затем нажмите **Add**.
+   2. Введите `request.path` как имя и `request.path` как значение, затем нажмите **Add**.
 
-   {{< reuse-image src="img/ui-tracing-attributes.png" srcDark="img/ui-tracing-attributes-dark.png" alt="Tracing drawer Attributes section with user.id and request.path span attributes, and service.name and deployment.environment resource attributes" >}}
+   {{< reuse-image src="img/ui-tracing-attributes.png" srcDark="img/ui-tracing-attributes-dark.png" alt="Раздел Attributes панели Tracing с атрибутами спанов user.id и request.path и атрибутами ресурсов service.name и deployment.environment" >}}
 
-4. Click **Save policy**.
+4. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -207,24 +207,24 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Remove span attributes {#remove-attributes}
+### Удаление атрибутов спанов {#remove-attributes}
 
-Use the `remove` field to drop attributes from spans before your `attributes` expressions are applied. This setting is useful for stripping default attributes that are redundant or that you do not want to export.
+Поле `remove` удаляет атрибуты из спанов перед применением выражений `attributes`. Это удобно для удаления атрибутов по умолчанию, которые избыточны или не должны экспортироваться.
 
-The following example removes the HTTP protocol version and client address from the span. The `remove` list matches the attribute names on the request span, as listed in [Default span attributes]({{< link-hextra path="/documentation/observability/traces/attribute-reference/" >}}). A name that is not on the span, such as the earlier `src.addr` or `http.version`, removes nothing.
+Следующий пример удаляет из спана версию протокола HTTP и адрес клиента. Список `remove` сопоставляется с именами атрибутов спана запроса, перечисленными в разделе [Атрибуты спанов по умолчанию]({{< link-hextra path="/documentation/observability/traces/attribute-reference/" >}}). Имя, отсутствующее в спане, например использовавшиеся ранее `src.addr` или `http.version`, ничего не удаляет.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Tracing** card.
-2. In the **Attributes** section, add each attribute to **Remove attributes**.
-   1. Enter `client.address`, and click **Add**.
-   2. Enter `network.protocol.version`, and click **Add**.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте страницу **Settings** > **Observability** и нажмите карточку **Tracing**.
+2. В разделе **Attributes** добавьте каждый атрибут в **Remove attributes**.
+   1. Введите `client.address` и нажмите **Add**.
+   2. Введите `network.protocol.version` и нажмите **Add**.
 
-   {{< reuse-image src="img/ui-tracing-remove.png" srcDark="img/ui-tracing-remove-dark.png" alt="Tracing drawer Attributes section with client.address and network.protocol.version in the remove attributes list" >}}
+   {{< reuse-image src="img/ui-tracing-remove.png" srcDark="img/ui-tracing-remove-dark.png" alt="Раздел Attributes панели Tracing с client.address и network.protocol.version в списке удаляемых атрибутов" >}}
 
-3. Click **Save policy**.
+3. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:

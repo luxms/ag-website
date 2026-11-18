@@ -1,0 +1,79 @@
+{{/* Russian UI override of docs-theme-extras v0.5.0; rendering behavior is unchanged. */}}
+{{- $vr := partial "utils/version-root.html" . -}}
+
+{{- $current := $vr.currentVersion | default "" -}}
+{{- if eq $current "" -}}
+  {{- range site.Params.versions -}}
+    {{- if and (eq $current "") (eq (.linkVersion | default "") "latest") -}}
+      {{- $current = .linkVersion -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+
+{{- $curProd := site.Params.currentProduct | default "" -}}
+{{- $known := slice -}}
+{{- range site.Params.versions -}}
+  {{- if or (eq $curProd "") (eq (.product | default "") $curProd) -}}
+    {{- with .linkVersion -}}{{- $known = $known | append . -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range (partialCached "utils/retired-versions.html" . "retired-versions") -}}
+  {{- if not (in $known .) -}}{{- $known = $known | append . -}}{{- end -}}
+{{- end -}}
+
+
+{{- $text := i18n "retired_version_notice" -}}
+{{- if not $text -}}
+  {{- $text = "You followed a link to version {from}, which is no longer published. This page is from the {current} version." -}}
+{{- end -}}
+
+
+{{- if $known }}
+<div id="retired-version-notice" hidden role="status">
+  <p>
+    <span id="rvn-text"></span>
+    <button type="button" id="rvn-dismiss" aria-label="Закрыть">&times;</button>
+  </p>
+</div>
+<script>
+  (function () {
+    "use strict";
+    var KNOWN = {{ $known | jsonify | safeJS }};
+    var CURRENT = {{ $current | jsonify | safeJS }};
+    // Sentence template, resolved server-side so it can be translated. The
+    // TRANSLATION comment above the $text assignment explains why the two
+    // placeholders are filled in here rather than by i18n.
+    var TEXT = {{ $text | jsonify | safeJS }};
+
+    var params = new URLSearchParams(window.location.search);
+    var from = params.get("fromversion");
+
+    // Clean the URL first and unconditionally, so a stale or malformed value
+    // does not survive in the address bar just because it failed the allowlist.
+    if (from !== null) {
+      params.delete("fromversion");
+      var q = params.toString();
+      history.replaceState(
+        null,
+        "",
+        window.location.pathname + (q ? "?" + q : "") + window.location.hash
+      );
+    }
+
+    // Allowlist check. Anything else is dropped in silence — a reader who
+    // hand-edits the query string gets no banner, not an error.
+    if (!from || KNOWN.indexOf(from) === -1 || from === CURRENT) return;
+
+    var el = document.getElementById("retired-version-notice");
+    document.getElementById("rvn-text").textContent = TEXT.replace(
+      "{from}",
+      from
+    ).replace("{current}", CURRENT);
+    document.getElementById("rvn-dismiss").addEventListener("click", function () {
+      el.hidden = true;
+    });
+    el.hidden = false;
+  })();
+</script>
+{{- end -}}

@@ -1,12 +1,12 @@
-* **Unified data plane**: Agentgateway is one gateway for HTTP, gRPC, and agent traffic so that you can route microservice APIs with the same proxy you use for MCP, A2A, and LLMs, including the ability to integrate existing REST APIs as agent-native tools.
-* **Highly performant**: Built in Rust, agentgateway is designed to handle any scale. It is optimized for high throughput, low latency, reliability, and stability when handling long-lived connections and fan-out patterns. 
-* **Any agent framework**: Agentgateway is compatible with any agentic framework supporting MCP and A2A protocols, including LangGraph, AutoGen, kagent, Claude Desktop, and OpenAI SDK. You can also use agentgateway to expose a REST API as an agent-native tool.
-* **Platform-agnostic**: Agentgateway can run in any environment, including bare metal, virtual machine, containers, and Kubernetes.
-* **Multiplexing and tool federation**: Agentgateway provides a single endpoint to federate multiple backend MCP servers and virtualize tool servers on a per-client basis.
-* **Automatic protocol upgrades/fallbacks**: Agentgateway is built to negotiate and gracefully handle protocol upgrades and fallbacks to avoid client or server failures as the MCP/A2A protocols evolve.
-* **Authentication and authorization**: Built-in JWT authentication and a robust RBAC system allow you to control access to MCP servers, tools and agents, and to protect against [tool poisoning attacks](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks). 
-* **Built-in observability**: Agentgateway comes with built-in metrics and tracing capabilities that allow you to monitor the MCP client and backend tool interactions.
-* **Self-service portal**: Agentgateway provides a built-in self-service developer portal that allows agent developers to easily connect, discover, federate, integrate, and secure agents and tools in any environment, including bare metal, VMs, containers, and Kubernetes.
-* **Open source**: Agentgateway is open source, and licensed under the Apache 2.0 license.
-* **Conformant to the Gateway API project**: Agentgateway is conformant to the Kubernetes Gateway API project, which allows you to use it as a gateway with any Gateway API implementation.
-* **Dynamic configuration updates**: Agentgateway can be updated via an xDS interface without any downtime.
+* **Единая плоскость данных**: agentgateway объединяет HTTP, gRPC и агентный трафик в одном шлюзе. Используйте один прокси для маршрутизации API микросервисов, MCP, A2A и LLM, в том числе для подключения существующих REST API как инструментов, доступных агентам.
+* **Высокая производительность**: agentgateway написан на Rust и рассчитан на любой масштаб. Он оптимизирован для высокой пропускной способности, низкой задержки, надёжности и стабильности при работе с длительными соединениями и разветвлением запросов.
+* **Любой агентный фреймворк**: agentgateway совместим с любым агентным фреймворком, поддерживающим MCP и A2A, включая LangGraph, AutoGen, kagent, Claude Desktop и OpenAI SDK. Вы также можете предоставить REST API как инструмент, доступный агентам.
+* **Независимость от платформы**: agentgateway работает в любой среде, включая физические серверы, виртуальные машины, контейнеры и Kubernetes.
+* **Мультиплексирование и федерация инструментов**: agentgateway предоставляет единую конечную точку для объединения нескольких MCP-серверов бэкендов и виртуализации серверов инструментов для каждого клиента.
+* **Автоматическое согласование версий протоколов**: agentgateway согласовывает переход на новые версии протоколов и возврат к предыдущим, чтобы избегать сбоев клиентов и серверов по мере развития MCP/A2A.
+* **Аутентификация и авторизация**: встроенная аутентификация JWT и развитая система управления доступом на основе ролей (RBAC) позволяют контролировать доступ к MCP-серверам, инструментам и агентам, а также защищаться от [атак с отравлением инструментов](https://invariantlabs.ai/blog/mcp-security-notification-tool-poisoning-attacks).
+* **Встроенная наблюдаемость**: встроенные метрики и трассировка agentgateway позволяют отслеживать взаимодействия MCP-клиентов с инструментами бэкендов.
+* **Портал самообслуживания**: встроенный портал разработчика agentgateway позволяет разработчикам агентов легко подключать, обнаруживать, объединять, интегрировать и защищать агентов и инструменты в любой среде, включая физические серверы, виртуальные машины, контейнеры и Kubernetes.
+* **Открытый исходный код**: исходный код agentgateway открыт и распространяется по лицензии Apache 2.0.
+* **Соответствие проекту Gateway API**: agentgateway соответствует проекту Kubernetes Gateway API, что позволяет использовать его в качестве шлюза с любой реализацией Gateway API.
+* **Динамическое обновление конфигурации**: agentgateway поддерживает обновления через интерфейс xDS без простоев.

@@ -1,18 +1,18 @@
 ---
-title: Sample tracing configs
+title: Примеры настройки трассировок
 weight: 30
-description: Sample configurations for exporting agentgateway traces to common OTLP-compatible backends, including OpenTelemetry Collector, Jaeger, and SaaS platforms.
+description: "Примеры экспорта трассировок agentgateway в распространённые OTLP-совместимые бэкенды, включая OpenTelemetry Collector, Jaeger и SaaS-платформы."
 aliases:
   - configs/saas/
 ---
 
-Agentgateway exports traces to any OTLP-compatible backend. The `host` value in `frontendPolicies.tracing` depends on how you installed agentgateway and where your OTLP receiver is running.
+Agentgateway экспортирует трассировки в любой OTLP-совместимый бэкенд. Значение `host` в `frontendPolicies.tracing` зависит от способа установки agentgateway и расположения приёмника OTLP.
 
-| Install method | `host` value | Notes |
+| Способ установки | Значение `host` | Примечания |
 |----------------|--------------|-------|
-| Binary | `localhost:4317` | Run the OTLP receiver as a separate process or Docker container on the same host. |
+| Исполняемый файл | `localhost:4317` | Запустите приёмник OTLP отдельным процессом или контейнером Docker на том же хосте. |
 | Docker | `host.docker.internal:4317` | {{< reuse "agw-docs/standalone/observability/docker-collector-host.md" >}} |
-| Docker Compose | `<service-name>:4317` | Add the receiver as a service that runs alongside agentgateway. Use the Docker service name as the host. |
-| Kubernetes (Helm) | `<service>.<namespace>.svc.cluster.local:4317` | Deploy the OTLP receiver as a separate Helm release. For example, you can install the Jaeger Helm chart that includes an OTLP receiver and the Jaeger UI to view your traces. Use the Kubernetes service DNS name as your host. |
+| Docker Compose | `<service-name>:4317` | Добавьте приёмник как сервис, работающий вместе с agentgateway. В качестве хоста используйте имя сервиса Docker. |
+| Kubernetes (Helm) | `<service>.<namespace>.svc.cluster.local:4317` | Разверните приёмник OTLP отдельным релизом Helm. Например, установите чарт Helm Jaeger с приёмником OTLP и веб-интерфейсом Jaeger для просмотра трассировок. В качестве хоста используйте DNS-имя сервиса Kubernetes. |
 
-Choose one of the following guides to configure your tracing backend. 
+Выберите одно из следующих руководств для настройки бэкенда трассировок.

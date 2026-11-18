@@ -1,12 +1,12 @@
 ---
-title: Traffic management
+title: Управление трафиком
 weight: 50
-description: Control traffic with matching, redirects, body buffering, rewrites, and transformations.
+description: "Управляйте трафиком с помощью сопоставления запросов, перенаправлений, буферизации тела, перезаписи и преобразований."
 prev: /configuration/backends
 next: /configuration/resiliency
 ---
 
-Control traffic and route requests through agentgateway.
+Управляйте трафиком и маршрутизируйте запросы через agentgateway.
 
 > [!TIP]
 > {{< reuse "agw-docs/snippets/policies-gateway-api.md" >}}

@@ -1,3 +1,3 @@
-The form has no field for `params.baseUrl`. To override the base URL, click the **Raw** icon (`<>`) in the drawer header and add the field, or use the **Config file** tab.
+В форме нет поля `params.baseUrl`. Чтобы переопределить базовый URL, нажмите значок **Raw** (`<>`) в заголовке панели и добавьте поле либо используйте вкладку **Файл конфигурации**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).

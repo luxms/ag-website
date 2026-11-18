@@ -1,25 +1,25 @@
-Route LLM requests from [OpenCode](https://opencode.ai/) through agentgateway. In this guide, OpenCode uses a virtual key, and the provider API key stays on the gateway host.
+Направляйте запросы LLM из [OpenCode](https://opencode.ai/) через agentgateway. В этом руководстве OpenCode использует виртуальный ключ, а ключ API провайдера остаётся на хосте шлюза.
 
-To connect OpenCode to MCP servers through agentgateway instead, see [OpenCode MCP client]({{< link-hextra path="/integrations/mcp/clients/opencode/" >}}).
+О подключении OpenCode к серверам MCP через agentgateway см. [Клиент MCP OpenCode]({{< link-hextra path="/integrations/mcp/clients/opencode/" >}}).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Get an [OpenAI API key](https://platform.openai.com/api-keys) and save it in the `OPENAI_API_KEY` environment variable. The configuration in this guide reads the key from that variable.
+2. Получите [ключ API OpenAI](https://platform.openai.com/api-keys) и сохраните его в переменной окружения `OPENAI_API_KEY`. Конфигурация этого руководства читает ключ из неё.
 
    ```sh
    export OPENAI_API_KEY=<your-api-key>
    ```
 
-3. [Install OpenCode](https://opencode.ai/docs/). This guide was tested with OpenCode 1.18.35.
+3. [Установите OpenCode](https://opencode.ai/docs/). Это руководство проверено с OpenCode 1.18.35.
 
 {{< reuse "agw-docs/snippets/llm-client-setup-callout.md" >}}
 
-## Configure agentgateway
+## Настройка agentgateway {#configure-agentgateway}
 
-Configure an OpenAI model and a virtual key for OpenCode. Agentgateway replaces the virtual key with the OpenAI API key when forwarding requests.
+Настройте модель OpenAI и виртуальный ключ для OpenCode. При пересылке запросов agentgateway заменяет виртуальный ключ ключом API OpenAI.
 
-1. Create a configuration file. List each model that OpenCode can use. A request for any other model is rejected. To expose all of a provider's models with one entry instead, see [Choose how to expose models]({{< link-hextra path="/documentation/llm/about/#choose-how-to-expose-models" >}}).
+1. Создайте файл конфигурации. Перечислите все модели, доступные OpenCode. Запросы других моделей отклоняются. Чтобы предоставить все модели провайдера одной записью, см. [Выбор способа предоставления моделей]({{< link-hextra path="/documentation/llm/about/#choose-how-to-expose-models" >}}).
 
    ```yaml
    cat > config.yaml << 'EOF'
@@ -40,26 +40,26 @@ Configure an OpenAI model and a virtual key for OpenCode. Agentgateway replaces 
    EOF
    ```
 
-   | Setting | Description |
+   | Параметр | Описание |
    | -- | -- |
-   | `apiKey.keys` | The virtual key for OpenCode. Use one per user or workspace to revoke access separately. See [Virtual keys]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}). |
-   | `params.apiKey` | The key for OpenAI. For file-based rotation without a restart, see [Provider API keys]({{< link-hextra path="/documentation/llm/api-keys/" >}}). |
+   | `apiKey.keys` | Виртуальный ключ для OpenCode. Используйте отдельный ключ для каждого пользователя или рабочего пространства, чтобы независимо отзывать доступ. См. [Виртуальные ключи]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}). |
+   | `params.apiKey` | Ключ OpenAI. О ротации через файл без перезапуска см. [Ключи API провайдеров]({{< link-hextra path="/documentation/llm/api-keys/" >}}). |
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-## Connect OpenCode to agentgateway
+## Подключение OpenCode к agentgateway {#connect-opencode-to-agentgateway}
 
-1. Save the virtual key in an environment variable.
+1. Сохраните виртуальный ключ в переменной окружения.
 
    ```sh
    export AGENTGATEWAY_API_KEY='vk-opencode-4f9c2a'
    ```
 
-2. Create `opencode.json` in your project directory. For settings that apply to all projects, use `~/.config/opencode/opencode.json`.
+2. Создайте `opencode.json` в каталоге проекта. Для общих настроек всех проектов используйте `~/.config/opencode/opencode.json`.
 
    ```sh
    cat > opencode.json <<'EOF'
@@ -85,37 +85,37 @@ Configure an OpenAI model and a virtual key for OpenCode. Agentgateway replaces 
    EOF
    ```
 
-   | Setting | Description |
+   | Параметр | Описание |
    | -- | -- |
-   | `model` | The default model, in `<provider>/<model>` format. |
-   | `provider.agentgateway.npm` | The AI SDK package for an OpenAI-compatible API. |
-   | `options.baseURL` | The agentgateway address. The `/v1` suffix is required. |
-   | `options.apiKey` | Reads the virtual key from `AGENTGATEWAY_API_KEY` to keep it out of the file. You can also enter the key with OpenCode's `/connect` command. |
-   | `models` | The models that agentgateway serves. Use the same names as the `models` in the agentgateway configuration. |
+   | `model` | Модель по умолчанию в формате `<provider>/<model>`. |
+   | `provider.agentgateway.npm` | Пакет AI SDK для API, совместимого с OpenAI. |
+   | `options.baseURL` | Адрес agentgateway. Суффикс `/v1` обязателен. |
+   | `options.apiKey` | Читает виртуальный ключ из `AGENTGATEWAY_API_KEY`, чтобы не хранить его в файле. Также можно ввести ключ командой `/connect` OpenCode. |
+   | `models` | Модели, обслуживаемые agentgateway. Используйте те же имена, что и в `models` конфигурации agentgateway. |
 
-3. Start OpenCode from the same directory.
+3. Запустите OpenCode из того же каталога.
 
    ```sh
    opencode
    ```
 
-## Verify the connection
+## Проверка соединения {#verify-the-connection}
 
-1. Send a prompt in OpenCode, or run a single prompt from the command line:
+1. Отправьте промпт в OpenCode или выполните один промпт из командной строки:
 
    ```sh
    opencode run "Say hello"
    ```
 
-2. Verify that the request appears in the agentgateway logs.
+2. Убедитесь, что запрос появился в журналах agentgateway.
 
-   Example output:
+   Пример вывода:
 
    ```
    info  request gateway=default/default listener=llm route=internal/llm:request endpoint=api.openai.com:443 http.method=POST http.path=/v1/chat/completions http.status=200 protocol=llm gen_ai.operation.name=chat gen_ai.provider.name=openai gen_ai.request.model=gpt-4o-mini ...
    ```
 
-If the virtual key is missing, unknown, or revoked, OpenCode shows the `401` response from agentgateway.
+Если виртуальный ключ отсутствует, неизвестен или отозван, OpenCode показывает ответ `401` от agentgateway.
 
 {{< version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
 ```
@@ -127,11 +127,11 @@ Error: Unauthorized: api key authentication failure: invalid credentials
 Error: Unauthorized: authentication failed
 ```
 
-The agentgateway logs record the reason, such as `api key authentication failure: invalid credentials`.
+Журналы agentgateway фиксируют причину, например `api key authentication failure: invalid credentials`.
 {{< /version >}}
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
 {{< cards >}}
-  {{< card path="/documentation/llm/cost-controls/virtual-keys/" title="Virtual keys" subtitle="Protect provider keys and add optional budgets and usage tracking" >}}
+  {{< card path="/documentation/llm/cost-controls/virtual-keys/" title="Виртуальные ключи" subtitle="Защита ключей провайдеров с необязательными бюджетами и учётом использования" >}}
 {{< /cards >}}

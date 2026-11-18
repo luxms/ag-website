@@ -119,49 +119,18 @@ test-status: deps | $(DOCS_TESTS_DIR)
 check-node-deps:
 	@test -d node_modules/tailwindcss || { echo "node_modules is missing. Run 'npm install' in $(CURDIR) first."; exit 1; }
 
-# On a Cloudflare Pages preview (CF_PAGES is set and the branch isn't main), skip
-# the version trees that aren't in hugo.yaml's `params.versions`, unless the
-# branch changed one of them. Production (main) and plain local builds still
-# build everything. PREVIEW=1 tries the preview build locally.
-PREVIEW ?= $(if $(CF_PAGES),$(filter-out main,$(CF_PAGES_BRANCH)))
-
-# pr-tracker-* branches come in batches and fill the Cloudflare build queue, so
-# their previews build only the version trees the branch changed (plus the first
-# listed version when it also changes shared files), without the search index. Try it locally with PREVIEW=1 CF_PAGES_BRANCH=pr-tracker-x.
-PR_TRACKER_PREVIEW ?= $(if $(PREVIEW),$(filter pr-tracker-%,$(CF_PAGES_BRANCH)))
-
 .PHONY: build
 build: check-node-deps
-	$(if $(PREVIEW),pip3 install -q pyyaml || true)
-	$(if $(PREVIEW),python3 scripts/local-version-config.py --preview-base origin/main $(if $(PR_TRACKER_PREVIEW),--only-changed))
-	$(if $(PR_TRACKER_PREVIEW),HUGO_PARAMS_SEARCH_ENABLE=false )hugo --gc --minify $(if $(PREVIEW),--config hugo.yaml$(COMMA)hugo-local-versions.yaml)
+	hugo --gc --minify --cleanDestinationDir
 
-# The local servers build only the versions listed in hugo.yaml's
-# `params.versions`. content/docs/ also holds every older version tree, which
-# production still publishes. scripts/local-version-config.py derives the skip list from hugo.yaml and
-# writes hugo-local-versions.yaml (gitignored). FULL=1 builds everything.
-# VERSION=<linkVersion> builds only that listed version (VERSION=latest for the
-# `latest` entry), for a faster preview.
-COMMA := ,
-LOCAL_VERSIONS_CONFIG = $(if $(FULL),,--config hugo.yaml,hugo-local-versions.yaml)
-
-# NO_SEARCH=1 builds without the search index (the search box does nothing),
-# for a faster preview.
-NO_SEARCH_ENV = $(if $(NO_SEARCH),HUGO_PARAMS_SEARCH_ENABLE=false )
-
-.PHONY: local-version-config
-local-version-config:
-	@$(if $(FULL),:,python3 scripts/local-version-config.py $(if $(VERSION),--version $(VERSION)))
-
-# Start local dev server (drafts and future-dated content shown)
+# The Russian branch always mounts only standalone 1.7. No version overlay.
 .PHONY: serve
-serve: check-node-deps local-version-config
-	$(NO_SEARCH_ENV)hugo server --buildDrafts --buildFuture $(LOCAL_VERSIONS_CONFIG)
+serve: check-node-deps
+	hugo server --buildDrafts --buildFuture
 
-# Start local server with production-like build (GC, minify, no drafts)
 .PHONY: serve-prod
-serve-prod: check-node-deps local-version-config
-	$(NO_SEARCH_ENV)hugo server --gc --minify $(LOCAL_VERSIONS_CONFIG)
+serve-prod: check-node-deps
+	hugo server --gc --minify
 
 # Alias for serve (drafts and future-dated content shown)
 .PHONY: server
@@ -358,6 +327,17 @@ fetch-test-artifacts-serve: test-artifacts-fetch test-status serve
 .PHONY: test-run-serve
 test-run-serve: test-run test-status serve
 
+
+# Detect upstream commits/releases without changing the accepted translation.
+.PHONY: upstream-check
+upstream-check:
+	python3 scripts/check-upstream.py --live
+
+# Run the detector against a locally available commit, without network access.
+.PHONY: upstream-diff
+upstream-diff:
+	@test -n "$(UPSTREAM_COMMIT)" || { echo "Set UPSTREAM_COMMIT=<commit-sha>"; exit 1; }
+	python3 scripts/check-upstream.py --target "$(UPSTREAM_COMMIT)"
 
 #----------------------------------------------------------------------------------
 # Help

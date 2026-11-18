@@ -1,158 +1,158 @@
 A2A:
-  short: "Agent-to-Agent Protocol for secure, policy-driven communication across agents."
+  short: "Протокол Agent-to-Agent для защищённого взаимодействия агентов с применением политик."
   
 
 Agentgateway:
-  short: "An open-source data plane optimized for agentic AI connectivity."
+  short: "Плоскость данных с открытым исходным кодом, оптимизированная для взаимодействия компонентов агентного ИИ."
   
 
 Agents:
-  short: "Autonomous AI components that interact with MCP tools, services, and other agents."
+  short: "Автономные компоненты ИИ, которые взаимодействуют с инструментами MCP, сервисами и другими агентами."
   
 
 API Gateway:
-  short: "A centralized entry point that manages, secures, and routes API traffic."
+  short: "Единая точка входа для управления, защиты и маршрутизации трафика API."
   
 
 Benchmark campaign:
-  short: "A coordinated set of benchmark runs that compares configurations using a defined test environment, workload, and methodology."
+  short: "Согласованная серия тестов производительности для сравнения конфигураций в заданной тестовой среде, с определённой нагрузкой и методикой."
 
 Benchmark treatment:
-  short: "A specific configuration evaluated in a benchmark, such as a routing strategy or deployment mode, whose results are compared with a baseline."
+  short: "Конкретная конфигурация, оцениваемая в тесте производительности, например стратегия маршрутизации или режим развёртывания; её результаты сравниваются с базовым вариантом."
 
 Control Plane:
-  short: "Components that manage and distribute configuration and policies to the data plane."
+  short: "Компоненты, которые управляют конфигурацией и политиками и передают их в плоскость данных."
   
 
 Data Plane:
-  short: "Proxies (agentgateway) that process live network traffic per configuration from the control plane."
+  short: "Прокси (agentgateway), которые обрабатывают сетевой трафик в соответствии с конфигурацией из плоскости управления."
   
 
 Large Language Model (LLM):
-  short: "Pre-trained language models used for natural language tasks. LLM traffic can be managed via agentgateway."
+  short: "Предварительно обученные языковые модели для задач обработки естественного языка. Трафиком LLM можно управлять через agentgateway."
   
 
 LLM Gateway / AI Gateway:
-  short: "A gateway pattern for managing LLM/AI traffic, often served by agentgateway."
+  short: "Архитектурный подход с использованием шлюза для управления трафиком LLM и ИИ; эту роль часто выполняет agentgateway."
   
 
 MCP (Model Context Protocol):
-  short: "Protocol for exchanging model context and metadata between LLM gateways, agents, and tools."
+  short: "Протокол обмена контекстом моделей и метаданными между шлюзами LLM, агентами и инструментами."
   
 
 Observability (Logging, Monitoring, Tracing):
-  short: "Telemetry systems (logs, metrics, traces) used to monitor agentgateway."
+  short: "Системы телеметрии (журналы, метрики, трассировки) для наблюдения за agentgateway."
   
 
 Proxy:
-  short: "Agentgateway-based data plane process that terminates and forwards traffic."
+  short: "Процесс плоскости данных на основе agentgateway, который принимает и перенаправляет трафик."
   
 
 Rate Limiting:
-  short: "Policies that control request rates to protect backends and enforce quotas."
+  short: "Политики контроля частоты запросов для защиты бэкендов и соблюдения квот."
   
 
 Resiliency:
-  short: "Features that improve reliability, such as retries, timeouts, and circuit breakers."
+  short: "Возможности повышения надёжности, например повторные попытки, тайм-ауты и автоматические выключатели (circuit breakers)."
   
 
 Security:
-  short: "Authentication, authorization, encryption and other protections for traffic."
+  short: "Аутентификация, авторизация, шифрование и другие средства защиты трафика."
   
 
 Traffic Management:
-  short: "Features to control routing, transformations, load balancing, and traffic shaping."
+  short: "Возможности управления маршрутизацией, преобразованиями, балансировкой нагрузки и регулированием трафика."
 
 Backend:
-  short: "A destination service that receives traffic from agentgateway. Backends can be static hosts, MCP servers, LLM providers, or other services."
+  short: "Сервис назначения, который получает трафик от agentgateway. Бэкендами могут быть статические хосты, серверы MCP, провайдеры LLM и другие сервисы."
 
 Listener:
-  short: "An entry point for incoming traffic into agentgateway. Listeners are configured on ports and support HTTP, HTTPS, TCP, and TLS protocols."
+  short: "Точка входа для входящего трафика agentgateway. Слушатели настраиваются на портах и поддерживают протоколы HTTP, HTTPS, TCP и TLS."
 
 Route:
-  short: "A rule that matches incoming requests and forwards them to backends. Routes can match on path, hostname, headers, query parameters, and HTTP methods."
+  short: "Правило, которое сопоставляет входящие запросы и направляет их к бэкендам. Маршруты могут учитывать путь, имя хоста, заголовки, параметры запроса и методы HTTP."
 
 Policy:
-  short: "A configuration that manipulates, secures, or observes traffic as it flows through agentgateway. Policies can be attached at the listener, route, or backend level."
+  short: "Конфигурация для изменения, защиты или наблюдения за трафиком, проходящим через agentgateway. Политики можно назначать на уровне слушателя, маршрута или бэкенда."
 
 Authentication (AuthN):
-  short: "The process of verifying the identity of a user or service. Agentgateway supports various authentication methods including JWT, API keys, and basic authentication."
+  short: "Процесс проверки личности пользователя или подлинности сервиса. Agentgateway поддерживает разные способы аутентификации, включая JWT, API-ключи и базовую аутентификацию."
 
 Authorization (AuthZ):
-  short: "The process of determining what actions an authenticated user or service is allowed to perform. Agentgateway supports HTTP authorization, MCP authorization, and external authorization services."
+  short: "Процесс определения действий, разрешённых аутентифицированному пользователю или сервису. Agentgateway поддерживает авторизацию HTTP, авторизацию MCP и внешние сервисы авторизации."
 
 JWT (JSON Web Token):
-  short: "A compact, URL-safe token format used for securely transmitting information between parties. JWTs are commonly used for authentication and authorization in agentgateway."
+  short: "Компактный формат токенов, безопасный для использования в URL и предназначенный для защищённой передачи информации между сторонами. JWT часто применяются для аутентификации и авторизации в agentgateway."
 
 API Key:
-  short: "A secret token used to authenticate API requests. Agentgateway can validate API keys and attach metadata to authenticated requests."
+  short: "Секретный токен для аутентификации запросов API. Agentgateway может проверять API-ключи и добавлять метаданные к аутентифицированным запросам."
 
 TLS (Transport Layer Security):
-  short: "A cryptographic protocol that provides secure communication over a network. Agentgateway supports TLS for both incoming connections (listeners) and outgoing connections (backends)."
+  short: "Криптографический протокол защищённого сетевого взаимодействия. Agentgateway поддерживает TLS для входящих соединений (слушатели) и исходящих соединений (бэкенды)."
 
 CORS (Cross-Origin Resource Sharing):
-  short: "A security mechanism that allows web pages to make requests to a different domain than the one serving the web page. Agentgateway can configure CORS headers to control cross-origin access."
+  short: "Механизм безопасности, который позволяет веб-страницам отправлять запросы к домену, отличному от домена самой страницы. Agentgateway позволяет настраивать заголовки CORS для управления доступом между источниками."
 
 CSRF (Cross-Site Request Forgery):
-  short: "A security vulnerability where unauthorized commands are transmitted from a user that the web application trusts. Agentgateway can help protect against CSRF attacks."
+  short: "Уязвимость, при которой несанкционированные команды передаются от имени пользователя, которому доверяет веб-приложение. Agentgateway может помочь защититься от атак CSRF."
 
 HTTP (Hypertext Transfer Protocol):
-  short: "The protocol used for transmitting web pages and data over the internet. Agentgateway primarily handles HTTP and HTTPS traffic."
+  short: "Протокол передачи веб-страниц и данных через интернет. Agentgateway преимущественно обрабатывает трафик HTTP и HTTPS."
 
 HTTPS (HTTP Secure):
-  short: "HTTP over TLS/SSL, providing encrypted communication. Agentgateway supports HTTPS listeners with TLS certificate configuration."
+  short: "HTTP поверх TLS/SSL с шифрованием соединения. Agentgateway поддерживает слушатели HTTPS с настройкой сертификатов TLS."
 
 TCP (Transmission Control Protocol):
-  short: "A connection-oriented protocol that provides reliable, ordered delivery of data. Agentgateway supports TCP listeners for non-HTTP traffic."
+  short: "Протокол с установлением соединения, обеспечивающий надёжную и упорядоченную доставку данных. Agentgateway поддерживает слушатели TCP для трафика, отличного от HTTP."
 
 Transformation:
-  short: "The process of modifying HTTP requests or responses as they pass through agentgateway. Transformations can change headers, body content, and other request/response attributes."
+  short: "Изменение HTTP-запросов или ответов при прохождении через agentgateway. Преобразования могут менять заголовки, содержимое тела и другие атрибуты запросов и ответов."
 
 Rewrite:
-  short: "A traffic management feature that modifies the authority (host) or path of requests before forwarding them to backends."
+  short: "Возможность управления трафиком, которая изменяет authority (хост) или путь запросов перед передачей бэкендам."
 
 Redirect:
-  short: "A traffic management feature that sends clients to a different URL, with configurable scheme, authority, path, or status code."
+  short: "Возможность управления трафиком, которая направляет клиентов на другой URL с настройкой схемы, authority, пути или кода состояния."
 
 Matching:
-  short: "The process of determining which route should handle an incoming request based on criteria such as path, hostname, headers, query parameters, or HTTP methods."
+  short: "Определение маршрута для обработки входящего запроса по таким условиям, как путь, имя хоста, заголовки, параметры запроса и методы HTTP."
 
 Direct Response:
-  short: "A traffic management feature that returns a fixed response (body and status code) directly to the client without forwarding the request to a backend."
+  short: "Возможность управления трафиком, которая возвращает фиксированный ответ (тело и код состояния) напрямую клиенту, не передавая запрос бэкенду."
 
 Retry:
-  short: "A resiliency feature that automatically resends failed requests to backends. Retries can be configured with backoff strategies and specific conditions for when to retry."
+  short: "Механизм отказоустойчивости, который автоматически повторяет неудачные запросы к бэкендам. Можно настроить стратегии задержек и условия выполнения повторных попыток."
 
 Timeout:
-  short: "A time limit for how long agentgateway will wait for a response from a backend before considering the request failed. Timeouts can be configured at the request or backend level."
+  short: "Предельное время ожидания ответа от бэкенда, после которого agentgateway считает запрос неудачным. Тайм-ауты можно настраивать на уровне запроса или бэкенда."
 
 Mirroring:
-  short: "A resiliency feature that sends a copy of requests to an additional backend for testing or analysis, without affecting the primary request flow."
+  short: "Механизм отказоустойчивости, который отправляет копии запросов дополнительному бэкенду для тестирования или анализа, не влияя на основной поток запросов."
 
 Circuit Breaker:
-  short: "A resiliency pattern that stops sending requests to a failing backend temporarily, allowing it to recover. Circuit breakers help prevent cascading failures."
+  short: "Шаблон отказоустойчивости, который временно прекращает отправку запросов к сбойному бэкенду, позволяя ему восстановиться. Помогает предотвращать каскадные сбои."
 
 CEL (Common Expression Language):
-  short: "A simple expression language used throughout agentgateway to enable flexible configuration. CEL expressions can access request context, JWT claims, and other variables to make dynamic decisions."
+  short: "Простой язык выражений, используемый в agentgateway для гибкой настройки. Выражения CEL могут обращаться к контексту запроса, утверждениям JWT и другим переменным для принятия динамических решений."
 
 ExtProc (External Processing):
-  short: "An advanced filter that allows arbitrary modifications to HTTP requests and responses using an external gRPC processing server. ExtProc is API-compatible with Envoy's External Processing service."
+  short: "Расширенный фильтр, который позволяет произвольно изменять HTTP-запросы и ответы с помощью внешнего сервера обработки gRPC. ExtProc совместим по API с сервисом External Processing в Envoy."
 
 Quota:
-  short: "A limit on the amount of resources (requests, tokens, etc.) that can be consumed within a specific time period. Quotas are enforced through rate limiting policies."
+  short: "Ограничение объёма ресурсов (запросов, токенов и других), которые можно использовать за определённый период. Квоты применяются через политики ограничения частоты запросов."
 
 STDIO (Standard Input/Output):
-  short: "A connection method for MCP servers that communicates through standard input and output streams. STDIO is commonly used for local MCP server processes."
+  short: "Способ подключения к серверам MCP через стандартные потоки ввода и вывода. STDIO обычно используется для локальных процессов серверов MCP."
 
 Multiplex:
-  short: "A connection method for MCP servers that allows multiple MCP sessions to share a single transport connection, improving efficiency."
+  short: "Способ подключения к серверам MCP, при котором несколько сеансов MCP используют одно транспортное соединение для повышения эффективности."
 
 OpenAPI:
-  short: "A specification for describing RESTful APIs. Agentgateway can connect to MCP servers that expose an OpenAPI specification."
+  short: "Спецификация описания REST API. Agentgateway может подключаться к серверам MCP, которые предоставляют спецификацию OpenAPI."
 
 Provider:
-  short: "A service that provides LLM capabilities, such as OpenAI, Anthropic, or Azure. Agentgateway supports multiple LLM providers and can route to different providers based on configuration."
+  short: "Сервис, предоставляющий возможности LLM, например OpenAI, Anthropic или Azure. Agentgateway поддерживает несколько провайдеров LLM и может маршрутизировать запросы к разным провайдерам в зависимости от конфигурации."
 
 Inference:
-  short: "The process of generating predictions or responses from a trained machine learning model. In the context of agentgateway, inference refers to LLM API calls for generating text or other outputs."
+  short: "Процесс получения предсказаний или ответов от обученной модели машинного обучения. В контексте agentgateway инференс означает вызовы API LLM для генерации текста или других результатов."
   

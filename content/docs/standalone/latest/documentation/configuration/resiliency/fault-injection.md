@@ -1,30 +1,30 @@
 ---
-title: Fault injection
+title: Внесение сбоев
 weight: 20
-description: Inject artificial latency into requests to test how your clients and services handle slow responses.
+description: "Добавляйте искусственную задержку запросов, чтобы проверить обработку медленных ответов клиентами и сервисами."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-Fault injection adds artificial latency to matching requests before agentgateway forwards them to the backend. Use it to test how your clients and upstream services behave when responses are slow, such as verifying that timeouts, retries, and client-side deadlines work as expected.
+Внесение сбоев добавляет искусственную задержку подходящим запросам перед их передачей бэкенду через agentgateway. Проверяйте с его помощью поведение клиентов и вышестоящих сервисов при медленных ответах, например корректность тайм-аутов, повторных попыток и предельных сроков на стороне клиента.
 
-The injected delay counts against the request timeout. If the delay is longer than the configured [request timeout]({{< link-hextra path="/documentation/configuration/resiliency/timeouts/" >}}), the request times out.
+Искусственная задержка учитывается в тайм-ауте запроса. Если она превышает настроенный [тайм-аут запроса]({{< link-hextra path="/documentation/configuration/resiliency/timeouts/" >}}), запрос завершается по тайм-ауту.
 
-## Inject a delay
+## Добавление задержки {#inject-a-delay}
 
-Set `delay.duration` in the route policies. The `duration` can be either of the following values.
+Задайте `delay.duration` в политиках маршрута. Поле `duration` принимает один из следующих видов значений.
 
-| Value | Description |
+| Значение | Описание |
 | -- | -- |
-| A duration string | A fixed latency to inject, such as `2s` or `500ms`. |
-| A CEL expression | An expression that is evaluated against each request and returns a duration or a number of milliseconds. Use this option for conditional, probabilistic, or randomized delays. A non-positive result injects no delay. |
+| Строка длительности | Фиксированная задержка, например `2s` или `500ms`. |
+| Выражение CEL | Вычисляется для каждого запроса и возвращает длительность или число миллисекунд. Используйте для условных, вероятностных или случайных задержек. Нулевой или отрицательный результат не добавляет задержку. |
 
-The following example injects a fixed 2-second delay before agentgateway forwards requests to the backend.
+Следующий пример добавляет фиксированную задержку в 2 секунды перед передачей запросов бэкенду.
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -39,7 +39,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -55,17 +55,17 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-## Inject a probabilistic or random delay
+## Вероятностная или случайная задержка {#inject-a-probabilistic-or-random-delay}
 
-Because `duration` accepts a CEL expression, you can inject latency into only a subset of requests, or add jitter. The expression returns either a duration or a number that is interpreted as milliseconds.
+Поскольку `duration` принимает выражение CEL, вы можете задерживать только часть запросов или добавлять случайный разброс задержки. Выражение возвращает длительность либо число, которое интерпретируется как миллисекунды.
 
-| Expression | Effect |
+| Выражение | Результат |
 | -- | -- |
-| `duration("500ms")` | A fixed 500ms delay, expressed as a CEL duration. |
-| `random() < 0.1 ? 500 : 0` | A 500ms delay on approximately 10% of requests, and no delay otherwise. |
-| `int(random() * 500.0)` | A random delay between 0 and 500ms (jitter) on every request. |
+| `duration("500ms")` | Фиксированная задержка 500 мс в виде длительности CEL. |
+| `random() < 0.1 ? 500 : 0` | Задержка 500 мс примерно для 10% запросов; остальные проходят без задержки. |
+| `int(random() * 500.0)` | Случайная задержка от 0 до 500 мс для каждого запроса. |
 
-The following example delays approximately 10% of requests by 500ms.
+Следующий пример задерживает примерно 10% запросов на 500 мс.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}

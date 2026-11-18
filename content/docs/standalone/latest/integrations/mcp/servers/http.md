@@ -1,16 +1,16 @@
 ---
 title: Streamable HTTP
 weight: 15
-description: Connect to MCP servers via streamable HTTP with automatic session management
+description: Подключайтесь к серверам MCP по Streamable HTTP с автоматическим управлением сеансами.
 ---
 
-Connect to an MCP server via streamable HTTP. 
+Подключитесь к серверу MCP по Streamable HTTP.
 
 {{< reuse "agw-docs/snippets/kgateway-callout.md" >}}
 
-## About streamable HTTP
+## О Streamable HTTP {#about-streamable-http}
 
-Agentgateway automatically manages stateful MCP sessions when using HTTP-based transports. The session state (including backend pinning) is encoded in the session ID and persisted across requests, ensuring that subsequent tool calls in the same session are routed to the same backend server. If a client reuses a session ID on a different route to the same backend, the request uses the MCP policy settings from the new route.
+Agentgateway автоматически управляет сеансами MCP с сохранением состояния при использовании транспортов на основе HTTP. Состояние, включая привязку к бэкенду, кодируется в идентификаторе сеанса и сохраняется между запросами. Последующие вызовы инструментов того же сеанса направляются тому же серверу бэкенда. Если клиент повторно использует идентификатор на другом маршруте к тому же бэкенду, применяются настройки политик MCP нового маршрута.
 
 ```mermaid
 sequenceDiagram
@@ -31,26 +31,26 @@ sequenceDiagram
     Agentgateway-->>Client: result
 ```
 
-1. **Session initialization**: When a client sends an `initialize` request, agentgateway creates a session and returns a session ID
-2. **Backend pinning**: The session is pinned to a specific backend server (important when using multiple targets)
-3. **State encoding**: The session state is encoded into the session ID and encrypted with AES-256-GCM. For the key that agentgateway uses, see [Session key](#session-key).
-4. **Session resumption**: Subsequent requests with the same session ID are automatically routed to the same backend. If the route changes, the MCP policy settings from the new route still apply.
+1. **Инициализация сеанса**: когда клиент отправляет запрос `initialize`, agentgateway создаёт сеанс и возвращает его идентификатор.
+2. **Привязка к бэкенду**: сеанс закрепляется за конкретным сервером бэкенда, что важно при нескольких назначениях.
+3. **Кодирование состояния**: состояние кодируется в идентификаторе сеанса и шифруется AES-256-GCM. Об используемом ключе см. [Ключ сеансов](#session-key).
+4. **Продолжение сеанса**: последующие запросы с тем же идентификатором автоматически направляются тому же бэкенду. При смене маршрута применяются настройки политик MCP нового маршрута.
 
-If a client sends a session ID that the proxy cannot decode, the proxy returns `HTTP 404`, and the [MCP specification](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management) requires the client to start a new session. A session ID cannot be decoded after the session key changes. For example, a session ID fails to decode after you restart the proxy with a different key, or when proxy instances behind one load balancer use different keys. If an encrypted session ID belongs to a different MCP backend from the current request's backend, the proxy also returns `HTTP 404`. The client starts a new session on the current backend.
+Если клиент отправляет идентификатор сеанса, который прокси не может декодировать, прокси возвращает `HTTP 404`, а [спецификация MCP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports#session-management) требует от клиента начать новый сеанс. После смены ключа идентификатор невозможно декодировать: например, после перезапуска прокси с другим ключом или при разных ключах у экземпляров за одним балансировщиком. Если зашифрованный идентификатор относится к другому бэкенду MCP, чем текущий запрос, прокси также возвращает `HTTP 404`. Клиент начинает новый сеанс на текущем бэкенде.
 
-When a client closes a stateful session with `DELETE /mcp`, the proxy decodes the session ID before it sends close requests to upstream targets. Any replica with the same session key can close the upstream sessions. Deletion is best effort. Upstream close failures still return `HTTP 202`, and those upstream sessions stay open until the target's idle timeout. If the proxy cannot rebuild a target connection from the session ID, the client receives the rebuild error.
+При закрытии сеанса с состоянием через `DELETE /mcp` прокси декодирует идентификатор перед отправкой запросов закрытия назначениям. Закрыть сеансы может любая реплика с тем же ключом. Удаление выполняется по возможности: ошибки закрытия у назначения всё равно возвращают `HTTP 202`, а такие сеансы остаются открытыми до тайм-аута простоя назначения. Если прокси не может восстановить соединение с назначением из идентификатора, клиент получает ошибку восстановления.
 
-Client `POST` requests to the MCP endpoint must list both `application/json` and `text/event-stream` in the `Accept` header. Clients can send the two media types as one comma-separated value or as separate `Accept` header lines. If either media type is missing, the request fails with HTTP 406.
+Клиентские запросы `POST` к конечной точке MCP должны указывать и `application/json`, и `text/event-stream` в заголовке `Accept`. Эти типы можно передать одним значением через запятую или отдельными строками заголовка `Accept`. Если хотя бы один тип отсутствует, запрос завершается с HTTP 406.
 
-### Session key {#session-key}
+### Ключ сеансов {#session-key}
 
-Agentgateway encrypts session IDs with an AES-256-GCM key, which is 32 random bytes encoded as 64 hexadecimal characters. Agentgateway uses the first key that it finds in the following order.
+Agentgateway шифрует идентификаторы сеансов ключом AES-256-GCM: 32 случайных байта в виде 64 шестнадцатеричных символов. Используется первый ключ, найденный в следующем порядке.
 
-1. The `SESSION_KEY` environment variable.
-2. The `config.session.key` field in your configuration file.
-3. A key that agentgateway generates at startup, if it has a writable place to save the key. Where agentgateway saves the key depends on the [storage mode]({{< link-hextra path="/documentation/setup/storage/" >}}).
-   * In `hybrid` mode, agentgateway stores the key in the database. Every instance that shares the database uses the same key.
-   * In `file` mode, agentgateway writes the key to the `config.session.key` field of your configuration file, and reads it from there on the next start. The generated entry looks like the following example.
+1. Переменная окружения `SESSION_KEY`.
+2. Поле `config.session.key` файла конфигурации.
+3. Ключ, генерируемый при запуске, если agentgateway может сохранить его в доступное для записи место. Место сохранения зависит от [режима хранения]({{< link-hextra path="/documentation/setup/storage/" >}}).
+   * В режиме `hybrid` agentgateway хранит ключ в базе данных. Все экземпляры с общей базой используют один ключ.
+   * В режиме `file` agentgateway записывает ключ в `config.session.key` файла конфигурации и читает его оттуда при следующем запуске. Созданная запись выглядит следующим образом.
 
      ```yaml
      config:
@@ -59,55 +59,55 @@ Agentgateway encrypts session IDs with an AES-256-GCM key, which is 32 random by
          key: 5dbc5a7ac4111369ccfb9c0d94273079033d0d40c6cb4d1a114a0e813a051b7f
      ```
 
-If agentgateway has nowhere to save a generated key, it leaves session IDs unencrypted and logs a warning at startup. This happens in the following cases.
+Если сгенерированный ключ негде сохранить, agentgateway оставляет идентификаторы сеансов незашифрованными и пишет предупреждение при запуске. Это происходит в следующих случаях.
 
-* You use `readOnly` storage mode.
-* Agentgateway cannot write to the configuration file, such as a read-only Docker mount or the ConfigMap of a [Helm installation]({{< link-hextra path="/documentation/setup/install/helm/#helm-session-secret" >}}).
-* You pass the configuration inline with `--config`.
+* Используется режим хранения `readOnly`.
+* Agentgateway не может записывать файл конфигурации, например при монтировании Docker только для чтения или использовании ConfigMap [установки Helm]({{< link-hextra path="/documentation/setup/install/helm/#helm-session-secret" >}}).
+* Конфигурация передаётся непосредственно через `--config`.
 
-An unencrypted session ID is only base64-encoded, so a client can read the target names and upstream session IDs in it.
+Незашифрованный идентификатор лишь кодируется в base64, поэтому клиент может прочитать в нём имена назначений и идентификаторы сеансов бэкендов.
 
 ```txt
 no session key configured; MCP session IDs are not encrypted. Set SESSION_KEY or config.session.key
 ```
 
-To set your own key, generate one and pass it in the `SESSION_KEY` environment variable. Set your own key when you keep your configuration file in version control, so that agentgateway does not write a secret into it. Also set your own key when more than one agentgateway instance serves the same clients without a shared database, so that every instance can decode the session IDs that the others issue.
+Чтобы задать собственный ключ, сгенерируйте его и передайте в переменной окружения `SESSION_KEY`. Используйте собственный ключ, если файл конфигурации хранится в системе контроля версий, чтобы agentgateway не записывал в него секрет. Также задайте общий ключ, если несколько экземпляров без общей базы данных обслуживают одних клиентов: каждый экземпляр должен декодировать идентификаторы, выданные остальными.
 
 ```sh
 export SESSION_KEY=$(openssl rand -hex 32)
 ```
 
-To leave session IDs unencrypted on purpose and stop the warning, set `SESSION_KEY` or `config.session.key` to `disabled`.
+Чтобы намеренно оставить идентификаторы незашифрованными и отключить предупреждение, задайте `disabled` в `SESSION_KEY` или `config.session.key`.
 
-## Stateless sessions {#stateless-sessions}
+## Сеансы без состояния {#stateless-sessions}
 
-By default, agentgateway proxies streamable HTTP in **stateful** mode, as described in the previous section. You can instead run in **stateless** mode with the `statefulMode` field, so that agentgateway does not create a session or return an `Mcp-Session-Id` header. Each request is treated independently, and the client must send the full context that the request needs. This mode suits stateless agents, or MCP servers where the client handles state directly.
+По умолчанию agentgateway проксирует Streamable HTTP в режиме **с сохранением состояния**, описанном выше. Поле `statefulMode` позволяет включить режим **без состояния**, в котором agentgateway не создаёт сеанс и не возвращает заголовок `Mcp-Session-Id`. Каждый запрос обрабатывается независимо, и клиент должен передавать весь необходимый ему контекст. Режим подходит агентам без состояния или серверам MCP, где состоянием управляет клиент.
 
 > [!NOTE]
-> The `statefulMode` field controls how agentgateway proxies session-based servers. It is separate from the newer, inherently sessionless `2026-07-28` MCP protocol, which agentgateway supports automatically through version negotiation. For more information, see [MCP spec compatibility]({{< link-hextra path="/documentation/mcp/spec-compatibility" >}}).
+> Поле `statefulMode` управляет проксированием серверов с сеансами. Оно независимо от нового протокола MCP `2026-07-28`, изначально не использующего сеансы и автоматически поддерживаемого agentgateway через согласование версии. Подробнее см. [Совместимость со спецификацией MCP]({{< link-hextra path="/documentation/mcp/spec-compatibility" >}}).
 
-You can turn on stateless mode in the UI or in your configuration file.
+Включите режим без состояния через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-These steps assume an MCP server that you already added, as described in [Configure the agentgateway](#configure-the-agentgateway).
+{{% tab name="Веб-интерфейс" %}}
+Предполагается, что вы уже добавили сервер MCP, как описано в разделе [Настройка agentgateway](#configure-the-agentgateway).
 
-1. Open [http://localhost:15000/ui/mcp/servers](http://localhost:15000/ui/mcp/servers) (**MCP** > **Servers**), and click **Settings**. Expand **MCP behavior**.
-2. For **State mode**, select **Stateless**.
+1. Откройте [http://localhost:15000/ui/mcp/servers](http://localhost:15000/ui/mcp/servers) (**MCP** > **Servers**) и нажмите **Settings**. Раскройте **MCP behavior**.
+2. В поле **State mode** выберите **Stateless**.
 
-   {{< reuse-image src="img/ui-mcp-settings-stateless.png" srcDark="img/ui-mcp-settings-stateless-dark.png" alt="MCP servers settings drawer with the state mode set to Stateless" >}}
+   {{< reuse-image src="img/ui-mcp-settings-stateless.png" srcDark="img/ui-mcp-settings-stateless-dark.png" alt="Панель настроек серверов MCP с выбранным режимом Stateless" >}}
 
-3. Click **Save settings**.
+3. Нажмите **Save settings**.
 
-The UI sets `statefulMode` to `stateless`, as in the **Config file** tab. It also sets `failureMode` to `failClosed` and writes an empty `gateways` list.
+Веб-интерфейс задаёт `statefulMode: stateless`, как на вкладке **Файл конфигурации**. Он также устанавливает `failureMode: failClosed` и записывает пустой список `gateways`.
 
 > [!NOTE]
-> When `statefulMode` is not set, the **State mode** list still shows **Stateless**, although the default is stateful. If you save the **Settings** drawer to change another field, select **Stateful** first to keep the default session behavior.
+> Если `statefulMode` не задан, список **State mode** всё равно показывает **Stateless**, хотя по умолчанию используется сохранение состояния. Перед сохранением панели **Settings** ради другого поля выберите **Stateful**, чтобы сохранить стандартное поведение сеансов.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
-Set `statefulMode` to `stateless` on the MCP configuration.
+{{% tab name="Файл конфигурации" %}}
+Задайте `statefulMode: stateless` в конфигурации MCP.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -122,17 +122,17 @@ mcp:
 {{% /tab %}}
 {{< /tabs >}}
 
-When you send an `initialize` request through agentgateway in stateless mode, the response returns `HTTP 200` with no `Mcp-Session-Id` header. In the default stateful mode, the same request returns an `Mcp-Session-Id` header that pins the session to a backend.
+При запросе `initialize` через agentgateway в режиме без состояния возвращается `HTTP 200` без заголовка `Mcp-Session-Id`. В стандартном режиме с состоянием тот же запрос возвращает заголовок `Mcp-Session-Id`, привязывающий сеанс к бэкенду.
 
-## Request body limits {#mcp-request-body-limits}
+## Лимиты тела запроса {#mcp-request-body-limits}
 
-The MCP listener applies the gateway HTTP body buffer limit to JSON-RPC request bodies from streamable HTTP and legacy Server-Sent Events (SSE) POST requests. If a request body exceeds the configured limit, the client receives HTTP 413 and a response body that includes the configured byte limit. Malformed JSON that stays within the limit receives HTTP 400.
+Слушатель MCP применяет лимит буфера тела HTTP шлюза к телам JSON-RPC запросов POST транспорта Streamable HTTP и устаревшего Server-Sent Events (SSE). При превышении лимита клиент получает HTTP 413 с указанным в теле ответа пределом в байтах. Некорректный JSON в пределах лимита получает HTTP 400.
 
-## DNS rebinding protection {#dns-rebinding}
+## Защита от DNS rebinding {#dns-rebinding}
 
-A browser page on any origin can resolve a hostname it controls to `127.0.0.1` and then send requests to a locally bound server. This is a DNS rebinding attack, and it is why the MCP specification requires a server that listens on localhost to reject a `Host` or `Origin` header that does not name a loopback address.
+Страница браузера с любого источника может разрешить подконтрольное ей имя в `127.0.0.1` и отправить запросы локальному серверу. Это атака DNS rebinding. Поэтому спецификация MCP требует, чтобы сервер на localhost отклонял заголовки `Host` или `Origin`, не указывающие loopback-адрес.
 
-Agentgateway is usually a proxy in front of other servers rather than a browser-facing localhost server, so this check is off by default. Turn it on with `dnsRebindingProtection` when you run agentgateway on a developer machine and a browser can reach the MCP port.
+Agentgateway обычно служит прокси перед другими серверами, а не локальным сервером для браузера, поэтому проверка по умолчанию отключена. Включите её через `dnsRebindingProtection`, если agentgateway работает на компьютере разработчика и браузер имеет доступ к порту MCP.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -145,37 +145,37 @@ mcp:
       host: http://localhost:3005/mcp/
 ```
 
-When the check is on, agentgateway applies the following rules.
+При включённой проверке agentgateway применяет следующие правила.
 
-| Rule | Behavior |
+| Правило | Поведение |
 | -- | -- |
-| Host must be loopback | The request authority must be `localhost`, `127.0.0.1`, or `[::1]`. A port is allowed. |
-| Origin must be loopback | If the request carries an `Origin` header, it must name one of the same three hosts. |
-| A missing Origin is allowed | A non-browser client and a same-origin request often omit the header, so agentgateway accepts a request that has no `Origin`. |
-| A duplicate Origin is rejected | `Origin` is a singleton header. Agentgateway rejects a request that carries more than one, rather than validating only the first. |
+| Host должен указывать loopback | Адрес назначения запроса должен быть `localhost`, `127.0.0.1` или `[::1]`. Порт разрешён. |
+| Origin должен указывать loopback | Если запрос содержит заголовок `Origin`, в нём должен быть один из тех же трёх хостов. |
+| Отсутствие Origin разрешено | Небраузерные клиенты и запросы с того же источника часто не передают этот заголовок, поэтому agentgateway принимает запросы без `Origin`. |
+| Повторный Origin отклоняется | Заголовок `Origin` должен быть единственным. Agentgateway отклоняет запрос с несколькими такими заголовками, а не проверяет только первый. |
 
-A request that fails any rule receives a `403` response with the body `MCP DNS rebinding protection: Host/Origin must be localhost, 127.0.0.1, or [::1]`.
+Запрос, нарушающий любое правило, получает ответ `403` с телом `MCP DNS rebinding protection: Host/Origin must be localhost, 127.0.0.1, or [::1]`.
 
 > [!WARNING]
-> Do not turn this on for an agentgateway that serves MCP to clients over the network. Every request from a remote client names a non-loopback host, so agentgateway rejects all of them.
+> Не включайте проверку в agentgateway, обслуживающем сетевых клиентов MCP. Каждый запрос удалённого клиента указывает хост вне loopback, поэтому agentgateway отклонит все такие запросы.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-## Configure the agentgateway
+## Настройка agentgateway {#configure-the-agentgateway}
 
-Spin up an MCP server that uses streamable HTTP.
+Запустите сервер MCP с транспортом Streamable HTTP.
 
 ```sh
 PORT=3005 npx -y @modelcontextprotocol/server-everything streamableHttp
 ```
 
-Then, connect agentgateway to your MCP server. You can use the UI or a configuration file.
+Затем подключите agentgateway к серверу MCP через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Create a configuration with an empty `mcp` section, and start agentgateway. You add the MCP server and the CORS policy in the UI.
+{{% tab name="Веб-интерфейс" %}}
+1. Создайте конфигурацию с пустым разделом `mcp` и запустите agentgateway. Сервер MCP и политику CORS вы добавите через веб-интерфейс.
    ```sh
    cat <<'EOF' > config.yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -185,27 +185,27 @@ Then, connect agentgateway to your MCP server. You can use the UI or a configura
    EOF
    agentgateway -f config.yaml
    ```
-2. Open [http://localhost:15000/ui/mcp/servers](http://localhost:15000/ui/mcp/servers) (**MCP** > **Servers**), and click **Add server**.
-3. Enter `mcp` for the **Server name**, and keep the **Streamable HTTP** transport.
-4. Enter `http://localhost:3005/mcp/` for the **URL**, and click **Save server**.
+2. Откройте [http://localhost:15000/ui/mcp/servers](http://localhost:15000/ui/mcp/servers) (**MCP** > **Servers**) и нажмите **Add server**.
+3. Введите `mcp` в поле **Server name** и оставьте транспорт **Streamable HTTP**.
+4. Введите `http://localhost:3005/mcp/` в поле **URL** и нажмите **Save server**.
 
-   {{< reuse-image src="img/ui-mcp-servers-add-http.png" srcDark="img/ui-mcp-servers-add-http-dark.png" alt="Add MCP server drawer for the mcp target with the Streamable HTTP transport and the http://localhost:3005/mcp/ URL" >}}
+   {{< reuse-image src="img/ui-mcp-servers-add-http.png" srcDark="img/ui-mcp-servers-add-http-dark.png" alt="Панель добавления сервера MCP для назначения mcp с транспортом Streamable HTTP и URL http://localhost:3005/mcp/" >}}
 
-5. Open **MCP** > **Policies**, and click **CORS**. Expose the `Mcp-Session-Id` header so that clients keep their session.
-   1. In **Allowed origins**, enter `*`, and click **Add**.
-   2. Keep **Allow all request headers** selected.
-   3. In **Expose headers**, enter `Mcp-Session-Id`, and click **Add**.
+5. Откройте **MCP** > **Policies** и нажмите **CORS**. Разрешите чтение заголовка `Mcp-Session-Id`, чтобы клиенты сохраняли сеанс.
+   1. В поле **Allowed origins** введите `*` и нажмите **Add**.
+   2. Оставьте выбранным **Allow all request headers**.
+   3. В поле **Expose headers** введите `Mcp-Session-Id` и нажмите **Add**.
 
-      {{< reuse-image src="img/ui-mcp-cors-session-id.png" srcDark="img/ui-mcp-cors-session-id-dark.png" alt="MCP CORS policy drawer with the * allowed origin and the Mcp-Session-Id expose header" >}}
+      {{< reuse-image src="img/ui-mcp-cors-session-id.png" srcDark="img/ui-mcp-cors-session-id-dark.png" alt="Панель политики CORS MCP с разрешённым источником * и открытым заголовком Mcp-Session-Id" >}}
 
-   4. Click **Save policy**.
+   4. Нажмите **Save policy**.
 
-The UI writes the same `mcp` section as the **Config file** tab, with two additions. The CORS policy also lists the selected **Allowed methods**, `GET` and `POST`. The first save also adds a generated session key, `config.session.key`.
+Веб-интерфейс записывает тот же раздел `mcp`, что и вкладка **Файл конфигурации**, с двумя дополнениями. Политика CORS также перечисляет выбранные **Allowed methods**: `GET` и `POST`. Первое сохранение добавляет сгенерированный ключ сеансов `config.session.key`.
 
-Instead of step 5, you can click **Apply CORS** in the **Tool Playground**. That shortcut allows the origin of the UI instead of `*`.
+Вместо шага 5 можно нажать **Apply CORS** в **Tool Playground**. Этот способ разрешает источник веб-интерфейса вместо `*`.
 {{% /tab %}}
-{{% tab name="Config file" %}}
-1. Create a configuration for your agentgateway to connect to your MCP server. Make sure to expose the `Mcp-Session-Id` header in the CORS configuration for session persistence.
+{{% tab name="Файл конфигурации" %}}
+1. Создайте конфигурацию подключения agentgateway к серверу MCP. Для сохранения сеансов разрешите чтение заголовка `Mcp-Session-Id` в конфигурации CORS.
    ```yaml
    cat <<EOF > config.yaml
    # yaml-language-server: \$schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -226,30 +226,30 @@ Instead of step 5, you can click **Apply CORS** in the **Tool Playground**. That
    EOF
    ```
 
-2. Run the agentgateway. 
+2. Запустите agentgateway.
    ```sh
    agentgateway -f config.yaml
    ```
 {{% /tab %}}
 {{< /tabs >}}
 
-## Verify access to tools
+## Проверка доступа к инструментам {#verify-access-to-tools}
 
-1. Open the [agentgateway UI](http://localhost:15000/ui/) to view your listener and backend configuration.
+1. Откройте [веб-интерфейс agentgateway](http://localhost:15000/ui/), чтобы просмотреть настройки слушателя и бэкенда.
 
-2. Connect to the MCP test server with the agentgateway UI playground.
+2. Подключитесь к тестовому серверу MCP через площадку тестирования веб-интерфейса agentgateway.
 
-   1. From the navigation menu under **MCP**, click **Tool Playground**.
-   2. If you see a **Browser access is not allowed** notice, click **Apply CORS** so the playground can call the MCP listener from the UI.
-   3. Click **Initialize** to open an MCP session. The agentgateway UI connects to the target that you configured and lists the tools that are exposed on the target.
+   1. В меню навигации в разделе **MCP** нажмите **Tool Playground**.
+   2. Если появится уведомление **Browser access is not allowed**, нажмите **Apply CORS**, чтобы площадка тестирования могла обращаться к слушателю MCP из веб-интерфейса.
+   3. Нажмите **Initialize**, чтобы открыть сеанс MCP. Веб-интерфейс agentgateway подключится к настроенному назначению и покажет доступные инструменты.
 
       {{< reuse-image-light src="img/ui-playground-tools.png" >}}
       {{< reuse-image-dark srcDark="img/ui-playground-tools-dark.png" >}}
 
-3. Verify access to a tool.
-   1. From the **Tool** list, select the `echo` tool.
-   2. In the **Message** field, enter any string, such as `This is my first agentgateway setup.`, and click **Call tool**.
-   3. Verify that the **Result** card shows an `HTTP 200` response with your message echoed back.
+3. Проверьте доступ к инструменту.
+   1. В списке **Tool** выберите инструмент `echo`.
+   2. В поле **Message** введите любую строку, например `This is my first agentgateway setup.`, и нажмите **Call tool**.
+   3. Убедитесь, что карточка **Result** показывает ответ `HTTP 200` с повтором вашего сообщения.
 
       {{< reuse-image-light src="img/ui-playground-tool-echo.png" >}}
       {{< reuse-image-dark srcDark="img/ui-playground-tool-echo-dark.png" >}}

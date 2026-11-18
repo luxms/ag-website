@@ -1,10 +1,10 @@
-Define custom {{< gloss "CEL (Common Expression Language)" >}}Common Expression Language (CEL){{< /gloss >}} functions to reuse expression logic across policies, transformations, logging, tracing, and other CEL-enabled settings. A custom function is a named CEL expression, not native code, so it has the same data access and safety model as the expression that calls it.
+Определяйте пользовательские функции {{< gloss "CEL (Common Expression Language)" >}}Common Expression Language (CEL){{< /gloss >}}, чтобы повторно использовать логику выражений в политиках, преобразованиях, журналировании, трассировке и других настройках с поддержкой CEL. Пользовательская функция — это именованное выражение CEL, а не нативный код, поэтому её доступ к данным и модель безопасности совпадают с вызывающим выражением.
 
-Custom functions are part of the static agentgateway configuration. They are registered when the process starts, before any other CEL expression is compiled.
+Пользовательские функции входят в статическую конфигурацию agentgateway. Они регистрируются при запуске процесса до компиляции остальных выражений CEL.
 
-## Define and call a function
+## Определение и вызов функции {#define-and-call-a-function}
 
-Set `config.customFunctions` to a YAML block string. Each definition has a name, parameters in parentheses, and one CEL expression between braces.
+Задайте `config.customFunctions` как блочную строку YAML. Каждое определение содержит имя, параметры в круглых скобках и одно выражение CEL в фигурных скобках.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -19,7 +19,7 @@ config:
     }
 ```
 
-Call the functions by name from any CEL expression.
+Вызывайте функции по имени из любого выражения CEL.
 
 ```yaml
 policies:
@@ -32,11 +32,11 @@ policies:
         x-caller-tier: 'callerTier("standard")'
 ```
 
-The function uses the CEL context of its caller. For example, `request` in an authorization function is the request available to that authorization policy. If a function reads `response`, callers can use it only in policy phases where `response` is available. For the context in each phase, see [Variables and functions]({{< link-hextra path="/reference/cel/variables/" >}}).
+Функция использует контекст CEL вызывающего выражения. Например, `request` в функции авторизации — это запрос, доступный соответствующей политике авторизации. Если функция читает `response`, вызывать её можно только на этапах, где доступно `response`. Контекст каждого этапа описан в разделе [Переменные и функции]({{< link-hextra path="/reference/cel/variables/" >}}).
 
-## Reuse functions across policies
+## Повторное использование функций в политиках {#reuse-functions-across-policies}
 
-The following routing-based configuration defines two functions. The authorization policy calls both functions, and the transformation policy reuses `isInternal` to set a request header.
+Следующая конфигурация на основе маршрутов определяет две функции. Политика авторизации вызывает обе, а политика преобразования повторно использует `isInternal` для установки заголовка запроса.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -65,13 +65,13 @@ routes:
   - host: localhost:8080
 ```
 
-## Function forms
+## Формы функций {#function-forms}
 
-Use the function form that fits how you want to call the expression.
+Выберите форму функции в соответствии с тем, как вы хотите вызывать выражение.
 
-### Global functions
+### Глобальные функции {#global-functions}
 
-A global function can take zero or more parameters.
+Глобальная функция может принимать ноль или более параметров.
 
 ```yaml
 config:
@@ -85,11 +85,11 @@ config:
     }
 ```
 
-Call these functions as `hasHeader("x-tenant")` and `between(llm.inputTokens, 1, 4096)`. The `llm` variables are bound only on AI and LLM routes, so a call such as `between(llm.inputTokens, 1, 4096)` works only in a policy on one of those routes.
+Вызывайте эти функции как `hasHeader("x-tenant")` и `between(llm.inputTokens, 1, 4096)`. Переменные `llm` доступны только на маршрутах ИИ и LLM, поэтому вызов `between(llm.inputTokens, 1, 4096)` работает лишь в политике одного из таких маршрутов.
 
-### Receiver functions
+### Функции с получателем {#receiver-functions}
 
-Prefix the name with `this.` to define a receiver function. The value before the function name is available as `this` in the body.
+Добавьте к имени префикс `this.`, чтобы определить функцию с получателем. Значение перед именем функции доступно в её теле как `this`.
 
 ```yaml
 config:
@@ -99,11 +99,11 @@ config:
     }
 ```
 
-Call the function as `request.path.hasTenantPrefix("acme")`.
+Вызывайте функцию как `request.path.hasTenantPrefix("acme")`.
 
-### Variadic functions
+### Функции с переменным числом аргументов {#variadic-functions}
 
-Add `...` to the final parameter to accept zero or more trailing arguments. The function receives those arguments as a CEL list.
+Добавьте `...` к последнему параметру, чтобы принимать ноль или более завершающих аргументов. Функция получает их в виде списка CEL.
 
 ```yaml
 config:
@@ -113,11 +113,11 @@ config:
     }
 ```
 
-For example, `"gateway".joined("agent", "-", "docs")` returns `"agentgateway-docs"`.
+Например, `"gateway".joined("agent", "-", "docs")` возвращает `"agentgateway-docs"`.
 
-### Functions that call functions
+### Вызов функций из других функций {#functions-that-call-functions}
 
-A custom function can call another custom function, including one defined later in the block.
+Пользовательская функция может вызывать другую пользовательскую функцию, в том числе определённую далее в блоке.
 
 ```yaml
 config:
@@ -135,39 +135,39 @@ config:
     }
 ```
 
-## Validate and test functions
+## Проверка и тестирование функций {#validate-and-test-functions}
 
-Validate the complete configuration before starting agentgateway.
+Проверьте всю конфигурацию перед запуском agentgateway.
 
 ```sh
 agentgateway -f config.yaml --validate-only
 ```
 
-Validation covers the definitions themselves, such as their names, parameters, and call graph. It does not cover whether each call site can supply the variables that the function reads. For that class of error, see [Context variables are not validated](#context-variables-are-not-validated).
+Проверяются сами определения: имена, параметры и граф вызовов. Не проверяется, доступны ли в каждом месте вызова переменные, которые читает функция. Этот вид ошибок описан в разделе [Переменные контекста не проверяются](#context-variables-are-not-validated).
 
-After you start agentgateway with the configuration, its custom functions are also available in the [CEL playground]({{< link-hextra path="/reference/cel/playground/" >}}). Use the playground to supply a request context and evaluate individual calls, such as `isInternal()`.
+После запуска agentgateway с этой конфигурацией пользовательские функции доступны и на [площадке CEL]({{< link-hextra path="/reference/cel/playground/" >}}). На ней можно задать контекст запроса и вычислять отдельные вызовы, например `isInternal()`.
 
-Because `config.customFunctions` is static, restart agentgateway after you add, remove, or change a definition. A dynamic policy update can call an existing custom function, but it cannot register a new one.
+Поскольку `config.customFunctions` — статическая настройка, после добавления, удаления или изменения определения перезапустите agentgateway. Динамически обновлённая политика может вызывать существующую пользовательскую функцию, но не может зарегистрировать новую.
 
-## Naming and evaluation constraints
+## Ограничения имён и вычисления {#naming-and-evaluation-constraints}
 
-The following constraints are checked when the functions are registered, which happens both at startup and during `--validate-only` validation. A configuration that breaks one of them is rejected with an error.
+Следующие ограничения проверяются при регистрации функций — как при запуске, так и при проверке `--validate-only`. Конфигурация, нарушающая любое из них, отклоняется с ошибкой.
 
-| Constraint | Behavior |
+| Ограничение | Поведение |
 | -- | -- |
-| Names and parameters | Use ASCII letters, numbers, and underscores. The first character must be a letter or underscore. |
-| `this` | Reserved for receiver values and cannot be a function name or parameter. |
-| Duplicate names | You cannot define the same name more than once, even with different parameters. A receiver function is registered under its bare name, so `example()` and `this.example()` collide with each other. |
-| Built-in names | A custom function cannot replace a built-in CEL or agentgateway function. |
-| Variadic parameters | Only the final parameter can be variadic, and a function can have only one variadic parameter. |
-| Recursion | Direct and indirect recursion are not supported. |
+| Имена и параметры | Используйте буквы ASCII, цифры и символы подчёркивания. Первым символом должна быть буква или символ подчёркивания. |
+| `this` | Зарезервировано для значений получателя; не может быть именем функции или параметром. |
+| Повторяющиеся имена | Нельзя определять одно имя несколько раз, даже с разными параметрами. Функция с получателем регистрируется под именем без префикса, поэтому `example()` и `this.example()` конфликтуют. |
+| Встроенные имена | Пользовательская функция не может заменить встроенную функцию CEL или agentgateway. |
+| Параметры с переменным числом аргументов | Таким может быть только последний параметр, и у функции может быть только один такой параметр. |
+| Рекурсия | Прямая и косвенная рекурсия не поддерживается. |
 
-### Context variables are not validated
+### Переменные контекста не проверяются {#context-variables-are-not-validated}
 
 > [!WARNING]
-> Neither startup nor `--validate-only` checks that a function's variables are available where the function is called. A mismatch surfaces only when a request arrives, and the request fails.
+> Ни при запуске, ни при `--validate-only` не проверяется доступность переменных функции в месте её вызова. Несоответствие обнаруживается только при поступлении запроса, который завершается ошибкой.
 
-The following configuration passes `--validate-only` and starts successfully, even though `response` is not bound when an authorization policy runs.
+Следующая конфигурация проходит `--validate-only` и успешно запускается, хотя при выполнении политики авторизации `response` недоступно.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -188,10 +188,10 @@ routes:
   - host: localhost:8080
 ```
 
-Every request to that route then fails the `allow` rule and receives a `403` response, because the expression cannot resolve `response`. Nothing in the startup logs reports the problem.
+Каждый запрос к этому маршруту не проходит правило `allow` и получает ответ `403`, поскольку выражение не может разрешить `response`. В журналах запуска эта проблема не отражается.
 
-Before you call a function from a new policy, confirm that every variable that the function reads is bound in that policy's phase. For the variables in each phase, see [Variables and functions]({{< link-hextra path="/reference/cel/variables/" >}}).
+Прежде чем вызывать функцию из новой политики, убедитесь, что все читаемые ею переменные доступны на этапе этой политики. Переменные каждого этапа описаны в разделе [Переменные и функции]({{< link-hextra path="/reference/cel/variables/" >}}).
 
-## Reference
+## Справочник {#reference}
 
-For all built-in functions and context variables, see [Variables and functions]({{< link-hextra path="/reference/cel/variables/" >}}). For the `config.customFunctions` field schema, see the [Configuration schema explorer]({{< link-hextra path="/reference/configuration/schema/" >}}).
+Все встроенные функции и переменные контекста перечислены в разделе [Переменные и функции]({{< link-hextra path="/reference/cel/variables/" >}}). Схема поля `config.customFunctions` приведена в [обозревателе схемы конфигурации]({{< link-hextra path="/reference/configuration/schema/" >}}).

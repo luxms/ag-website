@@ -1,5 +1,5 @@
-To find what you need, you can:
+Чтобы найти нужные сведения, вы можете:
 
-- [Browse this version's home page]({{< link-hextra path="/" >}}).
-- Use the **Back** button to return to the previous page.
-- Use the version dropdown to switch to another version that has this topic.
+- [Открыть обзор этой версии]({{< link-hextra path="/" >}}).
+- Нажать кнопку **Назад**, чтобы вернуться на предыдущую страницу.
+- Обратиться к [исходной документации](https://agentgateway.dev/docs/standalone/latest/) для поиска темы в других версиях.

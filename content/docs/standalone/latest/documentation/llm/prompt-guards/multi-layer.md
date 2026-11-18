@@ -1,14 +1,14 @@
 ---
-title: Multi-layered guardrails
+title: Многоуровневые защитные проверки
 weight: 60
-description: Chain multiple prompt guards so each request passes every check in order, for defense in depth.
+description: Объедините проверки промптов в цепочку, чтобы каждый запрос последовательно проходил все проверки для эшелонированной защиты.
 ---
 
-You can configure multiple prompt guards that run in sequence, creating defense-in-depth protection. Guards are evaluated in the order they appear in the configuration.
+Настройте несколько последовательных проверок промптов для эшелонированной защиты. Проверки выполняются в порядке их перечисления в конфигурации.
 
-Shared guardrails under `llm.policies.guardrails` apply to every model. Model-specific guardrails under `llm.models[].guardrails` are merged in for the selected model, so the effective policy is the shared baseline plus any model-specific checks.
+Общие проверки в `llm.policies.guardrails` применяются ко всем моделям. Для выбранной модели к ним добавляются проверки из `llm.models[].guardrails`. Итоговая политика объединяет общие базовые проверки и дополнительные проверки модели.
 
-Example configuration that combines shared and model-specific guardrails:
+Пример конфигурации с общими проверками и проверками отдельных моделей:
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -57,4 +57,4 @@ llm:
             host: content-safety-webhook.example.com:8000
 ```
 
-In this example, the shared policy catches obvious PII across every model, while the selected model adds moderation and webhook checks on top. The response-side regex masking from the shared policy still applies to the model.
+В этом примере общая политика обнаруживает очевидные персональные данные во всех моделях, а выбранная модель добавляет модерацию и проверки вебхуками. Маскирование ответов регулярными выражениями из общей политики также применяется к модели.

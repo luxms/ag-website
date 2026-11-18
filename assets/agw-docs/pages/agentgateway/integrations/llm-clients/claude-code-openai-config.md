@@ -1,4 +1,4 @@
-1. Create a configuration file with an OpenAI-compatible provider. Use `name: "*"` to accept the model names Claude Code sends. Set `params.model` to replace those names with a model your backend serves.
+1. Создайте файл конфигурации с провайдером, совместимым с OpenAI. Укажите `name: "*"`, чтобы принимать имена моделей, передаваемые Claude Code. Задайте `params.model`, чтобы заменять эти имена на модель, которую обслуживает ваш бэкенд.
 
    ```yaml
    cat > config.yaml << 'EOF'
@@ -14,9 +14,9 @@
    EOF
    ```
 
-   Replace `Qwen/Qwen3-32B` with your backend's model name. Set `baseUrl` to your provider's OpenAI-compatible endpoint.
+   Замените `Qwen/Qwen3-32B` именем модели вашего бэкенда. В `baseUrl` укажите конечную точку провайдера, совместимую с OpenAI.
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```bash
    agentgateway -f config.yaml

@@ -1,26 +1,26 @@
 ---
-title: About
+title: Обзор
 weight: 1
-description: Overview of supported LLM providers and their capabilities
+description: Обзор поддерживаемых провайдеров LLM и их возможностей.
 next: /llm/providers
 prev: /llm
 ---
 
-Agentgateway provides seamless integration with various Large Language Model (LLM) providers. This way, you can consume AI services through a unified interface while still maintaining flexibility in the providers that you use.
+Agentgateway интегрируется с различными провайдерами больших языковых моделей (LLM). Это позволяет использовать сервисы ИИ через единый интерфейс, сохраняя свободу выбора провайдера.
 
 {{< reuse "agw-docs/snippets/about-llm.md" >}}
 
-## Supported providers
+## Поддерживаемые провайдеры {#supported-providers}
 
-Agentgateway supports native, OpenAI-compatible, and self-hosted LLM providers.
+Agentgateway поддерживает нативных провайдеров LLM, провайдеров, совместимых с OpenAI, и модели в собственной инфраструктуре.
 
-### Native providers
+### Нативные провайдеры {#native-providers}
 
 {{< reuse "agw-docs/snippets/llm-comparison.md" >}}
 
-### First-class providers
+### Встроенные провайдеры {#first-class-providers}
 
-Many providers now have dedicated integrations with preconfigured base URLs and request formats:
+Для многих провайдеров есть отдельные интеграции с заданными базовыми URL и форматами запросов:
 - [Baseten]({{< link-hextra path="/integrations/llm/providers/baseten/" >}})
 - [Cerebras]({{< link-hextra path="/integrations/llm/providers/cerebras/" >}})
 - [GitHub Copilot]({{< link-hextra path="/integrations/llm/providers/copilot/" >}})
@@ -38,28 +38,26 @@ Many providers now have dedicated integrations with preconfigured base URLs and 
 - [Perplexity]({{< link-hextra path="/integrations/llm/providers/perplexity/" >}})
 - [TypeSafe]({{< link-hextra path="/integrations/llm/providers/typesafe/" >}})
 
-### Self-hosted solutions
+### Решения в собственной инфраструктуре {#self-hosted-solutions}
 
-Run models locally or in your own infrastructure:
+Запускайте модели локально или в собственной инфраструктуре:
 - [Ollama]({{< link-hextra path="/integrations/llm/providers/ollama/" >}})
 - [vLLM]({{< link-hextra path="/integrations/llm/providers/custom/" >}})
 - [LM Studio]({{< link-hextra path="/integrations/llm/providers/custom/" >}})
 
-### Custom providers
+### Собственные провайдеры {#custom-providers}
 
-Use [Custom provider]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) for other providers without direct support, such as vLLM or LM Studio.
-Agentgateway supports all of the common LLM formats and can generally integrate with any provider ([file an issue](https://github.com/agentgateway/agentgateway/issues/new) if one is missing!).
+Используйте [собственного провайдера]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) для провайдеров без прямой поддержки, например vLLM или LM Studio. Agentgateway поддерживает все распространённые форматы LLM и обычно может интегрироваться с любым провайдером. Если нужного нет, [создайте задачу](https://github.com/agentgateway/agentgateway/issues/new).
 
-## Using the API
+## Использование API {#using-the-api}
 
-Agentgateway exposes multiple different API endpoints, including [OpenAI Chat Completions](https://developers.openai.com/api/reference/chat-completions/overview), [Anthropic Messages](https://platform.claude.com/docs/en/api/messages), and more.
-Depending on the API used in the request, and the provider selected, agentgateway can pass the request through or translate it as needed.
+Agentgateway предоставляет несколько конечных точек API, включая [OpenAI Chat Completions](https://developers.openai.com/api/reference/chat-completions/overview), [Anthropic Messages](https://platform.claude.com/docs/en/api/messages) и другие. В зависимости от API запроса и выбранного провайдера agentgateway передаёт запрос без изменений или преобразует его.
 
-This enables a unified API regardless of the provider used, allowing seamlessly connecting clients (regardless of which API they use) to any provider.
+Единый API позволяет подключать клиентов к любому провайдеру независимо от используемого ими API.
 
-Below shows some basic examples using the Chat Completions API
+Ниже приведены базовые примеры работы с Chat Completions API.
 > [!NOTE]
-> For detailed configuration of specific API endpoint types, including Chat Completions and the OpenAI Realtime API, see [API types]({{< link-hextra path="/documentation/llm/api-types/" >}}).
+> Подробные настройки типов конечных точек API, включая Chat Completions и OpenAI Realtime API, см. в разделе [Типы API]({{< link-hextra path="/documentation/llm/api-types/" >}}).
 
 {{< tabs >}}
 {{% tab name="Curl" %}}
@@ -83,8 +81,7 @@ curl 'http://localhost:4000/v1/chat/completions' \
 {{% tab name="Python" %}}
 
 > [!NOTE]
-> The `api_key` parameter is required in the OpenAI library.
-> Depending on your agentgateway configuration, it may or may not be required, and can be set to a mock value.
+> Библиотека OpenAI требует параметр `api_key`. В зависимости от конфигурации agentgateway настоящий ключ может требоваться или не требоваться; во втором случае можно указать фиктивное значение.
 
 ```python
 import openai
@@ -125,37 +122,35 @@ console.log(response);
 {{% /tab %}}
 {{< /tabs >}}
 
-### Query strings on converted requests
+### Строки параметров в преобразованных запросах {#query-strings-on-converted-requests}
 
-A client query string belongs to the API format that the client called. For the Chat Completions, Messages, Responses, and Gemini formats, the client query string is kept when the provider receives the same format, and is dropped when the request is converted to another format. For example, a Messages request to `/v1/messages?beta=true` that is converted to Chat Completions for a Gemini provider reaches the provider without `?beta=true`.
+Строка параметров клиента относится к формату API, вызванному клиентом. Для Chat Completions, Messages, Responses и Gemini она сохраняется, если провайдер получает тот же формат, и удаляется при преобразовании в другой. Например, запрос Messages к `/v1/messages?beta=true`, преобразованный в Chat Completions для провайдера Gemini, поступает провайдеру без `?beta=true`.
 
-These cases differ:
+Исключения:
 
-- An Amazon Bedrock request on the Runtime endpoint always drops the client query string, because Runtime serves only the Bedrock APIs.
-- A built-in provider that sets `params.hostOverride` without `params.pathPrefix` receives the client path and query string unchanged. This provider path prefix is a different setting from `llm.pathPrefix`, which sets the base path that clients call.
-- A request on a path that is forwarded without format conversion keeps the client query string.
+- Запрос Amazon Bedrock к конечной точке Runtime всегда удаляет строку параметров клиента, поскольку Runtime обслуживает только Bedrock API.
+- Встроенный провайдер с `params.hostOverride` без `params.pathPrefix` получает путь и строку параметров клиента без изменений. Префикс пути провайдера отличается от `llm.pathPrefix`, задающего базовый путь клиентских запросов.
+- Запрос по пути, передаваемому без преобразования формата, сохраняет строку параметров клиента.
 
-## Model routing and aliases
+## Маршрутизация моделей и псевдонимы {#model-routing-and-aliases}
 
-Model routing is configured within the `llm` section of your agentgateway configuration file. 
-The `llm` section offers a simplified, model-centric approach compared to the `gateways` and `routes` model; for more details on the two approaches, see [LLM configuration modes]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
-The model configurations shown in this section live under the `llm.models` key.
+Маршрутизация моделей настраивается в разделе `llm` файла конфигурации agentgateway. Раздел `llm` предлагает упрощённый подход, ориентированный на модели, по сравнению с `gateways` и `routes`. Подробнее об этих подходах см. [Режимы конфигурации LLM]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
+Конфигурации моделей в этом разделе располагаются в `llm.models`.
 
-Agentgateway routes requests by matching an incoming model name, and then sending it to the configured model.
-The outgoing model can be passed through from the incoming model, be transformed, or be a static model.
+Agentgateway сопоставляет входное имя модели и направляет запрос настроенной модели. Исходящее имя может совпадать с входным, преобразовываться или быть заданным статически.
 
 {{< reuse "agw-docs/snippets/model-exposure-patterns-tip.md" >}}
 
-| Field | Purpose |
+| Поле | Назначение |
 |-------|---------|
-| `models.name` | The model name to match in incoming client requests. Agentgateway compares this value against the `model` field in the request body. Use a wildcard `*` to match any model name. |
-| `params.model` | The model name sent to the upstream provider. If set, this overrides the model from the request. If not set, the model from the request is passed through. |
-| `transformation.model` | CEL expression for the upstream model name, such as `llmRequest.model.stripPrefix("openai/")`. Runs after `params.model` and overrides its value. |
+| `models.name` | Имя модели для сопоставления с входящими клиентскими запросами. Agentgateway сравнивает его с полем `model` тела запроса. Шаблон `*` соответствует любому имени. |
+| `params.model` | Имя модели, отправляемое провайдеру. Если задано, переопределяет модель запроса; иначе модель запроса передаётся без изменений. |
+| `transformation.model` | Выражение CEL для имени модели провайдера, например `llmRequest.model.stripPrefix("openai/")`. Выполняется после `params.model` и переопределяет его значение. |
 
-Agentgateway recognizes the standard LLM serving paths, such as `/v1/chat/completions`, `/v1/messages`, `/v1/responses`, `/v1/systemone`, `/v1/audio/transcriptions`, `/v1/audio/translations`, `/v1/audio/speech`, and `/v1/models`, only when the request path matches exactly. Provider-specific paths that carry the model in the path, such as the Gemini and Vertex AI `:generateContent` paths, match by their pattern instead. A request to any other path, such as `/other/v1/messages` or `/v1/messages/extra`, is not rejected. Agentgateway still selects the model from the request body, but forwards the request to the provider as passthrough, without format conversion and without the `params.model` override.
+Agentgateway распознаёт стандартные пути LLM, такие как `/v1/chat/completions`, `/v1/messages`, `/v1/responses`, `/v1/systemone`, `/v1/audio/transcriptions`, `/v1/audio/translations`, `/v1/audio/speech` и `/v1/models`, только при точном совпадении пути запроса. Специфичные для провайдера пути с именем модели, например `:generateContent` Gemini и Vertex AI, сопоставляются по шаблону. Запросы к другим путям, например `/other/v1/messages` или `/v1/messages/extra`, не отклоняются. Agentgateway выбирает модель из тела, но передаёт запрос провайдеру насквозь, без преобразования формата и переопределения `params.model`.
 
-To serve the standard LLM paths under a base path, set `llm.pathPrefix`. For example, `pathPrefix: /tenant-a` lets clients call `/tenant-a/v1/chat/completions`. The gateway removes `/tenant-a` before model routing and before forwarding the request to the provider, and returns a `404` error for requests outside the prefix. The prefix must start with `/`, and cannot include a query or a fragment. You can set only one prefix, and a trailing slash is ignored.
+Чтобы обслуживать стандартные пути LLM под базовым путём, задайте `llm.pathPrefix`. Например, `pathPrefix: /tenant-a` позволяет вызывать `/tenant-a/v1/chat/completions`. Шлюз удаляет `/tenant-a` перед маршрутизацией моделей и отправкой провайдеру, а для путей вне префикса возвращает `404`. Префикс должен начинаться с `/` и не может содержать параметры или фрагмент. Допускается только один префикс, завершающая косая черта игнорируется.
 
-When the selected model changes the upstream model name, the gateway rewrites the model before forwarding the request. The rewrite applies to JSON request bodies and multipart form data, such as `/v1/audio/transcriptions`. For multipart requests, file fields and non-model fields are preserved while each `model` form field is rewritten.
+Если выбранная модель меняет имя модели провайдера, шлюз переписывает его перед отправкой. Это относится и к телам JSON, и к multipart-данным формы, например `/v1/audio/transcriptions`. В multipart-запросах поля файлов и прочие поля сохраняются, а каждое поле формы `model` переписывается.
 
 {{< reuse "agw-docs/pages/agentgateway/llm/model-exposure-patterns.md" >}}

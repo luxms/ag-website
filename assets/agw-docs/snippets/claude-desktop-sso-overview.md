@@ -1,6 +1,6 @@
-If you distribute one static API key to every user, you cannot attribute requests to a person or revoke access for only one user. Instead, select the **Interactive sign-in** credential kind. Claude Desktop then runs an OAuth 2.0 authorization code flow with Proof Key for Code Exchange (PKCE) against your identity provider and sends the resulting token on every inference request. Agentgateway validates the token and adds the LLM provider credential itself, so the user's device never holds a provider API key.
+Если вы выдаёте всем пользователям один статический ключ API, невозможно связать запросы с конкретным человеком или отозвать доступ только у одного пользователя. Вместо этого выберите тип учётных данных **Interactive sign-in**. Claude Desktop выполнит процесс OAuth 2.0 authorization code с Proof Key for Code Exchange (PKCE) через вашего провайдера идентификации и будет отправлять полученный токен с каждым запросом инференса. Agentgateway проверяет токен и самостоятельно добавляет учётные данные провайдера LLM, поэтому на устройстве пользователя ключ API провайдера не хранится.
 
-The interactive sign-in flow is the same for standalone and Kubernetes deployments. Only the agentgateway configuration differs: standalone configures JWT validation directly on the route, whereas Kubernetes uses an {{< reuse "agw-docs/snippets/policy.md" >}} and an {{< reuse "agw-docs/snippets/backend.md" >}} for the JWKS endpoint.
+Процесс интерактивного входа одинаков в автономном режиме и при развёртывании в Kubernetes. Отличается только конфигурация agentgateway: в автономном режиме проверка JWT настраивается непосредственно на маршруте, а в Kubernetes используются {{< reuse "agw-docs/snippets/policy.md" >}} и {{< reuse "agw-docs/snippets/backend.md" >}} для конечной точки JWKS.
 
 ```mermaid
 sequenceDiagram
@@ -31,8 +31,8 @@ sequenceDiagram
     G-->>C: Model response
 ```
 
-The OAuth callback returns to Claude Desktop, not to agentgateway. The gateway
-hostname is the inference endpoint and must not be registered as the OAuth
-redirect URI.
+Обратный вызов OAuth направляется в Claude Desktop, а не в agentgateway. Имя хоста шлюза
+служит конечной точкой инференса и не должно регистрироваться как
+URI перенаправления OAuth.
 
-After you disable or offboard a user, the identity provider prevents new sign-ins and token refreshes. An ID token that was already issued can remain valid until it expires, depending on the identity provider's revocation and session policies.
+После отключения пользователя или прекращения его доступа провайдер идентификации запрещает новые входы и обновление токенов. Уже выданный ID token может оставаться действительным до истечения срока, в зависимости от политик отзыва и сеансов провайдера идентификации.

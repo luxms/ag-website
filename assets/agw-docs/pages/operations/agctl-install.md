@@ -1,65 +1,65 @@
-Install `agctl`, the command-line tool that you use to inspect and debug agentgateway{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}{{< conditional-text include-if="standalone" >}} and to manage standalone configuration resources, virtual keys, and recorded LLM traffic{{< /conditional-text >}}{{< /version >}}.
+Установите `agctl` — инструмент командной строки для просмотра состояния и отладки agentgateway{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}{{< conditional-text include-if="standalone" >}} и управления ресурсами автономной конфигурации, виртуальными ключами и записанным трафиком LLM{{< /conditional-text >}}{{< /version >}}.
 
-## About
+## Обзор {#about}
 
-`agctl` is the agentgateway command-line interface. Use `agctl` to inspect the configuration that an agentgateway proxy has loaded, capture detailed traces of requests as the proxy handles them, {{< version exclude-if="1.3.x,1.2.x" >}}collect CPU and heap profiles, {{< /version >}}and manage proxy and controller log levels. The CLI works against agentgateway running in Kubernetes or as a standalone binary on your workstation.
+`agctl` — интерфейс командной строки agentgateway. Используйте его для просмотра загруженной прокси конфигурации, подробной трассировки обрабатываемых запросов, {{< version exclude-if="1.3.x,1.2.x" >}}сбора профилей CPU и кучи, {{< /version >}}а также управления уровнями журналирования прокси и контроллера. CLI работает с agentgateway в Kubernetes и с автономным исполняемым файлом на рабочем компьютере.
 
-`agctl` includes the following subcommands.
+`agctl` включает следующие подкоманды.
 
-| Command | Description |
+| Команда | Описание |
 | -- | -- |
-| `agctl proxy trace` | Capture a tap-style trace to analyze a copy of the next request that an agentgateway proxy handles. Renders the trace in an interactive, text-based terminal user interface (TUI) by default. Alternatively, you can format the output as JSON for piping to other tools. |
-| `agctl proxy config` | Retrieve the runtime configuration that an agentgateway proxy has loaded, including binds, listeners, routes, backends, workloads, and services. |
-| `agctl proxy log` | Get or set log levels for the agentgateway proxy at runtime. |{{< version exclude-if="1.3.x,1.2.x" >}}
-| `agctl proxy profile` | Collect a CPU or heap [pprof](https://github.com/google/pprof) profile from an agentgateway proxy and write it to a file. |{{< /version >}}
-| `agctl controller log` | Get or set log levels for the agentgateway controller at runtime. |{{< version include-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-| `agctl costs` | Manage the model cost catalogs that price LLM requests, including importing catalog data from supported pricing sources. |{{< /version >}}{{< version exclude-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-| `agctl catalog` | Manage the model catalogs that price LLM requests, including importing catalog data from supported pricing sources. |{{< /version >}}{{< version exclude-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-| `agctl migrate` | Migrate agentgateway resources to newer configurations. |{{< /version >}}{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}{{< conditional-text include-if="standalone" >}}
-| `agctl standalone` | Manage the configuration resources, virtual keys, budgets, and recorded LLM traffic of a standalone agentgateway. For more information, see [Manage standalone agentgateway](#standalone). |{{< /conditional-text >}}{{< /version >}}
-| `agctl version` | Print version information for the `agctl` CLI. |{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}{{< conditional-text include-if="kubernetes" >}}
-| `agctl bug-report` | Collect agentgateway resources, logs, and metrics from your cluster into an archive that you can attach to a bug report. Secret values are redacted. |{{< /conditional-text >}}{{< /version >}}
-| `agctl completion` | Turn on autocompletion for your shell in `bash`, `zsh`, `fish`, or `powershell`. |
+| `agctl proxy trace` | Записывает трассировку копии следующего запроса, обрабатываемого прокси agentgateway. По умолчанию показывает её в интерактивном текстовом терминальном интерфейсе (TUI). Также можно вывести JSON для передачи другим инструментам. |
+| `agctl proxy config` | Получает загруженную прокси конфигурацию: привязки, слушатели, маршруты, бэкенды, рабочие нагрузки и сервисы. |
+| `agctl proxy log` | Получает или меняет уровни журналирования работающего прокси agentgateway. |{{< version exclude-if="1.3.x,1.2.x" >}}
+| `agctl proxy profile` | Собирает профиль CPU или кучи [pprof](https://github.com/google/pprof) прокси agentgateway и сохраняет в файл. |{{< /version >}}
+| `agctl controller log` | Получает или меняет уровни журналирования работающего контроллера agentgateway. |{{< version include-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
+| `agctl costs` | Управляет каталогами стоимости моделей для расчёта цены запросов LLM, включая импорт данных из поддерживаемых источников цен. |{{< /version >}}{{< version exclude-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
+| `agctl catalog` | Управляет каталогами моделей для расчёта цены запросов LLM, включая импорт данных из поддерживаемых источников цен. |{{< /version >}}{{< version exclude-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
+| `agctl migrate` | Переводит ресурсы agentgateway в новые форматы конфигурации. |{{< /version >}}{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}{{< conditional-text include-if="standalone" >}}
+| `agctl standalone` | Управляет ресурсами конфигурации, виртуальными ключами, бюджетами и записанным трафиком LLM автономного agentgateway. Подробнее см. [Управление автономным agentgateway](#standalone). |{{< /conditional-text >}}{{< /version >}}
+| `agctl version` | Выводит сведения о версии CLI `agctl`. |{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}{{< conditional-text include-if="kubernetes" >}}
+| `agctl bug-report` | Собирает ресурсы, журналы и метрики agentgateway из кластера в архив для отчёта об ошибке. Значения секретов маскируются. |{{< /conditional-text >}}{{< /version >}}
+| `agctl completion` | Включает автодополнение оболочки `bash`, `zsh`, `fish` или `powershell`. |
 
-For a complete list of subcommands and flags, see the [`agctl` CLI reference]({{< link-hextra path="/reference/agctl/" >}}).
+Полный список подкоманд и флагов см. в [справочнике CLI `agctl`]({{< link-hextra path="/reference/agctl/" >}}).
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
 {{< conditional-text include-if="standalone" >}}
-### Manage standalone agentgateway {#standalone}
+### Управление автономным agentgateway {#standalone}
 
-Use `agctl standalone` to manage agentgateway that runs as a binary, in Docker, or through the standalone Helm chart. The commands call the configuration and observability APIs of the gateway. They do not manage Kubernetes Gateway API resources.
+Используйте `agctl standalone` для управления agentgateway, запущенным как исполняемый файл, в Docker или через автономный чарт Helm. Команды вызывают API конфигурации и наблюдаемости шлюза. Они не управляют ресурсами Kubernetes Gateway API.
 
-| Command | Description |
+| Команда | Описание |
 | -- | -- |
-| `agctl standalone get` | List configuration resources, or inspect a resource by name or ID. |
-| `agctl standalone apply` | Create or update resources from YAML or JSON resource documents. |
-| `agctl standalone delete` | Remove a configuration resource. |
-| `agctl standalone keys` | List LLM virtual keys. To generate a key, use `agctl standalone keys create`. |
-| `agctl standalone budgets` | Check the usage of per-key dollar and token budgets. |
-| `agctl standalone logs` | Query or follow the LLM request logs that agentgateway stores in a database. |
-| `agctl standalone analytics` | Summarize recorded requests, tokens, cost, and performance. |
+| `agctl standalone get` | Выводит ресурсы конфигурации или сведения о ресурсе по имени либо идентификатору. |
+| `agctl standalone apply` | Создаёт или обновляет ресурсы по документам YAML или JSON. |
+| `agctl standalone delete` | Удаляет ресурс конфигурации. |
+| `agctl standalone keys` | Выводит виртуальные ключи LLM. Для создания ключа используйте `agctl standalone keys create`. |
+| `agctl standalone budgets` | Проверяет использование бюджетов в долларах и токенах для отдельных ключей. |
+| `agctl standalone logs` | Запрашивает журналы запросов LLM из базы данных agentgateway или отслеживает новые записи. |
+| `agctl standalone analytics` | Выводит сводку записанных запросов, токенов, стоимости и производительности. |
 
-To get started, [connect agctl to your gateway]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}). Then, [manage virtual keys]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#agctl" >}}) or [view request logs]({{< link-hextra path="/documentation/observability/access-logs/view/#cli" >}}).
+Для начала [подключите agctl к шлюзу]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}). Затем [управляйте виртуальными ключами]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#agctl" >}}) или [просматривайте журналы запросов]({{< link-hextra path="/documentation/observability/access-logs/view/#cli" >}}).
 
 > [!NOTE]
-> The `agctl standalone logs` command reads the LLM requests that are stored in the database. To change the log level of the running proxy, use `agctl proxy log` instead.
+> Команда `agctl standalone logs` читает запросы LLM из базы данных. Для изменения уровня журналирования работающего прокси используйте `agctl proxy log`.
 {{< /conditional-text >}}
 {{< /version >}}
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
-Make sure that you have [Graphviz](https://graphviz.org/download/) installed if you plan to use `agctl` for profile investigation.
+Убедитесь, что установлен [Graphviz](https://graphviz.org/download/), если планируете исследовать профили с помощью `agctl`.
 
-If you choose to build `agctl` from source, you must also install [Go](https://go.dev/doc/install) 1.22 or later and [Git](https://git-scm.com/downloads).
+Для сборки `agctl` из исходного кода также установите [Go](https://go.dev/doc/install) версии 1.22 или новее и [Git](https://git-scm.com/downloads).
 
-## Install agctl
+## Установка agctl {#install-agctl}
 
-Download the `agctl` binary for your platform from the [releases page](https://github.com/agentgateway/agentgateway/releases) or build it from source.
+Скачайте исполняемый файл `agctl` для своей платформы со [страницы релизов](https://github.com/agentgateway/agentgateway/releases) или соберите его из исходного кода.
 
 {{< tabs >}}
 {{% tab name="Linux" %}}
 
-Download the pre-compiled binary:
+Скачайте готовый исполняемый файл:
 
 ```sh
 curl -fsSL https://github.com/agentgateway/agentgateway/releases/latest/download/agctl-linux-amd64 -o agctl
@@ -70,7 +70,7 @@ sudo mv agctl /usr/local/bin/agctl
 {{% /tab %}}
 {{% tab name="macOS" %}}
 
-Download the pre-compiled binary:
+Скачайте готовый исполняемый файл:
 
 ```sh
 # Intel
@@ -86,25 +86,25 @@ sudo mv agctl /usr/local/bin/agctl
 {{% /tab %}}
 {{% tab name="Windows" %}}
 
-Download `agctl-windows-amd64.exe` from the [releases page](https://github.com/agentgateway/agentgateway/releases) and add it to your `PATH`.
+Скачайте `agctl-windows-amd64.exe` со [страницы релизов](https://github.com/agentgateway/agentgateway/releases) и добавьте его в `PATH`.
 
 {{% /tab %}}
-{{% tab name="Build from source" %}}
+{{% tab name="Сборка из исходного кода" %}}
 
-1. Clone the agentgateway repository.
+1. Клонируйте репозиторий agentgateway.
 
    ```sh
    git clone https://github.com/agentgateway/agentgateway.git
    cd agentgateway
    ```
 
-2. Build and install `agctl` to your `GOBIN` directory.
+2. Соберите и установите `agctl` в каталог `GOBIN`.
 
    ```sh
    go install ./controller/cmd/agctl
    ```
 
-   By default, `go install` places the binary in `$(go env GOBIN)`, or in `$(go env GOPATH)/bin` if `GOBIN` is unset. Make sure that this directory is on your `PATH`.
+   По умолчанию `go install` размещает исполняемый файл в `$(go env GOBIN)` или `$(go env GOPATH)/bin`, если `GOBIN` не задан. Убедитесь, что каталог включён в `PATH`.
 
    ```sh
    export PATH="$(go env GOPATH)/bin:$PATH"
@@ -113,13 +113,13 @@ Download `agctl-windows-amd64.exe` from the [releases page](https://github.com/a
 {{% /tab %}}
 {{< /tabs >}}
 
-## Verify the installation
+## Проверка установки {#verify-the-installation}
 
 ```sh
 agctl --help
 ```
 
-Example output:
+Пример вывода:
 
 ```
 agctl controls and inspects Agentgateway resources
@@ -141,20 +141,20 @@ Flags:
 Use "agctl [command] --help" for more information about a command.
 ```
 
-## Enable shell completion
+## Автодополнение оболочки {#enable-shell-completion}
 
-`agctl` ships with an autocompletion script for `bash`, `zsh`, `fish`, and `powershell`. Source the script for your shell to get tab-completion of subcommands, flags, and resource names.
+`agctl` включает скрипт автодополнения для `bash`, `zsh`, `fish` и `powershell`. Подключите скрипт своей оболочки для дополнения подкоманд, флагов и имён ресурсов клавишей Tab.
 
 {{< tabs >}}
 {{% tab name="zsh" %}}
-Add the completion script to a directory on your `$fpath`. The following example creates one and writes the script to it.
+Добавьте скрипт автодополнения в каталог из `$fpath`. Следующий пример создаёт каталог и записывает в него скрипт.
 
 ```sh
 mkdir -p ~/.zsh/completions
 agctl completion zsh > ~/.zsh/completions/_agctl
 ```
 
-Add the directory to `$fpath` and load completion in your `~/.zshrc`.
+Добавьте каталог в `$fpath` и загрузите автодополнение в `~/.zshrc`.
 
 ```sh
 fpath=(~/.zsh/completions $fpath)
@@ -162,7 +162,7 @@ autoload -U compinit && compinit
 ```
 {{% /tab %}}
 {{% tab name="bash" %}}
-Source the script in your `~/.bashrc`.
+Подключите скрипт в `~/.bashrc`.
 
 ```sh
 echo 'source <(agctl completion bash)' >> ~/.bashrc
@@ -180,11 +180,11 @@ agctl completion powershell | Out-String | Invoke-Expression
 {{% /tab %}}
 {{< /tabs >}}
 
-## Upgrade agctl
+## Обновление agctl {#upgrade-agctl}
 
-To upgrade `agctl`, replace the binary with the new version following the same steps as installation.
+Для обновления `agctl` замените исполняемый файл новой версией по инструкциям установки.
 
-If you built from source, pull the latest changes and rebuild.
+Если вы собирали из исходного кода, получите последние изменения и повторите сборку.
 
 ```sh
 cd agentgateway
@@ -192,18 +192,18 @@ git pull
 go install ./controller/cmd/agctl
 ```
 
-Verify the new version.
+Проверьте новую версию.
 
 ```sh
 agctl --help
 ```
 
 > [!NOTE]
-> Use the same `agctl` version as the agentgateway version that you run in your cluster. Slight skews within minor versions typically work, but compatibility across major versions is not guaranteed.
+> Используйте версию `agctl`, совпадающую с версией agentgateway в кластере. Небольшие расхождения в пределах минорных версий обычно допустимы, но совместимость между мажорными версиями не гарантируется.
 
-## Uninstall agctl
+## Удаление agctl {#uninstall-agctl}
 
-To uninstall `agctl`, remove the binary from your system. For example:
+Для удаления `agctl` удалите исполняемый файл из системы. Например:
 
 ```sh
 # If installed to /usr/local/bin

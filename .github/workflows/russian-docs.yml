@@ -1,0 +1,37 @@
+name: Russian standalone 1.7
+
+on:
+  push:
+    branches: [dranik]
+  pull_request:
+    branches: [dranik]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@4b73464bb391d4059bd26b0524d20df3927bd417
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: peaceiris/actions-hugo@75d2e84710de30f6ff7268e08f310b60ef14033f
+        with:
+          hugo-version: '0.169.0'
+      - run: npm ci
+      - run: python3 -m unittest discover -s scripts/tests -p 'test_check_upstream.py'
+      - run: make build
+      - run: python3 scripts/check-russian-scope.py public
+      - run: python3 scripts/check-russian-translation.py public --strict
+      - run: git diff --check

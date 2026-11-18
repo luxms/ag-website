@@ -1,9 +1,9 @@
-The following examples run against local Keycloak stacks from the agentgateway repository. Make sure that you have the following tools installed:
+Следующие примеры работают с локальными стеками Keycloak из репозитория agentgateway. Убедитесь, что установлены:
 
 - [agentgateway]({{< link path="/documentation/setup/install/" >}})
-- [Docker](https://docs.docker.com/get-started/get-docker/) and [Docker Compose](https://docs.docker.com/compose/)
-- [`jq`](https://jqlang.org/) for reading token responses
-- A local clone of the [agentgateway repository](https://github.com/agentgateway/agentgateway), which contains the example stacks:
+- [Docker](https://docs.docker.com/get-started/get-docker/) и [Docker Compose](https://docs.docker.com/compose/)
+- [`jq`](https://jqlang.org/) для чтения ответов с токенами
+- Локальная копия [репозитория agentgateway](https://github.com/agentgateway/agentgateway), содержащая стеки примеров:
 
   ```sh
   git clone https://github.com/agentgateway/agentgateway.git

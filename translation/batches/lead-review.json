@@ -1,0 +1,42 @@
+{
+  "reviewer": "lead",
+  "scope": "Independent technical spot review of reviewer-owned translations; not an exhaustive editorial review.",
+  "checks": [
+    {
+      "paths": [
+        "assets/agw-docs/standalone/setup/database.md",
+        "assets/agw-docs/standalone/setup/storage.md",
+        "assets/agw-docs/standalone/setup/ui/secure.md",
+        "assets/agw-docs/standalone/setup/ui/expose.md"
+      ],
+      "compared": "Frozen English and Russian paragraphs covering database split, restart requirements, TLS verification, SQLite replicas, hybrid overlay conflicts, admin versus UI access, read permissions exposing inline secrets, TLS deployment and cleanup.",
+      "result": "No semantic blockers. Requested executable/provider terminology corrections; reviewer applied."
+    },
+    {
+      "paths": [
+        "assets/agw-docs/standalone/virtual-keys.md",
+        "assets/agw-docs/standalone/cost-catalog.md",
+        "assets/agw-docs/standalone/attribution.md",
+        "assets/agw-docs/snippets/model-catalog-import-options.md",
+        "assets/agw-docs/snippets/model-catalog-json-format.md",
+        "assets/agw-docs/snippets/model-catalog-tags.md",
+        "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/per-key.md",
+        "content/docs/standalone/latest/documentation/llm/cost-controls/dashboard.md"
+      ],
+      "compared": "Frozen English and Russian warning/caution/note blocks and selected budget/attribution paragraphs: fixed epoch windows, post-response charging and overshoot, missing price zero charge, rotation resets usage, fail-closed session tags versus fail-open final transformations, invoice uncertainty and catalog precedence.",
+      "result": "No semantic blockers. Requested LLM provider terminology correction; reviewer applied."
+    }
+  ],
+  "integration_fixes": [
+    {
+      "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-desktop-intune.md",
+      "finding": "Independent A review found IMPORTANT/NOTE continuation split by bare blank lines.",
+      "resolution": "Restored quoted blank lines inside both callouts without changing code."
+    },
+    {
+      "path": "assets/agw-docs/snippets/provider-azure-base-configuration.md",
+      "finding": "Rendered audit found English reuse-append table missing from initial shared dependency trace.",
+      "resolution": "Translated the table and added its exact consumer, ownership and frozen hash to inventory."
+    }
+  ]
+}

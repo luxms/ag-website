@@ -1,2 +1,2 @@
 > [!TIP]
-> Compare provider prefixes, exact names, wildcards, and custom names in [Choose how to expose models]({{< link-hextra path="/documentation/llm/about/#choose-how-to-expose-models" >}}).
+> Сравните префиксы провайдеров, точные имена, шаблоны и собственные имена в разделе [Выбор способа предоставления моделей]({{< link-hextra path="/documentation/llm/about/#choose-how-to-expose-models" >}}).

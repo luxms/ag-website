@@ -2,12 +2,12 @@
 title: TypeSafe
 weight: 20
 icon: /integrations/providers/bw/typesafe.svg
-description: Route agentgateway LLM traffic to TypeSafe Jev with the built-in provider preset.
+description: Направляйте трафик LLM из agentgateway в TypeSafe Jev с помощью встроенной преднастройки провайдера.
 ---
 
-Use TypeSafe Jev as an LLM provider in agentgateway. The `typesafe` preset uses the TypeSafe API and the SystemOne provider format for OpenAI Decisions API requests.
+Используйте TypeSafe Jev как провайдера LLM в agentgateway. Преднастройка `typesafe` использует TypeSafe API и формат провайдера SystemOne для запросов OpenAI Decisions API.
 
-## Configuration
+## Конфигурация {#configuration}
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
@@ -32,15 +32,15 @@ llm:
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | The model name that matches incoming requests or virtual model targets. |
-| `visibility` | Set to `internal` when clients must not call the TypeSafe model directly. |
-| `provider` | The LLM provider, set to `typesafe`. |
-| `params.apiKey` | The TypeSafe API key. You can reference environment variables using the `$VAR_NAME` syntax. |
-| `params.baseUrl` | Optional. Use this setting to override the provider base URL. The default is `https://api.typesafe.ai/v1`. |
-| `virtualModels[].routing.weighted.targets[].model` | The TypeSafe model that the virtual model targets. |
+| `name` | Имя модели для сопоставления с входящими запросами или назначениями виртуальной модели. |
+| `visibility` | Задайте `internal`, если клиенты не должны вызывать модель TypeSafe напрямую. |
+| `provider` | Провайдер LLM. Укажите `typesafe`. |
+| `params.apiKey` | Ключ API TypeSafe. Для ссылки на переменные окружения используйте синтаксис `$VAR_NAME`. |
+| `params.baseUrl` | Необязательно. Переопределяет базовый URL провайдера. По умолчанию используется `https://api.typesafe.ai/v1`. |
+| `virtualModels[].routing.weighted.targets[].model` | Модель TypeSafe, на которую ссылается виртуальная модель. |
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-After you run agentgateway with the configuration from the Configuration section, you can send OpenAI Decisions API requests to the virtual model. The configured TypeSafe provider translates the requests to TypeSafe's native `/v1/systemone` API before the requests reach TypeSafe. For a full guardrail workflow that uses this provider, see [Jev]({{< link-hextra path="/integrations/llm/guardrails/jev/" >}}).
+После запуска agentgateway с конфигурацией из раздела «Конфигурация» отправляйте запросы OpenAI Decisions API виртуальной модели. Настроенный провайдер TypeSafe преобразует запросы в нативный API `/v1/systemone` перед отправкой в TypeSafe. Полный процесс защитных проверок с этим провайдером описан в разделе [Jev]({{< link-hextra path="/integrations/llm/guardrails/jev/" >}}).

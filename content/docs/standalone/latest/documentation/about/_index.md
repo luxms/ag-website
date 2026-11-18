@@ -1,8 +1,8 @@
 ---
-title: About
+title: О проекте
 weight: 20
-description: Learn about agentgateway, its purpose, and core concepts.
+description: Узнайте об agentgateway, его назначении и основных понятиях.
 ---
 
-{{< reuse "agw-docs/snippets/about-agw.md" >}} To learn more about {{< reuse "agw-docs/snippets/agentgateway.md" >}}, review the following topics.
+{{< reuse "agw-docs/snippets/about-agw.md" >}} Чтобы узнать больше об {{< reuse "agw-docs/snippets/agentgateway.md" >}}, ознакомьтесь со следующими темами.
 

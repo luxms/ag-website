@@ -1,0 +1,53 @@
+{{/* Russian UI override of docs-theme-extras v0.5.0; rendering behavior is unchanged. */}}
+{{- $copyright := .Site.Params.footer.copyright -}}
+{{- if not $copyright -}}
+  {{- $i18nCopy := T "copyright" -}}
+
+  {{- if and $i18nCopy (ne $i18nCopy "copyright") -}}
+    {{- $copyright = $i18nCopy -}}
+  {{- end -}}
+{{- end -}}
+
+<footer class="solo-footer hx:print:hidden">
+
+  {{- partial "custom/footer.html" . -}}
+
+  {{- with .Site.Params.footer.logo -}}
+    {{- if .path -}}
+      <div class="solo-footer-inner">
+        <a class="solo-footer-logo-link" href="{{ $.Site.Home.RelPermalink }}" aria-label="{{ $.Site.Title }}">
+          <img class="solo-footer-logo solo-footer-logo-light" src="{{ relURL .path }}" alt="{{ $.Site.Title }}" />
+          {{- with .dark -}}
+            <img class="solo-footer-logo solo-footer-logo-dark" src="{{ relURL . }}" alt="{{ $.Site.Title }}" />
+          {{- end -}}
+        </a>
+      </div>
+    {{- end -}}
+  {{- end -}}
+  {{- with $copyright -}}
+    <div class="solo-footer-inner">
+      <p>{{ . | markdownify }}</p>
+    </div>
+  {{- end -}}
+</footer>
+
+<button id="solo-back-to-top" type="button" aria-label="Наверх" class="hx:print:hidden" hidden>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 19V5M5 12l7-7 7 7"/>
+  </svg>
+</button>
+<script>
+(function(){
+  var btn = document.getElementById('solo-back-to-top');
+  if (!btn) return;
+  function update(){
+    if (window.scrollY > 300) btn.removeAttribute('hidden');
+    else btn.setAttribute('hidden', '');
+  }
+  btn.addEventListener('click', function(){
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  window.addEventListener('scroll', update, { passive: true });
+  update();
+})();
+</script>

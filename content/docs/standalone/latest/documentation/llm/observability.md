@@ -1,73 +1,73 @@
 ---
-title: Observe traffic
+title: Наблюдение за трафиком
 weight: 80
-description: Capture LLM metrics, logs, and traces, including request and response bodies and token usage, through OpenTelemetry.
+description: Собирайте метрики, журналы и трассировки LLM, включая тела запросов и ответов и использование токенов, через OpenTelemetry.
 ---
 
-Get prompt logging, cost tracking, and a full audit trail: review LLM-specific metrics, logs, and traces (request/response capture and token usage) via OpenTelemetry. 
+Записывайте промпты, учитывайте стоимость и получайте полный след аудита: просматривайте метрики, журналы и трассировки LLM, включая запросы, ответы и использование токенов, через OpenTelemetry.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-Complete an LLM guide, such as the [virtual key management]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}) guide. This guide sends a request to the LLM and receives a response. You can use this request and response example to verify metrics, logs, and traces.  
+Выполните руководство по LLM, например [Управление виртуальными ключами]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}). В нём вы отправляете запрос LLM и получаете ответ. Этот пример запроса и ответа можно использовать для проверки метрик, журналов и трассировок.
 
-## View LLM metrics
+## Просмотр метрик LLM {#view-llm-metrics}
 
-You can access the agentgateway metrics endpoint to view LLM-specific metrics, such as the number of tokens that you used during a request or response. 
+Конечная точка метрик agentgateway предоставляет метрики LLM, например число токенов, использованных в запросе или ответе.
 
-1. Open the agentgateway [metrics endpoint](http://localhost:15020/metrics). 
-2. Look for the `agentgateway_gen_ai_client_token_usage` metric. This metric is a [histogram](https://prometheus.io/docs/concepts/metric_types/#histogram) and includes important information about the request and the response from the LLM, such as:
-   * `gen_ai_token_type`: Whether this metric is about a request (`input`) or response (`output`). 
-   * `gen_ai_operation_name`: The name of the operation that was performed. 
-   * `gen_ai_system`: The LLM provider that was used for the request/response. 
-   * `gen_ai_request_model`: The model that was used for the request. 
-   * `gen_ai_response_model`: The model that was used for the response. 
-   
+1. Откройте [конечную точку метрик](http://localhost:15020/metrics) agentgateway.
+2. Найдите метрику `agentgateway_gen_ai_client_token_usage`. Это [гистограмма](https://prometheus.io/docs/concepts/metric_types/#histogram), содержащая сведения о запросе и ответе LLM:
+   * `gen_ai_token_type`: Относится ли метрика к запросу (`input`) или ответу (`output`).
+   * `gen_ai_operation_name`: Имя выполненной операции.
+   * `gen_ai_system`: Провайдер LLM запроса или ответа.
+   * `gen_ai_request_model`: Модель запроса.
+   * `gen_ai_response_model`: Модель ответа.
 
-For more information, see the [Semantic conventions for generative AI metrics](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-metrics/) in the OpenTelemetry docs.
 
-## Token usage fields {#token-usage-fields}
+Подробнее см. [Семантические соглашения метрик генеративного ИИ](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-metrics/) в документации OpenTelemetry.
 
-LLM providers disagree about whether the input token count in a response includes the tokens that the provider read from or wrote to its prompt cache. Agentgateway normalizes the counts, so that a field means the same thing no matter which provider served the request.
+## Поля использования токенов {#token-usage-fields}
 
-| Field | What it reports |
+Провайдеры LLM по-разному учитывают токены чтения и записи кэша промптов в числе входных токенов ответа. Agentgateway нормализует счётчики, чтобы смысл полей не зависел от провайдера.
+
+| Поле | Что сообщает |
 |-------|-----------------|
-| `llm.inputTokens` | The total input count, including cache-read and cache-creation tokens. |
-| `llm.totalTokens` | The normalized input count plus the output count. |
-| `llm.providerInputTokens` | The input count exactly as the provider sent it. |
-| `llm.providerTotalTokens` | The total count exactly as the provider sent it. |
-| `llm.cachedInputTokens` | The input tokens that the provider read from cache. |
-| `llm.cacheCreationInputTokens` | The input tokens that the provider wrote to cache. |
+| `llm.inputTokens` | Общее число входных токенов, включая чтение и создание кэша. |
+| `llm.totalTokens` | Нормализованное число входных токенов плюс выходные. |
+| `llm.providerInputTokens` | Входной счётчик ровно в том виде, как его передал провайдер. |
+| `llm.providerTotalTokens` | Общий счётчик ровно в том виде, как его передал провайдер. |
+| `llm.cachedInputTokens` | Входные токены, прочитанные провайдером из кэша. |
+| `llm.cacheCreationInputTokens` | Входные токены, записанные провайдером в кэш. |
 
-The `gen_ai.usage.input_tokens` log and span field and the `input` series of the `agentgateway_gen_ai_client_token_usage` metric both report the normalized count.
+Поле журнала и спана `gen_ai.usage.input_tokens` и ряд `input` метрики `agentgateway_gen_ai_client_token_usage` сообщают нормализованный счётчик.
 
-Anthropic and Amazon Bedrock exclude cached tokens from the input count that they report. OpenAI, Azure OpenAI, and Google Gemini include them. For the providers that exclude them, `llm.inputTokens` is therefore larger than `llm.providerInputTokens` whenever prompt caching is active. To report exactly what the provider billed, read `llm.providerInputTokens` or `llm.providerTotalTokens` instead.
+Anthropic и Amazon Bedrock исключают кэшированные токены из сообщаемого числа входных токенов, а OpenAI, Azure OpenAI и Google Gemini включают их. У исключающих провайдеров при активном кэше `llm.inputTokens` больше `llm.providerInputTokens`. Для точного исходного счётчика провайдера используйте `llm.providerInputTokens` или `llm.providerTotalTokens`.
 
 > [!WARNING]
-> Do not add `llm.cachedInputTokens` or `llm.cacheCreationInputTokens` to `llm.inputTokens`. The cache counts are a subset of the normalized input count, so adding them double counts the cached tokens.
+> Не добавляйте `llm.cachedInputTokens` или `llm.cacheCreationInputTokens` к `llm.inputTokens`. Кэшированные токены уже входят в нормализованный счётчик, и сложение учитывает их дважды.
 
-## View realized costs
+## Просмотр фактической стоимости {#view-realized-costs}
 
-When you configure a [model cost catalog]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}), agentgateway computes the realized USD cost of each LLM request and exposes it across the observability surface:
+При настройке [каталога цен моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}) agentgateway рассчитывает фактическую стоимость каждого запроса LLM в долларах США и предоставляет её через средства наблюдаемости:
 
-* **Logs**: each LLM request log line includes `agw.ai.usage.cost.total`. Add the cost breakdown or applied rates with CEL `llm.cost` and `llm.costRates` fields.
-* **Metrics**: the `agentgateway_cost_catalog_lookups_total` counter tracks lookups by `status` (`Exact`, `Unpriced`, `Missing`, or `NoCatalog`) and by provider and model, so you can confirm that your catalog prices your traffic.
-* **Traces**: cost attributes are attached to the request span.
+* **Журналы**: каждая строка запроса LLM содержит `agw.ai.usage.cost.total`. Добавьте разбивку стоимости или применённые ставки через поля CEL `llm.cost` и `llm.costRates`.
+* **Метрики**: счётчик `agentgateway_cost_catalog_lookups_total` отслеживает обращения по `status` (`Exact`, `Unpriced`, `Missing` или `NoCatalog`), провайдеру и модели. Это позволяет проверить, что каталог определяет цены вашего трафика.
+* **Трассировки**: атрибуты стоимости добавляются к спану запроса.
 
-For catalog configuration and the full list of cost fields, see [Model costs]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}).
+Настройку каталога и полный список полей стоимости см. в разделе [Стоимость моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}).
 
-To summarize the LLM traffic in your request-log database from the terminal, [configure the database]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}) and [install agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}). Then, run the following command.
+Для сводки трафика LLM из базы журнала запросов в терминале [настройте базу]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}) и [установите agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}). Затем выполните следующую команду.
 
 ```sh
 agctl standalone analytics --by provider,model --since 24h
 ```
 
-For user and group breakdowns, time buckets, and exports, see [CLI analytics]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/#cli" >}}).
+Разбивку по пользователям и группам, временные интервалы и экспорт см. в разделе [Аналитика CLI]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/#cli" >}}).
 
-## View traces
+## Просмотр трассировок {#view-traces}
 
 1. {{< reuse "agw-docs/snippets/jaeger.md" >}}
 
-2. Configure your agentgateway proxy to emit traces and send them to the built-in OpenTelemetry collector agent.
+2. Настройте прокси agentgateway для формирования трассировок и отправки встроенному агенту-сборщику OpenTelemetry.
    ```yaml
    cat <<'EOF' > config.yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -85,12 +85,12 @@ For user and group breakdowns, time buckets, and exports, see [CLI analytics]({{
    EOF
    ```
 
-3. Run your agentgateway proxy. 
+3. Запустите прокси agentgateway.
    ```sh
    agentgateway -f config.yaml
    ```
 
-4. Send a request to the OpenAI provider. In simplified LLM configuration mode, the LLM listener uses port `4000` by default (port `3000` is reserved for MCP), and requests use the OpenAI-compatible `/v1/chat/completions` path. 
+4. Отправьте запрос провайдеру OpenAI. В упрощённом режиме конфигурации LLM слушатель по умолчанию использует порт `4000` (`3000` зарезервирован для MCP), а запросы — совместимый с OpenAI путь `/v1/chat/completions`.
    ```sh
    curl http://localhost:4000/v1/chat/completions \
    --header 'Content-Type: application/json' \
@@ -105,18 +105,18 @@ For user and group breakdowns, time buckets, and exports, see [CLI analytics]({{
    }'
    ```
 
-5. Open the [Jaeger UI](http://localhost:16686/search) and verify that you can see traces for your LLM request. 
-   
+5. Откройте [веб-интерфейс Jaeger](http://localhost:16686/search) и убедитесь, что трассировки запроса LLM видны.
 
-## View logs
 
-Agentgateway writes a log entry for each request to the output of its process. If you configure a request-log database, agentgateway also stores each LLM request in the database, where you can query the request with agctl.
+## Просмотр журналов {#view-logs}
 
-### Process logs {#process-logs}
+Agentgateway записывает каждый запрос в вывод процесса. При настроенной базе журнала запросов каждый запрос LLM также сохраняется в базе, откуда его можно получить через agctl.
 
-Agentgateway automatically logs information to stdout. When you run agentgateway on your local machine, you can view a log entry for each request that is sent to agentgateway in your CLI output.
+### Журналы процесса {#process-logs}
 
-Example for a successful request to the OpenAI LLM: 
+Agentgateway автоматически пишет журнал в stdout. При локальном запуске запись каждого запроса к agentgateway видна в выводе CLI.
+
+Пример успешного запроса к LLM OpenAI:
 ```
 2025-12-12T21:56:02.809082Z	info	request gateway=agentgateway listener=http route=openai endpoint=api.openai.com:443
 src.addr=127.0.0.1:60862 http.method=POST http.host=localhost http.path=/openai http.version=HTTP/1.1
@@ -125,7 +125,7 @@ gen_ai.request.model=gpt-4o gen_ai.response.model=gpt-4o-2024-08-06
 gen_ai.usage.input_tokens=68 gen_ai.usage.output_tokens=298 duration=2488ms
 ```
 
-Example for a rate limited request: 
+Пример запроса, отклонённого ограничением частоты:
 ```
 2025-12-12T21:40:18.687849Z	info	request gateway=agentgateway listener=http route=openai endpoint=api.openai.com:443
 src.addr=127.0.0.1:51794 http.method=POST http.host=localhost http.path=/openai http.version=HTTP/1.1
@@ -133,16 +133,16 @@ http.status=429 protocol=llm gen_ai.operation.name=chat gen_ai.provider.name=ope
 gen_ai.request.model=gpt-4o error=rate limit exceeded duration=206ms
 ```
 
-### Request logs {#request-logs}
+### Журналы запросов {#request-logs}
 
-To query or follow the LLM requests in the database, use `agctl standalone logs`. These commands require [database logging]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}), and do not change the log level of the process.
+Для поиска запросов LLM в базе и наблюдения за новыми используйте `agctl standalone logs`. Команды требуют [записи журналов в базу]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}) и не меняют уровень журналирования процесса.
 
 ```sh
 agctl standalone logs --since 1h --provider openai
 agctl standalone logs -f --model gpt-4o
 ```
 
-Example output of the first command:
+Пример вывода первой команды:
 
 ```text
 TIME                 STATUS  DURATION  PROVIDER  MODEL        TOKENS(IN/OUT)  COST       ID
@@ -150,9 +150,9 @@ TIME                 STATUS  DURATION  PROVIDER  MODEL        TOKENS(IN/OUT)  CO
 2026-10-20 15:58:05  200     0ms       openai    gpt-4o       1/300           $0.003002  01a15ae4-7939-72dd-b477-2f5648b31f3a
 ```
 
-For more filters, and to inspect the details of a request, see [View LLM request logs with agctl]({{< link-hextra path="/documentation/observability/access-logs/view/#cli" >}}).
+Другие фильтры и просмотр подробностей запроса см. в разделе [Просмотр журналов запросов LLM через agctl]({{< link-hextra path="/documentation/observability/access-logs/view/#cli" >}}).
 
-## Learn more
+## Дополнительная информация {#learn-more}
 
-- [Observability overview]({{< link-hextra path="/documentation/observability/" >}}) for metrics, traces, and access logs.
-- [LLM observability integrations]({{< link-hextra path="/integrations/llm/observability/" >}}) for external observability platforms.
+- [Обзор наблюдаемости]({{< link-hextra path="/documentation/observability/" >}}) — метрики, трассировки и журналы доступа.
+- [Интеграции наблюдаемости LLM]({{< link-hextra path="/integrations/llm/observability/" >}}) — внешние платформы наблюдаемости.

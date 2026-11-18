@@ -1,26 +1,26 @@
 ---
-title: Models
+title: Модели
 weight: 55
-description: List available models through agentgateway using the OpenAI-compatible Models API.
+description: Получайте список доступных моделей через agentgateway с помощью Models API, совместимого с OpenAI.
 ---
 
-The Models API (`/v1/models`) lists the models that clients can request through agentgateway. Clients can also use `/models` without the `/v1` prefix.
+Models API (`/v1/models`) возвращает список моделей, которые клиенты могут запрашивать через agentgateway. Клиенты также могут использовать `/models` без префикса `/v1`.
 
-## About
+## Об API {#about}
 
-Agentgateway supports the OpenAI-compatible Models API. Use this endpoint when clients need to discover available model IDs, such as web UIs, SDKs, or developer tools that populate model selectors from `/v1/models`.
+Agentgateway поддерживает Models API, совместимый с OpenAI. Используйте эту конечную точку, когда клиентам нужно узнать доступные идентификаторы моделей: например, веб-интерфейсам, SDK или инструментам разработчика, заполняющим переключатели моделей из `/v1/models`.
 
-Each listed model includes the OpenAI model object fields `id`, `object`, `created`, and `owned_by`. When the model catalog has metadata for a model, the entry also includes the following fields, and `created` is set to the model's release date from the catalog. Fields that the catalog does not record are left out.
+Каждая модель в списке содержит поля объекта модели OpenAI `id`, `object`, `created` и `owned_by`. Если в каталоге есть метаданные модели, запись также включает следующие поля, а `created` получает дату выпуска модели из каталога. Поля без данных в каталоге опускаются.
 
-- `name`: The display name.
-- `context_window`, `context_length`, `max_input_tokens`, and `max_tokens`: The token limits.
-- `architecture.input_modalities` and `architecture.output_modalities`: The accepted input and output types, such as `text`, `image`, and `file`.
-- `capabilities`: Whether the model supports `reasoning`, `structured_outputs`, `tools`, and `temperature`.
-- `supported_parameters`: The request parameters that the model accepts, derived from its limits and capabilities.
+- `name`: Отображаемое имя.
+- `context_window`, `context_length`, `max_input_tokens`, and `max_tokens`: Лимиты токенов.
+- `architecture.input_modalities` and `architecture.output_modalities`: Поддерживаемые типы входных и выходных данных, например `text`, `image` и `file`.
+- `capabilities`: Поддержка моделью `reasoning`, `structured_outputs`, `tools` и `temperature`.
+- `supported_parameters`: Допустимые параметры запроса, определяемые лимитами и возможностями модели.
 
-## Route type configuration
+## Настройка типа маршрута {#route-type-configuration}
 
-In the simplified `llm` configuration, agentgateway automatically maps `/v1/models` requests to the `models` route type, so no explicit route configuration is required.
+В упрощённой конфигурации `llm` agentgateway автоматически назначает запросам `/v1/models` тип маршрута `models`, поэтому явно настраивать маршрут не требуется.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -33,20 +33,20 @@ llm:
 ```
 
 > [!NOTE]
-> For detailed information about model routing and configuration modes, see [Model routing and aliases]({{< link-hextra path="/documentation/llm/about/" >}}).
+> Подробнее о маршрутизации моделей и режимах конфигурации см. [Маршрутизация моделей и псевдонимы]({{< link-hextra path="/documentation/llm/about/" >}}).
 
-## Wildcard expansion {#wildcard-expansion}
+## Раскрытие шаблонов {#wildcard-expansion}
 
-Wildcard names in `llm.models`, such as `*` or `openai/*`, expand to matching model IDs in the `/v1/models` response. Agentgateway gets these IDs from the [model catalog]({{< link-hextra path="/documentation/llm/cost-controls/costs/#configure-a-model-catalog" >}}) entries for the model's provider. The catalog combines the built-in catalog with any sources that you configure.
+Имена с шаблонами в `llm.models`, например `*` или `openai/*`, раскрываются в соответствующие идентификаторы моделей в ответе `/v1/models`. Agentgateway получает эти идентификаторы из [каталога моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/#configure-a-model-catalog" >}}) для соответствующего провайдера. Каталог объединяет встроенные данные со всеми настроенными вами источниками.
 
-For example, the `*` model in the preceding configuration lists every `openai` model in the catalog, such as `gpt-4o` and `gpt-5-mini`.
+Например, модель `*` в предыдущей конфигурации перечисляет все модели `openai` из каталога, такие как `gpt-4o` и `gpt-5-mini`.
 
-- **Model transformations**: Agentgateway reverses a `model` transformation to list the names that clients send. For example, `openai/*` with `llmRequest.model.stripPrefix("openai/")` lists names such as `openai/gpt-4o`. Agentgateway can reverse `stripPrefix`, `stripSuffix`, and transformations that add a fixed string before or after the model name.
-- **API keys**: Agentgateway filters the list by `allowedModels` for the API key that sends the request.
-- **Unexpanded patterns**: Agentgateway lists the pattern itself if the provider has no catalog entries, as with a typical `custom` provider. It also keeps the pattern if the model sets a fixed upstream model or uses a transformation that cannot be reversed.
-- **No matches**: If the provider has catalog entries but none match the pattern, agentgateway leaves the model out of the list.
+- **Преобразования моделей**: agentgateway обращает преобразование `model`, чтобы перечислить имена, передаваемые клиентами. Например, `openai/*` с `llmRequest.model.stripPrefix("openai/")` возвращает имена вида `openai/gpt-4o`. Agentgateway умеет обращать `stripPrefix`, `stripSuffix` и преобразования, добавляющие постоянную строку до или после имени модели.
+- **Ключи API**: agentgateway фильтрует список по `allowedModels` ключа API, от имени которого отправлен запрос.
+- **Нераскрытые шаблоны**: agentgateway возвращает сам шаблон, если для провайдера нет записей каталога, как обычно бывает у провайдера `custom`. Шаблон также сохраняется, если задана фиксированная модель провайдера или используется необратимое преобразование.
+- **Нет совпадений**: если записи провайдера есть в каталоге, но ни одна не соответствует шаблону, agentgateway исключает модель из списка.
 
-To list the configured names instead, as in version 1.5, set `llm.discovery: disabled`.
+Чтобы вместо этого перечислять настроенные имена, как в версии 1.5, задайте `llm.discovery: disabled`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -59,11 +59,11 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 
-## Using the API
+## Использование API {#using-the-api}
 
-Send a request to `/v1/models` to list the models that agentgateway serves. Agentgateway builds the list from your configuration and the model catalog. It does not call the provider.
+Отправьте запрос к `/v1/models`, чтобы получить список моделей agentgateway. Agentgateway формирует список из конфигурации и каталога моделей, не обращаясь к провайдеру.
 
-To return only the first listed models, add the `limit` query parameter. To look up one model by ID, send a request to `/v1/models/<model-id>` or `/models/<model-id>`. If the model does not exist, the response is an OpenAI-compatible `model_not_found` error.
+Чтобы вернуть только первые модели списка, добавьте параметр запроса `limit`. Для поиска одной модели по идентификатору отправьте запрос к `/v1/models/<model-id>` или `/models/<model-id>`. Если модели нет, возвращается совместимая с OpenAI ошибка `model_not_found`.
 
 {{< tabs >}}
 {{% tab name="Curl" %}}
@@ -73,9 +73,9 @@ curl 'http://localhost:4000/v1/models'
 ```
 
 {{% /tab %}}
-{{% tab name="Other" %}}
+{{% tab name="Другие" %}}
 
-[View other LLM client integrations]({{< link-hextra path="/integrations/llm/clients/" >}}).
+[Другие интеграции с клиентами LLM]({{< link-hextra path="/integrations/llm/clients/" >}}).
 
 {{% /tab %}}
 {{< /tabs >}}

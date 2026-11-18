@@ -1,7 +1,7 @@
 ---
-title: Expose the UI
+title: Внешний доступ к веб-интерфейсу
 weight: 40
-description: Serve the UI over HTTPS on your own hostname for external-facing traffic, then log in.
+description: "Откройте веб-интерфейс по HTTPS на собственном имени хоста для внешнего трафика, затем войдите в систему."
 ---
 
 {{< reuse "agw-docs/standalone/setup/ui/expose.md" >}}

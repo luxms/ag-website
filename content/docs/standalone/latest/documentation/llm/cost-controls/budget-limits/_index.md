@@ -1,48 +1,48 @@
 ---
-title: Budget and spend limits
+title: Бюджеты и лимиты расходов
 weight: 40
-description: Cap LLM spend per API key in dollars or tokens, with per-key budgets or with rate limiting.
+description: Ограничивайте расходы LLM для каждого ключа API в долларах или токенах с помощью бюджетов ключей или ограничения частоты запросов.
 ---
 
-Cap how much each API key can spend on LLM traffic, in US dollars or in tokens.
+Ограничьте расходы каждого ключа API на трафик LLM в долларах США или токенах.
 
-## About budget and spend limits
+## О бюджетах и лимитах расходов {#about-budget-and-spend-limits}
 
-Agentgateway has several ways to cap LLM usage. They solve different problems, and you can use more than one at the same time.
+Agentgateway предлагает несколько способов ограничения использования LLM. Они решают разные задачи и могут применяться одновременно.
 
-| | Per-key budgets | Rate limit token budgets |
+| | Бюджеты ключей | Бюджеты токенов через ограничение частоты |
 | -- | -- | -- |
-| Where you configure it | Each entry in `apiKey.keys` | A `localRateLimit` or `remoteRateLimit` policy |
-| Unit | US dollars or tokens | Tokens only, so a spend cap is an estimate that drifts when prices or the model mix change |
-| Scope | One API key | Gateway-wide for a local limit, or any descriptor you choose for a remote limit |
-| Window | A fixed window that is aligned to the Unix epoch | A token bucket that refills at an interval |
-| Where the count lives | A database that agentgateway manages | Memory for a local limit, or a rate limit server for a remote limit |
-| Action when the limit is reached | Reject the request, or record the overage and allow it | Reject the request |
-| Extra components | A database | A rate limit server, for per-user limits |
-| Modes | Standalone only | Standalone and Kubernetes |
-| When to choose it | You want a true dollar cap, because a budget charges the realized cost of each request | You want to smooth burst traffic, because a token bucket refills continuously and a budget window does not, or you run in Kubernetes mode |
+| Где настраивается | Каждая запись `apiKey.keys` | Политика `localRateLimit` или `remoteRateLimit` |
+| Единицы | Доллары США или токены | Только токены, поэтому оценка лимита расходов меняется при изменении цен или набора моделей |
+| Область | Один ключ API | Весь шлюз для локального лимита или выбранный дескриптор для удалённого |
+| Окно | Фиксированное окно с привязкой к эпохе Unix | Корзина токенов, пополняемая с заданным интервалом |
+| Где хранится счётчик | База данных под управлением agentgateway | Память для локального лимита или сервер ограничений для удалённого |
+| Действие при достижении лимита | Отклонить запрос либо записать превышение и пропустить | Отклонить запрос |
+| Дополнительные компоненты | База данных | Сервер ограничений для пользовательских лимитов |
+| Режимы | Только автономный | Автономный и Kubernetes |
+| Когда выбирать | Нужен лимит в долларах: бюджет учитывает фактическую стоимость каждого запроса | Нужно сглаживать всплески нагрузки, поскольку корзина токенов пополняется непрерывно, а окно бюджета — нет, либо используется Kubernetes |
 
-- [Per-key dollar or token budgets]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}) caps what one API key spends, in dollars or tokens, and limits which models it can reach.
-- [Rate limit token budgets]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/rate-limit/" >}}) caps token usage with a token bucket, per user or gateway-wide.
+- [Бюджеты ключей в долларах или токенах]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}) ограничивают расходы одного ключа API в долларах или токенах и доступные ему модели.
+- [Бюджеты токенов через ограничение частоты]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/rate-limit/" >}}) ограничивают использование токенов корзиной для пользователя или всего шлюза.
 
 > [!NOTE]
-> Per-key budgets work in standalone mode only. The Kubernetes API does not carry the `budgets` or `allowedModels` fields, so a Kubernetes deployment uses [rate limit token budgets]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/rate-limit/" >}}).
+> Бюджеты ключей работают только в автономном режиме. Kubernetes API не содержит полей `budgets` и `allowedModels`, поэтому в Kubernetes используются [бюджеты токенов через ограничение частоты]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/rate-limit/" >}}).
 
-## How per-key budgets work
+## Как работают бюджеты ключей {#how-per-key-budgets-work}
 
-A budget belongs to one entry in `apiKey.keys`. Each budget has a name, a limit, and an action to take when the key goes over the limit. A budget can also have an optional window.
+Бюджет принадлежит одной записи `apiKey.keys`. У каждого бюджета есть имя, лимит и действие при его превышении. Также можно задать необязательное окно.
 
-Every budget needs a database. Agentgateway keeps the running count for each budget in the database that you set in `config.database`, and refuses to start when a key has a budget but that section is missing. To set up the database, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).
+Каждому бюджету нужна база данных. Agentgateway хранит текущий счётчик каждого бюджета в базе `config.database` и отказывается запускаться, если у ключа задан бюджет, а этот раздел отсутствует. Настройку базы см. в разделе [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
 
-Agentgateway charges usage to a budget **after** the LLM response returns, because the provider reports the token counts and the cost only in the response. This ordering has two consequences:
+Agentgateway списывает использование с бюджета **после** получения ответа LLM, поскольку провайдер сообщает токены и стоимость только в ответе. Это имеет два следствия:
 
-- The request that crosses the limit still completes. Agentgateway rejects the **next** request. A budget is therefore a cap on what a key can start, not a hard ceiling on what it spends.
-- When the provider does not report the unit that the budget needs, agentgateway does not charge the request at all. Agentgateway logs the request, but cannot charge or reject the request after the fact.
+- Запрос, пересекающий лимит, завершается. Agentgateway отклоняет **следующий** запрос. Поэтому бюджет ограничивает запуск новых запросов ключом, но не задаёт жёсткий потолок фактических расходов.
+- Если провайдер не сообщает нужную бюджету единицу, agentgateway вообще не списывает запрос. Он записывает запрос в журнал, но не может списать или отклонить его задним числом.
 
-Agentgateway holds the running count in memory and writes it to the database every five seconds, which keeps the database off the request path. The database also makes the count survive a restart.
+Agentgateway держит текущий счётчик в памяти и записывает его в базу каждые пять секунд, исключая базу из пути обработки запроса. База также сохраняет счётчик при перезапуске.
 
-## How budget windows work
+## Как работают окна бюджетов {#how-budget-windows-work}
 
-A window is aligned to the Unix epoch, not to the first request that uses the key. A `1h` window follows UTC clock hours, a `24h` window starts at midnight UTC, and a `30d` window uses consecutive 30-day periods rather than calendar months. Every key with the same window length therefore resets at the same moment. If you omit `window`, the budget keeps accumulating usage and never resets.
+Окно привязано к эпохе Unix, а не к первому запросу ключа. Окно `1h` следует часам UTC, `24h` начинается в полночь UTC, а `30d` использует последовательные периоды по 30 дней, а не календарные месяцы. Все ключи с одинаковой длиной окна сбрасываются одновременно. Если `window` не задан, использование накапливается без сброса.
 
-## Guides
+## Руководства {#guides}

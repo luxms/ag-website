@@ -1,50 +1,50 @@
 ---
 title: Descope
 weight: 40
-description: Protect MCP servers with Descope as the authorization server.
+description: Защитите серверы MCP с помощью Descope в качестве сервера авторизации.
 ---
 
-[Descope](https://www.descope.com/) is an authentication and user management platform. Agentgateway includes a native `descope` MCP authentication provider so that you can use a Descope [MCP Server](https://docs.descope.com/agentic-identity-hub/core-components/mcp-servers) as the authorization server for your MCP servers.
+[Descope](https://www.descope.com/) — платформа аутентификации и управления пользователями. Agentgateway включает встроенного провайдера аутентификации MCP `descope`, позволяющего использовать [MCP Server](https://docs.descope.com/agentic-identity-hub/core-components/mcp-servers) Descope как сервер авторизации для серверов MCP.
 
-In this guide, you create a project and an MCP Server in Descope, protect a sample MCP server with the `descope` provider, and verify that agentgateway rejects unauthenticated requests and admits tokens that Descope issues.
+В этом руководстве вы создадите проект и MCP Server в Descope, защитите тестовый сервер MCP провайдером `descope` и убедитесь, что agentgateway отклоняет неаутентифицированные запросы и принимает токены, выданные Descope.
 
-## Why the Descope provider is needed {#why}
+## Зачем нужен провайдер Descope {#why}
 
-Descope publishes signing keys at the project level rather than under the agentic issuer that your MCP Server exposes, and its Dynamic Client Registration (DCR) endpoint sits on a separate management path.
+Descope публикует ключи подписи на уровне проекта, а не под issuer для агентов, который предоставляет ваш MCP Server, и его конечная точка динамической регистрации клиентов (DCR) находится по отдельному пути управления.
 
-When you set `provider.descope`, agentgateway bridges these gaps as follows:
+При заданном `provider.descope` agentgateway устраняет эти различия следующим образом:
 
-- Rewrites an agentic issuer of the form `https://api.descope.com/v1/apps/agentic/<project-id>/<server-id>` to the project-level JWKS URL `https://api.descope.com/<project-id>/.well-known/jwks.json`.
-- Serves authorization server metadata from Descope's OpenID Connect discovery document, because Descope does not support the [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414.html) path-based issuer format.
-- Proxies Dynamic Client Registration through the gateway, deriving the management endpoint from the agentic issuer. You verify this in [Step 3](#verify).
+- Преобразует issuer для агентов вида `https://api.descope.com/v1/apps/agentic/<project-id>/<server-id>` в URL JWKS уровня проекта `https://api.descope.com/<project-id>/.well-known/jwks.json`.
+- Предоставляет метаданные сервера авторизации из документа обнаружения OpenID Connect Descope, поскольку Descope не поддерживает формат issuer с путём из [RFC 8414](https://www.rfc-editor.org/rfc/rfc8414.html).
+- Проксирует динамическую регистрацию клиентов через шлюз, вычисляя конечную точку управления из issuer для агентов. Вы проверите это на [шаге 3](#verify).
 
-Descope supports [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html) resource indicators, so no audience workaround is needed.
+Descope поддерживает индикаторы ресурсов [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html), поэтому обходное решение для аудитории не требуется.
 
-For the underlying `mcpAuthentication` fields, see [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
 
-## Before you begin {#before-you-begin}
+## Перед началом работы {#before-you-begin}
 
-1. [Install the agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Install [Node.js](https://nodejs.org/) so that `npx` can run the sample MCP server.
-3. Make sure that you have access to the [Descope Console](https://app.descope.com/) and permission to create an MCP Server and a Client.
+1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
+2. Установите [Node.js](https://nodejs.org/), чтобы `npx` мог запустить тестовый сервер MCP.
+3. Убедитесь, что у вас есть доступ к [Descope Console](https://app.descope.com/) и разрешение на создание MCP Server и Client.
 
-## Step 1: Set up Descope {#register}
+## Шаг 1: Настройте Descope {#register}
 
-Create a project and an MCP Server in Descope, then collect the values that agentgateway needs.
+Создайте проект и MCP Server в Descope, затем соберите значения, необходимые agentgateway.
 
-1. Create a project in the [Descope Console](https://app.descope.com/), and note your **Project ID** from **Project Settings**. The project ID appears in both your issuer URL and your JWKS URL.
+1. Создайте проект в [Descope Console](https://app.descope.com/) и запишите **Project ID** из **Project Settings**. Идентификатор проекта присутствует и в URL issuer, и в URL JWKS.
 
-2. Create an [MCP Server](https://docs.descope.com/agentic-identity-hub/core-components/mcp-servers) to represent your MCP gateway. Set the **MCP Server URL** to the public URL that agentgateway exposes, typically ending with `/mcp`. For this guide, use `http://localhost:3000/mcp`. Define the scopes that your server enforces, such as `read:all`.
+2. Создайте [MCP Server](https://docs.descope.com/agentic-identity-hub/core-components/mcp-servers), представляющий ваш шлюз MCP. Задайте **MCP Server URL** равным публичному URL, предоставляемому agentgateway, обычно оканчивающемуся на `/mcp`. В этом руководстве используйте `http://localhost:3000/mcp`. Определите области доступа, проверяемые сервером, например `read:all`.
 
-   The MCP Server includes a built-in [User Consent Flow](https://docs.descope.com/agentic-identity-hub/core-components/mcp-servers/settings#user-consent-flow) for interactive, user-delegated access. Customize it under **Server Settings** if you need a different login or consent experience.
+   MCP Server включает встроенный [User Consent Flow](https://docs.descope.com/agentic-identity-hub/core-components/mcp-servers/settings#user-consent-flow) для интерактивного доступа, делегированного пользователем. Настройте его в **Server Settings**, если нужен другой процесс входа или предоставления согласия.
 
-3. Copy the **Issuer URL** and the **Token Endpoint** from the MCP Server's **Connection Information** section.
+3. Скопируйте **Issuer URL** и **Token Endpoint** из раздела **Connection Information** MCP Server.
 
-4. Create a [Client](https://docs.descope.com/agentic-identity-hub/core-components/clients#creating-a-client) and note the generated **Client ID**. Enable the [**Client Credentials** grant type](https://docs.descope.com/agentic-identity-hub/core-components/clients#client-credentials) on it and note the **Client Secret**. You use this Client to request a token from the command line in [Step 4](#token), which keeps the verification steps scriptable.
+4. Создайте [Client](https://docs.descope.com/agentic-identity-hub/core-components/clients#creating-a-client) и запишите сгенерированный **Client ID**. Включите для него [тип предоставления **Client Credentials**](https://docs.descope.com/agentic-identity-hub/core-components/clients#client-credentials) и запишите **Client Secret**. Вы используете этот Client для запроса токена из командной строки на [шаге 4](#token), что позволяет выполнять проверки скриптами.
 
-5. Assign the `Tenant Admin` role to the Client. You use this role in [Step 5](#authorization).
+5. Назначьте Client роль `Tenant Admin`. Вы используете её на [шаге 5](#authorization).
 
-6. Save the values that the rest of this guide uses.
+6. Сохраните значения для дальнейших шагов руководства.
 
    ```sh
    export DESCOPE_PROJECT_ID='<your-project-id>'
@@ -56,20 +56,20 @@ Create a project and an MCP Server in Descope, then collect the values that agen
    export DESCOPE_MCP_URL='http://localhost:3000/mcp'
    ```
 
-   | Variable | Where to find it |
+   | Переменная | Где найти |
    | -------- | ---------------- |
-   | `DESCOPE_PROJECT_ID` | **Project Settings** in the Descope Console. |
-   | `DESCOPE_SERVER_ID` | The last path segment of the **Issuer URL** in **Connection Information**. |
-   | `DESCOPE_ISSUER` | Derived from the two IDs. It must match the **Issuer URL** shown in **Connection Information**. |
-   | `DESCOPE_TOKEN_ENDPOINT` | **Connection Information** on your MCP Server. |
-   | `DESCOPE_CLIENT_ID` and `DESCOPE_CLIENT_SECRET` | The Client that you created in step 4. |
-   | `DESCOPE_MCP_URL` | Your MCP Server URL. Tokens carry it in the `aud` claim, so it must match what you set in step 2. |
+   | `DESCOPE_PROJECT_ID` | **Project Settings** в Descope Console. |
+   | `DESCOPE_SERVER_ID` | Последний сегмент пути **Issuer URL** в **Connection Information**. |
+   | `DESCOPE_ISSUER` | Выводится из двух идентификаторов. Должен совпадать с **Issuer URL** в **Connection Information**. |
+   | `DESCOPE_TOKEN_ENDPOINT` | **Connection Information** вашего MCP Server. |
+   | `DESCOPE_CLIENT_ID` и `DESCOPE_CLIENT_SECRET` | Client, созданный на шаге 4. |
+   | `DESCOPE_MCP_URL` | URL вашего MCP Server. Токены содержат его в утверждении `aud`, поэтому он должен совпадать со значением, заданным на шаге 2. |
 
-   Agentgateway expands `${...}` references when it loads a configuration file, so the same variables also fill in the `config.yaml` that you create next. If a variable is unset, agentgateway exits with `environment variable not found` rather than starting with a broken configuration.
+   Agentgateway подставляет значения ссылок `${...}` при загрузке файла конфигурации, поэтому те же переменные заполнят и `config.yaml`, который вы создадите далее. Если переменная не задана, agentgateway завершается с сообщением `environment variable not found`, а не запускается с неработоспособной конфигурацией.
 
-## Step 2: Configure and start agentgateway {#configure}
+## Шаг 2: Настройте и запустите agentgateway {#configure}
 
-1. Create a `config.yaml` file that exposes a sample MCP server on port 3000 and protects it with the `descope` provider.
+1. Создайте файл `config.yaml`, предоставляющий тестовый сервер MCP на порту 3000 и защищающий его провайдером `descope`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -103,22 +103,22 @@ Create a project and an MCP Server in Descope, then collect the values that agen
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-   | Setting | Description |
+   | Настройка | Описание |
    | ------- | ----------- |
-   | `issuer` | The full issuer URL from the **Connection Information** section of your MCP Server. Descope agentic issuers take the form `https://api.descope.com/v1/apps/agentic/<project-id>/<server-id>`. |
-   | `audiences` | Your MCP server's public URL. This value must match the `aud` claim in Descope-issued tokens, which equals your MCP server's resource URL. |
-   | `provider.descope` | Enables the Descope-specific behavior described in [Why the Descope provider is needed](#why). Takes no fields. |
-   | `clientId` | A pre-registered [Client](https://docs.descope.com/agentic-identity-hub/core-components/clients) ID. Descope's Dynamic Client Registration endpoint requires a management key that MCP clients do not have, so agentgateway answers registration requests with this pre-registered client instead. To let clients register dynamically through Descope, omit `clientId` and use [CIMD](https://docs.descope.com/agentic-identity-hub/core-components/mcp-servers/registration-methods#client-id-metadata-documents-cimd) instead. |
-   | `resourceMetadata` | The protected resource metadata that agentgateway serves to MCP clients, which you inspect in [Step 3](#verify). |
-   | `jwks` | Optional. Because `provider.descope` is set, agentgateway rewrites the agentic issuer to the project-level JWKS URL. To fetch keys from somewhere else, set `jwks` explicitly to override the derived URL. |
+   | `issuer` | Полный URL issuer из раздела **Connection Information** вашего MCP Server. Issuer для агентов Descope имеет вид `https://api.descope.com/v1/apps/agentic/<project-id>/<server-id>`. |
+   | `audiences` | Публичный URL сервера MCP. Значение должно совпадать с утверждением `aud` в токенах Descope, равным URL ресурса сервера MCP. |
+   | `provider.descope` | Включает специальное поведение Descope, описанное в разделе [Зачем нужен провайдер Descope](#why). Не принимает полей. |
+   | `clientId` | Идентификатор предварительно зарегистрированного [Client](https://docs.descope.com/agentic-identity-hub/core-components/clients). Конечная точка динамической регистрации Descope требует ключ управления, которого нет у клиентов MCP, поэтому agentgateway отвечает на запросы регистрации данными этого предварительно зарегистрированного клиента. Чтобы клиенты могли регистрироваться динамически через Descope, не задавайте `clientId` и вместо этого используйте [CIMD](https://docs.descope.com/agentic-identity-hub/core-components/mcp-servers/registration-methods#client-id-metadata-documents-cimd). |
+   | `resourceMetadata` | Метаданные защищённого ресурса, предоставляемые agentgateway клиентам MCP; вы проверите их на [шаге 3](#verify). |
+   | `jwks` | Необязательно. Поскольку задан `provider.descope`, agentgateway преобразует issuer для агентов в URL JWKS уровня проекта. Для получения ключей из другого места задайте `jwks` явно, переопределив вычисленный URL. |
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    info  state_manager  loaded config from File("config.yaml")
@@ -126,11 +126,11 @@ Create a project and an MCP Server in Descope, then collect the values that agen
    info  proxy::gateway started bind  bind="bind/3000"
    ```
 
-## Step 3: Verify that unauthenticated requests are rejected {#verify}
+## Шаг 3: Проверьте отклонение неаутентифицированных запросов {#verify}
 
-Agentgateway runs in the foreground, so run the following commands in another terminal.
+Agentgateway работает на переднем плане, поэтому выполните следующие команды в другом терминале.
 
-1. Send an MCP `initialize` request without a token.
+1. Отправьте запрос MCP `initialize` без токена.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -139,7 +139,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway returns `401` with a `WWW-Authenticate` header that points MCP clients at the protected resource metadata.
+   Agentgateway возвращает `401` с заголовком `WWW-Authenticate`, который указывает клиентам MCP на метаданные защищённого ресурса.
 
    ```
    HTTP/1.1 401 Unauthorized
@@ -148,25 +148,25 @@ Agentgateway runs in the foreground, so run the following commands in another te
    {"error":"unauthorized","error_description":"JWT token required"}
    ```
 
-2. Follow that pointer to see the metadata that the gateway serves.
+2. Перейдите по этому указателю, чтобы увидеть метаданные, предоставляемые шлюзом.
 
    ```sh
    curl -s http://localhost:3000/.well-known/oauth-protected-resource/mcp
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {"resource":"http://localhost:3000/mcp","authorization_servers":["http://localhost:3000/mcp"],"mcp_protocol_version":"2025-06-18","resource_type":"mcp-server","bearer_methods_supported":["header"],"scopes_supported":["read:all"]}
    ```
 
-3. Confirm that agentgateway advertises its own registration endpoint rather than Descope's management path.
+3. Убедитесь, что agentgateway сообщает собственную конечную точку регистрации вместо пути управления Descope.
 
    ```sh
    curl -s http://localhost:3000/.well-known/oauth-authorization-server
    ```
 
-   The `registration_endpoint` points back at the gateway, while the other endpoints point at Descope.
+   `registration_endpoint` указывает обратно на шлюз, а остальные конечные точки — на Descope.
 
    ```json
    ...
@@ -174,7 +174,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
    "token_endpoint": "https://api.descope.com/oauth2/v1/apps/token",
    ```
 
-4. Register a client through that endpoint. Because `clientId` is set, agentgateway answers with your pre-registered Client instead of calling Descope's management API, which would require a management key that MCP clients do not have.
+4. Зарегистрируйте клиента через эту конечную точку. Поскольку задан `clientId`, agentgateway отвечает данными предварительно зарегистрированного Client вместо вызова API управления Descope, для которого требовался бы ключ управления, отсутствующий у клиентов MCP.
 
    ```sh
    curl -s -X POST http://localhost:3000/.well-known/oauth-authorization-server/client-registration \
@@ -182,22 +182,22 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"client_name":"mcp-inspector","redirect_uris":["http://localhost:6274/oauth/callback"],"grant_types":["authorization_code"],"response_types":["code"],"token_endpoint_auth_method":"none"}'
    ```
 
-   The response carries the `clientId` from your configuration.
+   Ответ содержит `clientId` из вашей конфигурации.
 
    ```json
    ...
    "client_id":"<your-client-id>","token_endpoint_auth_method":"none"
    ```
 
-## Step 4: Call the MCP server with a token {#token}
+## Шаг 4: Вызовите сервер MCP с токеном {#token}
 
-How a client gets a token depends on whether it acts for a user or on its own behalf.
+Способ получения токена клиентом зависит от того, действует ли он от имени пользователя или от собственного имени.
 
-Interactive MCP clients such as Claude or Cursor handle this automatically with the OAuth 2.1 authorization code flow and PKCE. The client discovers your MCP Server's OAuth endpoints, registers through CIMD or DCR, and redirects the user through Descope's User Consent Flow to approve scopes. No manual token request is needed.
+Интерактивные клиенты MCP, такие как Claude или Cursor, выполняют это автоматически с помощью потока authorization code OAuth 2.1 и PKCE. Клиент обнаруживает конечные точки OAuth вашего MCP Server, регистрируется через CIMD или DCR и перенаправляет пользователя в User Consent Flow Descope для подтверждения областей доступа. Ручной запрос токена не требуется.
 
-For backend agents, scripts, or testing without an interactive client, exchange Client credentials directly for a token with the [client credentials flow](https://docs.descope.com/agentic-identity-hub/auth-patterns#autonomous-access).
+Для серверных агентов, скриптов или проверки без интерактивного клиента обменяйте учётные данные Client напрямую на токен с помощью [потока client credentials](https://docs.descope.com/agentic-identity-hub/auth-patterns#autonomous-access).
 
-1. Request a token. The `resource` parameter is Descope's [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html) resource indicator, which targets the token's `aud` claim at your MCP server.
+1. Запросите токен. Параметр `resource` — индикатор ресурса [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html) в Descope, который задаёт сервер MCP в утверждении `aud` токена.
 
    ```sh
    export TOKEN="$(curl -s -X POST "${DESCOPE_TOKEN_ENDPOINT}" \
@@ -210,7 +210,7 @@ For backend agents, scripts, or testing without an interactive client, exchange 
      | jq -r .access_token)"
    ```
 
-2. Send the token as a bearer token.
+2. Отправьте токен как токен Bearer.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -220,7 +220,7 @@ For backend agents, scripts, or testing without an interactive client, exchange 
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway resolves the project-level JWKS URL from your agentic issuer, validates the token, and returns the MCP server's response.
+   Agentgateway определяет URL JWKS уровня проекта по issuer для агентов, проверяет токен и возвращает ответ сервера MCP.
 
    ```
    HTTP/1.1 200 OK
@@ -231,11 +231,11 @@ For backend agents, scripts, or testing without an interactive client, exchange 
    data: {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2024-11-05", ... ,"serverInfo":{"name":"mcp-servers/everything","title":"Everything Reference Server","version":"2.0.0"}}}
    ```
 
-## Step 5: Restrict access by role {#authorization}
+## Шаг 5: Ограничьте доступ по роли {#authorization}
 
-Because MCP authentication runs at the route level, you can use claims from the validated Descope token in an [authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}) policy.
+Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Descope в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}).
 
-1. Add an `authorization` policy alongside `mcpAuthentication` in your `config.yaml` that requires the `Tenant Admin` role.
+1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую роль `Tenant Admin`.
 
    ```yaml
      policies:
@@ -260,22 +260,22 @@ Because MCP authentication runs at the route level, you can use claims from the 
    ```
 
    > [!NOTE]
-   > Where the roles claim appears depends on your [Authorization Claims Configuration](https://docs.descope.com/management/token/jwt-templates#authorization-claims-configuration). With the default Descope JWT, roles are in `jwt.tenants["<YOUR TENANT ID>"].roles`. With the No Tenant Reference claim format, roles are in `jwt.roles`, which is what this rule uses.
+   > Расположение утверждения ролей зависит от [Authorization Claims Configuration](https://docs.descope.com/management/token/jwt-templates#authorization-claims-configuration). В стандартном JWT Descope роли находятся в `jwt.tenants["<YOUR TENANT ID>"].roles`. В формате утверждений No Tenant Reference роли находятся в `jwt.roles`, что и использует это правило.
 
-2. Restart agentgateway to apply the policy. Because the Client holds the `Tenant Admin` role, the request from [Step 4](#token) still succeeds.
+2. Перезапустите agentgateway для применения политики. Поскольку Client имеет роль `Tenant Admin`, запрос из [шага 4](#token) по-прежнему проходит успешно.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. To confirm that the rule is enforced, create another Client in Descope without the `Tenant Admin` role. Save its credentials.
+3. Чтобы убедиться в применении правила, создайте ещё один Client в Descope без роли `Tenant Admin`. Сохраните его учётные данные.
 
    ```sh
    export DESCOPE_UNAUTHORIZED_CLIENT_ID='<second-client-id>'
    export DESCOPE_UNAUTHORIZED_CLIENT_SECRET='<second-client-secret>'
    ```
 
-4. Request a token with that Client and repeat the request.
+4. Запросите токен с помощью этого Client и повторите запрос.
 
    ```sh
    export NO_ROLE_TOKEN="$(curl -s -X POST "${DESCOPE_TOKEN_ENDPOINT}" \
@@ -294,20 +294,20 @@ Because MCP authentication runs at the route level, you can use claims from the 
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   The token is valid, so authentication succeeds, but the authorization rule denies the request with `403`.
+   Токен действителен, поэтому аутентификация проходит успешно, но правило авторизации отклоняет запрос с кодом `403`.
 
    ```
    403
    ```
 
-## Connect an MCP client {#connect}
+## Подключение клиента MCP {#connect}
 
-Point your MCP client at the gateway's MCP endpoint, `http://localhost:3000/mcp`. The client discovers the authorization server through the gateway, registers against the pre-registered client in `clientId` as you verified in [Step 3](#verify), and redirects the user to Descope to log in and consent.
+Направьте клиент MCP на конечную точку MCP шлюза, `http://localhost:3000/mcp`. Клиент обнаружит сервер авторизации через шлюз, зарегистрируется с предварительно зарегистрированным клиентом из `clientId`, как вы проверили на [шаге 3](#verify), и перенаправит пользователя в Descope для входа и предоставления согласия.
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
-- [Descope MCP Servers](https://docs.descope.com/agentic-identity-hub/core-components/mcp-servers)
-- [Descope Clients](https://docs.descope.com/agentic-identity-hub/core-components/clients)
-- [Descope MCP authorization](https://docs.descope.com/mcp)
-- [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [MCP authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Серверы MCP Descope](https://docs.descope.com/agentic-identity-hub/core-components/mcp-servers)
+- [Клиенты Descope](https://docs.descope.com/agentic-identity-hub/core-components/clients)
+- [Авторизация MCP в Descope](https://docs.descope.com/mcp)
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})

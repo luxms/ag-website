@@ -1,19 +1,19 @@
 ---
-title: Retries
+title: Повторные попытки
 weight: 10
-description: Configure automatic retry attempts for failed backend requests.
+description: "Настройте автоматические повторные попытки при неудачных запросах к бэкендам."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-When a backend request fails, agentgateway can be configured to *{{< gloss "Retry" >}}retry{{< /gloss >}}* the request. Keep in mind that each retry goes to the same route backend as the original request. For LLM traffic, if you also want to configure failover so that an endpoint is marked as unhealthy and a request tried with a different endpoint, use [failover routing with virtual models]({{< link-hextra path="/documentation/llm/virtual-models/#failover-routing" >}}).
+Если запрос к бэкенду завершается неудачно, agentgateway может *{{< gloss "Retry" >}}повторить{{< /gloss >}}* его. Каждая повторная попытка направляется в тот же бэкенд маршрута, что и исходный запрос. Чтобы для трафика LLM также отмечать конечную точку как неработоспособную и пробовать другую, используйте [маршрутизацию с переключением на резерв через виртуальные модели]({{< link-hextra path="/documentation/llm/virtual-models/#failover-routing" >}}).
 
-If you omit `attempts`, a failed request is retried once. To disable retries, set `attempts` to `0`.
+Если не задать `attempts`, неудачный запрос повторяется один раз. Чтобы отключить повторные попытки, задайте `attempts: 0`.
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -35,7 +35,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -58,5 +58,5 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-When a request has retries enabled and an HTTP body, the request body will be buffered.
-If the total body size exceeds a threshold size, retries are disabled.
+Если для запроса включены повторные попытки и у него есть тело HTTP, это тело буферизуется.
+Если общий размер тела превышает порог, повторные попытки отключаются.

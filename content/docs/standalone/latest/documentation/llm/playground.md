@@ -1,51 +1,51 @@
 ---
-title: LLM playground
+title: Площадка тестирования LLM
 weight: 85
-description: Send a test chat completion through the gateway in the agentgateway UI.
+description: Отправьте тестовый запрос генерации ответа в чате через шлюз из веб-интерфейса agentgateway.
 ---
 
-Use the built-in LLM playground in the agentgateway UI to send a chat completion request through your configured LLM provider. The playground sends a real request through the gateway, so you can confirm that your provider, model, and policies work before you point an application at agentgateway.
+Используйте встроенную площадку тестирования LLM в веб-интерфейсе agentgateway, чтобы отправить запрос генерации ответа в чате настроенному провайдеру LLM. Площадка отправляет настоящий запрос через шлюз, позволяя проверить провайдера, модель и политики до подключения приложения к agentgateway.
 
 > [!NOTE]
-> The LLM playground is available in the agentgateway UI in version 1.3 and later.
+> Площадка тестирования LLM доступна в веб-интерфейсе agentgateway начиная с версии 1.3.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Configure at least one LLM provider. For an example, see [OpenAI]({{< link-hextra path="/integrations/llm/providers/openai/" >}}) or any [OpenAI-compatible provider]({{< link-hextra path="/integrations/llm/providers/custom/" >}}).
+2. Настройте хотя бы одного провайдера LLM. Примеры см. в разделах [OpenAI]({{< link-hextra path="/integrations/llm/providers/openai/" >}}) или любого [провайдера, совместимого с OpenAI]({{< link-hextra path="/integrations/llm/providers/custom/" >}}).
 
-## Send a test request
+## Отправка тестового запроса {#send-a-test-request}
 
-1. Run agentgateway with your LLM configuration.
+1. Запустите agentgateway с вашей конфигурацией LLM.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-2. Open the [LLM playground](http://localhost:15000/ui/llm/playground/).
+2. Откройте [площадку тестирования LLM](http://localhost:15000/ui/llm/playground/).
 
-3. If you see a **Browser access is not allowed** notice, click **Apply CORS** so the playground can call the LLM listener from the UI.
+3. Если появится уведомление **Browser access is not allowed**, нажмите **Apply CORS**, чтобы площадка тестирования могла обращаться к слушателю LLM из веб-интерфейса.
 
-4. In the **Model** list, select a model. If your configuration uses a wildcard (`*`) model, enter a specific model name in the **Specific model** field, such as `gpt-4o-mini`.
+4. В списке **Model** выберите модель. Если конфигурация использует шаблон `*`, введите конкретное имя в поле **Specific model**, например `gpt-4o-mini`.
 
-5. Optional: Expand **System prompt** to review or change the system prompt.
+5. Необязательно: раскройте **System prompt**, чтобы просмотреть или изменить системный промпт.
 
-6. In the **User message** box, enter a prompt, such as `Say hello to agentgateway`, and click **Send**.
+6. В поле **User message** введите промпт, например `Say hello to agentgateway`, и нажмите **Send**.
 
-7. Verify that the gateway forwards the request to your provider and returns a response in the chat panel. Each response also shows the provider, model, latency, and token usage.
+7. Убедитесь, что шлюз направляет запрос провайдеру и возвращает ответ в панели чата. Каждый ответ также показывает провайдера, модель, задержку и использование токенов.
 
    {{< reuse-image-light src="img/ui-llm-playground.png" >}}
    {{< reuse-image-dark srcDark="img/ui-llm-playground-dark.png" >}}
 
-## Authentication behavior
+## Поведение аутентификации {#authentication-behavior}
 
-The LLM and MCP playgrounds omit browser credentials, including cookies and HTTP basic authentication, when sending requests to the gateway.
+При отправке запросов шлюзу площадки тестирования LLM и MCP не передают учётные данные браузера, включая cookies и базовую HTTP-аутентификацию.
 
-For a bearer token in the LLM playground, select a saved key from **Virtual API key**. Alternatively, select **Raw value** and enter the token in **Raw API key**. The playground sends it in an `Authorization: Bearer` header.
+Для bearer-токена на площадке LLM выберите сохранённый ключ в **Virtual API key**. Либо выберите **Raw value** и введите токен в **Raw API key**. Площадка отправляет его в заголовке `Authorization: Bearer`.
 
-In the MCP playground, expand **Authorization header** and enter the token in **Bearer token**.
+На площадке MCP раскройте **Authorization header** и введите токен в **Bearer token**.
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-- [Observe LLM traffic]({{< link-hextra path="/documentation/llm/observability/" >}}) with metrics, logs, and traces.
-- Try out CEL expressions in the [CEL playground]({{< link-hextra path="/reference/cel/playground/" >}}).
+- [Наблюдение за трафиком LLM]({{< link-hextra path="/documentation/llm/observability/" >}}) с помощью метрик, журналов и трассировок.
+- Проверяйте выражения CEL на [площадке тестирования CEL]({{< link-hextra path="/reference/cel/playground/" >}}).

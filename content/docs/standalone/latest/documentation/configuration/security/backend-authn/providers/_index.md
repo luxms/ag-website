@@ -1,7 +1,7 @@
 ---
-title: Cloud provider credentials
+title: Учётные данные облачных провайдеров
 weight: 20
-description: Authenticate to AWS, Azure, Google Cloud, or GitHub Copilot with the gateway's own identity.
+description: "Аутентифицируйтесь в AWS, Azure, Google Cloud или GitHub Copilot с помощью собственного удостоверения шлюза."
 ---
 
 {{< reuse "agw-docs/pages/security/backend-authn-providers.md" >}}

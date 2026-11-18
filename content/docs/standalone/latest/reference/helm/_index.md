@@ -1,7 +1,7 @@
 ---
-title: Helm value reference
+title: Справочник параметров Helm
 weight: 30
-description: Review the Helm values for the agentgateway-standalone Helm chart.
+description: Параметры Helm-чарта agentgateway-standalone.
 ---
 
 {{< reuse "agw-docs/standalone/reference/helm.md" >}}

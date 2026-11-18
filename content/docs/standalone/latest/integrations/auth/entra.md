@@ -1,59 +1,59 @@
 ---
 title: Microsoft Entra ID
 weight: 60
-description: Protect MCP servers with Microsoft Entra ID (Azure AD) as the authorization server.
+description: Защитите серверы MCP с помощью Microsoft Entra ID (Azure AD) в качестве сервера авторизации.
 ---
 
-[Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity-platform/) is Microsoft's cloud identity platform. Agentgateway includes a native `entra` MCP authentication provider so that you can use Entra as the authorization server for your MCP servers, even though Entra does not fully implement the OAuth behaviors that the [MCP authorization specification](https://modelcontextprotocol.io/specification/draft/basic/authorization) assumes.
+[Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity-platform/) — облачная платформа управления удостоверениями Microsoft. Agentgateway включает встроенного провайдера аутентификации MCP `entra`, позволяющего использовать Entra как сервер авторизации для серверов MCP, хотя Entra не полностью реализует поведение OAuth, предполагаемое [спецификацией авторизации MCP](https://modelcontextprotocol.io/specification/draft/basic/authorization).
 
-In this guide, you register an application in Entra, protect a sample MCP server with the `entra` provider, and verify that agentgateway rejects unauthenticated requests and admits tokens that Entra issues.
+В этом руководстве вы зарегистрируете приложение в Entra, защитите тестовый сервер MCP провайдером `entra` и убедитесь, что agentgateway отклоняет неаутентифицированные запросы и принимает токены, выданные Entra.
 
-## Why the Entra provider is needed {#why}
+## Зачем нужен провайдер Entra {#why}
 
-MCP clients such as Claude follow the MCP authorization spec, which relies on OAuth features that Entra handles differently. Without the `entra` provider, you would need to run a separate adapter proxy in front of agentgateway to bridge these gaps.
+Клиенты MCP, такие как Claude, следуют спецификации авторизации MCP, которая опирается на возможности OAuth, обрабатываемые Entra иначе. Без провайдера `entra` для устранения этих различий пришлось бы запускать отдельный адаптирующий прокси перед agentgateway.
 
-Entra deviates from the MCP spec in three main ways:
+Entra отличается от спецификации MCP в трёх основных аспектах:
 
-- **It rejects the RFC 8707 `resource` parameter.** MCP clients are required to send `resource`, but Entra's v2.0 endpoints reject it alongside v2-style scopes with `AADSTS9010010: invalid_target`.
-- **No Dynamic Client Registration (RFC 7591).** Entra has no client registration endpoint.
-- **No RFC 8414 authorization server metadata.** Entra serves only OIDC discovery (`openid-configuration`), not the `oauth-authorization-server` metadata that MCP clients discover through the gateway.
+- **Отклоняет параметр `resource` из RFC 8707.** Клиенты MCP обязаны отправлять `resource`, но конечные точки Entra v2.0 отклоняют его вместе с областями доступа в стиле v2 с ошибкой `AADSTS9010010: invalid_target`.
+- **Нет динамической регистрации клиентов (RFC 7591).** У Entra нет конечной точки регистрации клиентов.
+- **Нет метаданных сервера авторизации RFC 8414.** Entra предоставляет только обнаружение OIDC (`openid-configuration`), а не метаданные `oauth-authorization-server`, которые клиенты MCP обнаруживают через шлюз.
 
-When you set `provider.entra`, agentgateway bridges these gaps as follows:
+При заданном `provider.entra` agentgateway устраняет эти различия следующим образом:
 
-- Fetches the tenant's v2.0 `openid-configuration` and serves it as RFC 8414 authorization server metadata, injecting `code_challenge_methods_supported: ["S256"]` because Entra supports PKCE but omits it from its discovery document.
-- Advertises gateway-proxied `authorize` and `token` endpoints, and strips the `resource` parameter before forwarding requests to Entra.
-- Short-circuits Dynamic Client Registration by returning your pre-registered `clientId`. You verify this in [Step 3](#verify).
-- Injects a `clientSecret` into proxied token requests for confidential (Web platform) app registrations.
+- Получает `openid-configuration` v2.0 тенанта и предоставляет его как метаданные сервера авторизации RFC 8414, добавляя `code_challenge_methods_supported: ["S256"]`, поскольку Entra поддерживает PKCE, но не указывает это в документе обнаружения.
+- Сообщает проксируемые шлюзом конечные точки `authorize` и `token` и удаляет параметр `resource` перед пересылкой запросов в Entra.
+- Заменяет динамическую регистрацию клиентов возвратом предварительно зарегистрированного `clientId`. Вы проверите это на [шаге 3](#verify).
+- Добавляет `clientSecret` в проксируемые запросы токенов для конфиденциальных регистраций приложений (платформа Web).
 
-For the underlying `mcpAuthentication` fields, see [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
 
-## Before you begin {#before-you-begin}
+## Перед началом работы {#before-you-begin}
 
-1. [Install the agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Install [Node.js](https://nodejs.org/) so that `npx` can run the sample MCP server.
-3. Make sure that you have access to a [Microsoft Entra ID tenant](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-create-new-tenant) and permission to register an application in the Microsoft Entra admin center. A free tenant is sufficient for development.
+1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
+2. Установите [Node.js](https://nodejs.org/), чтобы `npx` мог запустить тестовый сервер MCP.
+3. Убедитесь, что у вас есть доступ к [тенанту Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-create-new-tenant) и разрешение на регистрацию приложения в центре администрирования Microsoft Entra. Для разработки достаточно бесплатного тенанта.
 
-## Step 1: Register an app in Entra ID {#register}
+## Шаг 1: Зарегистрируйте приложение в Entra ID {#register}
 
-Register an application in Microsoft Entra ID and collect the values that agentgateway needs.
+Зарегистрируйте приложение в Microsoft Entra ID и соберите значения, необходимые agentgateway.
 
-1. [Register an application](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) in the Microsoft Entra admin center. During registration:
-   - For **Supported account types**, choose the option that fits your organization. For testing, **Accounts in this organizational directory only** is sufficient.
-   - Under **Redirect URI**, add the callback URLs of the MCP clients that you plan to connect. Choose the platform based on the client type:
-     - **Mobile and desktop applications** for public clients that use PKCE, such as local MCP clients. Public clients do not require a client secret.
-     - **Web** for confidential clients. Entra requires a client secret at the token endpoint for Web-platform apps.
+1. [Зарегистрируйте приложение](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) в центре администрирования Microsoft Entra. При регистрации:
+   - Для **Supported account types** выберите вариант, подходящий вашей организации. Для проверки достаточно **Accounts in this organizational directory only**.
+   - В **Redirect URI** добавьте URL обратных вызовов клиентов MCP, которые планируете подключить. Выберите платформу по типу клиента:
+     - **Mobile and desktop applications** для публичных клиентов с PKCE, например локальных клиентов MCP. Публичным клиентам не требуется секрет клиента.
+     - **Web** для конфиденциальных клиентов. Для приложений платформы Web Entra требует секрет клиента на конечной точке токенов.
 
      > [!WARNING]
-     > Do not use the **Single-page application (SPA)** platform. Entra redeems SPA-issued authorization codes only through browser cross-origin requests (`AADSTS9002327`), which does not work behind the gateway's token proxy.
+     > Не используйте платформу **Single-page application (SPA)**. Entra обменивает коды авторизации, выданные SPA, только через междоменные запросы браузера (`AADSTS9002327`), что не работает за прокси токенов шлюза.
 
-2. Expose an API so that tokens can be issued for this app.
-   1. Go to your app registration and select **Expose an API**.
-   2. Next to **Application ID URI**, click **Set** and accept the default value of `api://<client-id>`.
-   3. Click **Add a scope**. Enter a scope name such as `mcp_access`, set **Who can consent** to **Admins and users**, fill in the display name and description, and click **Add scope**. You reference this scope in the `resourceMetadata.scopesSupported` field of your agentgateway config.
+2. Предоставьте API, чтобы для этого приложения могли выдаваться токены.
+   1. Перейдите к регистрации приложения и выберите **Expose an API**.
+   2. Рядом с **Application ID URI** нажмите **Set** и примите стандартное значение `api://<client-id>`.
+   3. Нажмите **Add a scope**. Введите имя области доступа, например `mcp_access`, задайте **Who can consent** равным **Admins and users**, заполните отображаемое имя и описание и нажмите **Add scope**. Эта область указывается в поле `resourceMetadata.scopesSupported` конфигурации agentgateway.
 
-3. Add an app role named `mcp.admin` under **App roles**, and assign it to the users or groups that need access. You use this role in [Step 5](#authorization).
+3. В **App roles** добавьте роль приложения `mcp.admin` и назначьте её пользователям или группам, которым нужен доступ. Вы используете эту роль на [шаге 5](#authorization).
 
-4. Save the values that the rest of this guide uses.
+4. Сохраните значения для дальнейших шагов руководства.
 
    ```sh
    export ENTRA_TENANT_ID='<your-tenant-id>'
@@ -63,19 +63,19 @@ Register an application in Microsoft Entra ID and collect the values that agentg
    export ENTRA_TOKEN_ENDPOINT="https://login.microsoftonline.com/${ENTRA_TENANT_ID}/oauth2/v2.0/token"
    ```
 
-   | Variable | Where to find it |
+   | Переменная | Где найти |
    | -------- | ---------------- |
-   | `ENTRA_TENANT_ID` | **Overview** > **Directory (tenant) ID**. Agentgateway derives the Entra endpoints from this value. |
-   | `ENTRA_CLIENT_ID` | **Overview** > **Application (client) ID**. Tokens issued for this app carry the ID as the audience (`aud`) claim, in the `api://<client-id>` or bare `<client-id>` format. |
-   | `ENTRA_CLIENT_SECRET` | **Certificates & secrets** > **Client secrets** > **New client secret**. Save the secret **Value**, not the Secret ID; you cannot retrieve it later. The client credentials request in [Step 4](#token) needs it, and confidential app registrations also need it in the config. See [Public vs. confidential clients](#client-secret). |
-   | `ENTRA_ISSUER` | The v2 issuer form. The v1 form `https://sts.windows.net/<tenant-id>/` is also supported; use it when the app registration mints v1 access tokens. |
-   | `ENTRA_TOKEN_ENDPOINT` | Derived from the tenant ID. Used to request a token by hand in [Step 4](#token). |
+   | `ENTRA_TENANT_ID` | **Overview** > **Directory (tenant) ID**. Agentgateway вычисляет конечные точки Entra из этого значения. |
+   | `ENTRA_CLIENT_ID` | **Overview** > **Application (client) ID**. Токены, выданные для этого приложения, содержат идентификатор в утверждении аудитории (`aud`) в формате `api://<client-id>` или просто `<client-id>`. |
+   | `ENTRA_CLIENT_SECRET` | **Certificates & secrets** > **Client secrets** > **New client secret**. Сохраните **Value** секрета, а не Secret ID; позднее получить его нельзя. Он нужен для запроса client credentials на [шаге 4](#token), а конфиденциальным регистрациям приложений также нужен в конфигурации. См. [Публичные и конфиденциальные клиенты](#client-secret). |
+   | `ENTRA_ISSUER` | Форма issuer v2. Также поддерживается форма v1 `https://sts.windows.net/<tenant-id>/`; используйте её, если регистрация приложения выдаёт токены доступа v1. |
+   | `ENTRA_TOKEN_ENDPOINT` | Выводится из идентификатора тенанта. Используется для ручного запроса токена на [шаге 4](#token). |
 
-   Agentgateway expands `${...}` references when it loads a configuration file, so the same variables also fill in the `config.yaml` that you create next. If a variable is unset, agentgateway exits with `environment variable not found` rather than starting with a broken configuration.
+   Agentgateway подставляет значения ссылок `${...}` при загрузке файла конфигурации, поэтому те же переменные заполнят и `config.yaml`, который вы создадите далее. Если переменная не задана, agentgateway завершается с сообщением `environment variable not found`, а не запускается с неработоспособной конфигурацией.
 
-## Step 2: Configure and start agentgateway {#configure}
+## Шаг 2: Настройте и запустите agentgateway {#configure}
 
-1. Create a `config.yaml` file that exposes a sample MCP server on port 3000 and protects it with the `entra` provider.
+1. Создайте файл `config.yaml`, предоставляющий тестовый сервер MCP на порту 3000 и защищающий его провайдером `entra`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -110,23 +110,23 @@ Register an application in Microsoft Entra ID and collect the values that agentg
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-   | Setting | Description |
+   | Настройка | Описание |
    | ------- | ----------- |
-   | `issuer` | The v2 issuer for your tenant. This value must match the `iss` claim in the token. Use the v1 form `https://sts.windows.net/<tenant-id>/` when your app registration mints v1 access tokens. |
-   | `audiences` | Both the `api://<client-id>` and bare `<client-id>` formats, so that the `aud` claim matches whether Entra mints a v1 or a v2 token. |
-   | `provider.entra` | Enables the Entra-specific behavior described in [Why the Entra provider is needed](#why). Takes no fields. |
-   | `clientId` | Your app registration's Application (client) ID. Entra has no Dynamic Client Registration, so agentgateway answers registration requests with this ID. |
-   | `clientSecret` | Required only for confidential (Web platform) app registrations. See [Public vs. confidential clients](#client-secret). |
-   | `resourceMetadata` | The protected resource metadata that agentgateway serves to MCP clients, which you inspect in [Step 3](#verify). |
-   | `jwks` | Optional. When omitted, agentgateway defaults to `https://login.microsoftonline.com/<tenant-id>/discovery/v2.0/keys`. |
+   | `issuer` | Issuer v2 вашего тенанта. Значение должно совпадать с утверждением `iss` в токене. Используйте форму v1 `https://sts.windows.net/<tenant-id>/`, если регистрация приложения выдаёт токены доступа v1. |
+   | `audiences` | Оба формата: `api://<client-id>` и просто `<client-id>`, чтобы утверждение `aud` совпадало при выдаче Entra токена v1 или v2. |
+   | `provider.entra` | Включает специальное поведение Entra, описанное в разделе [Зачем нужен провайдер Entra](#why). Не принимает полей. |
+   | `clientId` | Application (client) ID регистрации приложения. В Entra нет динамической регистрации клиентов, поэтому agentgateway отвечает на запросы регистрации этим идентификатором. |
+   | `clientSecret` | Требуется только для конфиденциальных регистраций приложений (платформа Web). См. [Публичные и конфиденциальные клиенты](#client-secret). |
+   | `resourceMetadata` | Метаданные защищённого ресурса, предоставляемые agentgateway клиентам MCP; вы проверите их на [шаге 3](#verify). |
+   | `jwks` | Необязательно. Если не задан, agentgateway по умолчанию использует `https://login.microsoftonline.com/<tenant-id>/discovery/v2.0/keys`. |
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    info  state_manager  loaded config from File("config.yaml")
@@ -134,11 +134,11 @@ Register an application in Microsoft Entra ID and collect the values that agentg
    info  proxy::gateway started bind  bind="bind/3000"
    ```
 
-## Step 3: Verify that unauthenticated requests are rejected {#verify}
+## Шаг 3: Проверьте отклонение неаутентифицированных запросов {#verify}
 
-Agentgateway runs in the foreground, so run the following commands in another terminal.
+Agentgateway работает на переднем плане, поэтому выполните следующие команды в другом терминале.
 
-1. Send an MCP `initialize` request without a token.
+1. Отправьте запрос MCP `initialize` без токена.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -147,7 +147,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway returns `401` with a `WWW-Authenticate` header that points MCP clients at the protected resource metadata.
+   Agentgateway возвращает `401` с заголовком `WWW-Authenticate`, который указывает клиентам MCP на метаданные защищённого ресурса.
 
    ```
    HTTP/1.1 401 Unauthorized
@@ -156,19 +156,19 @@ Agentgateway runs in the foreground, so run the following commands in another te
    {"error":"unauthorized","error_description":"JWT token required"}
    ```
 
-2. Follow that pointer to see the metadata that the gateway serves.
+2. Перейдите по этому указателю, чтобы увидеть метаданные, предоставляемые шлюзом.
 
    ```sh
    curl -s http://localhost:3000/.well-known/oauth-protected-resource/mcp
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {"resource":"http://localhost:3000/mcp","authorization_servers":["http://localhost:3000/mcp"],"mcp_protocol_version":"2025-06-18","resource_type":"mcp-server","bearer_methods_supported":["header"],"scopes_supported":["api://<client-id>/mcp_access"]}
    ```
 
-3. Register a client through the gateway. Entra has no registration endpoint at all, so agentgateway answers with your pre-registered `clientId` rather than forwarding the request.
+3. Зарегистрируйте клиента через шлюз. У Entra вообще нет конечной точки регистрации, поэтому agentgateway отвечает предварительно зарегистрированным `clientId`, а не пересылает запрос.
 
    ```sh
    curl -s -X POST http://localhost:3000/.well-known/oauth-authorization-server/client-registration \
@@ -176,18 +176,18 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"client_name":"mcp-inspector","redirect_uris":["http://localhost:6274/oauth/callback"],"grant_types":["authorization_code"],"response_types":["code"],"token_endpoint_auth_method":"none"}'
    ```
 
-   The response carries the `clientId` from your configuration. Agentgateway advertises `token_endpoint_auth_method: none` so that MCP clients stay public clients that use PKCE, even when your app registration is confidential.
+   Ответ содержит `clientId` из вашей конфигурации. Agentgateway сообщает `token_endpoint_auth_method: none`, чтобы клиенты MCP оставались публичными клиентами с PKCE, даже если регистрация приложения конфиденциальная.
 
    ```json
    ...
    "client_id":"<your-application-client-id>","token_endpoint_auth_method":"none"
    ```
 
-## Step 4: Call the MCP server with a token {#token}
+## Шаг 4: Вызовите сервер MCP с токеном {#token}
 
-MCP clients complete the OAuth flow themselves. To get a token by hand, use the client credentials flow with your app registration.
+Клиенты MCP самостоятельно выполняют поток OAuth. Чтобы получить токен вручную, используйте поток client credentials со своей регистрацией приложения.
 
-1. Request a token for your own API. The `scope` uses the `.default` suffix, which is how Entra requests all statically configured permissions for an application.
+1. Запросите токен для собственного API. В `scope` используется суффикс `.default`, с помощью которого Entra запрашивает все статически настроенные разрешения приложения.
 
    ```sh
    export TOKEN="$(curl -s -X POST "${ENTRA_TOKEN_ENDPOINT}" \
@@ -200,7 +200,7 @@ MCP clients complete the OAuth flow themselves. To get a token by hand, use the 
      | jq -r .access_token)"
    ```
 
-2. Send the token as a bearer token.
+2. Отправьте токен как токен Bearer.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -210,7 +210,7 @@ MCP clients complete the OAuth flow themselves. To get a token by hand, use the 
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway validates the token against your tenant's keys and returns the MCP server's response.
+   Agentgateway проверяет токен по ключам тенанта и возвращает ответ сервера MCP.
 
    ```
    HTTP/1.1 200 OK
@@ -222,13 +222,13 @@ MCP clients complete the OAuth flow themselves. To get a token by hand, use the 
    ```
 
    > [!TIP]
-   > The client credentials flow is a convenience for this guide. Real MCP clients use the authorization code flow with PKCE through the gateway-proxied `authorize` and `token` endpoints.
+   > Поток client credentials используется здесь для удобства. Настоящие клиенты MCP используют поток authorization code с PKCE через проксируемые шлюзом конечные точки `authorize` и `token`.
 
-## Step 5: Restrict access by app role {#authorization}
+## Шаг 5: Ограничьте доступ по роли приложения {#authorization}
 
-Because MCP authentication runs at the route level, you can use claims from the validated Entra token in an [authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}) policy. Entra puts the app roles that you assign in the `roles` claim.
+Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Entra в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}). Entra помещает назначенные роли приложения в утверждение `roles`.
 
-1. Add an `authorization` policy alongside `mcpAuthentication` in your `config.yaml` that requires the `mcp.admin` app role.
+1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую роль приложения `mcp.admin`.
 
    ```yaml
        mcpAuthentication:
@@ -252,20 +252,20 @@ Because MCP authentication runs at the route level, you can use claims from the 
          - '"mcp.admin" in jwt.roles'
    ```
 
-2. Restart agentgateway to apply the policy. Because your app registration holds the `mcp.admin` role, the request from [Step 4](#token) still succeeds.
+2. Перезапустите agentgateway для применения политики. Поскольку регистрация приложения имеет роль `mcp.admin`, запрос из [шага 4](#token) по-прежнему проходит успешно.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. To confirm that the rule is enforced, register a second application in Entra without the `mcp.admin` role assignment. Save its credentials.
+3. Чтобы убедиться в применении правила, зарегистрируйте второе приложение в Entra без назначения роли `mcp.admin`. Сохраните его учётные данные.
 
    ```sh
    export ENTRA_UNAUTHORIZED_CLIENT_ID='<second-application-client-id>'
    export ENTRA_UNAUTHORIZED_CLIENT_SECRET='<second-client-secret-value>'
    ```
 
-4. Request a token with that application and repeat the request.
+4. Запросите токен с помощью этого приложения и повторите запрос.
 
    ```sh
    export NO_ROLE_TOKEN="$(curl -s -X POST "${ENTRA_TOKEN_ENDPOINT}" \
@@ -284,18 +284,18 @@ Because MCP authentication runs at the route level, you can use claims from the 
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   The token is valid, so authentication succeeds, but the authorization rule denies the request with `403`.
+   Токен действителен, поэтому аутентификация проходит успешно, но правило авторизации отклоняет запрос с кодом `403`.
 
    ```
    403
    ```
 
-## Public vs. confidential clients {#client-secret}
+## Публичные и конфиденциальные клиенты {#client-secret}
 
-Whether you need a `clientSecret` depends on the platform of your Entra app registration:
+Необходимость `clientSecret` зависит от платформы регистрации приложения Entra:
 
-- **Public clients** (**Mobile and desktop applications** platform with public client flows enabled) authenticate with PKCE only. Omit `clientSecret`, as the configuration in [Step 2](#configure) does. The flow is pure PKCE end to end.
-- **Confidential clients** (**Web** platform) require client authentication at the token endpoint in addition to PKCE (`AADSTS7000218` otherwise). Add the `ENTRA_CLIENT_SECRET` that you saved in [Step 1](#register) to your configuration.
+- **Публичные клиенты** (платформа **Mobile and desktop applications** с включёнными потоками публичного клиента) аутентифицируются только с PKCE. Не задавайте `clientSecret`, как в конфигурации из [шага 2](#configure). Весь поток использует только PKCE.
+- **Конфиденциальные клиенты** (платформа **Web**) требуют аутентификации клиента на конечной точке токенов дополнительно к PKCE (иначе возникает `AADSTS7000218`). Добавьте в конфигурацию `ENTRA_CLIENT_SECRET`, сохранённый на [шаге 1](#register).
 
   ```yaml
        mcpAuthentication:
@@ -307,17 +307,17 @@ Whether you need a `clientSecret` depends on the platform of your Entra app regi
          clientSecret: ${ENTRA_CLIENT_SECRET}
   ```
 
-  Agentgateway attaches the secret server-side, only to `authorization_code` and `refresh_token` requests for the configured `clientId`.
+  Agentgateway добавляет секрет на стороне сервера только в запросы `authorization_code` и `refresh_token` для настроенного `clientId`.
 
 > [!NOTE]
-> `clientSecret` is the credential of your own app registration, not a credential that MCP clients supply. MCP clients always remain public clients that use PKCE: the gateway advertises `token_endpoint_auth_method: none` in the registration response, as you saw in [Step 3](#verify).
+> `clientSecret` — учётные данные вашей регистрации приложения, а не данные, предоставляемые клиентами MCP. Клиенты MCP всегда остаются публичными клиентами с PKCE: шлюз сообщает `token_endpoint_auth_method: none` в ответе регистрации, как вы видели на [шаге 3](#verify).
 
-## Connect an MCP client {#connect}
+## Подключение клиента MCP {#connect}
 
-Point your MCP client at the gateway's MCP endpoint, `http://localhost:3000/mcp`. The client discovers the bridged authorization server metadata, registers with your pre-configured `clientId`, and completes the OAuth 2.1 authorization code flow with PKCE through Entra. After the user signs in, agentgateway validates the Entra-issued token on each request and enforces any additional route policies.
+Направьте клиент MCP на конечную точку MCP шлюза, `http://localhost:3000/mcp`. Клиент обнаружит адаптированные метаданные сервера авторизации, зарегистрируется с предварительно настроенным `clientId` и выполнит поток authorization code OAuth 2.1 с PKCE через Entra. После входа пользователя agentgateway проверяет выданный Entra токен при каждом запросе и применяет дополнительные политики маршрута.
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
-- [Microsoft identity platform documentation](https://learn.microsoft.com/en-us/entra/identity-platform/)
-- [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [MCP authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Документация платформы удостоверений Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/)
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})

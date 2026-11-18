@@ -1,0 +1,1262 @@
+{
+  "assets/agw-docs/pages/agentgateway/agent/agentcore-standalone.md": [
+    "content/docs/standalone/latest/documentation/agent/agentcore.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/benchmarking/environment.md": [
+    "content/docs/standalone/latest/documentation/llm/inference/benchmarking.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/benchmarking/latency-caveat.md": [
+    "content/docs/standalone/latest/documentation/llm/inference/benchmarking.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/benchmarking/methodology.md": [
+    "content/docs/standalone/latest/documentation/llm/inference/benchmarking.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/benchmarking/results-notes.md": [
+    "content/docs/standalone/latest/documentation/llm/inference/benchmarking.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/benchmarking/standalone.md": [
+    "content/docs/standalone/latest/documentation/llm/inference/benchmarking.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-code-anthropic-config.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/claude-code.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-code-openai-config.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/claude-code.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-code.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/claude-code.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-desktop-intune.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/microsoft-intune.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-desktop.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/codex-config.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/codex.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/codex.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/codex.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/continue-config.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/continue.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/continue.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/continue.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/curl-config.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/curl.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/curl.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/curl.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/cursor-config.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/cursor.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/cursor.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/cursor.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/devin.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/devin.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/github-copilot-config.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/github-copilot.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/github-copilot.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/github-copilot.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/llm-clients-index.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/_index.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/microsoft-intune.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/microsoft-intune.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/openai-sdk-config.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/openai-sdk.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/openai-sdk.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/openai-sdk.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/integrations/llm-clients/opencode.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/opencode.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/llm/model-exposure-patterns.md": [
+    "content/docs/standalone/latest/documentation/llm/about.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/llm/providers/ollama-standalone-config-1.6-earlier.md": [
+    "content/docs/standalone/latest/integrations/llm/providers/ollama.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/llm/providers/ollama-standalone-config.md": [
+    "content/docs/standalone/latest/integrations/llm/providers/ollama.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/llm/providers/ollama-standalone.md": [
+    "content/docs/standalone/latest/integrations/llm/providers/ollama.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/mcp/apps.md": [
+    "content/docs/standalone/latest/documentation/mcp/apps.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/mcp/mcp-guardrails-overview.md": [
+    "content/docs/standalone/latest/documentation/mcp/guardrails/about.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/mcp/mcp-guardrails-processors.md": [
+    "content/docs/standalone/latest/documentation/mcp/guardrails/processors.md"
+  ],
+  "assets/agw-docs/pages/agentgateway/mcp/spec-compatibility.md": [
+    "content/docs/standalone/latest/documentation/mcp/spec-compatibility.md"
+  ],
+  "assets/agw-docs/pages/conditional-policies.md": [
+    "content/docs/standalone/latest/documentation/configuration/policies/conditional-policies.md"
+  ],
+  "assets/agw-docs/pages/integrations/netbird-standalone.md": [
+    "content/docs/standalone/latest/integrations/netbird.md"
+  ],
+  "assets/agw-docs/pages/integrations/vllm-semantic-router.md": [
+    "content/docs/standalone/latest/integrations/llm/routing/vllm-semantic-router.md"
+  ],
+  "assets/agw-docs/pages/landing.md": [
+    "content/docs/standalone/latest/_index.md"
+  ],
+  "assets/agw-docs/pages/not-in-version.md": [
+    "content/docs/standalone/latest/not-in-version.md"
+  ],
+  "assets/agw-docs/pages/observability/traces/attribute-reference.md": [
+    "content/docs/standalone/latest/documentation/observability/traces/attribute-reference.md"
+  ],
+  "assets/agw-docs/pages/observability/traces/configs/datadog-standalone.md": [
+    "content/docs/standalone/latest/integrations/llm/observability/datadog.md"
+  ],
+  "assets/agw-docs/pages/observability/traces/configs/datadog-verify.md": [
+    "content/docs/standalone/latest/integrations/llm/observability/datadog.md"
+  ],
+  "assets/agw-docs/pages/operations/agctl-install.md": [
+    "content/docs/standalone/latest/documentation/operations/agctl.md"
+  ],
+  "assets/agw-docs/pages/operations/client-error-messages.md": [
+    "content/docs/standalone/latest/documentation/operations/debug.md",
+    "content/docs/standalone/latest/release-notes/release-notes.md"
+  ],
+  "assets/agw-docs/pages/operations/config-resources-standalone.md": [
+    "content/docs/standalone/latest/documentation/operations/config-resources.md"
+  ],
+  "assets/agw-docs/pages/operations/inspect-config-standalone.md": [
+    "content/docs/standalone/latest/documentation/operations/inspect-config.md"
+  ],
+  "assets/agw-docs/pages/operations/trace-requests-standalone.md": [
+    "content/docs/standalone/latest/documentation/operations/trace-requests.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-catalog-import.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-catalog-import.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-catalog.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-catalog.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-proxy-profile-cpu.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-proxy-profile-cpu.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-proxy-profile-heap.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-proxy-profile-heap.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-proxy-profile.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-proxy-profile.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-proxy-trace.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-proxy-trace.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-proxy.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-proxy.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-analytics.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-standalone-analytics.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-apply.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-standalone-apply.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-budgets.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-standalone-budgets.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-delete.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-standalone-delete.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-get.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-standalone-get.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-keys-create.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-standalone-keys-create.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-keys.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-standalone-keys.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-logs.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-standalone-logs.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-standalone.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl-version.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl-version.md"
+  ],
+  "assets/agw-docs/pages/reference/agctl/latest/agctl.md": [
+    "content/docs/standalone/latest/reference/agctl/agctl.md"
+  ],
+  "assets/agw-docs/pages/reference/cel/custom-functions.md": [
+    "content/docs/standalone/latest/reference/cel/custom-functions.md"
+  ],
+  "assets/agw-docs/pages/reference/helm/latest/agentgateway-standalone.md": [
+    "content/docs/standalone/latest/reference/helm/_index.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-aws-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/aws.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-azure-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/azure.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-config-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/_index.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-copilot-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/copilot.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-cross-app-access-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/cross-app-access.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-gcp-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/gcp.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-index.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/_index.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-jwt-sign-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/jwt-sign.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-key-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/key.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-mode-differences.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/_index.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-providers.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/_index.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-te-google-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/google.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-te-idps-index.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/_index.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-te-index.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/_index.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-te-jwt-bearer-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/jwt-bearer.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-te-keycloak-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/keycloak.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-te-okta-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/okta.md"
+  ],
+  "assets/agw-docs/pages/security/backend-authn-te-standard-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/standard.md"
+  ],
+  "assets/agw-docs/snippets/about-agw.md": [
+    "content/docs/standalone/latest/_index.md",
+    "content/docs/standalone/latest/documentation/about/_index.md",
+    "content/docs/standalone/latest/documentation/about/introduction.md",
+    "content/docs/standalone/latest/documentation/faqs.md"
+  ],
+  "assets/agw-docs/snippets/about-llm.md": [
+    "content/docs/standalone/latest/documentation/llm/about.md"
+  ],
+  "assets/agw-docs/snippets/about-mcp-a2a.md": [
+    "content/docs/standalone/latest/documentation/about/introduction.md",
+    "content/docs/standalone/latest/documentation/faqs.md"
+  ],
+  "assets/agw-docs/snippets/about-mcp-challenges.md": [
+    "content/docs/standalone/latest/documentation/about/introduction.md",
+    "content/docs/standalone/latest/documentation/faqs.md",
+    "content/docs/standalone/latest/documentation/mcp/about.md"
+  ],
+  "assets/agw-docs/snippets/about-traditional-gw.md": [
+    "content/docs/standalone/latest/documentation/about/introduction.md",
+    "content/docs/standalone/latest/documentation/faqs.md"
+  ],
+  "assets/agw-docs/snippets/agentgateway-capital.md": [
+    "content/docs/standalone/latest/documentation/about/introduction.md",
+    "content/docs/standalone/latest/documentation/agent/agentcore.md",
+    "content/docs/standalone/latest/documentation/faqs.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/decisions.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md",
+    "content/docs/standalone/latest/documentation/mcp/guardrails/processors.md"
+  ],
+  "assets/agw-docs/snippets/agentgateway.md": [
+    "content/docs/standalone/latest/documentation/about/_index.md",
+    "content/docs/standalone/latest/documentation/agent/agentcore.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/decisions.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md",
+    "content/docs/standalone/latest/documentation/setup/install/helm.md",
+    "content/docs/standalone/latest/integrations/llm/observability/datadog.md",
+    "content/docs/standalone/latest/integrations/llm/providers/azure.md",
+    "content/docs/standalone/latest/integrations/llm/providers/bedrock.md"
+  ],
+  "assets/agw-docs/snippets/agentgatewaymodel.md": [
+    "content/docs/standalone/latest/documentation/llm/about.md",
+    "content/docs/standalone/latest/documentation/observability/traces/attribute-reference.md"
+  ],
+  "assets/agw-docs/snippets/api-version.md": [
+    "content/docs/standalone/latest/documentation/mcp/guardrails/processors.md"
+  ],
+  "assets/agw-docs/snippets/azure-monitor-cleanup.md": [
+    "content/docs/standalone/latest/integrations/llm/observability/azure-monitor.md"
+  ],
+  "assets/agw-docs/snippets/azure-monitor-collector-manifest.md": [
+    "content/docs/standalone/latest/integrations/llm/observability/azure-monitor.md"
+  ],
+  "assets/agw-docs/snippets/azure-monitor-container-insights-workspace.md": [
+    "content/docs/standalone/latest/integrations/llm/observability/azure-monitor.md"
+  ],
+  "assets/agw-docs/snippets/azure-monitor-trace-resources.md": [
+    "content/docs/standalone/latest/integrations/llm/observability/azure-monitor.md"
+  ],
+  "assets/agw-docs/snippets/azure-monitor-workload-identity.md": [
+    "content/docs/standalone/latest/integrations/llm/observability/azure-monitor.md"
+  ],
+  "assets/agw-docs/snippets/backend.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/_index.md",
+    "content/docs/standalone/latest/documentation/llm/about.md",
+    "content/docs/standalone/latest/documentation/mcp/guardrails/about.md",
+    "content/docs/standalone/latest/documentation/mcp/guardrails/processors.md",
+    "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md"
+  ],
+  "assets/agw-docs/snippets/chat-completions-streamed-usage.md": [
+    "content/docs/standalone/latest/documentation/llm/api-types/completions.md"
+  ],
+  "assets/agw-docs/snippets/claude-desktop-3p.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md"
+  ],
+  "assets/agw-docs/snippets/claude-desktop-id-token-warning.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md"
+  ],
+  "assets/agw-docs/snippets/claude-desktop-sso-overview.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md"
+  ],
+  "assets/agw-docs/snippets/cleanup.md": [
+    "content/docs/standalone/latest/documentation/agent/agentcore.md",
+    "content/docs/standalone/latest/documentation/mcp/guardrails/cel.md",
+    "content/docs/standalone/latest/documentation/mcp/guardrails/setup.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md"
+  ],
+  "assets/agw-docs/snippets/config-styles-note.md": [
+    "content/docs/standalone/latest/documentation/configuration/backends.md",
+    "content/docs/standalone/latest/documentation/configuration/resiliency/fault-injection.md",
+    "content/docs/standalone/latest/documentation/configuration/resiliency/mirroring.md",
+    "content/docs/standalone/latest/documentation/configuration/resiliency/rate-limits.md",
+    "content/docs/standalone/latest/documentation/configuration/resiliency/retries.md",
+    "content/docs/standalone/latest/documentation/configuration/resiliency/timeouts.md",
+    "content/docs/standalone/latest/documentation/configuration/security/apikey-authn.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/key.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-tls.md",
+    "content/docs/standalone/latest/documentation/configuration/security/basic-authn.md",
+    "content/docs/standalone/latest/documentation/configuration/security/cors.md",
+    "content/docs/standalone/latest/documentation/configuration/security/csrf.md",
+    "content/docs/standalone/latest/documentation/configuration/security/external-authz.md",
+    "content/docs/standalone/latest/documentation/configuration/security/http-authz.md",
+    "content/docs/standalone/latest/documentation/configuration/security/jwt-authn.md",
+    "content/docs/standalone/latest/documentation/configuration/security/mcp-authn.md",
+    "content/docs/standalone/latest/documentation/configuration/security/mcp-authz.md",
+    "content/docs/standalone/latest/documentation/configuration/security/oidc.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/direct-response.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/manipulation.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/redirects.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/rewrites.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/transformations.md"
+  ],
+  "assets/agw-docs/snippets/example-basic-mcp.md": [
+    "content/docs/standalone/latest/documentation/quickstart/mcp.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/stdio.md"
+  ],
+  "assets/agw-docs/snippets/feature-experimental.md": [
+    "content/docs/standalone/latest/documentation/operations/agctl.md",
+    "content/docs/standalone/latest/documentation/operations/inspect-config.md",
+    "content/docs/standalone/latest/documentation/operations/trace-requests.md",
+    "content/docs/standalone/latest/reference/agctl/_index.md"
+  ],
+  "assets/agw-docs/snippets/gatewayparameters.md": [
+    "content/docs/standalone/latest/documentation/mcp/apps.md"
+  ],
+  "assets/agw-docs/snippets/group.md": [
+    "content/docs/standalone/latest/documentation/mcp/guardrails/processors.md"
+  ],
+  "assets/agw-docs/snippets/jaeger.md": [
+    "content/docs/standalone/latest/documentation/llm/observability.md",
+    "content/docs/standalone/latest/documentation/mcp/mcp-observability.md"
+  ],
+  "assets/agw-docs/snippets/key-benefits.md": [
+    "content/docs/standalone/latest/documentation/about/introduction.md",
+    "content/docs/standalone/latest/documentation/faqs.md"
+  ],
+  "assets/agw-docs/snippets/kgateway-callout.md": [
+    "content/docs/standalone/latest/documentation/about/introduction.md",
+    "content/docs/standalone/latest/documentation/agent/a2a.md",
+    "content/docs/standalone/latest/documentation/agent/agentcore.md",
+    "content/docs/standalone/latest/documentation/quickstart/_index.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/http.md"
+  ],
+  "assets/agw-docs/snippets/kind-loadbalancer-tip.md": [
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md"
+  ],
+  "assets/agw-docs/snippets/llm-client-setup-callout.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/claude-code.md",
+    "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md",
+    "content/docs/standalone/latest/integrations/llm/clients/codex.md",
+    "content/docs/standalone/latest/integrations/llm/clients/curl.md",
+    "content/docs/standalone/latest/integrations/llm/clients/cursor.md",
+    "content/docs/standalone/latest/integrations/llm/clients/github-copilot.md",
+    "content/docs/standalone/latest/integrations/llm/clients/openai-sdk.md",
+    "content/docs/standalone/latest/integrations/llm/clients/opencode.md"
+  ],
+  "assets/agw-docs/snippets/llm-client-setup-index-standalone.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/_index.md"
+  ],
+  "assets/agw-docs/snippets/llm-comparison.md": [
+    "content/docs/standalone/latest/_index.md",
+    "content/docs/standalone/latest/documentation/llm/about.md"
+  ],
+  "assets/agw-docs/snippets/llm-provider-key-flow.md": [
+    "content/docs/standalone/latest/documentation/llm/cost-controls/virtual-keys.md"
+  ],
+  "assets/agw-docs/snippets/mcp-policy-note.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/mcp-authn.md",
+    "content/docs/standalone/latest/documentation/configuration/security/mcp-authz.md"
+  ],
+  "assets/agw-docs/snippets/metrics-format.md": [
+    "content/docs/standalone/latest/documentation/observability/metrics/overview.md"
+  ],
+  "assets/agw-docs/snippets/model-catalog-import-options.md": [
+    "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md"
+  ],
+  "assets/agw-docs/snippets/model-catalog-json-format.md": [
+    "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md"
+  ],
+  "assets/agw-docs/snippets/model-catalog-tags.md": [
+    "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md"
+  ],
+  "assets/agw-docs/snippets/model-exposure-patterns-tip.md": [
+    "content/docs/standalone/latest/documentation/llm/about.md",
+    "content/docs/standalone/latest/documentation/llm/virtual-models.md",
+    "content/docs/standalone/latest/documentation/quickstart/llm.md",
+    "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md",
+    "content/docs/standalone/latest/integrations/llm/clients/codex.md",
+    "content/docs/standalone/latest/integrations/llm/providers/_index.md",
+    "content/docs/standalone/latest/integrations/llm/providers/multiple-llms.md"
+  ],
+  "assets/agw-docs/snippets/namespace.md": [
+    "content/docs/standalone/latest/documentation/llm/about.md",
+    "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
+    "content/docs/standalone/latest/documentation/observability/metrics/prometheus.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/grafana-cloud.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/honeycomb.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/jaeger.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/otel.md",
+    "content/docs/standalone/latest/documentation/operations/upgrade.md",
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/helm.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/launch-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+    "content/docs/standalone/latest/documentation/setup/update.md",
+    "content/docs/standalone/latest/integrations/llm/clients/microsoft-intune.md",
+    "content/docs/standalone/latest/integrations/llm/observability/datadog.md"
+  ],
+  "assets/agw-docs/snippets/oauth-te-client-auth-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/jwt-bearer.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/standard.md"
+  ],
+  "assets/agw-docs/snippets/oauth-te-fields-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/_index.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/jwt-bearer.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/standard.md"
+  ],
+  "assets/agw-docs/snippets/oauth-te-prereq-standalone.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/jwt-bearer.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/standard.md"
+  ],
+  "assets/agw-docs/snippets/oauth-token-exchange-fields.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/_index.md"
+  ],
+  "assets/agw-docs/snippets/openai-model.md": [
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/moderation.md"
+  ],
+  "assets/agw-docs/snippets/policies-gateway-api.md": [
+    "content/docs/standalone/latest/documentation/configuration/resiliency/_index.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/_index.md"
+  ],
+  "assets/agw-docs/snippets/policy-apply.md": [
+    "content/docs/standalone/latest/documentation/configuration/resiliency/_index.md",
+    "content/docs/standalone/latest/documentation/configuration/security/_index.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/_index.md"
+  ],
+  "assets/agw-docs/snippets/policy.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/_index.md",
+    "content/docs/standalone/latest/documentation/mcp/guardrails/about.md",
+    "content/docs/standalone/latest/documentation/mcp/guardrails/processors.md",
+    "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md"
+  ],
+  "assets/agw-docs/snippets/prereq-agentgateway.md": [
+    "content/docs/standalone/latest/documentation/agent/a2a.md",
+    "content/docs/standalone/latest/documentation/agent/agentcore.md",
+    "content/docs/standalone/latest/documentation/configuration/callout-proxy.md",
+    "content/docs/standalone/latest/documentation/configuration/egress-proxy.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/route-delegation.md",
+    "content/docs/standalone/latest/documentation/llm/api-keys.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/attribution.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/per-key.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/virtual-keys.md",
+    "content/docs/standalone/latest/documentation/llm/playground.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/azure-content-safety.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/bedrock-guardrails.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/google-model-armor.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/moderation.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/regex.md",
+    "content/docs/standalone/latest/documentation/llm/transformations.md",
+    "content/docs/standalone/latest/documentation/mcp/guardrails/cel.md",
+    "content/docs/standalone/latest/documentation/mcp/guardrails/setup.md",
+    "content/docs/standalone/latest/integrations/llm/clients/claude-code.md",
+    "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md",
+    "content/docs/standalone/latest/integrations/llm/clients/codex.md",
+    "content/docs/standalone/latest/integrations/llm/clients/continue.md",
+    "content/docs/standalone/latest/integrations/llm/clients/curl.md",
+    "content/docs/standalone/latest/integrations/llm/clients/cursor.md",
+    "content/docs/standalone/latest/integrations/llm/clients/devin.md",
+    "content/docs/standalone/latest/integrations/llm/clients/github-copilot.md",
+    "content/docs/standalone/latest/integrations/llm/clients/microsoft-intune.md",
+    "content/docs/standalone/latest/integrations/llm/clients/openai-sdk.md",
+    "content/docs/standalone/latest/integrations/llm/clients/opencode.md",
+    "content/docs/standalone/latest/integrations/llm/guardrails/jev.md",
+    "content/docs/standalone/latest/integrations/llm/providers/custom.md",
+    "content/docs/standalone/latest/integrations/llm/providers/meta.md",
+    "content/docs/standalone/latest/integrations/llm/providers/ollama.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/http.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/openapi.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/stdio.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/virtual.md"
+  ],
+  "assets/agw-docs/snippets/prereq-docker.md": [
+    "content/docs/standalone/latest/integrations/mcp/servers/openapi.md"
+  ],
+  "assets/agw-docs/snippets/prereq-uv.md": [
+    "content/docs/standalone/latest/documentation/agent/a2a.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/openapi.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/virtual.md"
+  ],
+  "assets/agw-docs/snippets/provider-azure-base-configuration.md": [
+    "content/docs/standalone/latest/integrations/llm/providers/azure.md"
+  ],
+  "assets/agw-docs/snippets/ratelimit-key-buckets.md": [
+    "content/docs/standalone/latest/documentation/configuration/resiliency/rate-limits.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/virtual-keys.md"
+  ],
+  "assets/agw-docs/snippets/ratelimit-requesttime.md": [
+    "content/docs/standalone/latest/documentation/configuration/resiliency/rate-limits.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/virtual-keys.md"
+  ],
+  "assets/agw-docs/snippets/ratelimit-responsetime.md": [
+    "content/docs/standalone/latest/documentation/configuration/resiliency/rate-limits.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/virtual-keys.md"
+  ],
+  "assets/agw-docs/snippets/review-configuration.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/csrf.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/matching.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/attribution.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/aws.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/azure.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/gcp.md",
+    "content/docs/standalone/latest/integrations/llm/providers/anthropic.md",
+    "content/docs/standalone/latest/integrations/llm/providers/azure.md",
+    "content/docs/standalone/latest/integrations/llm/providers/baseten.md",
+    "content/docs/standalone/latest/integrations/llm/providers/bedrock.md",
+    "content/docs/standalone/latest/integrations/llm/providers/cerebras.md",
+    "content/docs/standalone/latest/integrations/llm/providers/cohere.md",
+    "content/docs/standalone/latest/integrations/llm/providers/copilot.md",
+    "content/docs/standalone/latest/integrations/llm/providers/deepinfra.md",
+    "content/docs/standalone/latest/integrations/llm/providers/deepseek.md",
+    "content/docs/standalone/latest/integrations/llm/providers/fireworks.md",
+    "content/docs/standalone/latest/integrations/llm/providers/gemini.md",
+    "content/docs/standalone/latest/integrations/llm/providers/groq.md",
+    "content/docs/standalone/latest/integrations/llm/providers/huggingface.md",
+    "content/docs/standalone/latest/integrations/llm/providers/mistral.md",
+    "content/docs/standalone/latest/integrations/llm/providers/openai.md",
+    "content/docs/standalone/latest/integrations/llm/providers/openrouter.md",
+    "content/docs/standalone/latest/integrations/llm/providers/perplexity.md",
+    "content/docs/standalone/latest/integrations/llm/providers/togetherai.md",
+    "content/docs/standalone/latest/integrations/llm/providers/typesafe.md",
+    "content/docs/standalone/latest/integrations/llm/providers/vertex.md",
+    "content/docs/standalone/latest/integrations/llm/providers/xai.md"
+  ],
+  "assets/agw-docs/snippets/review-table.md": [
+    "content/docs/standalone/latest/documentation/configuration/callout-proxy.md",
+    "content/docs/standalone/latest/documentation/configuration/egress-proxy.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/jwt-sign.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/key.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/aws.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/azure.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/gcp.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/_index.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/jwt-bearer.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/standard.md",
+    "content/docs/standalone/latest/documentation/configuration/security/oidc.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/decisions.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/attribution.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/moderation.md",
+    "content/docs/standalone/latest/documentation/quickstart/mcp.md",
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/helm.md",
+    "content/docs/standalone/latest/integrations/auth/auth0.md",
+    "content/docs/standalone/latest/integrations/auth/authentik.md",
+    "content/docs/standalone/latest/integrations/auth/descope.md",
+    "content/docs/standalone/latest/integrations/auth/entra.md",
+    "content/docs/standalone/latest/integrations/auth/keycloak.md",
+    "content/docs/standalone/latest/integrations/auth/oauth2-proxy.md",
+    "content/docs/standalone/latest/integrations/auth/okta.md",
+    "content/docs/standalone/latest/integrations/auth/tailscale.md",
+    "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md",
+    "content/docs/standalone/latest/integrations/llm/clients/continue.md",
+    "content/docs/standalone/latest/integrations/llm/clients/devin.md",
+    "content/docs/standalone/latest/integrations/llm/providers/anthropic.md",
+    "content/docs/standalone/latest/integrations/llm/providers/azure.md",
+    "content/docs/standalone/latest/integrations/llm/providers/baseten.md",
+    "content/docs/standalone/latest/integrations/llm/providers/bedrock.md",
+    "content/docs/standalone/latest/integrations/llm/providers/cerebras.md",
+    "content/docs/standalone/latest/integrations/llm/providers/cohere.md",
+    "content/docs/standalone/latest/integrations/llm/providers/copilot.md",
+    "content/docs/standalone/latest/integrations/llm/providers/deepinfra.md",
+    "content/docs/standalone/latest/integrations/llm/providers/deepseek.md",
+    "content/docs/standalone/latest/integrations/llm/providers/fireworks.md",
+    "content/docs/standalone/latest/integrations/llm/providers/gemini.md",
+    "content/docs/standalone/latest/integrations/llm/providers/groq.md",
+    "content/docs/standalone/latest/integrations/llm/providers/huggingface.md",
+    "content/docs/standalone/latest/integrations/llm/providers/mistral.md",
+    "content/docs/standalone/latest/integrations/llm/providers/ollama.md",
+    "content/docs/standalone/latest/integrations/llm/providers/openai.md",
+    "content/docs/standalone/latest/integrations/llm/providers/openrouter.md",
+    "content/docs/standalone/latest/integrations/llm/providers/perplexity.md",
+    "content/docs/standalone/latest/integrations/llm/providers/togetherai.md",
+    "content/docs/standalone/latest/integrations/llm/providers/vertex.md",
+    "content/docs/standalone/latest/integrations/llm/providers/xai.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/stdio.md"
+  ],
+  "assets/agw-docs/snippets/schema.md": [
+    "content/docs/standalone/latest/documentation/agent/agentcore.md",
+    "content/docs/standalone/latest/documentation/configuration/backends.md",
+    "content/docs/standalone/latest/documentation/configuration/callout-proxy.md",
+    "content/docs/standalone/latest/documentation/configuration/egress-proxy.md",
+    "content/docs/standalone/latest/documentation/configuration/gateways.md",
+    "content/docs/standalone/latest/documentation/configuration/listeners.md",
+    "content/docs/standalone/latest/documentation/configuration/overview.md",
+    "content/docs/standalone/latest/documentation/configuration/policies/attachment.md",
+    "content/docs/standalone/latest/documentation/configuration/policies/conditional-policies.md",
+    "content/docs/standalone/latest/documentation/configuration/resiliency/fault-injection.md",
+    "content/docs/standalone/latest/documentation/configuration/resiliency/mirroring.md",
+    "content/docs/standalone/latest/documentation/configuration/resiliency/rate-limits.md",
+    "content/docs/standalone/latest/documentation/configuration/resiliency/retries.md",
+    "content/docs/standalone/latest/documentation/configuration/resiliency/timeouts.md",
+    "content/docs/standalone/latest/documentation/configuration/routes.md",
+    "content/docs/standalone/latest/documentation/configuration/security/apikey-authn.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/_index.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/key.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/copilot.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/google.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-tls.md",
+    "content/docs/standalone/latest/documentation/configuration/security/basic-authn.md",
+    "content/docs/standalone/latest/documentation/configuration/security/cors.md",
+    "content/docs/standalone/latest/documentation/configuration/security/csrf.md",
+    "content/docs/standalone/latest/documentation/configuration/security/external-authz.md",
+    "content/docs/standalone/latest/documentation/configuration/security/http-authz.md",
+    "content/docs/standalone/latest/documentation/configuration/security/jwt-authn.md",
+    "content/docs/standalone/latest/documentation/configuration/security/mcp-authn.md",
+    "content/docs/standalone/latest/documentation/configuration/security/mcp-authz.md",
+    "content/docs/standalone/latest/documentation/configuration/security/network-authz.md",
+    "content/docs/standalone/latest/documentation/configuration/security/oidc.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/buffer.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/direct-response.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/extproc.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/llm.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/manipulation.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/matching.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/redirects.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/rewrites.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/route-delegation.md",
+    "content/docs/standalone/latest/documentation/configuration/traffic-management/transformations.md",
+    "content/docs/standalone/latest/documentation/llm/api-keys.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/audio.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/completions.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/decisions.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/embeddings.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/gemini.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/messages.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/models.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/passthrough.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/realtime.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/rerank.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/responses.md",
+    "content/docs/standalone/latest/documentation/llm/api-types/token-count.md",
+    "content/docs/standalone/latest/documentation/llm/configuration-modes.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/attribution.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/per-key.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/rate-limit.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/dashboard.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/virtual-keys.md",
+    "content/docs/standalone/latest/documentation/llm/inference/_index.md",
+    "content/docs/standalone/latest/documentation/llm/observability.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/azure-content-safety.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/bedrock-guardrails.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/google-model-armor.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/moderation.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/multi-layer.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/overview.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/regex.md",
+    "content/docs/standalone/latest/documentation/llm/prompt-guards/webhooks.md",
+    "content/docs/standalone/latest/documentation/llm/transformations.md",
+    "content/docs/standalone/latest/documentation/mcp/configuration-modes.md",
+    "content/docs/standalone/latest/documentation/mcp/guardrails/cel.md",
+    "content/docs/standalone/latest/documentation/mcp/guardrails/setup.md",
+    "content/docs/standalone/latest/documentation/mcp/mcp-observability.md",
+    "content/docs/standalone/latest/documentation/mcp/mcp-target-policies.md",
+    "content/docs/standalone/latest/documentation/observability/access-logs/database.md",
+    "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
+    "content/docs/standalone/latest/documentation/observability/access-logs/view.md",
+    "content/docs/standalone/latest/documentation/observability/metrics/overview.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/grafana-cloud.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/honeycomb.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/jaeger.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/otel.md",
+    "content/docs/standalone/latest/documentation/observability/traces/setup.md",
+    "content/docs/standalone/latest/documentation/operations/config-resources.md",
+    "content/docs/standalone/latest/documentation/operations/debug.md",
+    "content/docs/standalone/latest/documentation/operations/trace-requests.md",
+    "content/docs/standalone/latest/documentation/quickstart/llm.md",
+    "content/docs/standalone/latest/documentation/quickstart/mcp.md",
+    "content/docs/standalone/latest/documentation/quickstart/non-agentic-http.md",
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/binary.md",
+    "content/docs/standalone/latest/documentation/setup/install/docker.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+    "content/docs/standalone/latest/documentation/setup/update.md",
+    "content/docs/standalone/latest/integrations/auth/auth0.md",
+    "content/docs/standalone/latest/integrations/auth/authentik.md",
+    "content/docs/standalone/latest/integrations/auth/descope.md",
+    "content/docs/standalone/latest/integrations/auth/entra.md",
+    "content/docs/standalone/latest/integrations/auth/keycloak.md",
+    "content/docs/standalone/latest/integrations/auth/oauth2-proxy.md",
+    "content/docs/standalone/latest/integrations/auth/okta.md",
+    "content/docs/standalone/latest/integrations/auth/tailscale.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/aws.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/azure.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/gcp.md",
+    "content/docs/standalone/latest/integrations/llm/clients/claude-code.md",
+    "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md",
+    "content/docs/standalone/latest/integrations/llm/clients/codex.md",
+    "content/docs/standalone/latest/integrations/llm/clients/continue.md",
+    "content/docs/standalone/latest/integrations/llm/clients/curl.md",
+    "content/docs/standalone/latest/integrations/llm/clients/cursor.md",
+    "content/docs/standalone/latest/integrations/llm/clients/devin.md",
+    "content/docs/standalone/latest/integrations/llm/clients/github-copilot.md",
+    "content/docs/standalone/latest/integrations/llm/clients/openai-sdk.md",
+    "content/docs/standalone/latest/integrations/llm/clients/opencode.md",
+    "content/docs/standalone/latest/integrations/llm/observability/_index.md",
+    "content/docs/standalone/latest/integrations/llm/observability/arize.md",
+    "content/docs/standalone/latest/integrations/llm/observability/axiom.md",
+    "content/docs/standalone/latest/integrations/llm/observability/braintrust.md",
+    "content/docs/standalone/latest/integrations/llm/observability/datadog.md",
+    "content/docs/standalone/latest/integrations/llm/observability/langfuse.md",
+    "content/docs/standalone/latest/integrations/llm/observability/langsmith.md",
+    "content/docs/standalone/latest/integrations/llm/observability/phoenix.md",
+    "content/docs/standalone/latest/integrations/llm/providers/_index.md",
+    "content/docs/standalone/latest/integrations/llm/providers/anthropic.md",
+    "content/docs/standalone/latest/integrations/llm/providers/azure.md",
+    "content/docs/standalone/latest/integrations/llm/providers/baseten.md",
+    "content/docs/standalone/latest/integrations/llm/providers/bedrock.md",
+    "content/docs/standalone/latest/integrations/llm/providers/cerebras.md",
+    "content/docs/standalone/latest/integrations/llm/providers/cohere.md",
+    "content/docs/standalone/latest/integrations/llm/providers/copilot.md",
+    "content/docs/standalone/latest/integrations/llm/providers/custom.md",
+    "content/docs/standalone/latest/integrations/llm/providers/deepinfra.md",
+    "content/docs/standalone/latest/integrations/llm/providers/deepseek.md",
+    "content/docs/standalone/latest/integrations/llm/providers/fireworks.md",
+    "content/docs/standalone/latest/integrations/llm/providers/gemini.md",
+    "content/docs/standalone/latest/integrations/llm/providers/groq.md",
+    "content/docs/standalone/latest/integrations/llm/providers/huggingface.md",
+    "content/docs/standalone/latest/integrations/llm/providers/meta.md",
+    "content/docs/standalone/latest/integrations/llm/providers/mistral.md",
+    "content/docs/standalone/latest/integrations/llm/providers/multiple-llms.md",
+    "content/docs/standalone/latest/integrations/llm/providers/ollama.md",
+    "content/docs/standalone/latest/integrations/llm/providers/openai.md",
+    "content/docs/standalone/latest/integrations/llm/providers/openrouter.md",
+    "content/docs/standalone/latest/integrations/llm/providers/perplexity.md",
+    "content/docs/standalone/latest/integrations/llm/providers/togetherai.md",
+    "content/docs/standalone/latest/integrations/llm/providers/typesafe.md",
+    "content/docs/standalone/latest/integrations/llm/providers/vertex.md",
+    "content/docs/standalone/latest/integrations/llm/providers/xai.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/http.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/openapi.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/stdio.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/virtual.md",
+    "content/docs/standalone/latest/integrations/networking/cert-manager.md",
+    "content/docs/standalone/latest/integrations/web-uis/chatbot-ui.md",
+    "content/docs/standalone/latest/integrations/web-uis/goose.md",
+    "content/docs/standalone/latest/integrations/web-uis/librechat.md",
+    "content/docs/standalone/latest/integrations/web-uis/open-webui.md",
+    "content/docs/standalone/latest/reference/cel/custom-functions.md",
+    "content/docs/standalone/latest/reference/cel/variables.md",
+    "content/docs/standalone/latest/reference/configuration/_index.md",
+    "content/docs/standalone/latest/reference/configuration/validation.md"
+  ],
+  "assets/agw-docs/snippets/standalone-hybrid-env-expansion.md": [
+    "content/docs/standalone/latest/documentation/operations/config-resources.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md"
+  ],
+  "assets/agw-docs/snippets/standalone-k8s-modes.md": [
+    "content/docs/standalone/latest/documentation/about/introduction.md",
+    "content/docs/standalone/latest/documentation/faqs.md"
+  ],
+  "assets/agw-docs/snippets/te-google-about.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/google.md"
+  ],
+  "assets/agw-docs/snippets/te-google-wif-setup.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/google.md"
+  ],
+  "assets/agw-docs/snippets/te-keycloak-about.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/keycloak.md"
+  ],
+  "assets/agw-docs/snippets/te-keycloak-errors.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/keycloak.md"
+  ],
+  "assets/agw-docs/snippets/te-keycloak-realm-setup.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/keycloak.md"
+  ],
+  "assets/agw-docs/snippets/te-okta-about.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/okta.md"
+  ],
+  "assets/agw-docs/snippets/te-okta-cleanup.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/okta.md"
+  ],
+  "assets/agw-docs/snippets/te-okta-setup.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/okta.md"
+  ],
+  "assets/agw-docs/snippets/te-okta-user-token.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/okta.md"
+  ],
+  "assets/agw-docs/standalone/attribution.md": [
+    "content/docs/standalone/latest/documentation/llm/cost-controls/attribution.md"
+  ],
+  "assets/agw-docs/standalone/binary-install.md": [
+    "content/docs/standalone/latest/documentation/quickstart/llm.md",
+    "content/docs/standalone/latest/documentation/quickstart/mcp.md",
+    "content/docs/standalone/latest/documentation/quickstart/non-agentic-http.md",
+    "content/docs/standalone/latest/documentation/setup/install/binary.md"
+  ],
+  "assets/agw-docs/standalone/binary-version-output.md": [
+    "content/docs/standalone/latest/documentation/setup/install/binary.md"
+  ],
+  "assets/agw-docs/standalone/cost-catalog-configure.md": [
+    "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md"
+  ],
+  "assets/agw-docs/standalone/cost-catalog-override.md": [
+    "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md"
+  ],
+  "assets/agw-docs/standalone/cost-catalog.md": [
+    "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md"
+  ],
+  "assets/agw-docs/standalone/helm-postgres-deploy.md": [
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/helm.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md"
+  ],
+  "assets/agw-docs/standalone/helm-standalone-chart-name.md": [
+    "content/docs/standalone/latest/documentation/operations/upgrade.md",
+    "content/docs/standalone/latest/documentation/setup/install/helm.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+    "content/docs/standalone/latest/reference/helm/_index.md"
+  ],
+  "assets/agw-docs/standalone/helm-standalone-chart-ref.md": [
+    "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
+    "content/docs/standalone/latest/documentation/observability/metrics/prometheus.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/grafana-cloud.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/honeycomb.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/jaeger.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/otel.md",
+    "content/docs/standalone/latest/documentation/operations/upgrade.md",
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/helm.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+    "content/docs/standalone/latest/documentation/setup/update.md",
+    "content/docs/standalone/latest/integrations/llm/observability/azure-monitor.md",
+    "content/docs/standalone/latest/integrations/llm/observability/datadog.md",
+    "content/docs/standalone/latest/reference/helm/_index.md"
+  ],
+  "assets/agw-docs/standalone/helm-standalone-prereqs.md": [
+    "content/docs/standalone/latest/documentation/setup/install/helm.md"
+  ],
+  "assets/agw-docs/standalone/helm-standalone-release.md": [
+    "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
+    "content/docs/standalone/latest/documentation/observability/metrics/prometheus.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/grafana-cloud.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/honeycomb.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/jaeger.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/otel.md",
+    "content/docs/standalone/latest/documentation/operations/upgrade.md",
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/helm.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/launch-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+    "content/docs/standalone/latest/documentation/setup/update.md",
+    "content/docs/standalone/latest/integrations/llm/observability/datadog.md"
+  ],
+  "assets/agw-docs/standalone/helm-standalone-values-table.md": [
+    "content/docs/standalone/latest/documentation/setup/install/helm.md"
+  ],
+  "assets/agw-docs/standalone/helm-upgrade-command.md": [
+    "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/grafana-cloud.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/honeycomb.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/jaeger.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/otel.md",
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+    "content/docs/standalone/latest/documentation/setup/update.md",
+    "content/docs/standalone/latest/integrations/llm/observability/datadog.md"
+  ],
+  "assets/agw-docs/standalone/image-ref.md": [
+    "content/docs/standalone/latest/documentation/operations/debug.md",
+    "content/docs/standalone/latest/documentation/operations/upgrade.md",
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/docker.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+    "content/docs/standalone/latest/integrations/auth/keycloak.md",
+    "content/docs/standalone/latest/integrations/llm/observability/braintrust.md",
+    "content/docs/standalone/latest/integrations/llm/observability/langfuse.md",
+    "content/docs/standalone/latest/integrations/llm/observability/langsmith.md",
+    "content/docs/standalone/latest/integrations/llm/observability/phoenix.md",
+    "content/docs/standalone/latest/integrations/web-uis/open-webui.md"
+  ],
+  "assets/agw-docs/standalone/install-url.md": [
+    "content/docs/standalone/latest/documentation/operations/upgrade.md",
+    "content/docs/standalone/latest/documentation/quickstart/llm.md",
+    "content/docs/standalone/latest/documentation/quickstart/mcp.md",
+    "content/docs/standalone/latest/documentation/quickstart/non-agentic-http.md",
+    "content/docs/standalone/latest/documentation/setup/install/binary.md"
+  ],
+  "assets/agw-docs/standalone/llm/arize.md": [
+    "content/docs/standalone/latest/integrations/llm/observability/arize.md"
+  ],
+  "assets/agw-docs/standalone/llm/axiom.md": [
+    "content/docs/standalone/latest/integrations/llm/observability/axiom.md"
+  ],
+  "assets/agw-docs/standalone/llm/azure-monitor.md": [
+    "content/docs/standalone/latest/integrations/llm/observability/azure-monitor.md"
+  ],
+  "assets/agw-docs/standalone/llm/clients/ui-openai-port-3000.md": [
+    "content/docs/standalone/latest/integrations/llm/clients/continue.md",
+    "content/docs/standalone/latest/integrations/llm/clients/curl.md",
+    "content/docs/standalone/latest/integrations/llm/clients/cursor.md",
+    "content/docs/standalone/latest/integrations/llm/clients/github-copilot.md",
+    "content/docs/standalone/latest/integrations/llm/clients/openai-sdk.md",
+    "content/docs/standalone/latest/integrations/web-uis/goose.md",
+    "content/docs/standalone/latest/integrations/web-uis/librechat.md",
+    "content/docs/standalone/latest/integrations/web-uis/open-webui.md"
+  ],
+  "assets/agw-docs/standalone/llm/model-patterns/catch-all-config.md": [
+    "content/docs/standalone/latest/documentation/llm/about.md"
+  ],
+  "assets/agw-docs/standalone/llm/model-patterns/custom-model-name-config.md": [
+    "content/docs/standalone/latest/documentation/llm/about.md"
+  ],
+  "assets/agw-docs/standalone/llm/model-patterns/exact-model-name-config.md": [
+    "content/docs/standalone/latest/documentation/llm/about.md"
+  ],
+  "assets/agw-docs/standalone/llm/model-patterns/prefix-without-provider-config.md": [
+    "content/docs/standalone/latest/documentation/llm/about.md"
+  ],
+  "assets/agw-docs/standalone/llm/model-patterns/provider-prefix-config.md": [
+    "content/docs/standalone/latest/documentation/llm/about.md"
+  ],
+  "assets/agw-docs/standalone/llm/providers/meta-config-1.6-earlier.md": [
+    "content/docs/standalone/latest/integrations/llm/providers/meta.md"
+  ],
+  "assets/agw-docs/standalone/llm/providers/meta-config.md": [
+    "content/docs/standalone/latest/integrations/llm/providers/meta.md"
+  ],
+  "assets/agw-docs/standalone/llm/providers/meta.md": [
+    "content/docs/standalone/latest/integrations/llm/providers/meta.md"
+  ],
+  "assets/agw-docs/standalone/llm/providers/ui-add-model-notes.md": [
+    "content/docs/standalone/latest/integrations/llm/providers/baseten.md",
+    "content/docs/standalone/latest/integrations/llm/providers/cerebras.md",
+    "content/docs/standalone/latest/integrations/llm/providers/cohere.md",
+    "content/docs/standalone/latest/integrations/llm/providers/deepinfra.md",
+    "content/docs/standalone/latest/integrations/llm/providers/deepseek.md",
+    "content/docs/standalone/latest/integrations/llm/providers/fireworks.md",
+    "content/docs/standalone/latest/integrations/llm/providers/groq.md",
+    "content/docs/standalone/latest/integrations/llm/providers/huggingface.md",
+    "content/docs/standalone/latest/integrations/llm/providers/meta.md",
+    "content/docs/standalone/latest/integrations/llm/providers/mistral.md",
+    "content/docs/standalone/latest/integrations/llm/providers/openrouter.md",
+    "content/docs/standalone/latest/integrations/llm/providers/togetherai.md",
+    "content/docs/standalone/latest/integrations/llm/providers/xai.md"
+  ],
+  "assets/agw-docs/standalone/llm/providers/ui-start-empty-llm.md": [
+    "content/docs/standalone/latest/integrations/llm/providers/anthropic.md",
+    "content/docs/standalone/latest/integrations/llm/providers/azure.md",
+    "content/docs/standalone/latest/integrations/llm/providers/baseten.md",
+    "content/docs/standalone/latest/integrations/llm/providers/bedrock.md",
+    "content/docs/standalone/latest/integrations/llm/providers/cerebras.md",
+    "content/docs/standalone/latest/integrations/llm/providers/cohere.md",
+    "content/docs/standalone/latest/integrations/llm/providers/custom.md",
+    "content/docs/standalone/latest/integrations/llm/providers/deepinfra.md",
+    "content/docs/standalone/latest/integrations/llm/providers/deepseek.md",
+    "content/docs/standalone/latest/integrations/llm/providers/fireworks.md",
+    "content/docs/standalone/latest/integrations/llm/providers/gemini.md",
+    "content/docs/standalone/latest/integrations/llm/providers/groq.md",
+    "content/docs/standalone/latest/integrations/llm/providers/huggingface.md",
+    "content/docs/standalone/latest/integrations/llm/providers/meta.md",
+    "content/docs/standalone/latest/integrations/llm/providers/mistral.md",
+    "content/docs/standalone/latest/integrations/llm/providers/multiple-llms.md",
+    "content/docs/standalone/latest/integrations/llm/providers/openai.md",
+    "content/docs/standalone/latest/integrations/llm/providers/openrouter.md",
+    "content/docs/standalone/latest/integrations/llm/providers/togetherai.md",
+    "content/docs/standalone/latest/integrations/llm/providers/vertex.md",
+    "content/docs/standalone/latest/integrations/llm/providers/xai.md"
+  ],
+  "assets/agw-docs/standalone/observability/docker-collector-host.md": [
+    "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/_index.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/jaeger.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/otel.md"
+  ],
+  "assets/agw-docs/standalone/operations/rollback-binary.md": [
+    "content/docs/standalone/latest/documentation/operations/upgrade.md"
+  ],
+  "assets/agw-docs/standalone/operations/upgrade-binary-install.md": [
+    "content/docs/standalone/latest/documentation/operations/upgrade.md"
+  ],
+  "assets/agw-docs/standalone/operations/upgrade-release-notes.md": [
+    "content/docs/standalone/latest/documentation/operations/upgrade.md"
+  ],
+  "assets/agw-docs/standalone/operations/upgrade.md": [
+    "content/docs/standalone/latest/documentation/operations/upgrade.md"
+  ],
+  "assets/agw-docs/standalone/prereq-mcp-clients.md": [
+    "content/docs/standalone/latest/integrations/mcp/clients/_index.md",
+    "content/docs/standalone/latest/integrations/mcp/clients/antigravity.md",
+    "content/docs/standalone/latest/integrations/mcp/clients/claude.md",
+    "content/docs/standalone/latest/integrations/mcp/clients/cursor.md",
+    "content/docs/standalone/latest/integrations/mcp/clients/devin.md",
+    "content/docs/standalone/latest/integrations/mcp/clients/opencode.md",
+    "content/docs/standalone/latest/integrations/mcp/clients/vscode.md"
+  ],
+  "assets/agw-docs/standalone/quickstart/1.5-earlier/llm-ui-providers.md": [
+    "content/docs/standalone/latest/documentation/quickstart/llm.md"
+  ],
+  "assets/agw-docs/standalone/quickstart/get-started.md": [
+    "content/docs/standalone/latest/documentation/quickstart/_index.md"
+  ],
+  "assets/agw-docs/standalone/quickstart/install-prereq.md": [
+    "content/docs/standalone/latest/documentation/quickstart/llm.md",
+    "content/docs/standalone/latest/documentation/quickstart/mcp.md",
+    "content/docs/standalone/latest/documentation/quickstart/non-agentic-http.md"
+  ],
+  "assets/agw-docs/standalone/quickstart/llm-ui-providers.md": [
+    "content/docs/standalone/latest/documentation/quickstart/llm.md"
+  ],
+  "assets/agw-docs/standalone/quickstart/llm.md": [
+    "content/docs/standalone/latest/documentation/quickstart/llm.md"
+  ],
+  "assets/agw-docs/standalone/quickstart/mcp.md": [
+    "content/docs/standalone/latest/documentation/quickstart/mcp.md"
+  ],
+  "assets/agw-docs/standalone/quickstart/non-agentic-http.md": [
+    "content/docs/standalone/latest/documentation/quickstart/non-agentic-http.md"
+  ],
+  "assets/agw-docs/standalone/reference/helm.md": [
+    "content/docs/standalone/latest/reference/helm/_index.md"
+  ],
+  "assets/agw-docs/standalone/setup/binary.md": [
+    "content/docs/standalone/latest/documentation/setup/install/binary.md"
+  ],
+  "assets/agw-docs/standalone/setup/database.md": [
+    "content/docs/standalone/latest/documentation/setup/database.md"
+  ],
+  "assets/agw-docs/standalone/setup/docker.md": [
+    "content/docs/standalone/latest/documentation/setup/install/docker.md"
+  ],
+  "assets/agw-docs/standalone/setup/helm.md": [
+    "content/docs/standalone/latest/documentation/setup/install/helm.md"
+  ],
+  "assets/agw-docs/standalone/setup/install-overview.md": [
+    "content/docs/standalone/latest/documentation/setup/install/_index.md"
+  ],
+  "assets/agw-docs/standalone/setup/kubernetes.md": [
+    "content/docs/standalone/latest/documentation/setup/install/kubernetes.md"
+  ],
+  "assets/agw-docs/standalone/setup/storage.md": [
+    "content/docs/standalone/latest/documentation/setup/storage.md"
+  ],
+  "assets/agw-docs/standalone/setup/ui/expose-config.md": [
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md"
+  ],
+  "assets/agw-docs/standalone/setup/ui/expose.md": [
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md"
+  ],
+  "assets/agw-docs/standalone/setup/ui/gateway-config.md": [
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md"
+  ],
+  "assets/agw-docs/standalone/setup/ui/gateway.md": [
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md"
+  ],
+  "assets/agw-docs/standalone/setup/ui/launch.md": [
+    "content/docs/standalone/latest/documentation/setup/ui/launch-ui.md"
+  ],
+  "assets/agw-docs/standalone/setup/ui/overview.md": [
+    "content/docs/standalone/latest/documentation/setup/ui/_index.md"
+  ],
+  "assets/agw-docs/standalone/setup/ui/secure-admin-group-config.md": [
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md"
+  ],
+  "assets/agw-docs/standalone/setup/ui/secure-config.md": [
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md"
+  ],
+  "assets/agw-docs/standalone/setup/ui/secure.md": [
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md"
+  ],
+  "assets/agw-docs/standalone/setup/update.md": [
+    "content/docs/standalone/latest/documentation/setup/update.md"
+  ],
+  "assets/agw-docs/standalone/virtual-keys.md": [
+    "content/docs/standalone/latest/documentation/llm/cost-controls/virtual-keys.md"
+  ],
+  "assets/agw-docs/versions/agctl-catalog-cmd.md": [
+    "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md"
+  ],
+  "assets/agw-docs/versions/helm-version-flag.md": [
+    "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
+    "content/docs/standalone/latest/documentation/observability/metrics/prometheus.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/grafana-cloud.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/honeycomb.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/jaeger.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/otel.md",
+    "content/docs/standalone/latest/documentation/operations/upgrade.md",
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/helm.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+    "content/docs/standalone/latest/documentation/setup/update.md",
+    "content/docs/standalone/latest/integrations/llm/observability/datadog.md",
+    "content/docs/standalone/latest/reference/helm/_index.md"
+  ],
+  "assets/agw-docs/versions/image-tag.md": [
+    "content/docs/standalone/latest/documentation/operations/debug.md",
+    "content/docs/standalone/latest/documentation/operations/upgrade.md",
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/docker.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/aws.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/azure.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/gcp.md"
+  ],
+  "assets/agw-docs/versions/keycloak.md": [
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/google.md",
+    "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/keycloak.md",
+    "content/docs/standalone/latest/integrations/auth/keycloak.md"
+  ],
+  "assets/agw-docs/versions/n-patch.md": [
+    "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
+    "content/docs/standalone/latest/documentation/observability/metrics/prometheus.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/grafana-cloud.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/honeycomb.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/jaeger.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/otel.md",
+    "content/docs/standalone/latest/documentation/operations/debug.md",
+    "content/docs/standalone/latest/documentation/operations/upgrade.md",
+    "content/docs/standalone/latest/documentation/quickstart/llm.md",
+    "content/docs/standalone/latest/documentation/quickstart/mcp.md",
+    "content/docs/standalone/latest/documentation/quickstart/non-agentic-http.md",
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/binary.md",
+    "content/docs/standalone/latest/documentation/setup/install/docker.md",
+    "content/docs/standalone/latest/documentation/setup/install/helm.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+    "content/docs/standalone/latest/documentation/setup/update.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/aws.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/azure.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/gcp.md",
+    "content/docs/standalone/latest/integrations/llm/observability/datadog.md",
+    "content/docs/standalone/latest/reference/configuration/validation.md",
+    "content/docs/standalone/latest/reference/helm/_index.md"
+  ],
+  "assets/agw-docs/versions/patch-dev.md": [
+    "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
+    "content/docs/standalone/latest/documentation/observability/metrics/prometheus.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/grafana-cloud.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/honeycomb.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/jaeger.md",
+    "content/docs/standalone/latest/documentation/observability/traces/configs/otel.md",
+    "content/docs/standalone/latest/documentation/operations/upgrade.md",
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/helm.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md",
+    "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md",
+    "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+    "content/docs/standalone/latest/documentation/setup/update.md",
+    "content/docs/standalone/latest/integrations/llm/observability/datadog.md",
+    "content/docs/standalone/latest/reference/helm/_index.md"
+  ],
+  "assets/agw-docs/versions/patch_n+1.md": [
+    "content/docs/standalone/latest/documentation/operations/upgrade.md"
+  ],
+  "assets/agw-docs/versions/patch_n-1.md": [
+    "content/docs/standalone/latest/documentation/operations/upgrade.md",
+    "content/docs/standalone/latest/documentation/quickstart/llm.md",
+    "content/docs/standalone/latest/documentation/quickstart/mcp.md",
+    "content/docs/standalone/latest/documentation/quickstart/non-agentic-http.md",
+    "content/docs/standalone/latest/documentation/setup/install/binary.md"
+  ],
+  "assets/agw-docs/versions/postgres.md": [
+    "content/docs/standalone/latest/documentation/setup/database.md",
+    "content/docs/standalone/latest/documentation/setup/install/helm.md",
+    "content/docs/standalone/latest/documentation/setup/storage.md"
+  ],
+  "assets/agw-docs/versions/release-tag.md": [
+    "content/docs/standalone/latest/documentation/quickstart/llm.md",
+    "content/docs/standalone/latest/documentation/quickstart/mcp.md",
+    "content/docs/standalone/latest/documentation/quickstart/non-agentic-http.md",
+    "content/docs/standalone/latest/documentation/setup/install/binary.md"
+  ]
+}

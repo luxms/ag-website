@@ -1,7 +1,7 @@
 ---
 title: Codex
 weight: 12
-description: Configure Codex AI coding tool to use agentgateway
+description: Настройте инструмент программирования с ИИ Codex для работы через agentgateway.
 ---
 
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/codex.md" >}}

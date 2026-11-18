@@ -1,4 +1,4 @@
-The following commands remove the named Collector objects, not their namespace. Run them only after restoring or removing the tracing configuration above and confirming that no other workload uses this Collector. Use the same variables and unused resource names that passed the setup checks. Cleanup requires Kubernetes delete permission for these objects.
+Следующие команды удаляют указанные объекты коллектора, но не их пространство имён. Выполняйте их только после восстановления или удаления конфигурации трассировки выше и подтверждения, что никакая другая рабочая нагрузка не использует этот коллектор. Используйте те же переменные и незанятые имена ресурсов, которые прошли проверки настройки. Для очистки нужно разрешение Kubernetes на удаление этих объектов.
 
 ```sh
 kubectl delete deployment "$OTEL_COLLECTOR_NAME" \
@@ -14,13 +14,13 @@ kubectl delete networkpolicy "$OTEL_NETWORK_POLICY" \
 printf '%s\n' 'Collector objects removed.'
 ```
 
-Expected final output after the checks pass:
+Ожидаемый итоговый вывод после успешных проверок:
 
 ```text
 Collector objects removed.
 ```
 
-Confirm the Collector and its service account are absent:
+Убедитесь, что коллектор и его сервисная учётная запись отсутствуют:
 
 ```sh
 deployment_state="$(kubectl get deployment "$OTEL_COLLECTOR_NAME" \
@@ -38,13 +38,13 @@ fi &&
 printf '%s\n' 'Collector deployment and ServiceAccount are absent.'
 ```
 
-Expected final output after the checks pass:
+Ожидаемый итоговый вывод после успешных проверок:
 
 ```text
 Collector deployment and ServiceAccount are absent.
 ```
 
-The Azure resources can remain for another validation run. They may continue to incur storage or ingestion charges. If keeping the identity but removing this cluster's federation, first check its subject, audience, and issuer. The example deletes only the exact credential created by this guide, not the managed identity:
+Ресурсы Azure можно оставить для следующей проверки. За хранение или приём данных может продолжать начисляться плата. Если вы сохраняете удостоверение, но удаляете федерацию этого кластера, сначала проверьте её субъект, аудиторию и issuer. Пример удаляет только конкретные учётные данные, созданные этим руководством, а не управляемое удостоверение:
 
 ```sh
 credential_json="$(az identity federated-credential show \
@@ -64,23 +64,23 @@ az identity federated-credential delete \
 printf '%s\n' 'Collector federation removed.'
 ```
 
-Expected final output after the checks pass:
+Ожидаемый итоговый вывод после успешных проверок:
 
 ```text
 Collector federation removed.
 ```
 
-If no workload needs the guide-created Azure resources, you can also delete them. Setup records successful creation in the `GUIDE_CREATED_*` variables. Keep those values from the setup session, and do not reconstruct them from resource names. Run the access-log verification earlier in the same shell, because it identifies the Container Insights workspace.
+Если ресурсы Azure, созданные руководством, не нужны ни одной рабочей нагрузке, их тоже можно удалить. Настройка фиксирует успешное создание в переменных `GUIDE_CREATED_*`. Сохраните значения из сессии настройки и не восстанавливайте их по именам ресурсов. Ранее в той же оболочке выполните проверку журналов доступа: она определяет рабочую область Container Insights.
 
-The following block refuses deletion in these cases:
+Следующий блок отказывается выполнять удаление в таких случаях:
 
-- The shell has no record that the guide created a resource.
-- The guide reused an existing role assignment instead of creating one.
-- Container Insights sends logs to the guide's workspace.
-- Another DCR in the subscription still sends data to the workspace.
-- The Collector identity still has federated credentials.
+- В оболочке нет записи, что ресурс создан руководством.
+- Руководство использовало существующее назначение роли, а не создало новое.
+- Container Insights отправляет журналы в рабочую область руководства.
+- Другая DCR в подписке всё ещё отправляет данные в рабочую область.
+- Удостоверение коллектора всё ещё имеет федеративные учётные данные.
 
-Leave such resources and grants in place for their owner to review. Do not delete a shared identity or resources that existed before this guide. Export any telemetry you need first. The block asks you to type the DCR name and then the workspace name. Deleting the workspace removes its stored telemetry, so inspect the resource IDs before confirming. If the block stops partway, check which resources remain before rerunning it. A rerun stops at the first resource that is already gone. These commands require Azure delete permissions and `Microsoft.Authorization/roleAssignments/delete` at the DCR scope. They do not delete the AKS cluster or resource group.
+Оставьте такие ресурсы и права на месте для проверки их владельцем. Не удаляйте общее удостоверение или ресурсы, существовавшие до этого руководства. Сначала экспортируйте нужную телеметрию. Блок попросит ввести имя DCR, затем имя рабочей области. Удаление рабочей области удаляет хранящуюся в ней телеметрию, поэтому перед подтверждением проверьте идентификаторы ресурсов. Если блок остановится на середине, перед повтором проверьте оставшиеся ресурсы. Повторный запуск остановится на первом уже удалённом ресурсе. Эти команды требуют разрешений Azure на удаление и `Microsoft.Authorization/roleAssignments/delete` в области DCR. Они не удаляют кластер AKS или группу ресурсов.
 
 ```sh
 expected_dcr="/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/dataCollectionRules/${DATA_COLLECTION_RULE}" &&
@@ -160,10 +160,10 @@ az monitor log-analytics workspace delete \
 printf '%s\n' 'Guide-created Azure resources removed.'
 ```
 
-Expected final output after the checks pass:
+Ожидаемый итоговый вывод после успешных проверок:
 
 ```text
 Guide-created Azure resources removed.
 ```
 
-Check the resource group's inventory afterward and confirm only the intended resources are gone. Log Analytics deletion is soft deletion. It does not immediately purge stored telemetry, and the workspace name may remain recoverable. Do not use `--force` just to reuse the name. Recover the workspace through Azure's documented recovery procedure, or choose unused names for a fresh run. If retaining these resources instead, recreate the exact federation for the next cluster's current OIDC issuer and deploy the Collector before restoring trace export.
+После этого проверьте состав группы ресурсов и убедитесь, что удалены только нужные ресурсы. Удаление Log Analytics — мягкое удаление. Оно не очищает сохранённую телеметрию немедленно, а рабочая область с этим именем может оставаться доступной для восстановления. Не используйте `--force` только ради повторного использования имени. Восстановите рабочую область по документированной процедуре Azure или выберите незанятые имена для нового запуска. Если вместо этого вы сохраняете ресурсы, создайте заново точную федерацию для текущего issuer OIDC следующего кластера и разверните коллектор перед восстановлением экспорта трассировок.

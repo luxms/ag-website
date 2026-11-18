@@ -1,0 +1,26 @@
+{
+  "owner": "root",
+  "files": [
+    "content/docs/standalone/latest/integrations/llm/observability/_index.md",
+    "content/docs/standalone/latest/integrations/llm/observability/braintrust.md",
+    "content/docs/standalone/latest/integrations/llm/observability/langfuse.md",
+    "content/docs/standalone/latest/integrations/llm/observability/langsmith.md",
+    "content/docs/standalone/latest/integrations/llm/observability/phoenix.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/openapi.md",
+    "content/docs/standalone/latest/integrations/mcp/servers/virtual.md",
+    "content/docs/standalone/latest/integrations/networking/cert-manager.md",
+    "content/docs/standalone/latest/integrations/networking/external-dns.md",
+    "assets/agw-docs/pages/observability/traces/configs/datadog-standalone.md",
+    "assets/agw-docs/pages/observability/traces/configs/datadog-verify.md",
+    "assets/agw-docs/snippets/azure-monitor-cleanup.md",
+    "assets/agw-docs/snippets/azure-monitor-collector-manifest.md",
+    "assets/agw-docs/snippets/azure-monitor-container-insights-workspace.md",
+    "assets/agw-docs/snippets/azure-monitor-trace-resources.md",
+    "assets/agw-docs/snippets/azure-monitor-workload-identity.md",
+    "assets/agw-docs/standalone/llm/arize.md",
+    "assets/agw-docs/standalone/llm/axiom.md",
+    "assets/agw-docs/standalone/llm/azure-monitor.md"
+  ],
+  "state": "proposed",
+  "prose_words": 14148
+}

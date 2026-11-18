@@ -1,10 +1,10 @@
 ---
-title: API types
+title: Типы API
 weight: 15
-description: Supported LLM API endpoint types and route configurations
+description: Поддерживаемые типы конечных точек API LLM и настройки маршрутов.
 ---
 
-Agentgateway natively supports multiple LLM API endpoint types.
-These are automatically exposed on the gateway, and translated as appropriate based on the provider.
+Agentgateway нативно поддерживает несколько типов конечных точек API LLM.
+Они автоматически становятся доступны на шлюзе, а запросы при необходимости преобразуются с учётом провайдера.
 
-The following API types have dedicated guides.
+Для следующих типов API доступны отдельные руководства.

@@ -1,0 +1,45 @@
+copyright: "© 2026 agentgateway, подразделение LF Projects, LLC. Все права защищены."
+note: Примечание
+tip: Совет
+important: Важно
+warning: Предупреждение
+caution: Внимание
+contents: Содержание
+
+mainNavigation: Основная навигация
+docsNavigation: Навигация по документации
+testStatusVerified: Проверено
+testStatusVerifiedTooltip: Примеры кода на этой странице прошли автоматическую проверку.
+testStatusTypesIntro: "Автоматические проверки пройдены:"
+testTypeKubernetes: Ресурсы Kubernetes
+testTypeKubernetesDescription: Ресурсы Kubernetes на этой странице проверены на соответствие схемам API.
+testTypeConfig: Файлы конфигурации
+testTypeConfigDescription: Файлы конфигурации на этой странице проверены на соответствие схеме.
+testTypeSchema: Примеры кода
+testTypeSchemaDescription: Примеры кода на этой странице проверены на соответствие схемам.
+testTypeHelm: Значения Helm
+testTypeHelmDescription: Значения Helm на этой странице проверены на соответствие допустимым значениям чарта.
+testTypeFunctional: Сквозная проверка
+testTypeFunctionalDescription: Все шаги выполнены в новой тестовой среде, результаты проверены.
+testTypeLive: Действующие сервисы
+testTypeLiveDescription: Запросы отправлены на настоящую внешнюю конечную точку.
+testTypeCredentialed: Настоящая учётная запись провайдера
+testTypeCredentialedDescription: Шаги выполнены с реальным провайдером через тестовую учётную запись.
+sectionTabs: Навигация по разделам
+
+retired_version_notice: "Вы перешли по ссылке на версию {from}, которая больше не публикуется. Эта страница относится к версии {current}."
+not_found_title: Страница не найдена
+not_found_code: Ошибка 404
+not_found_heading: Не удалось найти страницу.
+not_found_lede: "Запрошенная страница не существует. Возможно, её переместили, переименовали или удалили из этой версии документации."
+not_found_status: Поиск страницы в других версиях…
+not_found_try_instead: Попробуйте эти страницы
+not_found_home: "Перейти к документации {productName}"
+not_found_noscript: "Если ссылка ведёт на старую версию документации, возможно, она больше не публикуется. Попробуйте открыть ту же страницу в /{latest}/."
+not_found_lede_retired: "Документация версии {from} больше не публикуется, поэтому вы перешли к {current}. В версии {current} этой темы нет по прежнему адресу."
+not_found_home_label: "Документация {productName}"
+not_found_note_latest: "Этой страницы нет в {current}, но она есть в последней версии."
+not_found_note_ancestor_current: "Ближайший раздел, сохранившийся в {current}."
+not_found_note_ancestor_latest: Ближайший раздел в последней версии.
+not_found_note_home_current: "Главная страница документации {current}."
+not_found_note_home_latest: "Главная страница документации {latest}."

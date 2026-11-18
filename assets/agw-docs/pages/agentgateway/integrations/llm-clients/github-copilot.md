@@ -1,26 +1,26 @@
-Configure [GitHub Copilot](https://github.com/features/copilot) in VS Code to route requests through agentgateway.
+Настройте [GitHub Copilot](https://github.com/features/copilot) в VS Code для маршрутизации запросов через agentgateway.
 
 > [!NOTE]
-> Custom endpoint configuration for GitHub Copilot requires a GitHub Copilot Business or Enterprise plan. Individual Copilot plans do not support custom proxy endpoints. For more information, see the [GitHub Copilot documentation](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference).
+> Для настройки собственной конечной точки GitHub Copilot требуется план GitHub Copilot Business или Enterprise. Индивидуальные планы Copilot не поддерживают собственные конечные точки прокси. Подробнее см. [документацию GitHub Copilot](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Install VS Code with the [GitHub Copilot extension](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot).
-3. Have a GitHub Copilot Business or Enterprise subscription.
+2. Установите VS Code с [расширением GitHub Copilot](https://marketplace.visualstudio.com/items?itemName=GitHub.copilot).
+3. Убедитесь, что у вас есть подписка GitHub Copilot Business или Enterprise.
 
 {{< reuse "agw-docs/snippets/llm-client-setup-callout.md" >}}
 
-## Example agentgateway configuration
+## Пример конфигурации agentgateway {#example-agentgateway-configuration}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-You can configure agentgateway in the UI or in your configuration file.
+Настройте agentgateway через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
+{{% tab name="Веб-интерфейс" %}}
 {{< reuse "agw-docs/standalone/llm/clients/ui-openai-port-3000.md" >}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/github-copilot-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -29,13 +29,13 @@ You can configure agentgateway in the UI or in your configuration file.
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/github-copilot-config.md" >}}
 {{% /version %}}
 
-## Configure GitHub Copilot
+## Настройка GitHub Copilot {#configure-github-copilot}
 
-1. Open VS Code Settings (`Cmd + ,` on macOS, `Ctrl + ,` on Windows/Linux).
+1. Откройте настройки VS Code (`Cmd + ,` в macOS, `Ctrl + ,` в Windows/Linux).
 
-2. Search for `github.copilot` in the settings search bar.
+2. Найдите `github.copilot` в строке поиска настроек.
 
-3. Set the proxy URL to your agentgateway address. Click **Edit in settings.json** and add:
+3. Укажите адрес agentgateway в качестве URL прокси. Нажмите **Edit in settings.json** и добавьте:
 
    ```json
    {
@@ -45,10 +45,10 @@ You can configure agentgateway in the UI or in your configuration file.
    }
    ```
 
-4. Save the file and reload VS Code (`Cmd + Shift + P` > **Developer: Reload Window**).
+4. Сохраните файл и перезагрузите VS Code (`Cmd + Shift + P` > **Developer: Reload Window**).
 
-## Verify the connection
+## Проверка соединения {#verify-the-connection}
 
-1. Open a code file in VS Code.
-2. Start typing and wait for Copilot suggestions to appear.
-3. Open the Copilot chat panel (`Cmd + Shift + I` on macOS, `Ctrl + Shift + I` on Windows/Linux) and send a test message.
+1. Откройте файл с кодом в VS Code.
+2. Начните вводить код и дождитесь предложений Copilot.
+3. Откройте панель чата Copilot (`Cmd + Shift + I` в macOS, `Ctrl + Shift + I` в Windows/Linux) и отправьте тестовое сообщение.

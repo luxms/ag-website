@@ -1,7 +1,7 @@
 ---
-title: Documentation
+title: Документация
 weight: 10
-description: How-to guides and concepts for running agentgateway as a standalone binary, Docker image, or Kubernetes deployment (without a controller).
+description: Руководства и основные понятия для запуска agentgateway как исполняемого файла, контейнера Docker или развёртывания Kubernetes без контроллера.
 ---
 
-Learn how to install, configure, secure, and operate agentgateway as a standalone binary.
+Узнайте, как установить, настроить, защитить и эксплуатировать agentgateway в автономном режиме.

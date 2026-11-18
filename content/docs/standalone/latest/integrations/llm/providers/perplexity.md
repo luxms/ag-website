@@ -2,15 +2,15 @@
 title: Perplexity
 weight: 20
 icon: /integrations/providers/bw/perplexity.svg
-description: Route agentgateway LLM traffic to models available through Perplexity.
+description: Направляйте трафик LLM из agentgateway к моделям, доступным через Perplexity.
 ---
 
-Configure Perplexity as an LLM provider in agentgateway.
+Настройте Perplexity как провайдера LLM в agentgateway.
 
 > [!NOTE]
-> Send requests to `/v1/responses` or `/v1/messages`. Messages requests are converted to the OpenAI Responses format, which is the only format that the `perplexity` provider sends to Perplexity. Requests to `/v1/chat/completions` fail. To send Chat Completions requests to Perplexity, use a [custom provider]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) with the `completions` format and `baseUrl: https://api.perplexity.ai/v1`.
+> Отправляйте запросы к `/v1/responses` или `/v1/messages`. Запросы Messages преобразуются в OpenAI Responses — единственный формат, отправляемый провайдером `perplexity` в Perplexity. Запросы к `/v1/chat/completions` завершаются ошибкой. Для отправки Chat Completions в Perplexity используйте [собственного провайдера]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) с форматом `completions` и `baseUrl: https://api.perplexity.ai/v1`.
 
-## Configuration
+## Конфигурация {#configuration}
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
@@ -27,17 +27,17 @@ llm:
 
 {{% reuse "agw-docs/snippets/review-table.md" %}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | The model name to match in incoming requests. When a client sends `"model": "<name>"`, the request is routed to this provider. Use `*` to match any model name. |
-| `provider` | The LLM provider, set to `perplexity`. |
-| `params.model` | Optional. If you set this field, this model is used for all requests. If you omit this field, the request must include the model to use. |
-| `params.apiKey` | Your Perplexity API key. You can reference environment variables using the `$VAR_NAME` syntax. |
-| `params.baseUrl` | Optional. Overrides the provider base URL. Default: `https://api.perplexity.ai/v1`. |
+| `name` | Имя модели для сопоставления с входящими запросами. Когда клиент отправляет `"model": "<name>"`, запрос направляется этому провайдеру. Используйте `*` для любого имени модели. |
+| `provider` | Провайдер LLM. Укажите `perplexity`. |
+| `params.model` | Необязательно. Если поле задано, эта модель используется для всех запросов. Иначе модель должна быть указана в запросе. |
+| `params.apiKey` | Ваш ключ API Perplexity. Для ссылки на переменные окружения используйте синтаксис `$VAR_NAME`. |
+| `params.baseUrl` | Необязательно. Переопределяет базовый URL провайдера. По умолчанию: `https://api.perplexity.ai/v1`. |
 
-## Example request
+## Пример запроса {#example-request}
 
-After you run agentgateway with the Perplexity configuration, send an OpenAI Responses request to the `/v1/responses` endpoint:
+После запуска agentgateway с конфигурацией Perplexity отправьте запрос OpenAI Responses к конечной точке `/v1/responses`:
 
 ```bash
 curl -X POST http://localhost:4000/v1/responses \

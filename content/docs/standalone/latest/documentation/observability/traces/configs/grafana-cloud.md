@@ -1,17 +1,17 @@
 ---
 title: Grafana Cloud
 weight: 50
-description: Export agentgateway traces to Grafana Cloud by using its OTLP ingestion endpoint.
+description: "Экспортируйте трассировки agentgateway в Grafana Cloud через конечную точку приёма OTLP."
 ---
 
-[Grafana Cloud](https://grafana.com/products/cloud/) is a managed observability platform. You can send traces directly to your Grafana Cloud OTLP endpoint by setting a Base64-encoded `Authorization` header on every export request.
+[Grafana Cloud](https://grafana.com/products/cloud/) — управляемая платформа наблюдаемости. Вы можете отправлять трассировки напрямую в конечную точку OTLP Grafana Cloud, добавляя заголовок `Authorization` со значением в Base64 в каждый запрос экспорта.
 
-Find your OTLP endpoint and instance credentials in Grafana Cloud under **Connections** → **OpenTelemetry**.
+Найдите конечную точку OTLP и учётные данные экземпляра в Grafana Cloud в разделе **Connections** → **OpenTelemetry**.
 
 {{< tabs >}}
-{{% tab name="Binary and Docker" %}}
+{{% tab name="Исполняемый файл и Docker" %}}
 
-Add the following tracing configuration to your `config.yaml`. Replace the `host` with your Grafana Cloud OTLP endpoint and the `Authorization` value with your Base64-encoded `instance-id:api-token`.
+Добавьте следующую конфигурацию трассировки в `config.yaml`. Замените `host` конечной точкой OTLP Grafana Cloud, а значение `Authorization` — строкой `instance-id:api-token` в кодировке Base64.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -30,7 +30,7 @@ frontendPolicies:
 {{% /tab %}}
 {{% tab name="Kubernetes (Helm)" %}}
 
-Add the following to your agentgateway `values.yaml`. Replace the `host` with your Grafana Cloud OTLP endpoint and the `Authorization` value with your Base64-encoded `instance-id:api-token`.
+Добавьте следующие настройки в `values.yaml` agentgateway. Замените `host` конечной точкой OTLP Grafana Cloud, а значение `Authorization` — строкой `instance-id:api-token` в кодировке Base64.
 
 ```yaml
 config:
@@ -46,7 +46,7 @@ config:
             Authorization: "Basic <base64-encoded-instance-id:api-token>"
 ```
 
-Apply the change with a Helm upgrade.
+Примените изменение с помощью обновления Helm.
 
 {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
@@ -54,4 +54,4 @@ Apply the change with a Helm upgrade.
 {{< /tabs >}}
 
 > [!TIP]
-> To generate the Base64-encoded token, run: `echo -n "<instance-id>:<api-token>" | base64`
+> Чтобы получить токен в кодировке Base64, выполните: `echo -n "<instance-id>:<api-token>" | base64`

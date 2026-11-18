@@ -1,106 +1,108 @@
-Use Microsoft Intune to deploy a managed Claude Desktop configuration that
-routes inference through agentgateway. The workflow applies to agentgateway
-running in Kubernetes or standalone mode and supports three credential models:
-an agentgateway API key, Microsoft Entra ID, or an advanced per-user Claude
-subscription passthrough configuration.
+Используйте Microsoft Intune для развёртывания управляемой конфигурации Claude Desktop, направляющей инференс через agentgateway. Процесс применим к agentgateway в Kubernetes или автономном режиме и поддерживает три модели учётных данных: ключ API agentgateway, Microsoft Entra ID или расширенную конфигурацию сквозной передачи подписки Claude каждого пользователя.
 
-Intune installs the application and enforces its endpoint configuration. The
-credential model determines whether agentgateway validates a gateway key or an
-Entra identity before adding a centrally managed Anthropic credential, or
-passes each user's Claude subscription token upstream.
 
-### Prepare the rollout
 
-1. Complete the [Claude Desktop]({{< link-hextra
-   path="/integrations/llm/clients/claude-desktop/" >}}) guide for your
-   agentgateway mode and chosen credential model.
-2. Expose agentgateway through a stable HTTPS hostname that the managed devices
-   can resolve. Claude Desktop rejects plain HTTP for non-loopback addresses
-   with `baseUrl: must use https (or http on loopback)`.
-3. Enroll your [Windows
-   devices](https://learn.microsoft.com/en-us/intune/device-enrollment/windows/guide)
-   or [macOS
-   devices](https://learn.microsoft.com/en-us/intune/device-enrollment/apple/guide-macos)
-   in Intune.
-4. Install a supported Claude Desktop release on an unmanaged administrator
-   workstation so that you can build and test the configuration before export.
-5. Create an Intune pilot device group. For Entra mode, also create an Entra ID
-   pilot user group. Do not begin with a tenant-wide assignment.
+
+
+Intune устанавливает приложение и принудительно задаёт его конечную точку. Модель учётных данных определяет, проверяет ли agentgateway ключ шлюза или удостоверение Entra перед добавлением централизованно управляемых учётных данных Anthropic либо передаёт токен подписки Claude каждого пользователя провайдеру.
+
+
+
+
+### Подготовка развёртывания {#prepare-the-rollout}
+
+1. Пройдите руководство [Claude Desktop]({{< link-hextra
+   path="/integrations/llm/clients/claude-desktop/" >}}) для своего режима agentgateway и выбранной модели учётных данных.
+
+
+2. Предоставьте agentgateway через стабильное имя хоста HTTPS, разрешаемое управляемыми устройствами. Claude Desktop отклоняет обычный HTTP для адресов вне loopback с `baseUrl: must use https (or http on loopback)`.
+
+
+3. Зарегистрируйте [устройства Windows](https://learn.microsoft.com/en-us/intune/device-enrollment/windows/guide) или [устройства macOS](https://learn.microsoft.com/en-us/intune/device-enrollment/apple/guide-macos) в Intune.
+
+
+
+
+4. Установите поддерживаемый выпуск Claude Desktop на неуправляемую рабочую станцию администратора, чтобы создать и проверить конфигурацию перед экспортом.
+
+5. Создайте пилотную группу устройств Intune. Для режима Entra также создайте пилотную группу пользователей Entra ID. Не начинайте с назначения на весь тенант.
+
 
 > [!WARNING]
-> The gateway API key and Entra workflows use a centrally managed Anthropic
-> provider credential. They do not establish per-user Anthropic subscription or
-> seat attribution. Never put the Anthropic provider key or a subscription token
-> in an Intune profile. A static agentgateway client key is acceptable for a
-> limited pilot, but the exported policy contains that key. Do not reuse one
-> static key across a production fleet.
+> Варианты с ключом API шлюза и Entra используют централизованно управляемые учётные данные провайдера Anthropic. Они не обеспечивают отнесение использования к подписке или лицензии Anthropic каждого пользователя. Никогда не помещайте ключ провайдера Anthropic или токен подписки в профиль Intune. Статический клиентский ключ agentgateway допустим для ограниченного пилота, но экспортируемая политика содержит этот ключ. Не используйте один статический ключ на всём парке рабочих устройств.
 
-### Choose one authentication model
 
-Choose exactly one of the following models before you build the managed
-profile. The credential settings are mutually exclusive.
 
-| Authentication model | When to use | Upstream credential | Billing |
+
+
+
+### Выбор одной модели аутентификации {#choose-one-authentication-model}
+
+Перед созданием управляемого профиля выберите ровно одну из следующих моделей. Настройки учётных данных взаимоисключающие.
+
+
+| Модель аутентификации | Когда использовать | Учётные данные провайдера | Оплата |
 | --- | --- | --- | --- |
-| [Gateway API key](#claude-gateway-api-key) | Static key for an initial pilot; credential helper for production | Centrally managed Anthropic API key | Anthropic API account |
-| [Claude subscription passthrough](#claude-subscription) | Advanced option for preserving per-user seat usage | Per-user Claude subscription token | User's Claude subscription |
-| [Microsoft Entra ID](#claude-entra) | Recommended enterprise identity and Conditional Access model | Centrally managed Anthropic API key | Anthropic API account |
+| [Ключ API шлюза](#claude-gateway-api-key) | Статический ключ для начального пилота; помощник учётных данных для рабочей среды | Централизованно управляемый ключ API Anthropic | Учётная запись Anthropic API |
+| [Сквозная передача подписки Claude](#claude-subscription) | Расширенный вариант для сохранения использования лицензии каждого пользователя | Токен подписки Claude каждого пользователя | Подписка Claude пользователя |
+| [Microsoft Entra ID](#claude-entra) | Рекомендуемая корпоративная модель удостоверений и Conditional Access | Централизованно управляемый ключ API Anthropic | Учётная запись Anthropic API |
 
 > [!IMPORTANT]
-> Complete only one authentication option. Do not combine the gateway-key,
-> subscription-token, and Entra credential settings in the same Claude Desktop
-> profile. After completing one option, continue with [Build and test the managed
-> configuration](#build-and-test-the-managed-configuration).
+> Настройте только один вариант аутентификации. Не объединяйте настройки ключа шлюза, токена подписки и Entra в одном профиле Claude Desktop. Завершив один вариант, перейдите к разделу [Создание и проверка управляемой конфигурации](#build-and-test-the-managed-configuration).
+
+
+
 
 > [!IMPORTANT]
-> The JSON blocks below are reference examples, not files to create or upload to
-> Intune. Enter the equivalent values in **Developer > Configure Third-Party
-> Inference**. Claude Desktop creates its local `<id>.json` file when you save
-> the configuration. Use **Export** to create the `.mobileconfig` or Windows
-> policy artifact that you deploy with Intune.
+> Приведённые ниже блоки JSON — справочные примеры, а не файлы для создания или загрузки в Intune. Введите эквивалентные значения в **Developer > Configure Third-Party Inference**. При сохранении конфигурации Claude Desktop создаёт локальный файл `<id>.json`. Используйте **Export**, чтобы создать `.mobileconfig` или файл политики Windows для развёртывания через Intune.
 >
-> Replace `https://claude.example.com` with the [stable HTTPS
-> hostname](#before-you-begin) that exposes agentgateway. Use only the origin
-> when the route matches `/`. Include a path such as `/claude` only when the
-> route matches that prefix and rewrites it to `/`. Replace each example helper
-> path with the fixed absolute path where Intune deploys your helper executable.
+>
+>
+>
+>
+> Замените `https://claude.example.com` [стабильным именем хоста HTTPS](#before-you-begin), предоставляющим agentgateway. Используйте только origin, если маршрут сопоставляет `/`. Добавляйте путь, например `/claude`, только если маршрут сопоставляет этот префикс и переписывает его в `/`. Замените каждый пример пути помощника фиксированным абсолютным путём, по которому Intune развёртывает его исполняемый файл.
+
+
+
+
 
 > [!NOTE]
-> **Find the locally saved configuration**
+> **Поиск локально сохранённой конфигурации**
 >
-> - **macOS:** In Finder, select **Go > Go to Folder**, enter
->   `~/Library/Application Support/Claude-3p/configLibrary/`, and open the
->   applicable `<id>.json` file.
+> - **macOS:** В Finder выберите **Go > Go to Folder**, введите `~/Library/Application Support/Claude-3p/configLibrary/` и откройте нужный `<id>.json`.
 >
-> - **Windows:** Press **Windows+R**, enter
->   `%LOCALAPPDATA%\Claude-3p\configLibrary\`, and open the applicable `<id>.json`
->   file.
 >
-> `_meta.json` identifies the currently applied configuration. Use these files
-> for inspection only; they might contain static credentials. Use Claude
-> Desktop's **Export** action to create the Intune deployment artifact. For
-> details, see the [Claude Desktop configuration
-> reference](https://claude.com/docs/third-party/claude-desktop/configuration#how-keys-are-read).
+>
+> - **Windows:** Нажмите **Windows+R**, введите `%LOCALAPPDATA%\Claude-3p\configLibrary\` и откройте нужный `<id>.json`.
+>
+>
+>
+> `_meta.json` указывает текущую применённую конфигурацию. Используйте эти файлы только для просмотра: они могут содержать статические учётные данные. Для создания файла развёртывания Intune используйте действие **Export** в Claude Desktop. Подробнее см. [справочник конфигурации Claude Desktop](https://claude.com/docs/third-party/claude-desktop/configuration#how-keys-are-read).
 
-### Option 1: Use a gateway API key {#claude-gateway-api-key}
 
-Gateway API key mode is the recommended starting point. Claude Desktop sends a
-client key that agentgateway validates, and agentgateway replaces it with a
-separately managed Anthropic API key for the upstream request. Complete the
-[Claude Desktop gateway API key setup]({{< link-hextra
-path="/integrations/llm/clients/claude-desktop/#gateway-api-key" >}}) for your
-agentgateway mode before you build the Intune profile.
 
-For an initial pilot, select **Static API key** and use the revocable gateway
-client key from [Configure a gateway client key for the
-pilot](#configure-a-gateway-client-key-for-the-pilot). This is the same client
-key that the Codex example reads from `AGENTGATEWAY_API_KEY`; you do not need a
-Claude-specific client-key store. Do not use the Anthropic provider key. A
-static client key is stored in the local Claude Desktop configuration and in
-the exported Intune policy, where device administrators can recover it. Limit
-the assignment to the pilot group and rotate or revoke the key after testing.
 
-Enter and test the following gateway API key settings in Claude Desktop.
+
+### Вариант 1: ключ API шлюза {#claude-gateway-api-key}
+
+Режим ключа API шлюза — рекомендуемая отправная точка. Claude Desktop отправляет клиентский ключ, проверяемый agentgateway, а agentgateway заменяет его отдельно управляемым ключом API Anthropic для вышестоящего запроса. Перед созданием профиля Intune выполните [настройку Claude Desktop с ключом API шлюза]({{< link-hextra
+path="/integrations/llm/clients/claude-desktop/#gateway-api-key" >}}) для своего режима agentgateway.
+
+
+
+
+
+
+Для начального пилота выберите **Static API key** и используйте отзывной клиентский ключ шлюза из раздела [Настройка клиентского ключа шлюза для пилота](#configure-a-gateway-client-key-for-the-pilot). Это тот же клиентский ключ, который пример Codex читает из `AGENTGATEWAY_API_KEY`; отдельное хранилище клиентских ключей для Claude не нужно. Не используйте ключ провайдера Anthropic. Статический клиентский ключ хранится в локальной конфигурации Claude Desktop и экспортируемой политике Intune, откуда администраторы устройств могут его извлечь. Ограничьте назначение пилотной группой и ротируйте или отзовите ключ после проверки.
+
+
+
+
+
+
+
+
+Введите и проверьте следующие настройки ключа API шлюза в Claude Desktop.
 
 ```json
 {
@@ -119,8 +121,8 @@ Enter and test the following gateway API key settings in Claude Desktop.
 }
 ```
 
-Before a broad production assignment, replace the static key with an
-organization-owned credential helper:
+Перед широким назначением в рабочей среде замените статический ключ помощником учётных данных, принадлежащим организации:
+
 
 ```json
 {
@@ -129,43 +131,44 @@ organization-owned credential helper:
 }
 ```
 
-A helper is an executable that Claude Desktop runs with no arguments. It
-retrieves the assigned key from Keychain, Credential Manager, or an internal
-secret broker and writes only the credential to standard output. For the
-output, error, caching, and refresh contract, see [Write a credential
-helper](https://claude.com/docs/third-party/claude-desktop/credential-helper).
+Помощник — исполняемый файл, запускаемый Claude Desktop без аргументов. Он получает назначенный ключ из Keychain, Credential Manager или внутреннего брокера секретов и записывает только учётные данные в стандартный вывод. Контракт вывода, ошибок, кэширования и обновления описан в разделе [Создание помощника учётных данных](https://claude.com/docs/third-party/claude-desktop/credential-helper).
 
-From Claude Desktop, confirm that **Test connection** succeeds, normal
-inference returns HTTP 200 in the agentgateway request log, and a request
-without the gateway key returns HTTP 401. When testing a helper, also run it as
-the intended user with
-`CLAUDE_HELPER_CONTEXT=setup-test`. Then continue with [Build and test the
-managed configuration](#build-and-test-the-managed-configuration).
 
-### Option 2: Use Claude subscription passthrough {#claude-subscription}
 
-Claude subscription passthrough is an advanced option that preserves each
-user's Claude seat and usage attribution. The user authenticates to Anthropic
-with a bearer token from
-`claude setup-token`; agentgateway passes that token upstream instead of
-injecting a centrally managed Anthropic API key. Complete the [Claude
-subscription setup]({{< link-hextra
-path="/integrations/llm/clients/claude-desktop/#configure-claude-desktop" >}})
-for your agentgateway mode before you build the Intune profile.
 
-Intune can enforce the gateway address, Bearer auth scheme, model list, and
-model-discovery setting, but do not put the user's token in the profile. A
-managed profile is readable by device administrators and cannot safely hold a
-per-user subscription credential. Instead, deploy an organization-owned
-credential helper that retrieves the token from per-user secure storage such
-as Keychain or Credential Manager. Each user obtains and stores their own
-token. The helper follows the same [credential-helper
-contract](https://claude.com/docs/third-party/claude-desktop/credential-helper)
-and returns that user's token instead of a gateway key.
 
-Enter and test the following subscription-passthrough settings in Claude
-Desktop. Add at least one full model ID under **Models** and turn off model
-discovery.
+В Claude Desktop убедитесь, что **Test connection** проходит успешно, обычный инференс возвращает HTTP 200 в журнале запросов agentgateway, а запрос без ключа шлюза возвращает HTTP 401. При проверке помощника также запустите его от нужного пользователя с `CLAUDE_HELPER_CONTEXT=setup-test`. Затем перейдите к разделу [Создание и проверка управляемой конфигурации](#build-and-test-the-managed-configuration).
+
+
+
+
+
+
+### Вариант 2: сквозная передача подписки Claude {#claude-subscription}
+
+Сквозная передача подписки Claude — расширенный вариант, сохраняющий лицензию Claude каждого пользователя и отнесение использования к нему. Пользователь аутентифицируется в Anthropic токеном Bearer из `claude setup-token`; agentgateway передаёт этот токен провайдеру вместо добавления централизованного ключа API Anthropic. Перед созданием профиля Intune выполните [настройку подписки Claude]({{< link-hextra
+path="/integrations/llm/clients/claude-desktop/#configure-claude-desktop" >}}) для своего режима agentgateway.
+
+
+
+
+
+
+
+
+Intune может принудительно задавать адрес шлюза, схему Bearer, список моделей и настройку обнаружения моделей, но не помещайте токен пользователя в профиль. Управляемый профиль доступен для чтения администраторам устройств и не может безопасно хранить учётные данные подписки отдельного пользователя. Вместо этого разверните принадлежащий организации помощник, получающий токен из защищённого хранилища пользователя, например Keychain или Credential Manager. Каждый пользователь сам получает и сохраняет свой токен. Помощник следует тому же [контракту помощника учётных данных](https://claude.com/docs/third-party/claude-desktop/credential-helper) и возвращает токен пользователя вместо ключа шлюза.
+
+
+
+
+
+
+
+
+
+Введите и проверьте следующие настройки сквозной передачи подписки в Claude Desktop. Добавьте хотя бы один полный идентификатор модели в **Models** и отключите обнаружение моделей.
+
+
 
 ```json
 {
@@ -184,300 +187,301 @@ discovery.
 }
 ```
 
-Claude Desktop appends `/v1/models` and `/v1/messages` to the configured base
-URL.
+Claude Desktop добавляет `/v1/models` и `/v1/messages` к настроенному базовому URL.
 
-Test the helper under the intended user account and for noninteractive helper
-contexts before deployment. In particular, the connection test invokes the
-helper with `CLAUDE_HELPER_CONTEXT=setup-test`, and background refreshes must
-not stop for an interactive prompt. Then continue with [Build and test the
-managed configuration](#build-and-test-the-managed-configuration).
+
+Перед развёртыванием проверьте помощник под нужной учётной записью и в неинтерактивных контекстах. В частности, проверка соединения вызывает помощник с `CLAUDE_HELPER_CONTEXT=setup-test`, а фоновое обновление не должно останавливаться ради интерактивного запроса. Затем перейдите к разделу [Создание и проверка управляемой конфигурации](#build-and-test-the-managed-configuration).
+
+
+
+
 
 > [!NOTE]
-> With subscription passthrough, **Test connection** might return HTTP 429 with
-> `rate_limit_error` even when normal Cowork inference works. Apply the
-> configuration, send a harmless prompt, and inspect the agentgateway request
-> log. If the real `/v1/messages` request returns HTTP 200, treat the connection
-> test as a false negative and use actual inference as the final validation.
+> При сквозной передаче подписки **Test connection** может вернуть HTTP 429 с `rate_limit_error`, даже если обычный инференс Cowork работает. Примените конфигурацию, отправьте безвредный промпт и изучите журнал запросов agentgateway. Если настоящий запрос `/v1/messages` возвращает HTTP 200, считайте проверку соединения ложноотрицательной и используйте фактический инференс для окончательной проверки.
 
-### Option 3: Use Microsoft Entra ID {#claude-entra}
 
-Complete the [Claude Desktop Entra setup]({{< link-hextra
-path="/integrations/llm/clients/claude-desktop/#sso" >}}) for your agentgateway
-mode before you build the Intune profile.
 
-Replace any strict gateway API key policy on the Claude Desktop route with the
-JWT policy. Do not require both authentication methods on the route. Leave the
-Anthropic provider credential on the backend, and leave authentication
-policies for other clients attached to their own routes.
 
-#### Choose the Entra sign-in flow
 
-Claude Desktop supports two Entra sign-in flows for a Gateway connection.
+### Вариант 3: Microsoft Entra ID {#claude-entra}
 
-| Flow | User experience | When to use |
+Перед созданием профиля Intune выполните [настройку Claude Desktop с Entra]({{< link-hextra
+path="/integrations/llm/clients/claude-desktop/#sso" >}}) для своего режима agentgateway.
+
+
+
+Замените строгую политику ключей API шлюза на маршруте Claude Desktop политикой JWT. Не требуйте оба метода аутентификации на маршруте. Оставьте учётные данные провайдера Anthropic на бэкенде, а политики аутентификации других клиентов — на их собственных маршрутах.
+
+
+
+
+#### Выбор потока входа Entra {#choose-the-entra-sign-in-flow}
+
+Claude Desktop поддерживает два потока входа Entra для соединения Gateway.
+
+| Поток | Действия пользователя | Когда использовать |
 | --- | --- | --- |
-| Browser | Claude Desktop opens the system browser and receives the result on a loopback callback. | Initial testing or environments that do not require a device claim during sign-in. |
-| Broker | Claude Desktop uses Web Account Manager on Windows or Company Portal and the Microsoft Enterprise SSO plug-in on macOS. | Production deployments that use Conditional Access to require a managed or compliant device. |
+| Browser | Claude Desktop открывает системный браузер и получает результат через обратный вызов loopback. | Начальная проверка или среды, не требующие утверждения об устройстве при входе. |
+| Broker | Claude Desktop использует Web Account Manager в Windows либо Company Portal и Microsoft Enterprise SSO plug-in в macOS. | Рабочие развёртывания с Conditional Access, требующим управляемого устройства или устройства, соответствующего требованиям. |
 
-The broker is the recommended production choice for Intune-managed devices. A
-browser presents device identity only when the browser and operating system are
-configured to provide it. The broker provides the device identity directly and
-does not require a loopback callback.
+Брокер — рекомендуемый рабочий вариант для устройств под управлением Intune. Браузер передаёт удостоверение устройства только при соответствующей настройке браузера и операционной системы. Брокер предоставляет его напрямую и не требует обратного вызова loopback.
 
-#### Register Claude Desktop in Entra ID
 
-1. In the Microsoft Entra admin center, go to **Entra ID > App registrations >
-   New registration**.
-2. Create a single-tenant registration, such as `Claude Desktop gateway`.
-3. On the application **Overview** page, record the **Application (client)
-   ID** and **Directory (tenant) ID**. The client ID configures Claude Desktop
-   and becomes the expected token audience on agentgateway. The tenant ID
-   forms the Entra issuer and JWKS URLs.
-4. Go to **Authentication**, add the **Mobile and desktop applications**
-   platform, and configure the redirect URIs for your sign-in flow.
 
-   | Flow and platform | Redirect URI |
+
+#### Регистрация Claude Desktop в Entra ID {#register-claude-desktop-in-entra-id}
+
+1. В центре администрирования Microsoft Entra перейдите в **Entra ID > App registrations > New registration**.
+
+2. Создайте регистрацию для одного тенанта, например `Claude Desktop gateway`.
+3. На странице **Overview** приложения запишите **Application (client) ID** и **Directory (tenant) ID**. Идентификатор клиента задаётся в Claude Desktop и становится ожидаемой аудиторией токена в agentgateway. Идентификатор тенанта формирует URL issuer и JWKS Entra.
+
+
+
+4. Перейдите в **Authentication**, добавьте платформу **Mobile and desktop applications** и настройте URI перенаправления для выбранного потока входа.
+
+
+   | Поток и платформа | URI перенаправления |
    | --- | --- |
-   | Browser on Windows or macOS | `http://127.0.0.1/callback` |
-   | Broker on Windows | `ms-appx-web://Microsoft.AAD.BrokerPlugin/CLIENT_ID` |
-   | Broker on macOS | `msauth.com.anthropic.claudefordesktop://auth` |
+   | Browser в Windows или macOS | `http://127.0.0.1/callback` |
+   | Broker в Windows | `ms-appx-web://Microsoft.AAD.BrokerPlugin/CLIENT_ID` |
+   | Broker в macOS | `msauth.com.anthropic.claudefordesktop://auth` |
 
-   Replace `CLIENT_ID` in the Windows broker URI with the Application (client)
-   ID. When you support both flows during a pilot, register all applicable
-   redirect URIs. These are Claude Desktop callback URIs. Do not substitute
-   the HTTPS agentgateway hostname, which is configured separately as the
-   Gateway base URL.
-5. Leave **Allow public client flows** disabled. Claude Desktop's browser and
-   broker authorization-code flows do not require this legacy toggle.
-6. In **Enterprise applications**, open the service principal that corresponds
-   to the registration. Set **Assignment required?** to **Yes**, and assign the
-   Entra pilot user group. This prevents unassigned tenant users from signing
-   in to the client registration.
+   Замените `CLIENT_ID` в URI брокера Windows идентификатором Application (client) ID. Если пилот поддерживает оба потока, зарегистрируйте все применимые URI перенаправления. Это URI обратных вызовов Claude Desktop. Не подставляйте имя хоста HTTPS agentgateway, которое отдельно задаётся как Gateway base URL.
 
-The client is public and must not have a client secret. For more information,
-see [Register an application in Microsoft Entra
-ID](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app).
 
-#### Prepare managed devices for broker sign-in
 
-On Windows, Web Account Manager is part of the operating system. The device
-must be registered, joined, or hybrid joined to Entra ID. It must also report
-the required compliance state to Intune before a compliant-device Conditional
-Access policy can grant access.
 
-On macOS, deploy the current Intune Company Portal application and configure
-the Microsoft Enterprise SSO plug-in. Microsoft recommends Platform SSO for
-strong device registration. For the prerequisites and Intune settings, see
-[Configure Platform SSO for macOS
-devices](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/configure-platform-sso-macos).
-Use one SSO policy on each device. When you deploy Platform SSO, do not also
-assign a separate Enterprise SSO plug-in policy to that device.
+5. Оставьте **Allow public client flows** выключенным. Браузерный и брокерный потоки authorization code Claude Desktop не требуют этого устаревшего переключателя.
 
-Do not enable a Conditional Access requirement until broker sign-in succeeds on
-both pilot platforms.
+6. В **Enterprise applications** откройте субъект-службу, соответствующий регистрации. Задайте **Assignment required?** равным **Yes** и назначьте пилотную группу пользователей Entra. Это запрещает вход в регистрацию клиента неназначенным пользователям тенанта.
 
-#### Transition a browser pilot to broker sign-in
 
-1. Confirm that browser sign-in, a full Claude Desktop restart, and a real
-   prompt work through agentgateway.
-2. Add the broker redirect URI for each pilot platform to the existing Entra
-   app registration. Keep `http://127.0.0.1/callback` during the pilot so that
-   you can roll back.
-3. Install and sign in to Company Portal on macOS, or confirm that the Windows
-   device is registered with Entra ID. Assign the SSO and device compliance
-   policies to the pilot group and sync the device.
-4. On an administrator workstation without an assigned Claude Desktop managed
-   profile, change only the sign-in flow from **Browser** to **Broker**. Keep
-   **Interactive sign-in**, issuer, client ID, scopes, and ID-token selection
-   unchanged. Test the connection and export the updated artifact.
-5. Update the existing Claude Desktop Intune profile. Do not assign separate
-   browser and broker profiles to the same user or device.
-6. Sync the pilot device, verify the effective managed settings, fully quit and
-   reopen Claude Desktop, and complete broker sign-in. Send a real prompt and
-   confirm an HTTP 200 `POST /v1/messages` entry with `jwt.sub` in the
-   agentgateway log.
 
-The agentgateway JWT policy does not change when the client moves from browser
-to broker. After the broker pilot is stable, remove the browser redirect URI if
-your organization no longer needs it for rollback.
 
-### Build and test the managed configuration
+Клиент публичный и не должен иметь секрета клиента. Подробнее см. [Регистрация приложения в Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app).
 
-After you complete exactly one authentication option, build a profile that
-contains only that option's credential settings plus the common settings in
-this section.
 
-Use an administrator workstation that does not already have a Claude Desktop
-managed profile.
+
+#### Подготовка управляемых устройств к входу через брокер {#prepare-managed-devices-for-broker-sign-in}
+
+В Windows Web Account Manager входит в операционную систему. Устройство должно быть зарегистрировано, присоединено или гибридно присоединено к Entra ID. Оно также должно сообщить Intune требуемое состояние соответствия, прежде чем политика Conditional Access с требованием соответствующего устройства сможет предоставить доступ.
+
+
+
+
+В macOS разверните актуальное приложение Intune Company Portal и настройте Microsoft Enterprise SSO plug-in. Microsoft рекомендует Platform SSO для надёжной регистрации устройства. Предварительные условия и настройки Intune см. в разделе [Настройка Platform SSO для устройств macOS](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/configure-platform-sso-macos). Используйте одну политику SSO на устройстве. При развёртывании Platform SSO не назначайте тому же устройству отдельную политику Enterprise SSO plug-in.
+
+
+
+
+
+
+
+Не включайте требование Conditional Access, пока вход через брокер не заработает на обеих пилотных платформах.
+
+
+#### Перевод браузерного пилота на вход через брокер {#transition-a-browser-pilot-to-broker-sign-in}
+
+1. Убедитесь, что вход через браузер, полный перезапуск Claude Desktop и настоящий промпт работают через agentgateway.
+
+2. Добавьте URI перенаправления брокера для каждой пилотной платформы в существующую регистрацию Entra. На время пилота сохраните `http://127.0.0.1/callback` для возможности отката.
+
+
+3. Установите Company Portal и войдите в него в macOS либо убедитесь, что устройство Windows зарегистрировано в Entra ID. Назначьте пилотной группе политики SSO и соответствия устройств и синхронизируйте устройство.
+
+
+4. На рабочей станции администратора без назначенного управляемого профиля Claude Desktop измените только поток входа с **Browser** на **Broker**. Сохраните **Interactive sign-in**, issuer, идентификатор клиента, области доступа и выбор ID-токена. Проверьте соединение и экспортируйте обновлённый файл.
+
+
+
+5. Обновите существующий профиль Intune Claude Desktop. Не назначайте одному пользователю или устройству отдельные профили браузера и брокера.
+
+6. Синхронизируйте пилотное устройство, проверьте действующие управляемые настройки, полностью закройте и откройте Claude Desktop и выполните вход через брокер. Отправьте настоящий промпт и подтвердите запись HTTP 200 `POST /v1/messages` с `jwt.sub` в журнале agentgateway.
+
+
+
+
+Политика JWT agentgateway не меняется при переходе клиента с браузера на брокер. После стабилизации пилота брокера удалите URI перенаправления браузера, если он больше не нужен организации для отката.
+
+
+
+### Создание и проверка управляемой конфигурации {#build-and-test-the-managed-configuration}
+
+Завершив ровно один вариант аутентификации, создайте профиль, содержащий только его настройки учётных данных и общие настройки из этого раздела.
+
+
+
+Используйте рабочую станцию администратора, на которой ещё нет управляемого профиля Claude Desktop.
+
 
 > [!WARNING]
-> Managed settings take precedence over the values entered in Claude Desktop. A
-> local connection test can succeed, but an older Intune profile can restore
-> static API key settings after restart. Temporarily exclude the administrator
-> workstation from the old profile or use an unmanaged workstation for authoring.
-> Update the existing profile rather than assigning both versions.
+> Управляемые настройки имеют приоритет над значениями, введёнными в Claude Desktop. Локальная проверка соединения может пройти успешно, но старый профиль Intune после перезапуска восстановит статический ключ API. Временно исключите рабочую станцию администратора из старого профиля или используйте неуправляемую станцию для подготовки. Обновляйте существующий профиль, а не назначайте обе версии.
 
-1. In Claude Desktop, enable developer mode from **Help > Troubleshooting >
-   Enable Developer Mode**.
-2. Go to **Developer > Configure Third-Party Inference > Connection**.
-3. Configure the values shared by all three authentication models.
 
-   | Setting | Value |
+
+
+
+1. В Claude Desktop включите режим разработчика через **Help > Troubleshooting > Enable Developer Mode**.
+
+2. Перейдите в **Developer > Configure Third-Party Inference > Connection**.
+3. Задайте значения, общие для всех трёх моделей аутентификации.
+
+   | Настройка | Значение |
    | --- | --- |
    | Inference provider | **Gateway** |
-   | Gateway base URL | The HTTPS agentgateway URL. Include `/claude` only when the route matches and rewrites that prefix. |
-   | Model discovery | **Off** when you deploy a fixed model list |
-   | Models | One or more full model IDs, such as `claude-opus-5`; the first entry is the default |
+   | Gateway base URL | URL HTTPS agentgateway. Добавляйте `/claude` только если маршрут сопоставляет и переписывает этот префикс. |
+   | Model discovery | **Off** при развёртывании фиксированного списка моделей |
+   | Models | Один или несколько полных идентификаторов моделей, например `claude-opus-5`; первая запись — модель по умолчанию |
 
-4. Configure credentials for only the authentication model that you selected.
+4. Настройте учётные данные только для выбранной модели аутентификации.
 
-   | Authentication model | Credential kind | Required settings |
+   | Модель аутентификации | Credential kind | Обязательные настройки |
    | --- | --- | --- |
-   | Gateway API key | **Static API key** for a pilot; **Helper script** for production | For a pilot, enter the shared gateway client key and select **Bearer**. For production, set the absolute credential-helper path instead. |
-   | Claude subscription passthrough | **Helper script** | Set the absolute credential-helper path and **Bearer** auth scheme. The helper returns the current user's Claude subscription token. |
-   | Microsoft Entra ID | **Interactive sign-in** | Set the issuer to `https://login.microsoftonline.com/TENANT_ID/v2.0`, the Entra Application (client) ID, **ID token**, scopes `openid profile email offline_access`, and **Broker** or **Browser** sign-in flow. |
+   | Ключ API шлюза | **Static API key** для пилота; **Helper script** для рабочей среды | Для пилота введите общий клиентский ключ шлюза и выберите **Bearer**. Для рабочей среды вместо этого задайте абсолютный путь помощника учётных данных. |
+   | Сквозная передача подписки Claude | **Helper script** | Задайте абсолютный путь помощника и схему **Bearer**. Помощник возвращает токен подписки Claude текущего пользователя. |
+   | Microsoft Entra ID | **Interactive sign-in** | Задайте issuer `https://login.microsoftonline.com/TENANT_ID/v2.0`, Entra Application (client) ID, **ID token**, области `openid profile email offline_access` и поток входа **Broker** или **Browser**. |
 
-   For Entra ID, agentgateway must validate the token signature, exact issuer,
-   and application audience. Keep the issuer and client ID in the managed
-   profile aligned with the issuer and audience configured on agentgateway.
-   Use the issuer base URL, not the OpenID discovery-document URL that ends in
-   `/.well-known/openid-configuration`.
-5. Review the remaining **Configure Third-Party Inference** settings and apply
-   them according to your organization's requirements. These optional settings
-   are not required to route inference through agentgateway. See the [Claude
-   Desktop configuration
-   reference](https://claude.com/docs/third-party/claude-desktop/configuration)
-   and [MDM deployment
-   guide](https://claude.com/docs/third-party/claude-desktop/mdm) for additional
-   details.
-6. Ensure that managed devices can reach the agentgateway hostname. If users
-   must not access LLM providers directly, enforce that requirement with
-   separate network controls. A Claude Desktop or Intune configuration cannot
-   prevent another application from bypassing agentgateway.
-7. Apply the configuration locally and test model selection and inference. If
-   you configured managed MCP servers, test them separately. If you
-   intentionally use discovery instead of a fixed list, also test
-   `GET /v1/models`.
-8. Verify the result for the selected model. In all modes, confirm that the
-   agentgateway log records the real `/v1/messages` request with HTTP 200 and
-   does not expose credentials.
+   Для Entra ID agentgateway должен проверять подпись токена, точный issuer и аудиторию приложения. Поддерживайте соответствие issuer и идентификатора клиента в управляемом профиле issuer и аудитории в agentgateway. Используйте базовый URL issuer, а не URL документа обнаружения OpenID, оканчивающийся на `/.well-known/openid-configuration`.
 
-   - For a gateway API key, also confirm that a request without the key returns
-     HTTP 401.
-   - For subscription passthrough, use a real prompt as the final validation if
-     **Test connection** returns the documented false-negative HTTP 429.
-   - For Entra ID, confirm that the log records the authenticated identity and
-     that an invalid issuer, audience, expired token, or missing token is
-     rejected.
 
-### Export the configuration
 
-After every connection and policy test succeeds, use **Export** in Claude
-Desktop.
+
+5. Изучите остальные настройки **Configure Third-Party Inference** и примените их согласно требованиям организации. Эти необязательные настройки не нужны для маршрутизации инференса через agentgateway. Подробнее см. [справочник конфигурации Claude Desktop](https://claude.com/docs/third-party/claude-desktop/configuration) и [руководство по развёртыванию MDM](https://claude.com/docs/third-party/claude-desktop/mdm).
+
+
+
+
+
+
+
+6. Убедитесь, что управляемые устройства могут обращаться к хосту agentgateway. Если пользователям запрещён прямой доступ к провайдерам LLM, обеспечьте это отдельными сетевыми средствами. Конфигурация Claude Desktop или Intune не может запретить другому приложению обходить agentgateway.
+
+
+
+7. Примените конфигурацию локально и проверьте выбор модели и инференс. Если настроены управляемые серверы MCP, проверьте их отдельно. Если вы намеренно используете обнаружение вместо фиксированного списка, также проверьте `GET /v1/models`.
+
+
+
+8. Проверьте результат для выбранной модели. Во всех режимах убедитесь, что журнал agentgateway записывает настоящий запрос `/v1/messages` с HTTP 200 и не раскрывает учётные данные.
+
+
+
+   - Для ключа API шлюза также убедитесь, что запрос без ключа возвращает HTTP 401.
+
+   - Для сквозной передачи подписки используйте настоящий промпт для окончательной проверки, если **Test connection** возвращает документированный ложноотрицательный HTTP 429.
+
+   - Для Entra ID убедитесь, что журнал записывает аутентифицированное удостоверение, а неверные issuer или аудитория, истёкший либо отсутствующий токен отклоняются.
+
+
+
+### Экспорт конфигурации {#export-the-configuration}
+
+После успешного прохождения всех проверок соединения и политик используйте **Export** в Claude Desktop.
+
 
 > [!WARNING]
-> When **Static API key** is selected, the exported macOS profile or Windows
-> policy contains the agentgateway client key. Assign it only to the pilot group.
-> Before production rollout, switch to **Helper script** so that the managed
-> policy contains a helper path instead of the credential.
+> При выбранном **Static API key** экспортируемый профиль macOS или политика Windows содержит клиентский ключ agentgateway. Назначайте его только пилотной группе. Перед рабочим развёртыванием перейдите на **Helper script**, чтобы управляемая политика содержала путь помощника вместо учётных данных.
 
-- Export `.mobileconfig` for macOS. The profile contains the complete managed
-  configuration in the `com.anthropic.claudefordesktop` preference domain.
-- Export the ADMX package for Windows. The package supplies the schema that
-  Intune uses to create a policy; enter the validated values in the Intune
-  profile. Export `.reg` as a reference when you need to compare the resulting
-  registry values.
 
-Prefer the application-generated artifacts over hand-written profiles. Nested
-objects such as the OIDC and MCP settings are encoded as JSON strings in macOS
-preferences and Windows registry policy. A native property-list dictionary,
-registry subkey, or incorrectly escaped string does not apply.
 
-For all supported settings and their precedence, see [Claude Desktop managed
-configuration](https://claude.com/docs/third-party/claude-desktop/configuration)
-and [Deploy with
-MDM](https://claude.com/docs/third-party/claude-desktop/mdm).
 
-### Deploy the configuration on macOS
+- Экспортируйте `.mobileconfig` для macOS. Профиль содержит полную управляемую конфигурацию в домене настроек `com.anthropic.claudefordesktop`.
 
-1. In the Intune admin center, go to **Devices > Manage devices >
-   Configuration > Create > New policy**.
-2. Select **macOS** and **Templates > Custom**.
-3. Upload the exported `.mobileconfig` file.
-4. Assign the profile to the pilot group and monitor its deployment status.
-5. Fully quit and reopen Claude Desktop. The application reads managed
-   configuration at launch.
+- Экспортируйте пакет ADMX для Windows. Он предоставляет схему, с помощью которой Intune создаёт политику; введите проверенные значения в профиль Intune. Экспортируйте `.reg` как справочный файл, если нужно сравнить результирующие значения реестра.
 
-For more information, see [Add custom settings to Apple devices in Microsoft
-Intune](https://learn.microsoft.com/en-us/intune/device-configuration/templates/configure-custom-settings-apple).
 
-### Deploy the configuration on Windows
 
-1. Extract the exported ADMX package.
-2. In the Intune admin center, go to **Devices > Manage devices >
-   Configuration > Import ADMX** and import the ADMX and `en-US` ADML files.
-3. Create a **Windows 10 and later > Templates > Imported Administrative
-   templates** profile.
-4. Enter the complete validated Claude Desktop configuration and assign it to
-   the pilot group.
-5. Confirm that the policy writes string values directly under
-   `HKLM\SOFTWARE\Policies\Claude`. Do not split the configuration across
-   `HKLM` and `HKCU`, and do not put values in registry subkeys.
-6. Fully quit and reopen Claude Desktop.
 
-Machine policy is recommended. When any supported machine-policy value is
-present, Claude Desktop ignores the entire user-policy hive. For more
-information about importing the templates, see [Import custom ADMX and ADML
-administrative templates into Microsoft
-Intune](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/import-custom-admx-templates).
+Предпочитайте файлы, сгенерированные приложением, написанным вручную профилям. Вложенные объекты, например настройки OIDC и MCP, кодируются строками JSON в настройках macOS и политиках реестра Windows. Нативный словарь property list, подраздел реестра или неправильно экранированная строка не применятся.
 
-If imported ADMX templates do not meet your deployment requirements, use an
-organization-owned [Intune PowerShell
-script](https://learn.microsoft.com/en-us/intune/device-management/tools/run-powershell-scripts-windows)
-to write the exported values to the machine-policy key. Never include a
-provider credential in the script.
 
-### Optional: Add Conditional Access for Entra ID
 
-Complete this section only when you selected Microsoft Entra ID. After broker
-sign-in works on the pilot devices, create a Conditional Access policy that
-targets the Claude Desktop Entra enterprise application and pilot users.
 
-1. Start the policy in **Report-only** mode.
-2. Require multifactor authentication as appropriate for your organization.
-3. Require the device to be marked compliant.
-4. Exclude emergency access accounts.
-5. Review the Entra sign-in logs for the expected user, application, device,
-   and grant-control results.
-6. Enable the policy for the pilot group before expanding the assignment.
+Все поддерживаемые настройки и их приоритет описаны в разделах [Управляемая конфигурация Claude Desktop](https://claude.com/docs/third-party/claude-desktop/configuration) и [Развёртывание с MDM](https://claude.com/docs/third-party/claude-desktop/mdm).
 
-Avoid targeting all users and all resources while developing the policy. A
-misconfigured compliant-device requirement can also block the administrators
-who need to repair it. For deployment guidance, see [Device compliance policies
-in Microsoft Intune](https://learn.microsoft.com/en-us/intune/device-security/compliance/overview).
 
-### Verify Claude Desktop enforcement
 
-Test the following cases on Windows and macOS before expanding the rollout.
 
-1. If Intune deploys Claude Desktop, confirm its installation under **Managed
-   apps** or the app installation report. An independently installed copy on a
-   personally owned Mac does not need to appear under **Discovered apps**.
-2. In the Intune admin center, open the device's **Device configuration** page
-   and confirm that the Claude Desktop profile reports **Succeeded**. On macOS,
-   use Company Portal **Check status** to request the latest configuration.
-3. Deploy the platform-appropriate script from [Automate verification with
-   Intune](#automate-verification-with-intune) with Claude Desktop enabled.
-   Configure its expected credential kind and, for Entra ID, its expected
-   flow, issuer, and client ID. Confirm that Intune reports success for the
-   installation, effective managed gateway URL, authentication settings, and
-   network checks. The script does not return credentials, managed preference
-   contents, or registry contents. It does not verify the model list; confirm
-   the managed model settings in the read-only Claude Desktop configuration
-   window.
-4. On macOS, inspect only the non-secret authentication fields in the effective
-   per-user profile. Replace `USERNAME` with the signed-in user's short name.
+### Развёртывание конфигурации в macOS {#deploy-the-configuration-on-macos}
+
+1. В центре администрирования Intune перейдите в **Devices > Manage devices > Configuration > Create > New policy**.
+
+2. Выберите **macOS** и **Templates > Custom**.
+3. Загрузите экспортированный `.mobileconfig`.
+4. Назначьте профиль пилотной группе и следите за статусом развёртывания.
+5. Полностью закройте и откройте Claude Desktop. Приложение читает управляемую конфигурацию при запуске.
+
+
+Подробнее см. [Добавление пользовательских настроек на устройства Apple в Microsoft Intune](https://learn.microsoft.com/en-us/intune/device-configuration/templates/configure-custom-settings-apple).
+
+
+### Развёртывание конфигурации в Windows {#deploy-the-configuration-on-windows}
+
+1. Распакуйте экспортированный пакет ADMX.
+2. В центре администрирования Intune перейдите в **Devices > Manage devices > Configuration > Import ADMX** и импортируйте файлы ADMX и ADML `en-US`.
+
+3. Создайте профиль **Windows 10 and later > Templates > Imported Administrative templates**.
+
+4. Введите полную проверенную конфигурацию Claude Desktop и назначьте её пилотной группе.
+
+5. Убедитесь, что политика записывает строковые значения непосредственно в `HKLM\SOFTWARE\Policies\Claude`. Не разделяйте конфигурацию между `HKLM` и `HKCU` и не помещайте значения в подразделы реестра.
+
+
+6. Полностью закройте и откройте Claude Desktop.
+
+Рекомендуется политика компьютера. При наличии любого поддерживаемого значения политики компьютера Claude Desktop игнорирует весь куст политики пользователя. Подробнее об импорте шаблонов см. [Импорт пользовательских административных шаблонов ADMX и ADML в Microsoft Intune](https://learn.microsoft.com/en-us/intune/device-configuration/settings-catalog/import-custom-admx-templates).
+
+
+
+
+
+Если импортированные шаблоны ADMX не соответствуют требованиям развёртывания, используйте принадлежащий организации [скрипт PowerShell Intune](https://learn.microsoft.com/en-us/intune/device-management/tools/run-powershell-scripts-windows) для записи экспортированных значений в ключ политики компьютера. Никогда не включайте учётные данные провайдера в скрипт.
+
+
+
+
+
+### Необязательно: Conditional Access для Entra ID {#optional-add-conditional-access-for-entra-id}
+
+Выполняйте этот раздел только при выборе Microsoft Entra ID. После успешного входа через брокер на пилотных устройствах создайте политику Conditional Access для корпоративного приложения Entra Claude Desktop и пилотных пользователей.
+
+
+
+1. Начните с режима **Report-only**.
+2. Требуйте многофакторную аутентификацию согласно требованиям организации.
+3. Требуйте, чтобы устройство было отмечено как соответствующее требованиям.
+4. Исключите учётные записи экстренного доступа.
+5. Проверьте в журналах входа Entra ожидаемого пользователя, приложение, устройство и результаты проверок предоставления доступа.
+
+6. Включите политику для пилотной группы перед расширением назначения.
+
+При разработке политики избегайте назначения всем пользователям и всем ресурсам. Неверно настроенное требование соответствующего устройства может заблокировать и администраторов, которым нужно его исправить. Руководство по развёртыванию см. в разделе [Политики соответствия устройств в Microsoft Intune](https://learn.microsoft.com/en-us/intune/device-security/compliance/overview).
+
+
+
+
+### Проверка принудительного применения настроек Claude Desktop {#verify-claude-desktop-enforcement}
+
+Перед расширением развёртывания проверьте следующие случаи в Windows и macOS.
+
+1. Если Intune развёртывает Claude Desktop, подтвердите установку в **Managed apps** или отчёте установки приложения. Независимо установленная копия на личном Mac не обязана отображаться в **Discovered apps**.
+
+
+2. В центре администрирования Intune откройте **Device configuration** устройства и убедитесь, что профиль Claude Desktop сообщает **Succeeded**. В macOS используйте **Check status** Company Portal для запроса последней конфигурации.
+
+
+3. Разверните подходящий платформе скрипт из раздела [Автоматизация проверки с Intune](#automate-verification-with-intune), включив Claude Desktop. Настройте ожидаемый вид учётных данных, а для Entra ID — ожидаемые поток, issuer и идентификатор клиента. Убедитесь, что Intune сообщает об успешной установке, действующем управляемом URL шлюза, настройках аутентификации и сетевых проверках. Скрипт не возвращает учётные данные, содержимое управляемых настроек или реестра. Он не проверяет список моделей; подтвердите управляемые настройки моделей в окне конфигурации Claude Desktop только для чтения.
+
+
+
+
+
+
+
+
+4. В macOS просмотрите только несекретные поля аутентификации в действующем профиле пользователя. Замените `USERNAME` коротким именем вошедшего пользователя.
+
 
    ```sh
    CLAUDE_PLIST="/Library/Managed Preferences/USERNAME/com.anthropic.claudefordesktop.plist"
@@ -491,60 +495,57 @@ Test the following cases on Windows and macOS before expanding the rollout.
    fi
    ```
 
-   For an Entra broker profile, expect `interactive`, `broker`, the approved
-   issuer and client ID, and no `inferenceGatewayApiKey` value. Do not print an
-   API key while troubleshooting.
-5. Fully quit and reopen Claude Desktop instead of only closing its window. On
-   macOS, use **Command-Q**. Open the third-party inference configuration and
-   confirm that it is marked as organization-managed, read-only, and points to
-   agentgateway.
-6. Start the agentgateway log stream as described in [Verify the
-   deployment](#verify-the-deployment). Authenticate with the authentication
-   model that you selected, start a new third-party inference conversation,
-   and send a harmless prompt.
+   Для профиля брокера Entra ожидаются `interactive`, `broker`, утверждённые issuer и идентификатор клиента и отсутствие значения `inferenceGatewayApiKey`. Не выводите ключ API при устранении неполадок.
+
+
+5. Полностью закройте и откройте Claude Desktop вместо простого закрытия окна. В macOS используйте **Command-Q**. Откройте конфигурацию стороннего инференса и убедитесь, что она отмечена как управляемая организацией, доступна только для чтения и указывает на agentgateway.
+
+
+
+6. Запустите поток журналов agentgateway, как описано в разделе [Проверка развёртывания](#verify-the-deployment). Аутентифицируйтесь выбранным способом, начните новый разговор со сторонним инференсом и отправьте безвредный промпт.
+
+
+
 
    ```text
    Reply exactly: AGW-CLAUDE-VERIFY. Do not use tools.
    ```
 
-   Then test model discovery and each managed MCP server.
-7. Correlate the inference request by its time. Confirm a successful
-   `POST /v1/messages` entry with the expected managed hostname, route,
-   upstream provider, and `http.status=200`. For Entra ID, also confirm the
-   authenticated identity. The access log does not need to contain the prompt
-   text and must not contain the client or upstream credential. If no entry
-   appears, check the full restart, managed HTTPS URL, DNS, and network path.
-8. Test the negative case for the selected model.
+   Затем проверьте обнаружение моделей и каждый управляемый сервер MCP.
+7. Сопоставьте запрос инференса по времени. Подтвердите успешную запись `POST /v1/messages` с ожидаемыми управляемым именем хоста, маршрутом, вышестоящим провайдером и `http.status=200`. Для Entra ID также подтвердите аутентифицированное удостоверение. Журнал доступа не обязан содержать текст промпта и не должен содержать клиентские или провайдерские учётные данные. Если запись не появилась, проверьте полный перезапуск, управляемый URL HTTPS, DNS и сетевой путь.
 
-   - For a gateway API key, confirm that a missing or invalid key receives an
-     unauthorized response from agentgateway.
-   - For Entra ID, confirm that an invalid issuer, audience, expired token, and
-     missing token each receive an unauthorized response from agentgateway.
-   - For subscription passthrough, confirm that an invalid subscription token
-     is rejected by Anthropic. Agentgateway does not independently authenticate
-     the caller in this mode.
-9. Try to save a local gateway URL or local third-party configuration. Fully
-   restart Claude Desktop and confirm that the managed configuration remains
-   effective.
-10. Confirm that only approved MCP servers are available and that each tool
-    uses the configured approval policy.
-11. If you selected Entra broker mode, mark a pilot device noncompliant and
-    confirm that Conditional Access blocks a new sign-in.
-12. If you selected Entra ID, remove a pilot user from the assigned group and
-    revoke the user's sessions. Confirm that a new sign-in is blocked. A JWT
-    that agentgateway already accepted remains valid until its expiration
-    unless you add a separate token-revocation mechanism, so choose an
-    appropriate token and session lifetime.
-13. Confirm that endpoint network controls block direct inference traffic to
-    unapproved providers.
 
-### Update or remove the Claude Desktop policy
 
-Use a new pilot assignment for every client or configuration update. Claude
-Desktop reads managed settings once at launch, so users must fully quit and
-reopen it after a profile change.
 
-To return a device to local configuration, remove the managed Intune profile
-and restart Claude Desktop. Do not leave a partial machine policy on Windows:
-any recognized value in the machine-policy hive causes Claude Desktop to
-ignore user policy.
+
+8. Проверьте отрицательный случай для выбранной модели.
+
+   - Для ключа API шлюза убедитесь, что отсутствующий или неверный ключ получает от agentgateway ответ об отсутствии авторизации.
+
+   - Для Entra ID убедитесь, что неверные issuer, аудитория, истёкший и отсутствующий токен каждый получают от agentgateway ответ об отсутствии авторизации.
+
+   - Для сквозной передачи подписки убедитесь, что неверный токен подписки отклоняется Anthropic. Agentgateway в этом режиме не аутентифицирует вызывающего клиента самостоятельно.
+
+
+9. Попробуйте сохранить локальный URL шлюза или локальную конфигурацию стороннего инференса. Полностью перезапустите Claude Desktop и убедитесь, что управляемая конфигурация остаётся действующей.
+
+
+10. Убедитесь, что доступны только утверждённые серверы MCP и каждый инструмент использует настроенную политику подтверждения.
+
+11. Если выбран режим брокера Entra, отметьте пилотное устройство как несоответствующее требованиям и убедитесь, что Conditional Access блокирует новый вход.
+
+12. Если выбран Entra ID, удалите пилотного пользователя из назначенной группы и отзовите его сессии. Убедитесь, что новый вход заблокирован. JWT, уже принятый agentgateway, остаётся действительным до истечения срока, если не добавлен отдельный механизм отзыва токенов, поэтому выбирайте подходящий срок жизни токенов и сессий.
+
+
+
+
+13. Убедитесь, что сетевые средства конечных устройств блокируют прямой трафик инференса к неутверждённым провайдерам.
+
+
+### Обновление или удаление политики Claude Desktop {#update-or-remove-the-claude-desktop-policy}
+
+Используйте новое пилотное назначение для каждого обновления клиента или конфигурации. Claude Desktop читает управляемые настройки один раз при запуске, поэтому после изменения профиля пользователи должны полностью закрыть и открыть приложение.
+
+
+
+Чтобы вернуть устройство к локальной конфигурации, удалите управляемый профиль Intune и перезапустите Claude Desktop. Не оставляйте частичную политику компьютера в Windows: любое распознаваемое значение в её кусте заставляет Claude Desktop игнорировать политику пользователя.

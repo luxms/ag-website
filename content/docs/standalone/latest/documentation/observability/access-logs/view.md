@@ -1,14 +1,14 @@
 ---
-title: View and customize logs
+title: Просмотр и настройка журналов
 weight: 10
-description: Configure per-request structured access logs with CEL-based filtering, field enrichment, and OTLP export.
+description: "Настройте структурированные журналы доступа для каждого запроса с фильтрацией CEL, дополнительными полями и экспортом OTLP."
 ---
 
-Agentgateway writes a structured access log line to stdout for every request it processes. Access logs are separate from [debug/system logs]({{< link-hextra path="/documentation/operations/debug/#debug-logs" >}}), which control agentgateway's own operational output.
+Agentgateway записывает в stdout структурированную строку журнала доступа для каждого обработанного запроса. Эти журналы отделены от [отладочных и системных журналов]({{< link-hextra path="/documentation/operations/debug/#debug-logs" >}}), управляющих служебным выводом самого agentgateway.
 
-## Access log format
+## Формат журналов доступа {#access-log-format}
 
-By default, access logs are written in a structured key=value format as shown in the following example. 
+По умолчанию используется структурированный формат key=value, как в следующем примере.
 
 ```console
 2025-12-12T21:56:02.809082Z	info	request gateway=agentgateway listener=http route=openai endpoint=api.openai.com:443
@@ -18,18 +18,18 @@ gen_ai.request.model=gpt-4o gen_ai.response.model=gpt-4o-2024-08-06
 gen_ai.usage.input_tokens=68 gen_ai.usage.output_tokens=298 duration=2488ms
 ```
 
-LLM log lines include `gen_ai.*` fields. The route type determines `gen_ai.operation.name`, such as `chat` for Chat Completions or `embeddings` for Embeddings.
+Строки журналов LLM содержат поля `gen_ai.*`. Тип маршрута определяет `gen_ai.operation.name`, например `chat` для Chat Completions или `embeddings` для Embeddings.
 
-- `detect` routes log the operation that the request path implies, such as `ocr` for `/v1/ocr`. They log `unknown` when agentgateway does not recognize the path.
-- `passthrough` routes omit `gen_ai.operation.name`.
+- Маршруты `detect` записывают операцию по пути запроса, например `ocr` для `/v1/ocr`. Для нераспознанного пути записывается `unknown`.
+- Маршруты `passthrough` не записывают `gen_ai.operation.name`.
 
-For all values, see [Operation names]({{< link-hextra path="/documentation/observability/traces/attribute-reference/#operation-names" >}}).
+Все значения см. в разделе [Имена операций]({{< link-hextra path="/documentation/observability/traces/attribute-reference/#operation-names" >}}).
 
-MCP log lines include `mcp.*` fields.
+Строки журналов MCP содержат поля `mcp.*`.
 
-For requests that the `llm.models` configuration or a virtual model serves, `agw.ai.original_model` records the model name that the client sent, and `gen_ai.request.model` records the model that reaches the provider after routing, such as the target that a virtual model selected.
+Для запросов конфигурации `llm.models` или виртуальной модели `agw.ai.original_model` содержит имя модели от клиента, а `gen_ai.request.model` — модель после маршрутизации, например цель, выбранную виртуальной моделью.
 
-You can change the default log format to JSON by setting the `config.logging.format` field. 
+Измените формат на JSON через `config.logging.format`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -38,27 +38,27 @@ config:
     format: json
 ```
 
-### Use OpenTelemetry field names {#preset}
+### Имена полей OpenTelemetry {#preset}
 
-The field names in the previous example are short and human-oriented. To rename the built-in HTTP fields to their [OpenTelemetry semantic convention](https://opentelemetry.io/docs/specs/semconv/http/http-spans/) equivalents, such as `url.path` instead of `http.path`, set `preset: otel` on the access log policy.
+Имена предыдущего примера краткие и удобны для чтения. Для переименования встроенных полей HTTP по [семантическим соглашениям OpenTelemetry](https://opentelemetry.io/docs/specs/semconv/http/http-spans/), например `url.path` вместо `http.path`, задайте `preset: otel` в политике журналов доступа.
 
-You can set the preset in the UI or in your configuration file.
+Предустановку можно задать через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 
-1. Open the **Settings** > **Observability** page, such as [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability).
-2. Click the **Access logs** card.
-3. In the **Log fields** section, select **OpenTelemetry** from the **Stdout preset** dropdown.
+1. Откройте **Settings** > **Observability**, например [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability).
+2. Нажмите карточку **Access logs**.
+3. В **Log fields** выберите **OpenTelemetry** в списке **Stdout preset**.
 
-   {{< reuse-image src="img/ui-access-logs-preset.png" srcDark="img/ui-access-logs-preset-dark.png" alt="Access logs drawer with OpenTelemetry selected as the stdout preset" >}}
+   {{< reuse-image src="img/ui-access-logs-preset.png" srcDark="img/ui-access-logs-preset-dark.png" alt="Панель журналов доступа с выбранной предустановкой stdout OpenTelemetry" >}}
 
-4. Click **Save policy**. The **Access logs** card shows **enabled**.
+4. Нажмите **Save policy**. Карточка **Access logs** показывает **enabled**.
 
-The UI saves the policy under `frontendPolicies.accessLog` in your configuration.
+Веб-интерфейс сохраняет политику в `frontendPolicies.accessLog` конфигурации.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -68,20 +68,20 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-Use this preset when you ship stdout logs to a pipeline that already expects semantic convention attribute names, so that you do not have to rename the fields downstream.
+Используйте предустановку при отправке stdout в конвейер, ожидающий имена атрибутов семантических соглашений, чтобы не переименовывать поля далее.
 
-The preset renames the following built-in fields.
+Предустановка переименовывает следующие встроенные поля.
 
-| Default field | Field with `preset: otel` |
+| Поле по умолчанию | Поле с `preset: otel` |
 | -- | -- |
-| `src.addr` | `client.address`. The value is the client IP address without the port. |
+| `src.addr` | `client.address`. Значение — IP-адрес клиента без порта. |
 | `http.method` | `http.request.method` |
 | `http.host` | `server.address` |
-| `http.path` | `url.path`. The value is the path only. Any query string moves to a separate `url.query` field instead of staying on the path. |
-| `http.version` | `network.protocol.version`. The value is the bare version, such as `1.1` instead of `HTTP/1.1`. |
+| `http.path` | `url.path`. Значение содержит только путь. Строка запроса переносится в отдельное поле `url.query`. |
+| `http.version` | `network.protocol.version`. Значение — только версия, например `1.1` вместо `HTTP/1.1`. |
 | `http.status` | `http.response.status_code` |
 
-The preset also adds `url.scheme`, and it adds `server.port` and `url.query` when the request supplies them. These added fields are appended to the end of the log line, after `duration`, rather than placed next to the other HTTP fields. With the preset set, the earlier example is logged as follows.
+Также добавляется `url.scheme`, а при наличии данных в запросе — `server.port` и `url.query`. Эти поля помещаются в конец строки после `duration`, а не рядом с остальными полями HTTP. С предустановкой предыдущий пример записывается так.
 
 ```console
 2025-12-12T21:56:02.809082Z	info	request gateway=agentgateway listener=http route=openai endpoint=api.openai.com:443
@@ -92,43 +92,43 @@ gen_ai.response.model=gpt-4o-2024-08-06 gen_ai.usage.input_tokens=68
 gen_ai.usage.output_tokens=298 duration=2488ms url.scheme=http
 ```
 
-Only the built-in HTTP field set is renamed. The `gen_ai.*` and `mcp.*` fields already use semantic convention names, and fields that are not part of the HTTP set, such as `gateway`, `route`, and `duration`, keep their names. Fields that you [add yourself](#add-custom-fields-to-logs) are not renamed, so choose semantic convention names for them if you want the whole line to be consistent.
+Переименовывается только встроенный набор HTTP. Поля `gen_ai.*` и `mcp.*` уже соответствуют соглашениям. Остальные, например `gateway`, `route` и `duration`, сохраняют имена. [Добавленные вами поля](#add-custom-fields-to-logs) не переименовываются: выбирайте имена соглашений для согласованности всей строки.
 
 > [!NOTE]
-> The preset changes only the stdout access log, and only for HTTP traffic. A TCP listener has no HTTP field set to rename, so the preset has no effect there. An OTLP export already uses semantic convention attribute names, so it is unaffected. For more information, see [Export logs over OTLP]({{< link-hextra path="/documentation/observability/access-logs/export/" >}}).
+> Предустановка меняет только журнал stdout и только для HTTP. У TCP-слушателя нет набора HTTP-полей, поэтому она не действует. Экспорт OTLP уже использует имена соглашений и не меняется. Подробнее см. [Экспорт журналов по OTLP]({{< link-hextra path="/documentation/observability/access-logs/export/" >}}).
 
-## View access logs in the UI
+## Просмотр журналов доступа в веб-интерфейсе {#view-access-logs-in-the-ui}
 
-The agentgateway UI includes a **Logs** page that you can use to review the access logs that were captured by your proxy. 
+Веб-интерфейс agentgateway содержит страницу **Logs** для просмотра журналов доступа прокси.
 
-To view access logs in the UI: 
+Для просмотра журналов доступа в веб-интерфейсе:
 
-1. Open the [agentgateway UI](http://localhost:15000/ui). This address is the copy of the UI on the admin interface, which works from the host that runs the proxy. If you serve the UI on a gateway, use that gateway's port instead. 
-2. Go to **Logs** and review the access logs that agentgateway captured for your previous requests. Use the filter options to limit the number of access logs that are shown to you. For example, you can filter logs by model, providers, or users. Note that in order to filter logs by user, you must configure authentication in agentgateway. Each filter lists the values from recorded traffic. To find a value in a long list, type part of it in the search box at the top of the filter, and then select the value. Typing alone does not change the logs that are shown. 
+1. Откройте [веб-интерфейс agentgateway](http://localhost:15000/ui). Это копия на административном интерфейсе, доступная с хоста прокси. Если веб-интерфейс предоставляется шлюзом, используйте его порт.
+2. Перейдите в **Logs** и просмотрите журналы предыдущих запросов. Фильтры ограничивают отображаемые записи, например по модели, провайдеру или пользователю. Для фильтрации по пользователю нужна аутентификация в agentgateway. Каждый фильтр показывает значения записанного трафика. Для поиска в длинном списке введите часть значения в поле поиска сверху, затем выберите значение. Сам ввод не меняет показанные журналы.
 
    {{< reuse-image src="img/agentgateway-ui-logs.png" srcDark="img/agentgateway-ui-logs-dark.png" >}}
 
-3. Optional: Enable richer access logging for LLM and MCP-specific requests by going to the log **Settings** and toggling **Include prompts and completions in logs**. For every request that you sent through agentgateway, the following additional information is captured: 
-   - **Trajectory**: Review the steps that your request took, including tool calls, and how many tokens were spent in each step. Each step is represented as a line. The longer the line is, the more tokens were used in that step.
-   - **Conversation view**: See the details of your conversation with the LLM provider, such as the prompt that you sent and the reply that you got from the LLM. 
+3. Необязательно: для подробного журналирования запросов LLM и MCP откройте **Settings** журналов и включите **Include prompts and completions in logs**. Для запросов через agentgateway записываются дополнительные сведения:
+   - **Trajectory**: этапы запроса, включая вызовы инструментов, и расход токенов на каждом. Каждый этап — линия: чем она длиннее, тем больше токенов использовано.
+   - **Conversation view**: подробности разговора с провайдером LLM, например отправленный промпт и полученный ответ.
 
-4. Select a log entry to open it and review its trajectory and conversation.
+4. Выберите запись для просмотра этапов и разговора.
 
    {{< reuse-image src="img/agentgateway-ui-log-detail.png" srcDark="img/agentgateway-ui-log-detail-dark.png" >}}
 
-## View LLM request logs with agctl {#cli}
+## Просмотр журналов запросов LLM через agctl {#cli}
 
-Use `agctl standalone logs` to inspect recorded LLM requests without the UI or a database client. Before you begin, [install agctl and connect it to your gateway]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}), and [configure a request-log database]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}).
+Используйте `agctl standalone logs` для просмотра записанных запросов LLM без веб-интерфейса или клиента базы. Перед началом [установите agctl и подключите к шлюзу]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}), затем [настройте базу журналов запросов]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}).
 
-The command reads the records in the database, not the output of the gateway process. Agentgateway records only LLM requests in the database. For startup errors, configuration reloads, and the access logs of HTTP or MCP traffic, use the logs of the gateway process or container. To change the log level of the process, use `agctl proxy log`.
+Команда читает записи базы, а не вывод процесса шлюза. В базу записываются только запросы LLM. Ошибки запуска, перезагрузки конфигурации и журналы HTTP или MCP смотрите в выводе процесса или контейнера шлюза. Для изменения уровня журналирования используйте `agctl proxy log`.
 
-1. List recent requests. By default, the command shows the 20 most recent records, oldest first. Each record shows the status, duration, provider, model, tokens, cost, and request ID.
+1. Получите последние запросы. По умолчанию команда показывает 20 последних записей от старых к новым: статус, длительность, провайдер, модель, токены, стоимость и идентификатор запроса.
 
    ```sh
    agctl standalone logs --limit 10
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    TIME                 STATUS  DURATION  PROVIDER  MODEL        TOKENS(IN/OUT)  COST       ID
@@ -137,28 +137,28 @@ The command reads the records in the database, not the output of the gateway pro
    2026-10-20 15:58:05  200     0ms       openai    gpt-4o       1/300           $0.003002  01a15ae4-7939-72dd-b477-2f5648b31f3a
    ```
 
-2. Filter the requests by time, HTTP status, provider, or requested model. The first example shows the requests that returned a `429` or a `500` status.
+2. Отфильтруйте запросы по времени, HTTP-статусу, провайдеру или запрошенной модели. Первый пример показывает ответы `429` и `500`.
 
    ```sh
    agctl standalone logs --since 1h --status 429 --status 500
    agctl standalone logs --provider openai --model gpt-4o
    ```
 
-   To filter by the model in the provider response, use `--response-model`. To find the requests of a recorded trace, use `--trace-id`. The `--since` flag takes durations such as `5m` and `24h`.
+   Для модели ответа провайдера используйте `--response-model`, для запросов записанной трассировки — `--trace-id`. Флаг `--since` принимает длительности, например `5m` и `24h`.
 
-3. Follow new requests as they complete. To stop following, press `Ctrl+C`.
+3. Отслеживайте новые запросы по мере завершения. Для остановки нажмите `Ctrl+C`.
 
    ```sh
    agctl standalone logs -f --model gpt-4o
    ```
 
-4. Inspect one request with an ID from the list. By default, the details are in YAML format. For JSON, add `-o json`.
+4. Просмотрите запрос по идентификатору из списка. По умолчанию подробности выводятся в YAML. Для JSON добавьте `-o json`.
 
    ```sh
    agctl standalone logs <request-id>
    ```
 
-   Example output, shortened:
+   Пример вывода (сокращённый):
 
    ```yaml
    attributes:
@@ -183,29 +183,29 @@ The command reads the records in the database, not the output of the gateway pro
      totalTokens: 301
    ```
 
-   The `payload` fields contain the prompt and completion only if payload capture was on for the request. To capture payloads for later requests, set `frontendPolicies.accessLog.database.llm` to `full`, as described in [Access log data storage]({{< link-hextra path="/documentation/observability/access-logs/database/#access-log-data-storage" >}}). Payload capture does not add content to older records.
+   Поля `payload` содержат промпт и ответ только при включённой записи содержимого. Для последующих запросов задайте `frontendPolicies.accessLog.database.llm` равным `full`, как описано в разделе [Сохраняемые данные журналов доступа]({{< link-hextra path="/documentation/observability/access-logs/database/#access-log-data-storage" >}}). Включение записи не добавляет содержимое старым записям.
 
-5. Include custom database attributes in structured output.
+5. Включите пользовательские атрибуты базы в структурированный вывод.
 
    ```sh
    agctl standalone logs --since 1h --attributes -o json
    ```
 
-   Configure custom attributes in `frontendPolicies.accessLog.database.add`. Fields that you add only to the stdout access log with `accessLog.add` do not appear in these records.
+   Настройте атрибуты в `frontendPolicies.accessLog.database.add`. Поля, добавленные только в stdout через `accessLog.add`, в этих записях отсутствуют.
 
-The `--limit` flag accepts up to 500 records. In JSON format, the list output has a `logs` array, and `logs -f -o json` streams one JSON record per line. For request counts, token usage, and cost, use [CLI analytics]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/#cli" >}}). For all flags, see the [`logs` reference]({{< link-hextra path="/reference/agctl/agctl-standalone-logs/" >}}).
+Флаг `--limit` принимает до 500 записей. JSON-список содержит массив `logs`, а `logs -f -o json` выводит по одной JSON-записи на строку. Для числа запросов, токенов и стоимости используйте [аналитику CLI]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/#cli" >}}). Все флаги см. в [справочнике `logs`]({{< link-hextra path="/reference/agctl/agctl-standalone-logs/" >}}).
 
-## Filter requests
+## Фильтрация запросов {#filter-requests}
 
-Use a [CEL]({{< link-hextra path="/reference/cel/" >}}) expression to log only a subset of requests. Requests that do not match the expression are not logged. The following example produces access logs only for requests with a response code of 400 or greater.
+Используйте выражение [CEL]({{< link-hextra path="/reference/cel/" >}}) для записи части запросов. Запросы, не удовлетворяющие выражению, не записываются. Следующий пример создаёт записи только для кодов ответа от 400.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Access logs** card.
-2. In the **Log fields** section, enter `response.code >= 400` in the **Filter** field.
-3. Click **Save policy**.
+1. Откройте **Settings** > **Observability** и нажмите карточку **Access logs**.
+2. В разделе **Log fields** введите `response.code >= 400` в **Filter**.
+3. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -215,28 +215,28 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Add custom fields to logs
+## Добавление пользовательских полей {#add-custom-fields-to-logs}
 
-You can add custom fields to every access log line by using CEL expressions that are evaluated against the request and response context.
+Добавляйте поля в каждую строку журнала выражениями CEL, вычисляемыми в контексте запроса и ответа.
 
-The following example adds 3 fields to every access log entry:
-- `user_id`: Extracts the value of the `x-user-id` request header.
-- `env`: Adds a static string of `production`.
-- `cost`: Converts the LLM request cost to a string and logs it.
+Следующий пример добавляет три поля к каждой записи:
+- `user_id`: Извлекает значение заголовка запроса `x-user-id`.
+- `env`: Добавляет статическую строку `production`.
+- `cost`: Преобразует стоимость запроса LLM в строку и записывает её.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Access logs** card.
-2. In the **Log fields** section, add each field under **Add fields**. For each field, enter the name and the CEL expression, and click **Add**.
-   1. `user_id` with the value `request.headers["x-user-id"]`
-   2. `env` with the value `"production"`. Keep the double quotes, because the value is a CEL string.
-   3. `cost` with the value `string(llm.cost)`
+1. Откройте **Settings** > **Observability** и нажмите карточку **Access logs**.
+2. В разделе **Log fields** добавьте поля в **Add fields**. Для каждого введите имя и выражение CEL, затем нажмите **Add**.
+   1. `user_id` со значением `request.headers["x-user-id"]`
+   2. `env` со значением `"production"`. Сохраните двойные кавычки: значение является строкой CEL.
+   3. `cost` со значением `string(llm.cost)`
 
-   {{< reuse-image src="img/ui-access-logs-add-fields.png" srcDark="img/ui-access-logs-add-fields-dark.png" alt="Access logs drawer with the user_id, env, and cost fields added" >}}
+   {{< reuse-image src="img/ui-access-logs-add-fields.png" srcDark="img/ui-access-logs-add-fields-dark.png" alt="Панель журналов доступа с добавленными user_id, env и cost" >}}
 
-3. Click **Save policy**.
+3. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -249,11 +249,11 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-For the full list of available fields, see the [CEL variables reference]({{< link-hextra path="/reference/cel/variables/" >}}). 
+Полный список полей см. в [справочнике переменных CEL]({{< link-hextra path="/reference/cel/variables/" >}}).
 
-### Log the agent session {#agent-session}
+### Запись сеанса агента {#agent-session}
 
-Add `request.agent.session` to correlate requests from the same agent session. This example records an empty string when no session is available.
+Добавьте `request.agent.session` для сопоставления запросов одного сеанса агента. В примере при отсутствии сеанса записывается пустая строка.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -263,19 +263,19 @@ frontendPolicies:
       agent_session: 'has(request.agent.session) ? request.agent.session : ""'
 ```
 
-Agentgateway detects sessions from recognized agent headers. To override detection, use `config.standardAttributes.session`. For details, see [Agent sessions]({{< link-hextra path="/reference/cel/variables/#agent-sessions" >}}).
+Agentgateway обнаруживает сеансы по известным заголовкам агентов. Для переопределения используйте `config.standardAttributes.session`. Подробнее см. [Сеансы агентов]({{< link-hextra path="/reference/cel/variables/#agent-sessions" >}}).
 
-### Log the selected backend endpoint {#backend-endpoint}
+### Запись выбранной конечной точки бэкенда {#backend-endpoint}
 
-Use `backend.endpoint` to record the resolved destination of a directly addressed backend, such as a static hostname, including its port for a network endpoint. This complements `backend.name`, which identifies the configured backend. Service backends leave `backend.endpoint` unset because their workload endpoints are selected separately. The endpoint is available only after the target is resolved, so guard the lookup for Service backends and requests rejected earlier in processing.
+Используйте `backend.endpoint` для записи определённого адреса назначения бэкенда с прямой адресацией, например статическим именем хоста, включая порт сетевой конечной точки. Это дополняет `backend.name`, определяющее настроенный бэкенд. Бэкенды Service не задают `backend.endpoint`: их конечные точки рабочих нагрузок выбираются отдельно. Значение доступно только после определения цели, поэтому проверяйте его наличие для Service и запросов, отклонённых ранее.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Access logs** card.
-2. Under **Add fields**, enter `backend_endpoint` as the name and `has(backend.endpoint) ? backend.endpoint : ""` as the value, and click **Add**.
-3. Click **Save policy**.
+1. Откройте **Settings** > **Observability** и нажмите карточку **Access logs**.
+2. В **Add fields** введите имя `backend_endpoint` и значение `has(backend.endpoint) ? backend.endpoint : ""`, затем нажмите **Add**.
+3. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -286,27 +286,27 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Log guardrail results {#guardrails}
+### Запись результатов защитных правил {#guardrails}
 
-Prompt guards record their evaluation results under the `guardrails` variable, including `allow` when content is accepted. Add the variable to a log field to record which guards ran and their outcomes.
+Проверки промптов сохраняют результаты в `guardrails`, включая `allow` для разрешённого содержимого. Добавьте переменную в поле журнала для записи выполненных проверок и результатов.
 
-When a request guard rejects an LLM request before the provider call, the access log still includes the request-side LLM metadata and the `guardrails` entry. Provider response fields are absent because the request never reaches the LLM provider.
+При отклонении запроса LLM до вызова провайдера журнал всё равно содержит метаданные запроса LLM и `guardrails`. Поля ответа провайдера отсутствуют, поскольку запрос до него не дошёл.
 
-The following filter includes all requests with guardrail results, even when every guard allows the content.
+Следующий фильтр включает все запросы с результатами защитных правил, даже если все проверки разрешили содержимое.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Access logs** card.
-2. In the **Log fields** section, enter `guardrails.size() > 0` in the **Filter** field.
-3. Under **Add fields**, add each field, and click **Add** after each one.
-   1. `guardrails` with the value `guardrails`
-   2. `guardrail_action` with the value `guardrails[0].action`
+1. Откройте **Settings** > **Observability** и нажмите карточку **Access logs**.
+2. В разделе **Log fields** введите `guardrails.size() > 0` в **Filter**.
+3. В **Add fields** добавьте каждое поле, нажимая **Add** после каждого.
+   1. `guardrails` со значением `guardrails`
+   2. `guardrail_action` со значением `guardrails[0].action`
 
-   {{< reuse-image src="img/ui-access-logs-guardrails.png" srcDark="img/ui-access-logs-guardrails-dark.png" alt="Access logs drawer with the guardrails.size() > 0 filter and the guardrails and guardrail_action fields" >}}
+   {{< reuse-image src="img/ui-access-logs-guardrails.png" srcDark="img/ui-access-logs-guardrails-dark.png" alt="Панель журналов доступа с фильтром guardrails.size() > 0 и полями guardrails и guardrail_action" >}}
 
-4. Click **Save policy**.
+4. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -319,28 +319,28 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-The `frontendPolicies.accessLog.filter` field takes a boolean CEL expression that selects which requests to log. In this example, `guardrails.size() > 0` counts the results and logs requests with at least one result. The expressions under `frontendPolicies.accessLog.add` separately choose the values recorded in each log field.
+Поле `frontendPolicies.accessLog.filter` принимает логическое выражение CEL для выбора запросов. В примере `guardrails.size() > 0` подсчитывает результаты и записывает запросы хотя бы с одним результатом. Выражения `frontendPolicies.accessLog.add` отдельно выбирают значения полей журнала.
 
-To log only requests with an intervention, change `frontendPolicies.accessLog.filter` to `guardrails.exists(g, g.action != "allow")`. The `exists` macro checks each result, called `g` in this expression, and returns `true` if any result has an action other than `allow`. Both `exists` and `size()` are CEL operations on the list, not properties of a result.
+Для записи только запросов с вмешательством задайте `frontendPolicies.accessLog.filter` равным `guardrails.exists(g, g.action != "allow")`. Макрос `exists` проверяет каждый результат, обозначенный `g`, и возвращает `true`, если хотя бы одно действие отличается от `allow`. `exists` и `size()` — операции CEL над списком, а не свойства результата.
 
-Each entry carries `phase` (`request` or `response`), `guard` (the guard kind, such as `regex` or `bedrockGuardrails`), `action` (`allow`, `mask`, `reject`, `audit`, or `failOpen`), `guardrailId`, `guardrailVersion`, `actionReason`, and `assessments`. The `assessments` field holds provider metadata only, so a log never records the content that the guardrail matched.
+Каждая запись содержит `phase` (`request` или `response`), `guard` (тип проверки, например `regex` или `bedrockGuardrails`), `action` (`allow`, `mask`, `reject`, `audit` или `failOpen`), `guardrailId`, `guardrailVersion`, `actionReason` и `assessments`. Поле `assessments` содержит только метаданные провайдера, поэтому совпавшее с правилом содержимое не записывается.
 
 > [!NOTE]
-> Only CEL that runs after the request completes, such as a log field or a metric field, receives the `guardrails` variable. An authorization or transformation expression that runs mid-request never sees it.
+> Переменная `guardrails` доступна только CEL после завершения запроса, например полям журналов или метрик. Выражения авторизации и преобразования во время запроса её не видят.
 
-### Log MCP guardrail metadata {#mcp-guardrails}
+### Запись метаданных защитных правил MCP {#mcp-guardrails}
 
-An ExtMCP request-phase guardrail can return dynamic metadata with a `Pass` or mutated result. After the MCP request completes, access-log CEL can read that metadata from the `mcpGuardrails` variable. Access-log CEL can also read the metadata for requests that resume a stateful MCP session. Use `mcpGuardrails` to record policy-server decisions that are not part of the default MCP log fields.
+Защитное правило ExtMCP на этапе запроса может вернуть динамические метаданные с `Pass` или изменённым результатом. После завершения запроса CEL журналов доступа читает их из `mcpGuardrails`, в том числе для запросов, возобновляющих сеанс MCP с состоянием. Используйте переменную для записи решений сервера политик вне стандартных полей MCP.
 
-The metadata keys depend on the ExtMCP server response. The following example records the `decision` key when the policy server returns metadata such as `{"decision":"allow"}`.
+Ключи метаданных зависят от ответа сервера ExtMCP. Следующий пример записывает `decision`, когда сервер возвращает метаданные вроде `{"decision":"allow"}`.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Access logs** card.
-2. Under **Add fields**, enter `mcp_guardrail_decision` as the name and `mcpGuardrails != null ? string(mcpGuardrails.decision) : ""` as the value, and click **Add**.
-3. Click **Save policy**.
+1. Откройте **Settings** > **Observability** и нажмите карточку **Access logs**.
+2. В **Add fields** введите имя `mcp_guardrail_decision` и значение `mcpGuardrails != null ? string(mcpGuardrails.decision) : ""`, затем нажмите **Add**.
+3. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -351,19 +351,19 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Remove fields from logs
+## Удаление полей из журналов {#remove-fields-from-logs}
 
-Remove fields from access log lines. The following example removes the source address and HTTP path that are included by default. 
+Удаляйте поля из строк журнала доступа. Следующий пример удаляет исходный адрес и HTTP-путь, включённые по умолчанию.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Access logs** card.
-2. In the **Log fields** section, add each field to **Remove fields**.
-   1. Enter `src.addr`, and click **Add**.
-   2. Enter `http.path`, and click **Add**.
-3. Click **Save policy**.
+1. Откройте **Settings** > **Observability** и нажмите карточку **Access logs**.
+2. В разделе **Log fields** добавьте поля в **Remove fields**.
+   1. Введите `src.addr` и нажмите **Add**.
+   2. Введите `http.path` и нажмите **Add**.
+3. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:

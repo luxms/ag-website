@@ -1,0 +1,10 @@
+{{- $page := .page -}}
+<nav aria-label="Путь к странице" class="hx:mt-2 hx:text-sm hx:text-gray-500">
+  <a href="{{ site.Home.RelPermalink }}">agentgateway 1.7</a>
+  {{- range $page.Ancestors.Reverse -}}
+    {{- if and (hasPrefix .RelPermalink "/docs/standalone/latest/") (ne .RelPermalink "/docs/standalone/latest/") -}}
+      <span aria-hidden="true"> / </span><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+    {{- end -}}
+  {{- end -}}
+  <span aria-hidden="true"> / </span><span aria-current="page">{{ $page.LinkTitle }}</span>
+</nav>

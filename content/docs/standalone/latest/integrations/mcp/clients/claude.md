@@ -1,25 +1,25 @@
 ---
 title: Claude
 weight: 1
-description: Connect Claude Desktop and Claude Code to agentgateway
+description: Подключите Claude Desktop и Claude Code к agentgateway.
 ---
 
-Configure Anthropic's Claude Desktop app or Claude Code CLI to use agentgateway as an MCP server.
+Настройте приложение Claude Desktop или CLI Claude Code от Anthropic для использования agentgateway в качестве сервера MCP.
 
 > [!NOTE]
-> This page covers connecting Claude as an **MCP client**. To proxy Claude Code's **LLM traffic** (prompts and responses) through agentgateway, see the [Claude Code LLM client guide]({{< link-hextra path="/integrations/llm/clients/claude-code" >}}).
+> На этой странице описано подключение Claude в качестве **клиента MCP**. О проксировании **трафика LLM** Claude Code (промптов и ответов) через agentgateway см. [руководство по клиенту LLM Claude Code]({{< link-hextra path="/integrations/llm/clients/claude-code" >}}).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/standalone/prereq-mcp-clients.md" >}}
 
 ## Claude Desktop
 
-Add agentgateway to your Claude Desktop configuration file.
+Добавьте agentgateway в файл конфигурации Claude Desktop.
 
 {{< tabs >}}
 {{< tab name="macOS" >}}
-Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
+Измените `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 ```json
 {
@@ -32,7 +32,7 @@ Edit `~/Library/Application Support/Claude/claude_desktop_config.json`:
 ```
 {{< /tab >}}
 {{< tab name="Windows" >}}
-Edit `%APPDATA%\Claude\claude_desktop_config.json`:
+Измените `%APPDATA%\Claude\claude_desktop_config.json`:
 
 ```json
 {
@@ -48,13 +48,13 @@ Edit `%APPDATA%\Claude\claude_desktop_config.json`:
 
 ## Claude Code CLI
 
-Configure Claude Code to connect to agentgateway.
+Настройте подключение Claude Code к agentgateway.
 
 ```bash
 claude mcp add agentgateway --transport http http://localhost:3000/mcp
 ```
 
-Or, add to your project's `.mcp.json`.
+Либо добавьте настройки в файл `.mcp.json` проекта.
 
 ```json
 {
@@ -68,11 +68,11 @@ Or, add to your project's `.mcp.json`.
 ```
 
 > [!WARNING]
-> The SSE transport (`/sse`) is deprecated. Use the streamable HTTP transport (`/mcp`) for all new setups.
+> Транспорт SSE (`/sse`) устарел. Во всех новых конфигурациях используйте транспорт Streamable HTTP (`/mcp`).
 
-## Authentication
+## Аутентификация {#authentication}
 
-If agentgateway requires authentication, include the token in the URL or headers.
+Если agentgateway требует аутентификацию, передайте токен в URL или заголовках.
 
 ```json
 {

@@ -1,26 +1,26 @@
-Print agctl version information
+Вывод информации о версии agctl
 
-### Synopsis
+### Описание {#synopsis}
 
-Print information for agctl, such as the version and build date.
+Вывод информации об agctl, например версии и даты сборки.
 
 ```
 agctl version [flags]
 ```
 
-### Options
+### Параметры {#options}
 
 ```
   -h, --help   help for version
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl](../agctl/)	 - agctl controls and inspects Agentgateway resources
+* [agctl](../agctl/)	 - agctl управляет ресурсами agentgateway и позволяет их просматривать
 

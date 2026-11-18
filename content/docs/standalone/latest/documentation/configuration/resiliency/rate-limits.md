@@ -1,40 +1,38 @@
 ---
-title: Rate limiting
+title: Ограничение частоты запросов
 weight: 10
-description: Enforce budget and spend limits per key by controlling request and token usage.
+description: "Соблюдайте бюджеты и лимиты расходов для ключей, контролируя число запросов и использование токенов."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-Use rate limiting to enforce budget and spend limits per key: control the rate of requests and token usage on a route. Token-based limits let you cap usage per user, per API key, or per time window. Combined with API key authentication and observability, this gives you virtual key management.
+Ограничивайте частоту запросов для соблюдения бюджетов и расходов ключей: контролируйте число запросов и использование токенов маршрута. Лимиты токенов ограничивают потребление по пользователям, ключам API или временным окнам. Вместе с аутентификацией ключом API и наблюдаемостью это обеспечивает управление виртуальными ключами.
 
-## Rate limit types
+## Типы ограничений {#rate-limit-types}
 
-Agentgateway exposes two types of rate limits:
+Agentgateway предоставляет два типа ограничений:
 
-**Local rate limits** apply in memory, and counters are not shared between replicas of agentgateway, nor across restarts.
-These are very low overhead, but not appropriate for usage where exact global counts are required, or for limits with long time windows (like monthly limits).
+**Локальные ограничения** работают в памяти: счётчики не разделяются между репликами agentgateway и не сохраняются при перезапуске. Накладные расходы минимальны, но этот вариант не подходит для точных глобальных счётчиков или длинных окон, например месячных.
 
-**Remote rate limits** store counters in an pluggable external data store, which enables shared state across replicas of agentgateway.
-This is controlled via the [Envoy Rate Limit gRPC service](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/ratelimit/v3/rls.proto) to enable re-use with existing rate limiting services built for Envoy; the Envoy project has an example [rate limiter service](https://github.com/envoyproxy/ratelimit) that can be used.
+**Удалённые ограничения** хранят счётчики во внешнем подключаемом хранилище, обеспечивая общее состояние реплик agentgateway. Управление через [Envoy Rate Limit gRPC service](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/ratelimit/v3/rls.proto) позволяет использовать существующие сервисы для Envoy. Проект Envoy предоставляет пример [сервиса ограничений](https://github.com/envoyproxy/ratelimit).
 
-## Rate limit modes
+## Режимы ограничения {#rate-limit-modes}
 
-In additional to simple request-based rate limits, agentgateway can limit requests based on *tokens* for [LLM consumption]({{< link-hextra path="/documentation/llm/" >}}).
+Помимо простого ограничения числа запросов, agentgateway ограничивает *токены* при [работе с LLM]({{< link-hextra path="/documentation/llm/" >}}).
 
-### Request-based rate limits
+### Ограничение числа запросов {#request-based-rate-limits}
 
-By default, agentgateway applies rate limits to requests. Therefore, each request consumes 1 unit of capacity.
+По умолчанию agentgateway ограничивает запросы: каждый расходует одну единицу ёмкости.
 
-To explicitly set request-based rate limits, set the rate limiting type to `requests` as shown in the following example. 
+Для явного ограничения числа запросов задайте тип `requests`, как в следующем примере.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-The following steps add the same `localRateLimit` policy as the **Simplified (LLM)** example in the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Следующие действия добавляют политику `localRateLimit` из примера **Упрощённая конфигурация (LLM)** вкладки **Файл конфигурации**.
 
-1. Create a configuration with an LLM model, but no rate limit policy. You add the policy in the UI.
+1. Создайте конфигурацию с моделью LLM без политики ограничения частоты. Политику вы добавите через веб-интерфейс.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    llm:
@@ -44,27 +42,27 @@ The following steps add the same `localRateLimit` policy as the **Simplified (LL
        params:
          apiKey: "$OPENAI_API_KEY"
    ```
-2. Start agentgateway with this configuration.
-3. Open [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**), and click the **Local rate limit** tile.
-4. Fill out the form.
-   1. **Limit type**: Keep **Requests**.
+2. Запустите agentgateway с этой конфигурацией.
+3. Откройте [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**) и нажмите **Local rate limit**.
+4. Заполните форму.
+   1. **Limit type**: оставьте **Requests**.
    2. **Fill interval**: `60s`
    3. **Max tokens**: `10`
    4. **Tokens per fill**: `1`
 
-   {{< reuse-image src="img/ui-llm-policy-local-rate-limit.png" srcDark="img/ui-llm-policy-local-rate-limit-dark.png" alt="Local rate limit drawer with the Requests type, a 60s fill interval, 10 maximum tokens, and 1 token per fill" >}}
+   {{< reuse-image src="img/ui-llm-policy-local-rate-limit.png" srcDark="img/ui-llm-policy-local-rate-limit-dark.png" alt="Панель Local rate limit с типом Requests, интервалом 60s, максимумом 10 токенов и пополнением по 1 токену" >}}
 
-5. Click **Save policy**.
+5. Нажмите **Save policy**.
 
-The UI omits `type: requests`, because `requests` is the default type. The form edits a single rate limit rule without a `key`. To add more rules or a per-key limit, use the **Raw** icon (`<>`) in the drawer header or the **Config file** tab.
+Веб-интерфейс не записывает `type: requests`, поскольку это тип по умолчанию. Форма редактирует одно правило без `key`. Для дополнительных правил или лимитов ключей используйте **Raw** (`<>`) в заголовке панели либо вкладку **Файл конфигурации**.
 
-You can also add a local rate limit policy in **MCP** > **Policies**, or in the **Route policies** section of a named route in **Traffic** > **Routes**.
+Локальную политику также можно добавить в **MCP** > **Policies** или **Route policies** именованного маршрута в **Traffic** > **Routes**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -81,7 +79,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -99,7 +97,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -116,8 +114,8 @@ routes:
   - host: localhost:8080
 ```
 {{< /tab >}}
-{{< tab name="traffic-ratelimiting-local example" >}}
-For a runnable version of the routing-based configuration, see the [`traffic-ratelimiting-local` example](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-ratelimiting-local) in the agentgateway repository.
+{{< tab name="Пример traffic-ratelimiting-local" >}}
+Исполняемый пример конфигурации на основе маршрутов см. в [`traffic-ratelimiting-local`](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-ratelimiting-local) репозитория agentgateway.
 
 {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/traffic-ratelimiting-local/config.yaml" %}}
 {{< /tab >}}
@@ -125,24 +123,23 @@ For a runnable version of the routing-based configuration, see the [`traffic-rat
 {{% /tab %}}
 {{< /tabs >}}
 
-### Token-based rate limits
+### Ограничение токенов {#token-based-rate-limits}
 
-For tokens, each token (prompt or completion) consumes 1 unit of capacity.
-Because the number of tokens that are used for the completion is not known at the time the request is sent, calculating the number of tokens can become tricky. To work around this issue, agentgateway checks token-based rate limits in two phases, at request time and at response time. 
+При ограничении токенов каждый токен промпта или генерации расходует одну единицу ёмкости. Число токенов генерации неизвестно при отправке запроса, что усложняет расчёт. Поэтому agentgateway проверяет лимиты в два этапа: при запросе и при ответе.
 
-To enable token-based rate limiting, set the rate limiting type to `tokens`. This example shows only the `localRateLimit` policy; attach it to a route as shown in the complete examples in the [Configuration](#configuration) section.
+Для ограничения токенов задайте тип `tokens`. Здесь показана только политика `localRateLimit`; привяжите её к маршруту по полным примерам раздела [Конфигурация](#configuration).
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open the **Local rate limit** policy drawer, such as in **LLM** > **Policies**.
-2. Select **Tokens** for the **Limit type**.
-3. Fill out the other fields.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте панель **Local rate limit**, например в **LLM** > **Policies**.
+2. Выберите **Tokens** в **Limit type**.
+3. Заполните остальные поля.
    1. **Fill interval**: `60s`
    2. **Max tokens**: `10`
    3. **Tokens per fill**: `1`
-4. Click **Save policy**.
+4. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 localRateLimit:
 - maxTokens: 10
@@ -153,34 +150,34 @@ localRateLimit:
 {{% /tab %}}
 {{< /tabs >}}
 
-#### At request time
+#### При запросе {#at-request-time}
 
 {{< reuse "agw-docs/snippets/ratelimit-requesttime.md" >}}
 
-#### At response time
+#### При ответе {#at-response-time}
 
 {{< reuse "agw-docs/snippets/ratelimit-responsetime.md" >}}
 
-The input count that agentgateway charges against the limit includes the tokens that the provider read from or wrote to its prompt cache. Providers disagree about whether their own input count includes cached tokens, so agentgateway normalizes the number first. For providers that exclude cached tokens, such as Anthropic and Amazon Bedrock, a cache-heavy request therefore consumes more capacity than the provider's reported input count. For more information, see [Token usage fields]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}).
+Входной счётчик, списываемый с лимита, включает чтение и запись кэша промптов провайдера. Провайдеры по-разному учитывают кэш, поэтому agentgateway сначала нормализует число. У провайдеров, исключающих кэш, например Anthropic и Amazon Bedrock, запрос с большой долей кэша расходует больше ёмкости, чем их исходный счётчик. Подробнее см. [Поля использования токенов]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}).
 
-## Configuration
+## Конфигурация {#configuration}
 
-### Local
+### Локальные ограничения {#local}
 
-Local rate limiting uses a [Token bucket](https://en.wikipedia.org/wiki/Token_bucket) algorithm.
+Локальное ограничение использует алгоритм [корзины токенов](https://en.wikipedia.org/wiki/Token_bucket).
 
-|Field|Meaning|
+|Поле|Значение|
 |-|-|
-|`maxTokens`|Maximum, and initial, size of the bucket|
-|`fillInterval`|How often to refill the bucket|
-|`tokensPerFill`|How many tokens to replenish per fill|
-|`type`|The type of rate limiting. Choose between `requests` for request-based rate limits, and `tokens` for token-based rate limits. |
-|`key`|Optional CEL expression that selects the bucket a request counts against, such as the `jwt.sub` claim for a limit per user. Each distinct value gets its own bucket with the limits above. When unset, all requests that the rule matches share one bucket. For more information, see [Per-key limits](#per-key).|
+|`maxTokens`|Максимальная и начальная ёмкость корзины|
+|`fillInterval`|Частота пополнения корзины|
+|`tokensPerFill`|Количество токенов за одно пополнение|
+|`type`|Тип ограничения: `requests` для запросов или `tokens` для токенов. |
+|`key`|Необязательное выражение CEL, выбирающее корзину запроса, например `jwt.sub` для лимита пользователя. Каждое уникальное значение получает отдельную корзину с заданными лимитами. Без поля все запросы правила используют одну корзину. См. [Лимиты ключей](#per-key).|
 
-Below shows an example rate limit configuration that allows 5,000 tokens per hour, and 60 requests per second.
+Ниже пример конфигурации, разрешающей 5,000 токенов в час и 60 запросов в секунду.
 
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -203,7 +200,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -227,7 +224,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -253,13 +250,13 @@ routes:
 {{< /tabs >}}
 
 > [!NOTE]
-> The term "tokens" is used for two distinct meanings. In `maxTokens` and `tokensPerFill`, it indicates the "token" in the token bucket counter. Each token can allow either 1 LLM token, or 1 HTTP request, based on the `type`.
+> Термин «токены» имеет два значения. В `maxTokens` и `tokensPerFill` это единицы счётчика корзины. Каждая единица разрешает один токен LLM или один запрос HTTP в зависимости от `type`.
 
-#### Per-key limits {#per-key}
+#### Лимиты ключей {#per-key}
 
-By default, every request that a rule matches counts against the same bucket, so the busiest caller can exhaust the limit for everyone else. To limit each caller separately, set `key` to a CEL expression. Each distinct value that the expression returns gets its own bucket with the limits of that rule. This way, you can enforce per-user, per-team, or per-model quotas without running an external rate limit server.
+По умолчанию все запросы правила используют одну корзину, и самый активный клиент может исчерпать общий лимит. Для отдельных лимитов задайте `key` выражением CEL. Каждое уникальное значение получает свою корзину с лимитами правила. Так можно ограничивать пользователей, команды или модели без внешнего сервера.
 
-The following example builds on [API key authentication]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}) and gives each virtual key its own budget of 1,000 LLM tokens per hour and its own limit of 60 requests per minute.
+Следующий пример основан на [аутентификации ключом API]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}) и даёт каждому виртуальному ключу бюджет 1,000 токенов LLM в час и лимит 60 запросов в минуту.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -294,27 +291,25 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 
-The expression can read anything in the request context. Common keys are the `jwt.sub` claim for a limit per user, `jwt.team` for a limit per team, and `jwt.sub + "/" + llm.requestModel` to give each user a separate allowance per model.
+Выражение читает любые данные контекста запроса. Типичные ключи: `jwt.sub` для пользователя, `jwt.team` для команды, `jwt.sub + "/" + llm.requestModel` для отдельного лимита пользователя на каждую модель.
 
-Review the following behavior before you set a key.
+Перед заданием ключа учитывайте следующее.
 
-* **What the key can read**: For LLM requests, both `requests` and `tokens` keys can read `llm.requestModel` and `llmRequest` (the parsed request body). To count requests per model, use `llm.requestModel` as the key. See [Variables and functions]({{< link-hextra path="/reference/cel/variables/" >}}).
-* **Requests without a value**: Requests whose key is empty, or whose expression cannot be evaluated, share a single bucket. An empty key does not exempt a request from the limit. To apply a limit to only some requests, use [conditional policies]({{< link-hextra path="/documentation/configuration/policies/conditional-policies/" >}}) instead.
-* **How many buckets are kept, and where they live**: {{< reuse "agw-docs/snippets/ratelimit-key-buckets.md" >}} For a quota that is shared across instances, use [remote rate limits](#remote).
+* **Доступные данные**: в запросах LLM ключи `requests` и `tokens` читают `llm.requestModel` и `llmRequest` (разобранное тело). Для подсчёта по моделям используйте `llm.requestModel`. См. [Переменные и функции]({{< link-hextra path="/reference/cel/variables/" >}}).
+* **Запросы без значения**: пустой ключ или ошибка выражения направляют запросы в одну общую корзину. Пустой ключ не освобождает от лимита. Для ограничения части запросов используйте [условные политики]({{< link-hextra path="/documentation/configuration/policies/conditional-policies/" >}}).
+* **Число и расположение корзин**: {{< reuse "agw-docs/snippets/ratelimit-key-buckets.md" >}} Для общей квоты нескольких экземпляров используйте [удалённые ограничения](#remote).
 
-### Remote
+### Удалённые ограничения {#remote}
 
-Remote rate limits are not defined directly in agentgateway.
-Instead, agentgateway is configured to connect to an external rate limit server, and which "descriptors" to send to the server.
-The rate limit server is responsible for defining, and enforcing, the appropriate limits matching the descriptors.
+Удалённые ограничения не задаются непосредственно в agentgateway. В нём настраиваются подключение к внешнему серверу и отправляемые дескрипторы. Сервер определяет и применяет соответствующие дескрипторам лимиты.
 
-#### Deploy a rate limit server
+#### Развёртывание сервера ограничений {#deploy-a-rate-limit-server}
 
-Agentgateway connects to any server that implements the [Envoy Rate Limit gRPC service](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/ratelimit/v3/rls.proto). The Envoy project provides a reference [`ratelimit`](https://github.com/envoyproxy/ratelimit) server that stores counters in Redis. If you already run a compatible service, skip to [Connect agentgateway to the rate limit server](#connect-agentgateway-to-the-rate-limit-server) and point `host` at it instead.
+Agentgateway подключается к любому серверу с [Envoy Rate Limit gRPC service](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/ratelimit/v3/rls.proto). Проект Envoy предоставляет эталонный сервер [`ratelimit`](https://github.com/envoyproxy/ratelimit) со счётчиками в Redis. Если совместимый сервис уже работает, перейдите к [Подключению agentgateway](#connect-agentgateway-to-the-rate-limit-server) и укажите его в `host`.
 
-The following example runs the `ratelimit` server and its Redis backing store locally with Docker Compose.
+Следующий пример запускает сервер `ratelimit` и хранилище Redis локально через Docker Compose.
 
-1. Create a rate limit configuration for the server. The `domain` and each descriptor `key` must match the `domain` and descriptor entries that agentgateway sends (configured in the next section). This example limits each distinct `organization` value to 5,000 requests per hour.
+1. Создайте конфигурацию сервера ограничений. `domain` и каждый `key` дескриптора должны совпадать с отправляемыми agentgateway значениями из следующего раздела. Пример ограничивает каждую `organization` значением 5,000 запросов в час.
 
    ```yaml
    # ratelimit-config/config.yaml
@@ -326,7 +321,7 @@ The following example runs the `ratelimit` server and its Redis backing store lo
          requests_per_unit: 5000
    ```
 
-2. Create a Docker Compose file to run the rate limit server and Redis. The server loads every `*.yaml` file under the mounted config directory, and serves the gRPC API on port `8081`.
+2. Создайте Docker Compose для сервера ограничений и Redis. Сервер загружает все `*.yaml` в смонтированном каталоге конфигурации и обслуживает gRPC API на порту `8081`.
 
    ```yaml
    # docker-compose.yaml
@@ -352,30 +347,30 @@ The following example runs the `ratelimit` server and its Redis backing store lo
          - ./ratelimit-config:/data/ratelimit/config
    ```
 
-3. Start the server.
+3. Запустите сервер.
 
    ```sh
    docker compose up -d
    ```
 
-4. Verify that the server is running. The `ratelimit` container logs the descriptors it loaded from your config.
+4. Убедитесь, что сервер работает. Контейнер `ratelimit` записывает загруженные дескрипторы в журнал.
 
    ```sh
    docker compose logs ratelimit
    ```
 
 > [!NOTE]
-> Setting `LOG_LEVEL: debug` makes the server log every descriptor it receives from agentgateway at request time, which is the fastest way to confirm that your `domain` and descriptor keys line up on both sides.
+> При `LOG_LEVEL: debug` сервер записывает каждый дескриптор от agentgateway во время запроса. Это самый быстрый способ проверить совпадение `domain` и ключей с обеих сторон.
 
-#### Connect agentgateway to the rate limit server
+#### Подключение agentgateway к серверу ограничений {#connect-agentgateway-to-the-rate-limit-server}
 
-With the server running, configure agentgateway to connect to it and specify which descriptors to send. Each descriptor value is a [CEL expression]({{< link-hextra path="/documentation/configuration/traffic-management/transformations" >}}). You can configure the connection in the UI or in your configuration file.
+После запуска сервера настройте подключение agentgateway и отправляемые дескрипторы. Каждое значение дескриптора — [выражение CEL]({{< link-hextra path="/documentation/configuration/traffic-management/transformations" >}}). Подключение настраивается через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-The following steps add the same `remoteRateLimit` policy as the **Simplified (LLM)** example in the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Следующие действия добавляют политику `remoteRateLimit` из примера **Упрощённая конфигурация (LLM)** вкладки **Файл конфигурации**.
 
-1. Create a configuration with an LLM model, but no rate limit policy, and start agentgateway with it.
+1. Создайте конфигурацию с моделью LLM без ограничений частоты и запустите с ней agentgateway.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    llm:
@@ -385,29 +380,29 @@ The following steps add the same `remoteRateLimit` policy as the **Simplified (L
        params:
          apiKey: "$OPENAI_API_KEY"
    ```
-2. Open [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**), and click the **Remote rate limit** tile.
-3. In the **Service** section, fill out the following fields.
-   1. **Domain**: `example.com`. The domain must match the domain on the rate limit server.
-   2. **Failure mode**: Keep **Fail closed**.
-   3. **Host**: Replace the default host with `localhost:8081`, the address of the rate limit server.
-4. In the **Descriptors** section, configure **Descriptor 1**.
-   1. Select **Tokens** for the **Type**.
-   2. Click **Add entry** twice, so that the descriptor has three entries.
-   3. Enter the following keys and CEL expressions in the **Entries**. Replace the example entry in the first row.
+2. Откройте [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**) и нажмите **Remote rate limit**.
+3. Заполните поля раздела **Service**.
+   1. **Domain**: `example.com`. Домен должен совпадать с доменом сервера ограничений.
+   2. **Failure mode**: оставьте **Fail closed**.
+   3. **Host**: замените стандартный хост на `localhost:8081`, адрес сервера ограничений.
+4. В **Descriptors** настройте **Descriptor 1**.
+   1. Выберите **Tokens** в **Type**.
+   2. Дважды нажмите **Add entry**, чтобы в дескрипторе было три записи.
+   3. Введите следующие ключи и выражения CEL в **Entries**, заменив пример первой строки.
 
-      | Key | Expression |
+      | Ключ | Выражение |
       |-----|------------|
       | `some-static-value` | `"something"` |
       | `organization` | `request.headers["x-organization"]` |
       | `authenticated` | `has(jwt.sub)` |
 
-5. Click **Save policy**.
+5. Нажмите **Save policy**.
 
-You can also add a remote rate limit policy in **MCP** > **Policies**, or in the **Route policies** section of a named route in **Traffic** > **Routes**.
+Удалённую политику также можно добавить в **MCP** > **Policies** или **Route policies** именованного маршрута в **Traffic** > **Routes**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -434,7 +429,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -462,7 +457,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -493,23 +488,23 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-Each descriptor value is a [CEL expression]({{< link-hextra path="/documentation/configuration/traffic-management/transformations" >}}).
+Каждое значение дескриптора — [выражение CEL]({{< link-hextra path="/documentation/configuration/traffic-management/transformations" >}}).
 
-For a complete runnable setup, including the Envoy rate limit service configuration and the Docker commands to run it with Redis, see the [`traffic-ratelimiting-global` example](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-ratelimiting-global) in the agentgateway repository.
+Полную рабочую конфигурацию сервиса ограничений Envoy и команды Docker для запуска с Redis см. в [примере `traffic-ratelimiting-global`](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-ratelimiting-global) репозитория agentgateway.
 
-{{% details title="Configuration from the traffic-ratelimiting-global example" closed="true" %}}
+{{% details title="Конфигурация примера traffic-ratelimiting-global" closed="true" %}}
 {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/traffic-ratelimiting-global/config.yaml" %}}
 
-The example also defines the limits on the rate limit server side:
+Пример также задаёт лимиты на стороне сервера:
 
 {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/traffic-ratelimiting-global/ratelimit-config.yaml" %}}
 {{% /details %}}
 
-#### Failure behavior
+#### Поведение при ошибках {#failure-behavior}
 
-By default, if the remote rate limit service is unavailable or returns an error, agentgateway **fails closed**: the request is denied with a `500 Internal Server Error`. This prevents unmetered traffic in the event of a service outage.
+По умолчанию при недоступности или ошибке удалённого сервиса agentgateway **запрещает доступ**: запрос отклоняется с `500 Internal Server Error`. Это предотвращает неучтённый трафик при сбое сервиса.
 
-To allow requests through when the rate limit service is unavailable, set `failureMode` to `failOpen`:
+Чтобы пропускать запросы при недоступности сервиса, задайте `failureMode: failOpen`:
 
 ```yaml
 remoteRateLimit:
@@ -523,19 +518,19 @@ remoteRateLimit:
     type: requests
 ```
 
-| Value | Behavior |
+| Значение | Поведение |
 |-------|----------|
-| `failClosed` (default) | Deny requests with `500` when the rate limit service is unavailable |
-| `failOpen` | Allow requests through when the rate limit service is unavailable |
+| `failClosed` (по умолчанию) | Отклонять запросы с `500` при недоступности сервиса ограничений |
+| `failOpen` | Пропускать запросы при недоступности сервиса ограничений |
 
 > [!WARNING]
-> Be cautious when setting the failure mode to `failOpen`. While this setting prevents service disruptions if the rate limiting server is unavailable, rate limits are not enforced for your routes until the rate limiting server is available again.
+> Осторожно используйте `failOpen`. Он предотвращает перерывы обслуживания при недоступном сервере, но до восстановления сервера ограничения маршрутов не применяются.
 
-#### Backend connection policies
+#### Политики соединения с бэкендом {#backend-connection-policies}
 
-You can configure connection policies on the `remoteRateLimit` field to secure or tune how agentgateway connects to the rate limit service. This includes TLS, authentication, and connection timeouts.
+Настройте политики подключения в `remoteRateLimit` для защиты и настройки соединения с сервисом: TLS, аутентификацию и тайм-ауты.
 
-By default, agentgateway waits 10 seconds for the rate limit service to respond. When the wait runs out, the call fails and the `failureMode` setting decides what happens to the request. To use a different timeout, set `policies.http.requestTimeout`.
+По умолчанию agentgateway ждёт ответ сервиса 10 секунд. При истечении вызов завершается ошибкой, а судьбу запроса определяет `failureMode`. Для другого тайм-аута задайте `policies.http.requestTimeout`.
 
 ```yaml
 remoteRateLimit:
@@ -557,13 +552,13 @@ remoteRateLimit:
   failureMode: failOpen
 ```
 
-| Field | Description |
+| Поле | Описание |
 |-------|-------------|
-| `policies.backendAuth` | Credentials to authenticate to the rate limit service. Supports `key` (API key from file or inline), `gcp`, `aws`, and `azure` auth. |
-| `policies.backendTLS` | TLS settings for the connection to the rate limit service. Use `root` to specify a CA cert, `insecure: true` to skip certificate verification (not recommended for production). |
-| `policies.tcp.connectTimeout` | Connection timeout as a duration string, such as `3s`. |
-| `policies.http.requestTimeout` | Request-level timeout as a duration string (for example, `"5s"`). If unset, calls to the rate limit service time out after 10 seconds. |
+| `policies.backendAuth` | Учётные данные сервиса ограничений. Поддерживаются `key` (ключ API в файле или конфигурации), `gcp`, `aws` и `azure`. |
+| `policies.backendTLS` | Настройки TLS соединения с сервисом. `root` задаёт сертификат CA, `insecure: true` отключает проверку сертификатов (не рекомендуется для промышленной среды). |
+| `policies.tcp.connectTimeout` | Тайм-аут соединения как строка длительности, например `3s`. |
+| `policies.http.requestTimeout` | Тайм-аут запроса как строка длительности, например `"5s"`. По умолчанию вызовы сервиса ограничений завершаются по тайм-ауту через 10 секунд. |
 
-## Conditional execution
+## Условное выполнение {#conditional-execution}
 
-To apply different rate limits based on the request, use the `conditional` field. For example, you can apply stricter limits on writes than on reads. For details, see [Conditional policies]({{< link-hextra path="/documentation/configuration/policies/conditional-policies" >}}).
+Для разных лимитов в зависимости от запроса используйте `conditional`. Например, для записи можно задать более строгие лимиты, чем для чтения. Подробнее см. [Условные политики]({{< link-hextra path="/documentation/configuration/policies/conditional-policies" >}}).

@@ -1,55 +1,55 @@
-## About
+## Обзор {#about}
 
-Now that the UI requires a login, serve it over HTTPS on a hostname of your own so that people outside the machine or cluster can reach it. Agentgateway terminates TLS on the gateway that serves the UI, and it reads the certificate and key from the file system.
+Теперь, когда интерфейс требует входа, предоставьте к нему доступ по HTTPS на собственном имени хоста, чтобы им могли пользоваться вне машины или кластера. Agentgateway завершает TLS на шлюзе, обслуживающем интерфейс, и считывает сертификат и ключ из файловой системы.
 
-How the address becomes reachable depends on your installation method.
+Способ обеспечения доступности адреса зависит от метода установки.
 
-* **Kubernetes** gives the UI an external address through a LoadBalancer Service. Because the UI usually needs different exposure than proxy traffic, give it a Service of its own instead of adding the port to the main Service.
-* **A binary or a container** has no equivalent, so you provide the network path yourself. Gateway listeners bind to all network interfaces, unlike the admin interface, so a UI gateway is already reachable from other hosts that can route to the machine. To publish it more widely, do the following:
-   * Run agentgateway on a host that has the address you want to serve the UI on, such as a VM with a public IP address.
-   * Allow the gateway port through the host's firewall. In Docker, publish the port with `-p`.
-   * Create a DNS record that points your UI hostname at that host. The hostname must match your TLS certificate and the `redirectURI` value in the `oidc` policy.
+* **Kubernetes** предоставляет интерфейсу внешний адрес через Service типа LoadBalancer. Поскольку требования к публикации интерфейса обычно отличаются от требований к трафику прокси, создайте для него отдельный Service вместо добавления порта в основной Service.
+* **Бинарный файл или контейнер** не имеют такого механизма: сетевой доступ вы обеспечиваете самостоятельно. В отличие от административного интерфейса, слушатели шлюза привязываются ко всем сетевым интерфейсам, поэтому шлюз UI уже доступен с других хостов, имеющих маршрут к машине. Чтобы открыть к нему более широкий доступ, выполните следующие действия:
+   * Запустите agentgateway на хосте с нужным адресом для интерфейса, например на ВМ с публичным IP-адресом.
+   * Разрешите порт шлюза в межсетевом экране хоста. В Docker опубликуйте порт с помощью `-p`.
+   * Создайте запись DNS, указывающую имя хоста интерфейса на этот хост. Имя должно соответствовать TLS-сертификату и значению `redirectURI` в политике `oidc`.
 
-   You can also put your own reverse proxy or cloud load balancer in front of the host. In that case, terminate TLS on the proxy instead of on the gateway, and forward traffic to the gateway port.
+   Также можно разместить перед хостом собственный обратный прокси или облачный балансировщик нагрузки. В этом случае завершайте TLS на прокси, а не на шлюзе, и пересылайте трафик на порт шлюза.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-1. [Serve the UI on its own gateway]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}). The examples on this page expose the `ui-gateway` on port `4001` that you created in that guide.
-2. [Secure the UI]({{< link-hextra path="/documentation/setup/ui/secure-ui/" >}}) with an authentication policy. Add the policy before you expose the UI, because a gateway listener is as reachable as your other proxy traffic.
-3. Get a TLS certificate and key for the hostname that you plan to serve the UI on, such as from your DNS provider or your organization's certificate authority.
-4. Create a DNS record that points that hostname at the address you expose in the steps on this page. The hostname must match both the certificate and the `redirectURI` value in your `oidc` policy.
+1. [Разместите интерфейс на отдельном шлюзе]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}). Примеры на этой странице открывают доступ к `ui-gateway` на порту `4001`, созданному в том руководстве.
+2. [Защитите интерфейс]({{< link-hextra path="/documentation/setup/ui/secure-ui/" >}}) политикой аутентификации. Добавьте её до открытия доступа, поскольку слушатель шлюза доступен так же, как и остальной трафик прокси.
+3. Получите TLS-сертификат и ключ для имени хоста, на котором будет доступен интерфейс, например у DNS-провайдера или в центре сертификации организации.
+4. Создайте запись DNS, указывающую это имя хоста на адрес, публикуемый в следующих шагах. Имя должно соответствовать и сертификату, и значению `redirectURI` в политике `oidc`.
 
-## Binary and Docker
+## Бинарный файл и Docker {#binary-and-docker}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-You can add the certificate to the UI gateway in the UI or in your configuration file.
+Сертификат можно добавить к шлюзу UI через интерфейс или в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+{{% tab name="Интерфейс" %}}
+Возможность сохранения из интерфейса зависит от режима хранения. Подробнее см. [Сохранение изменений из интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 
-1. Put the certificate and key where agentgateway can read them. The UI saves file paths, not the files themselves.
-   * **Binary**: The paths are paths on the host that agentgateway runs on, such as `/etc/agentgateway/tls/tls.crt` and `/etc/agentgateway/tls/tls.key`.
-   * **Docker**: The paths are paths inside the container. Mount the directory that holds the certificate and key, such as with `-v "$PWD/tls:/etc/agentgateway/tls:ro"`, and publish the UI gateway port with `-p 4001:4001`. The UI cannot add a mount or publish a port, so set both when you start the container. For the full command, see the **Docker** tab in the **Config file** tab.
-2. Open the UI on the admin interface, such as [http://localhost:15000/ui/traffic/gateways](http://localhost:15000/ui/traffic/gateways) (**Traffic** > **Gateways**). If you open the UI through the `ui-gateway` instead, the page stops loading when the gateway switches to HTTPS.
-3. For the `ui-gateway`, click the **Edit gateway** icon.
-4. In the **Edit gateway** drawer, add the certificate.
-   1. From the **Protocol** dropdown, select **HTTPS**.
-   2. Expand **TLS**.
-   3. Enter `/etc/agentgateway/tls/tls.crt` for the **Certificate** and `/etc/agentgateway/tls/tls.key` for the **Key**.
+1. Разместите сертификат и ключ там, где agentgateway сможет их прочитать. Интерфейс сохраняет пути к файлам, а не сами файлы.
+   * **Бинарный файл**: это пути на хосте, где работает agentgateway, например `/etc/agentgateway/tls/tls.crt` и `/etc/agentgateway/tls/tls.key`.
+   * **Docker**: это пути внутри контейнера. Подключите каталог с сертификатом и ключом, например с помощью `-v "$PWD/tls:/etc/agentgateway/tls:ro"`, и опубликуйте порт шлюза UI через `-p 4001:4001`. Интерфейс не может подключить каталог или опубликовать порт: задайте оба параметра при запуске контейнера. Полная команда приведена на вкладке **Docker** внутри вкладки **Файл конфигурации**.
+2. Откройте веб-интерфейс через административный интерфейс, например [http://localhost:15000/ui/traffic/gateways](http://localhost:15000/ui/traffic/gateways) (**Traffic** > **Gateways**). Если вместо этого открыть его через `ui-gateway`, страница перестанет загружаться при переключении шлюза на HTTPS.
+3. Для `ui-gateway` нажмите значок **Edit gateway**.
+4. Добавьте сертификат на панели **Edit gateway**.
+   1. В раскрывающемся списке **Protocol** выберите **HTTPS**.
+   2. Раскройте **TLS**.
+   3. Укажите `/etc/agentgateway/tls/tls.crt` в поле **Certificate** и `/etc/agentgateway/tls/tls.key` в поле **Key**.
 
-      {{< reuse-image src="img/ui-gateway-tls.png" srcDark="img/ui-gateway-tls-dark.png" alt="Edit gateway drawer for the ui-gateway gateway, set to HTTPS with the certificate and key from /etc/agentgateway/tls" >}}
+      {{< reuse-image src="img/ui-gateway-tls.png" srcDark="img/ui-gateway-tls-dark.png" alt="Панель Edit gateway для ui-gateway с HTTPS, сертификатом и ключом из /etc/agentgateway/tls" >}}
 
-   4. Click **Save gateway**. The gateway shows the **HTTPS** and **TLS** badges. You do not need to restart agentgateway.
-5. Open the **Settings** > **UI** page, and confirm that the **Public gateway** dropdown shows `ui-gateway`. If it does not, select `ui-gateway`, and click **Save UI gateway**.
-6. Confirm that the gateway serves your certificate.
+   4. Нажмите **Save gateway**. У шлюза появятся метки **HTTPS** и **TLS**. Перезапускать agentgateway не требуется.
+5. Откройте страницу **Settings** > **UI** и убедитесь, что в списке **Public gateway** указан `ui-gateway`. Если это не так, выберите `ui-gateway` и нажмите **Save UI gateway**.
+6. Убедитесь, что шлюз предоставляет ваш сертификат.
 
    ```sh
    echo | openssl s_client -connect agentgateway.example.com:4001 \
      -servername agentgateway.example.com 2>/dev/null | openssl x509 -noout -subject -dates
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    subject=CN=agentgateway.example.com
@@ -57,9 +57,9 @@ Whether the UI can save depends on your storage mode. For more information, see 
    notAfter=Sep 23 17:20:56 2026 GMT
    ```
 
-For more certificate options, see [Gateways]({{< link-hextra path="/documentation/configuration/gateways/" >}}).
+Другие параметры сертификатов описаны в разделе [Шлюзы]({{< link-hextra path="/documentation/configuration/gateways/" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/standalone/setup/ui/expose-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -70,7 +70,7 @@ For more certificate options, see [Gateways]({{< link-hextra path="/documentatio
 
 ## Helm
 
-1. Create a TLS Secret from the certificate and key for your UI hostname. The certificate must be valid for the hostname that you created a DNS record for.
+1. Создайте TLS Secret из сертификата и ключа для имени хоста интерфейса. Сертификат должен быть действителен для имени, для которого вы создали запись DNS.
 
    ```sh
    kubectl create secret tls agentgateway-ui-tls \
@@ -78,10 +78,10 @@ For more certificate options, see [Gateways]({{< link-hextra path="/documentatio
      --cert=ui-cert.pem --key=ui-key.pem
    ```
 
-2. Mount the TLS Secret as a volume and configure the `ui-gateway` to terminate TLS traffic on the gateway by using the certs from that Secret. You also expose the UI with a separate Service so that the UI and proxy traffic do not share the same service address. The chart names the extra Service `<release name>-<name>`, such as `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}-ui`.
+2. Подключите TLS Secret как том и настройте `ui-gateway` для завершения TLS-трафика на шлюзе с сертификатами из этого Secret. Также откройте доступ к интерфейсу через отдельный Service, чтобы интерфейс и трафик прокси не использовали один адрес сервиса. Чарт присваивает дополнительному Service имя `<release name>-<name>`, например `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}-ui`.
 
    {{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-   Set the chart value `oidc.enabled: true` to inject `OIDC_COOKIE_SECRET` from the named Secret. Setting only `oidc.cookieSecretName` does not inject the key, and agentgateway cannot start with an OIDC policy without it.
+   Задайте значение чарта `oidc.enabled: true` для передачи `OIDC_COOKIE_SECRET` из указанного Secret. Одного `oidc.cookieSecretName` недостаточно для передачи ключа, а без него agentgateway не может запуститься с политикой OIDC.
    {{< /version >}}
 
    ```yaml
@@ -148,20 +148,20 @@ For more certificate options, see [Gateways]({{< link-hextra path="/documentatio
    ```
 
    > [!NOTE]
-   > A `kubernetes.io/tls` Secret stores the certificate as `tls.crt` and the key as `tls.key`, which is why the `cert` and `key` paths end with those file names. Setting `tls` on a gateway also switches the gateway protocol to HTTPS. For more certificate options, see [Gateways]({{< link-hextra path="/documentation/configuration/gateways/" >}}).
+   > Secret типа `kubernetes.io/tls` хранит сертификат как `tls.crt`, а ключ как `tls.key`, поэтому пути `cert` и `key` заканчиваются этими именами файлов. Задание `tls` на шлюзе также переключает его протокол на HTTPS. Другие параметры сертификатов описаны в разделе [Шлюзы]({{< link-hextra path="/documentation/configuration/gateways/" >}}).
 
-3. Upgrade the release with your values file.
+3. Обновите релиз с вашим файлом значений.
 
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
-4. Confirm that the pod is running.
+4. Убедитесь, что под работает.
 
    ```sh
    kubectl get pods -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
      -l app.kubernetes.io/name={{< reuse "agw-docs/standalone/helm-standalone-chart-name.md" >}}
    ```
 
-5. Get the external address of the UI Service, such as `34.xx.xxx.xx` in the following example.
+5. Получите внешний адрес Service интерфейса, например `34.xx.xxx.xx` в следующем примере.
 
    {{< reuse "agw-docs/snippets/kind-loadbalancer-tip.md" >}}
 
@@ -170,23 +170,23 @@ For more certificate options, see [Gateways]({{< link-hextra path="/documentatio
      -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    NAME                         TYPE           CLUSTER-IP     EXTERNAL-IP    PORT(S)         AGE
    {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}-ui   LoadBalancer   10.xx.xxx.xx   34.xx.xxx.xx   443:31820/TCP   30s
    ```
 
-6. In your DNS provider, point your UI hostname, such as `agentgateway.example.com`, at the external address.
+6. У DNS-провайдера направьте имя хоста интерфейса, например `agentgateway.example.com`, на внешний адрес.
 
-7. Confirm that the gateway serves your certificate.
+7. Убедитесь, что шлюз предоставляет ваш сертификат.
 
    ```sh
    echo | openssl s_client -connect agentgateway.example.com:443 \
      -servername agentgateway.example.com 2>/dev/null | openssl x509 -noout -subject -dates
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    subject=CN=agentgateway.example.com
@@ -194,40 +194,40 @@ For more certificate options, see [Gateways]({{< link-hextra path="/documentatio
    notAfter=Sep 19 14:34:40 2026 GMT
    ```
 
-8. Confirm that HTTPS requests are redirected to your IdP.
+8. Убедитесь, что HTTPS-запросы перенаправляются к вашему IdP.
 
    ```sh
    curl -s -o /dev/null -D- https://agentgateway.example.com/ui | grep -i location
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    location: https://keycloak.example.com/realms/agentgateway/protocol/openid-connect/auth?response_type=code&client_id=agentgateway-ui&...
    ```
 
-## Log in to the UI
+## Вход в интерфейс {#log-in-to-the-ui}
 
-The login flow is the same in every installation method, because the `oidc` policy is on the gateway and not on the installation. Use your UI hostname if you exposed the UI on one, or the local gateway address if you are still testing on your own machine.
+Процесс входа одинаков при любом способе установки, поскольку политика `oidc` относится к шлюзу, а не к установке. Используйте имя хоста интерфейса, если он опубликован на нём, либо локальный адрес шлюза, если вы ещё тестируете на собственной машине.
 
-1. In your browser, open the UI on your hostname, such as `https://agentgateway.example.com/ui`. In a local binary or Docker setup, use the gateway address instead, such as `http://localhost:4001/ui`.
-2. Verify that agentgateway redirects you to your IdP to log in.
-3. Log in with a user from your IdP.
-4. Verify that your IdP returns you to the UI, and that the UI opens on the **Gateway Overview**. The overview lists the available capabilities for LLM, MCP, and Traffic.
+1. Откройте в браузере интерфейс на вашем имени хоста, например `https://agentgateway.example.com/ui`. При локальном запуске исполняемого файла или Docker используйте адрес шлюза, например `http://localhost:4001/ui`.
+2. Убедитесь, что agentgateway перенаправляет вас к IdP для входа.
+3. Войдите под пользователем из вашего IdP.
+4. Убедитесь, что IdP возвращает вас в интерфейс и открывается страница **Gateway Overview**. На ней перечислены доступные возможности LLM, MCP и Traffic.
 
    {{< reuse-image src="img/agentgateway-ui-landing.png" srcDark="img/agentgateway-ui-landing-dark.png" >}}
 
-For what you can do from here, see [Launch the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}).
+Дальнейшие возможности описаны в разделе [Запуск интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}).
 
-To save the configuration changes that you make in the UI, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}). In the Helm chart's default read-only storage mode, the UI shows the running configuration, but a save fails because the chart mounts the configuration file read-only.
+О сохранении изменений конфигурации через интерфейс см. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}). В режиме хранения только для чтения, используемом Helm-чартом по умолчанию, интерфейс показывает действующую конфигурацию, но сохранение завершается ошибкой: чарт подключает файл конфигурации только для чтения.
 
-## Cleanup
+## Очистка {#cleanup}
 
 {{< reuse "agw-docs/snippets/cleanup.md" >}}
 
 {{< tabs >}}
-{{% tab name="Binary and Docker" %}}
-1. Remove the `tls` section and the `ui.policies` section from your configuration file, and remove the `ui-gateway` if you no longer want a separate UI port.
+{{% tab name="Бинарный файл и Docker" %}}
+1. Удалите разделы `tls` и `ui.policies` из файла конфигурации, а также `ui-gateway`, если отдельный порт интерфейса больше не нужен.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -238,12 +238,12 @@ To save the configuration changes that you make in the UI, see [Configuration st
      gateways: default
    ```
 
-2. Restart agentgateway with the updated configuration.
+2. Перезапустите agentgateway с обновлённой конфигурацией.
 
-3. Remove the DNS record that you created for the UI hostname, and remove the UI client from your IdP.
+3. Удалите запись DNS для имени хоста интерфейса и клиент интерфейса из вашего IdP.
 {{% /tab %}}
 {{% tab name="Helm" %}}
-1. Return the UI to the admin interface only, and remove the extra Service.
+1. Оставьте веб-интерфейс доступным только через административный интерфейс и удалите дополнительный Service.
 
    ```yaml
    cat <<'EOF' > values.yaml
@@ -260,22 +260,22 @@ To save the configuration changes that you make in the UI, see [Configuration st
    EOF
    ```
 
-2. Upgrade the release with your values file.
+2. Обновите релиз с вашим файлом значений.
 
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
-3. Delete the Secrets that you created.
+3. Удалите созданные Secret.
 
    ```sh
    kubectl delete secret agentgateway-ui-secrets agentgateway-ui-tls \
      -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
-4. Remove the DNS record that you created for the UI hostname, and remove the UI client from your IdP.
+4. Удалите запись DNS для имени хоста интерфейса и клиент интерфейса из вашего IdP.
 {{% /tab %}}
 {{< /tabs >}}
 
-## Next steps
+## Следующие шаги {#next-steps}
 
-* [Choose where configuration is stored]({{< link-hextra path="/documentation/setup/storage/" >}}) so that the UI can save your changes.
-* [Update your configuration]({{< link-hextra path="/documentation/setup/update/" >}}) by editing the configuration file directly.
+* [Выберите место хранения конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}), чтобы интерфейс мог сохранять изменения.
+* [Обновите конфигурацию]({{< link-hextra path="/documentation/setup/update/" >}}), отредактировав файл напрямую.

@@ -1,44 +1,44 @@
-## Choose how to expose models
+## Выбор способа предоставления моделей {#choose-how-to-expose-models}
 
-Clients select a model with the request's `model` field. Choose a matching pattern to control which models they can request and how you name them.
+Клиенты выбирают модель полем `model` запроса. Выберите шаблон сопоставления, определяющий доступные модели и их имена.
 
-{{% conditional-text include-if="standalone" %}}Each pattern sets the `name` field of an `llm.models` entry.{{% /conditional-text %}}{{% conditional-text include-if="kubernetes" %}}Each pattern sets the name that clients request in an `{{< reuse "agw-docs/snippets/agentgatewaymodel.md" >}}`. For a wildcard pattern, set `spec.match.model`. Otherwise, omit `spec.match` to match `metadata.name` exactly.
+{{% conditional-text include-if="standalone" %}}Каждый шаблон задаёт поле `name` записи `llm.models`.{{% /conditional-text %}}{{% conditional-text include-if="kubernetes" %}}Каждый шаблон задаёт запрашиваемое клиентами имя в `{{< reuse "agw-docs/snippets/agentgatewaymodel.md" >}}`. Для шаблона задайте `spec.match.model`. Иначе не задавайте `spec.match`, чтобы точно сопоставлять `metadata.name`.
 
-For API details, see [About models]({{< link-hextra path="/documentation/llm/models/about/" >}}). For configurations that use an {{< reuse "agw-docs/snippets/backend.md" >}} and an `HTTPRoute`, see [Model aliasing]({{< link-hextra path="/documentation/llm/alias/" >}}).{{% /conditional-text %}}
+Подробнее об API см. [О моделях]({{< link-hextra path="/documentation/llm/models/about/" >}}). Для конфигураций с {{< reuse "agw-docs/snippets/backend.md" >}} и `HTTPRoute` см. [Псевдонимы моделей]({{< link-hextra path="/documentation/llm/alias/" >}}).{{% /conditional-text %}}
 
-| Pattern | Example | Entries to maintain | Use it to |
+| Шаблон | Пример | Число записей | Назначение |
 |---------|---------|---------------------|-------------|
-| [Provider prefix](#provider-prefix) (recommended) | `openai/*` | One per provider | Expose all models with names that identify the provider. |
-| [Exact model name](#exact-model-name) | `gpt-5.6-luna` | One per model | Allow only explicitly listed models. |
-| [Prefix without a provider](#prefix-without-a-provider) | `gpt-*`, `claude-*` | One per model family | Use plain model names with one provider per family. |
-| [Catch-all](#catch-all) | `*` | One | Expose all models from one provider{{% conditional-text include-if="standalone" %}}, or use it as a fallback for unmatched names{{% /conditional-text %}}. |
-| [Custom model name](#custom-model-name) | `fast`, `support-bot` | One per name | Change the underlying model without updating clients. |
+| [Префикс провайдера](#provider-prefix) (рекомендуется) | `openai/*` | Одна на провайдера | Предоставить все модели с именами, указывающими провайдера. |
+| [Точное имя модели](#exact-model-name) | `gpt-5.6-luna` | Одна на модель | Разрешить только явно перечисленные модели. |
+| [Префикс без провайдера](#prefix-without-a-provider) | `gpt-*`, `claude-*` | Одна на семейство моделей | Использовать обычные имена с одним провайдером на семейство. |
+| [Универсальный шаблон](#catch-all) | `*` | Одна | Предоставить все модели одного провайдера{{% conditional-text include-if="standalone" %}}, либо использовать как резервный вариант для имён без совпадений{{% /conditional-text %}}. |
+| [Собственное имя модели](#custom-model-name) | `fast`, `support-bot` | Одна на имя | Менять реальную модель без обновления клиентов. |
 
-{{% conditional-text include-if="standalone" %}}For matching priority when you mix patterns, see [Combine patterns](#combine-patterns).{{% /conditional-text %}}
+{{% conditional-text include-if="standalone" %}}Приоритеты при сочетании шаблонов см. в разделе [Объединение шаблонов](#combine-patterns).{{% /conditional-text %}}
 
-### Provider prefix
+### Префикс провайдера {#provider-prefix}
 
-Match names with a provider prefix, such as `openai/gpt-5-mini`, and strip the prefix before forwarding the request. One entry exposes all of the provider's models, including new releases.
+Сопоставляйте имена с префиксом провайдера, например `openai/gpt-5-mini`, и удаляйте префикс перед отправкой. Одна запись предоставляет все модели провайдера, включая новые.
 
 {{% conditional-text include-if="standalone" %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open **LLM** > **Models** in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-2. From the **Provider** dropdown, select **OpenAI**. The UI fills in `openai/*` for the **Incoming model match**.
-3. For the **Provider API key**, select **Env var**, and enter `OPENAI_API_KEY`. The variable must be set in the environment that agentgateway runs in, or the save fails.
-4. For the **Outgoing model**, make sure that **Strip openai/** is selected. This option writes the `stripPrefix("openai/")` transformation.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте **LLM** > **Models** в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+2. В списке **Provider** выберите **OpenAI**. Веб-интерфейс заполнит **Incoming model match** значением `openai/*`.
+3. В **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`. Переменная должна быть задана в окружении agentgateway, иначе сохранение завершится ошибкой.
+4. В **Outgoing model** убедитесь, что выбрано **Strip openai/**. Этот вариант записывает преобразование `stripPrefix("openai/")`.
 
-   {{< reuse-image src="img/ui-llm-model-prefixed.png" srcDark="img/ui-llm-model-prefixed-dark.png" alt="Add model drawer with the OpenAI provider, the default openai/* match, the OPENAI_API_KEY environment variable, and Strip openai/ as the outgoing model" >}}
+   {{< reuse-image src="img/ui-llm-model-prefixed.png" srcDark="img/ui-llm-model-prefixed-dark.png" alt="Панель добавления модели с OpenAI, стандартным шаблоном openai/*, переменной OPENAI_API_KEY и Strip openai/ для исходящей модели" >}}
 
-5. Click **Save model**.
-6. Repeat the previous steps with the **Anthropic** provider and the `ANTHROPIC_API_KEY` environment variable. The UI fills in `anthropic/*` and selects **Strip anthropic/**.
+5. Нажмите **Save model**.
+6. Повторите шаги с провайдером **Anthropic** и переменной `ANTHROPIC_API_KEY`. Веб-интерфейс заполнит `anthropic/*` и выберет **Strip anthropic/**.
 
-The UI writes the providers as `openai` and `anthropic`. Agentgateway accepts both spellings.
+Веб-интерфейс записывает провайдеров как `openai` и `anthropic`. Agentgateway принимает оба написания.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/standalone/llm/model-patterns/provider-prefix-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -72,33 +72,33 @@ spec:
       expression: 'llmRequest.model.stripPrefix("openai/")'
 ```
 
-Create one resource like this for each provider, such as `anthropic/*` with `provider: Anthropic`.
+Создайте такой ресурс для каждого провайдера, например `anthropic/*` с `provider: Anthropic`.
 {{% /conditional-text %}}
 
-The `/v1/models` endpoint lists prefixed names from the [model catalog]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}), such as `openai/gpt-5-mini`.
+Конечная точка `/v1/models` перечисляет имена с префиксами из [каталога моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}), например `openai/gpt-5-mini`.
 
-To restrict access, list [exact model names](#exact-model-name){{% conditional-text include-if="standalone" %}}, or set per-key patterns such as `openai/gpt-5*` with {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[`allowedModels`]({{< link-hextra path="/documentation/configuration/security/authentication/apikey-authn/#llm-budgets-and-model-access" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[`allowedModels`]({{< link-hextra path="/documentation/configuration/security/apikey-authn/#llm-budgets-and-model-access" >}}){{< /version >}}{{% /conditional-text %}}.
+Для ограничения доступа перечислите [точные имена моделей](#exact-model-name){{% conditional-text include-if="standalone" %}}, либо задайте шаблоны ключей, например `openai/gpt-5*`, через {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[`allowedModels`]({{< link-hextra path="/documentation/configuration/security/authentication/apikey-authn/#llm-budgets-and-model-access" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[`allowedModels`]({{< link-hextra path="/documentation/configuration/security/apikey-authn/#llm-budgets-and-model-access" >}}){{< /version >}}{{% /conditional-text %}}.
 
-### Exact model name
+### Точное имя модели {#exact-model-name}
 
-Match a single model name and forward it unchanged. Add an entry for each model you allow clients to use.
+Сопоставляйте одно имя и передавайте его без изменений. Добавьте запись для каждой разрешённой клиентам модели.
 
 {{% conditional-text include-if="standalone" %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open **LLM** > **Models**, and click **Add model**.
-2. From the **Provider** dropdown, select **OpenAI**.
-3. Replace the **Incoming model match** with `gpt-5.6-luna`.
-4. For the **Provider API key**, select **Env var**, and enter `OPENAI_API_KEY`.
-5. For the **Outgoing model**, make sure that **Incoming model** is selected.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте **LLM** > **Models** и нажмите **Add model**.
+2. В списке **Provider** выберите **OpenAI**.
+3. Замените **Incoming model match** на `gpt-5.6-luna`.
+4. В **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`.
+5. В **Outgoing model** убедитесь, что выбрано **Incoming model**.
 
-   {{< reuse-image src="img/ui-llm-model-exact.png" srcDark="img/ui-llm-model-exact-dark.png" alt="Add model drawer with the OpenAI provider, the gpt-5.6-luna match, the OPENAI_API_KEY environment variable, and Incoming model as the outgoing model" >}}
+   {{< reuse-image src="img/ui-llm-model-exact.png" srcDark="img/ui-llm-model-exact-dark.png" alt="Панель добавления модели с OpenAI, именем gpt-5.6-luna, переменной OPENAI_API_KEY и Incoming model для исходящей модели" >}}
 
-6. Click **Save model**.
-7. Repeat the previous steps with the **Anthropic** provider, the `claude-sonnet-4-5` match, and the `ANTHROPIC_API_KEY` environment variable.
+6. Нажмите **Save model**.
+7. Повторите шаги с провайдером **Anthropic**, именем `claude-sonnet-4-5` и переменной `ANTHROPIC_API_KEY`.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/standalone/llm/model-patterns/exact-model-name-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -128,31 +128,31 @@ spec:
         name: openai-secret
 ```
 
-Set `spec.match.model` for names that Kubernetes does not allow in `metadata.name`, such as those containing uppercase letters, `/`, or `:`.
+Задайте `spec.match.model` для имён, недопустимых в `metadata.name` Kubernetes, например с заглавными буквами, `/` или `:`.
 {{% /conditional-text %}}
 
-### Prefix without a provider
+### Префикс без провайдера {#prefix-without-a-provider}
 
-Match a model family, such as `gpt-*` or `claude-*`, and forward the name unchanged. Maintain one entry per family.
+Сопоставляйте семейство моделей, например `gpt-*` или `claude-*`, и передавайте имя без изменений. Поддерживайте одну запись на семейство.
 
-This pattern has the following limits.
+У этого шаблона следующие ограничения.
 
-- Each family maps to one provider. To offer the same model through Anthropic and Amazon Bedrock, for example, use a [provider prefix](#provider-prefix).
-- A prefix matches only the names that start with it. For example, `gpt-*` does not match the OpenAI models `o3` or `text-embedding-3-small`.
+- Семейство соответствует одному провайдеру. Для предоставления одной модели через Anthropic и Amazon Bedrock используйте [префикс провайдера](#provider-prefix).
+- Префикс соответствует только начинающимся с него именам. Например, `gpt-*` не соответствует моделям OpenAI `o3` и `text-embedding-3-small`.
 
 {{% conditional-text include-if="standalone" %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open **LLM** > **Models**, and click **Add model**.
-2. From the **Provider** dropdown, select **OpenAI**.
-3. Replace the **Incoming model match** with `gpt-*`.
-4. For the **Provider API key**, select **Env var**, and enter `OPENAI_API_KEY`.
-5. For the **Outgoing model**, select **Incoming model**.
-6. Click **Save model**.
-7. Repeat the previous steps with the **Anthropic** provider, the `claude-*` match, and the `ANTHROPIC_API_KEY` environment variable.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте **LLM** > **Models** и нажмите **Add model**.
+2. В списке **Provider** выберите **OpenAI**.
+3. Замените **Incoming model match** на `gpt-*`.
+4. В **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`.
+5. В **Outgoing model** выберите **Incoming model**.
+6. Нажмите **Save model**.
+7. Повторите шаги с провайдером **Anthropic**, шаблоном `claude-*` и переменной `ANTHROPIC_API_KEY`.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/standalone/llm/model-patterns/prefix-without-provider-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -184,26 +184,26 @@ spec:
 ```
 {{% /conditional-text %}}
 
-### Catch-all
+### Универсальный шаблон {#catch-all}
 
-Match any model name with `*` and forward it unchanged. Use this pattern to expose all models from one provider. Unsupported model names fail at the provider rather than the gateway.
+Сопоставляйте любое имя через `*` и передавайте его без изменений. Шаблон предоставляет все модели одного провайдера. Неподдерживаемые имена вызывают ошибку у провайдера, а не на шлюзе.
 
-{{% conditional-text include-if="standalone" %}}The `*` pattern has the lowest priority, so it can serve as a fallback for unmatched names. See [Combine patterns](#combine-patterns).
+{{% conditional-text include-if="standalone" %}}Шаблон `*` имеет низший приоритет и может служить резервом для имён без совпадений. См. [Объединение шаблонов](#combine-patterns).
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open **LLM** > **Models**, and click **Add model**.
-2. From the **Provider** dropdown, select **OpenAI**.
-3. Replace the **Incoming model match** with `*`.
-4. For the **Provider API key**, select **Env var**, and enter `OPENAI_API_KEY`.
-5. For the **Outgoing model**, make sure that **Incoming model** is selected.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте **LLM** > **Models** и нажмите **Add model**.
+2. В списке **Provider** выберите **OpenAI**.
+3. Замените **Incoming model match** на `*`.
+4. В **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`.
+5. В **Outgoing model** убедитесь, что выбрано **Incoming model**.
 
-   {{< reuse-image src="img/ui-llm-model-passthrough.png" srcDark="img/ui-llm-model-passthrough-dark.png" alt="Add model drawer with the OpenAI provider, the * match, the OPENAI_API_KEY environment variable, and Incoming model as the outgoing model" >}}
+   {{< reuse-image src="img/ui-llm-model-passthrough.png" srcDark="img/ui-llm-model-passthrough-dark.png" alt="Панель добавления модели с OpenAI, шаблоном *, переменной OPENAI_API_KEY и Incoming model для исходящей модели" >}}
 
-6. Click **Save model**.
+6. Нажмите **Save model**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/standalone/llm/model-patterns/catch-all-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -236,30 +236,30 @@ spec:
 
 {{< version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
 > [!WARNING]
-> In version 1.6, agentgateway does not rank models by how specific their match is. It selects the first matching model in alphabetical order of `metadata.name`. A catch-all model can therefore take requests that are meant for an exact name or a provider prefix, and the request reaches the provider without the prefix stripped. Do not attach a catch-all model to the same listener as other models.
+> В версии 1.6 agentgateway не ранжирует модели по специфичности совпадения. Он выбирает первую совпавшую модель в алфавитном порядке `metadata.name`. Универсальная модель может перехватить запросы точного имени или префикса провайдера, и префикс останется в запросе провайдеру. Не привязывайте универсальную модель к одному слушателю с другими.
 {{< /version >}}
 {{% /conditional-text %}}
 
-### Custom model name
+### Собственное имя модели {#custom-model-name}
 
-Publish a custom name, such as `fast` or `support-bot`, and map it to a provider model. Change that mapping to switch models without updating clients.
+Предоставьте собственное имя, например `fast` или `support-bot`, и сопоставьте его модели провайдера. Изменяйте сопоставление для переключения моделей без обновления клиентов.
 
 {{% conditional-text include-if="standalone" %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open **LLM** > **Models**, and click **Add model**.
-2. From the **Provider** dropdown, select **OpenAI**.
-3. Replace the **Incoming model match** with `fast`.
-4. For the **Provider API key**, select **Env var**, and enter `OPENAI_API_KEY`.
-5. For the **Outgoing model**, select **Explicit**. In the **Explicit outgoing model** field, enter or select `gpt-5-mini`.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте **LLM** > **Models** и нажмите **Add model**.
+2. В списке **Provider** выберите **OpenAI**.
+3. Замените **Incoming model match** на `fast`.
+4. В **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`.
+5. В **Outgoing model** выберите **Explicit**. В **Explicit outgoing model** введите или выберите `gpt-5-mini`.
 
-   {{< reuse-image src="img/ui-llm-model-alias.png" srcDark="img/ui-llm-model-alias-dark.png" alt="Add model drawer for the fast model, with the explicit outgoing model gpt-5-mini" >}}
+   {{< reuse-image src="img/ui-llm-model-alias.png" srcDark="img/ui-llm-model-alias-dark.png" alt="Панель добавления модели fast с явно заданной исходящей моделью gpt-5-mini" >}}
 
-6. Click **Save model**.
-7. Repeat the previous steps for `support-bot`, with the **Anthropic** provider, the `ANTHROPIC_API_KEY` environment variable, and `claude-haiku-4-5` as the explicit outgoing model.
+6. Нажмите **Save model**.
+7. Повторите шаги для `support-bot` с провайдером **Anthropic**, переменной `ANTHROPIC_API_KEY` и явно заданной исходящей моделью `claude-haiku-4-5`.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/standalone/llm/model-patterns/custom-model-name-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -268,7 +268,7 @@ Publish a custom name, such as `fast` or `support-bot`, and map it to a provider
 {{< reuse "agw-docs/standalone/llm/model-patterns/custom-model-name-config.md" >}}
 {{% /version %}}
 
-The `params.model` field sets the model that the provider receives.
+Поле `params.model` задаёт модель, получаемую провайдером.
 {{% /conditional-text %}}
 {{% conditional-text include-if="kubernetes" %}}
 ```yaml
@@ -293,15 +293,15 @@ spec:
       expression: '"gpt-5-mini"'
 ```
 
-The `model` transformation sets the model that the provider receives.
+Преобразование `model` задаёт модель, получаемую провайдером.
 {{% /conditional-text %}}
 
-To split traffic or fail over between models behind one custom name, use a {{% conditional-text include-if="standalone" %}}[virtual model]({{< link-hextra path="/documentation/llm/virtual-models/" >}}){{% /conditional-text %}}{{% conditional-text include-if="kubernetes" %}}[virtual model]({{< link-hextra path="/documentation/llm/models/virtual/" >}}){{% /conditional-text %}}.
+Для распределения трафика или переключения между моделями за одним именем используйте {{% conditional-text include-if="standalone" %}}[виртуальную модель]({{< link-hextra path="/documentation/llm/virtual-models/" >}}){{% /conditional-text %}}{{% conditional-text include-if="kubernetes" %}}[виртуальную модель]({{< link-hextra path="/documentation/llm/models/virtual/" >}}){{% /conditional-text %}}.
 
 {{% conditional-text include-if="standalone" %}}
-### Combine patterns
+### Объединение шаблонов {#combine-patterns}
 
-This example exposes OpenAI and Anthropic models with provider prefixes. It also maps `support-bot` to a specific model and uses OpenRouter for unmatched names.
+Пример предоставляет модели OpenAI и Anthropic с префиксами провайдеров, сопоставляет `support-bot` конкретной модели и использует OpenRouter для имён без совпадений.
 
 ```yaml
 llm:
@@ -329,15 +329,15 @@ llm:
       apiKey: "$OPENROUTER_API_KEY"
 ```
 
-When patterns overlap, agentgateway selects a match in the following order.
+При пересечении шаблонов agentgateway выбирает совпадение в следующем порядке.
 
-1. A [virtual model]({{< link-hextra path="/documentation/llm/virtual-models/" >}}) with the exact requested name.
-2. The entry with the most characters other than `*`, regardless of list order. Exact names take priority over matching wildcards, and `openai/*` takes priority over `*`.
-3. The first listed entry if matches have the same number of characters other than `*`. For example, list order breaks the tie between `claude-*` and `*-latest` for `claude-sonnet-latest`.
+1. [Виртуальная модель]({{< link-hextra path="/documentation/llm/virtual-models/" >}}) с точным запрошенным именем.
+2. Запись с наибольшим числом символов, кроме `*`, независимо от порядка списка. Точные имена предпочтительнее совпадающих шаблонов, а `openai/*` предпочтительнее `*`.
+3. Первая запись списка, если число символов, кроме `*`, одинаково. Например, порядок определяет выбор между `claude-*` и `*-latest` для `claude-sonnet-latest`.
 
-{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}The UI adds each new model to the end of the list and cannot reorder models. To set the order for ties, add the models in the UI in the order that you want them listed.{{< /version >}}
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}Веб-интерфейс добавляет модели в конец списка и не умеет менять порядок. Для разрешения равных совпадений добавляйте модели в нужной последовательности.{{< /version >}}
 
-Agentgateway skips entries if their `matches` headers do not match or their `authorization` rules deny the request. It returns an error only if no matching entry allows the request.
+Agentgateway пропускает записи с несовпадающими заголовками `matches` или запрещающими правилами `authorization`. Ошибка возвращается, только если ни одна совпавшая запись не разрешает запрос.
 
-A broader entry can therefore serve a request denied by a more specific entry. Apply the same authorization rules to broader matches, including the catch-all, or remove those entries.
+Поэтому более широкий шаблон может обслужить запрос, запрещённый более точным. Применяйте те же правила авторизации к широким совпадениям, включая универсальный шаблон, либо удалите такие записи.
 {{% /conditional-text %}}

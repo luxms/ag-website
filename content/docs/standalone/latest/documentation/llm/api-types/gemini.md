@@ -1,38 +1,38 @@
 ---
 title: Gemini
 weight: 33
-description: Send requests through agentgateway in the native Gemini wire format, including streaming and token counting.
+description: Отправляйте запросы через agentgateway в нативном формате передачи Gemini, включая потоковую передачу и подсчёт токенов.
 ---
 
-The native Gemini API (`models/{model}:generateContent`) is the wire format that the Gemini and Vertex AI SDKs send.
+Нативный Gemini API (`models/{model}:generateContent`) — формат передачи данных, используемый SDK Gemini и Vertex AI.
 
-## About
+## Об API {#about}
 
-The [Gemini API](https://aistudio.google.com/api-reference/generate-content) addresses a model through the request path rather than the request body, as `models/{model}:generateContent`. A client that is built on the Gemini or Vertex AI SDK sends this format directly, so pointing that client at agentgateway needs no OpenAI-compatible shim.
+[Gemini API](https://aistudio.google.com/api-reference/generate-content) адресует модель через путь запроса `models/{model}:generateContent`, а не через его тело. Клиент на основе SDK Gemini или Vertex AI отправляет этот формат напрямую, поэтому для его подключения к agentgateway не нужен слой совместимости с OpenAI.
 
-Two route types carry the format:
+Этот формат используют два типа маршрутов:
 
-| Route type | Endpoints |
+| Тип маршрута | Конечные точки |
 |------------|-----------|
-| `generateContent` | `models/{model}:generateContent` and `models/{model}:streamGenerateContent` |
+| `generateContent` | `models/{model}:generateContent` и `models/{model}:streamGenerateContent` |
 | `geminiCountTokens` | `models/{model}:countTokens` |
 
-Because the model name comes from the path, any Gemini model works without a per-model entry in your configuration. The `tunedModels/{model}` form is preserved as well.
+Поскольку имя модели берётся из пути, любая модель Gemini работает без отдельной записи в конфигурации. Форма `tunedModels/{model}` также сохраняется.
 
-Native Gemini requests reach Gemini-family backends only:
+Нативные запросы Gemini направляются только бэкендам семейства Gemini:
 
-- The Gemini API
-- Vertex AI with a Gemini model
-- A custom provider that advertises the `generateContent` format
+- Gemini API
+- Vertex AI с моделью Gemini
+- Собственный провайдер, заявляющий поддержку формата `generateContent`
 
-A native Gemini request that is routed to any other provider is rejected with an unsupported-conversion error rather than translated.
+Нативный запрос Gemini, направленный другому провайдеру, отклоняется с ошибкой неподдерживаемого преобразования.
 
 > [!NOTE]
-> Prompt guards apply to `generateContent` and `streamGenerateContent`. They are skipped for `geminiCountTokens`, which counts tokens and never reaches a model. Thinking configuration in `generationConfig.thinkingConfig`, returned thought parts, and `thoughtsTokenCount` all pass through unchanged.
+> Проверки промптов применяются к `generateContent` и `streamGenerateContent`. Они пропускаются для `geminiCountTokens`, который считает токены и не обращается к модели. Настройки рассуждений в `generationConfig.thinkingConfig`, возвращаемые части рассуждений и `thoughtsTokenCount` передаются без изменений.
 
-## Route type configuration
+## Настройка типа маршрута {#route-type-configuration}
 
-In the simplified `llm` configuration, agentgateway maps the three Gemini path suffixes to their route types, so no explicit route configuration is required.
+В упрощённой конфигурации `llm` agentgateway сопоставляет три суффикса путей Gemini с типами маршрутов, поэтому явно настраивать маршруты не требуется.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -44,7 +44,7 @@ llm:
       apiKey: "$GEMINI_API_KEY"
 ```
 
-In the `gateways` and `routes` format, set the route types in the `policies.ai.routes` map. This map is required in this format: traffic that matches no entry is handled as chat completions, and a Gemini request then fails to parse.
+В формате `gateways` и `routes` задайте типы маршрутов в отображении `policies.ai.routes`. В этом формате оно обязательно: трафик без совпадения обрабатывается как Chat Completions, и разбор запроса Gemini завершается ошибкой.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -67,14 +67,14 @@ routes:
       key: "$GEMINI_API_KEY"
 ```
 
-The keys are matched as path suffixes, so a leading colon matches the Gemini method suffix whatever version prefix the client sends.
+Ключи сопоставляются с суффиксами путей, поэтому начальное двоеточие соответствует суффиксу метода Gemini независимо от префикса версии, отправленного клиентом.
 
 > [!NOTE]
-> For detailed information about model routing and configuration modes, see [Model routing and aliases]({{< link-hextra path="/documentation/llm/about/" >}}).
+> Подробнее о маршрутизации моделей и режимах конфигурации см. [Маршрутизация моделей и псевдонимы]({{< link-hextra path="/documentation/llm/about/" >}}).
 
-## Using the API
+## Использование API {#using-the-api}
 
-Send a request to `models/{model}` with the Gemini method suffix. Agentgateway forwards the body unchanged and returns the Gemini response shape to the client.
+Отправьте запрос к `models/{model}` с суффиксом метода Gemini. Agentgateway передаёт тело без изменений и возвращает клиенту ответ в формате Gemini.
 
 {{< tabs >}}
 {{% tab name="Curl" %}}
@@ -93,14 +93,14 @@ curl -X POST 'http://localhost:4000/v1beta/models/gemini-2.5-flash:generateConte
 ```
 
 {{% /tab %}}
-{{% tab name="Other" %}}
+{{% tab name="Другие" %}}
 
-[View other LLM client integrations]({{< link-hextra path="/integrations/llm/clients/" >}}).
+[Другие интеграции с клиентами LLM]({{< link-hextra path="/integrations/llm/clients/" >}}).
 
 {{% /tab %}}
 {{< /tabs >}}
 
-To estimate the size of a request before you send it, use the `:countTokens` suffix with the same body.
+Чтобы оценить размер запроса до отправки, используйте суффикс `:countTokens` с тем же телом.
 
 ```shell
 curl -X POST 'http://localhost:4000/v1beta/models/gemini-2.5-flash:countTokens' \
@@ -115,9 +115,9 @@ curl -X POST 'http://localhost:4000/v1beta/models/gemini-2.5-flash:countTokens' 
   }'
 ```
 
-## Streaming
+## Потоковая передача {#streaming}
 
-Streaming uses the `:streamGenerateContent` suffix, and requires the `alt=sse` query parameter.
+Потоковая передача использует суффикс `:streamGenerateContent` и требует параметр запроса `alt=sse`.
 
 ```shell
 curl -N 'http://localhost:4000/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse' \
@@ -132,7 +132,7 @@ curl -N 'http://localhost:4000/v1beta/models/gemini-2.5-flash:streamGenerateCont
   }'
 ```
 
-Without `alt=sse`, the Gemini API streams a JSON array instead of server-sent events, which agentgateway cannot parse incrementally. Rather than fail partway through a response, agentgateway rejects the request before it reaches the provider.
+Без `alt=sse` Gemini API передаёт поток в виде массива JSON вместо событий сервера. Agentgateway не может разбирать такой ответ по частям. Чтобы избежать ошибки в процессе получения ответа, agentgateway отклоняет запрос до обращения к провайдеру.
 
 ```json
 {
@@ -144,4 +144,4 @@ Without `alt=sse`, the Gemini API streams a JSON array instead of server-sent ev
 }
 ```
 
-For Gemini-specific provider settings, see the [Gemini]({{< link-hextra path="/integrations/llm/providers/gemini/" >}}) and [Vertex AI]({{< link-hextra path="/integrations/llm/providers/vertex/" >}}) provider guides.
+Настройки провайдеров Gemini описаны в руководствах [Gemini]({{< link-hextra path="/integrations/llm/providers/gemini/" >}}) и [Vertex AI]({{< link-hextra path="/integrations/llm/providers/vertex/" >}}).

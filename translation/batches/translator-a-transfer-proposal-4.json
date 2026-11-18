@@ -1,0 +1,15 @@
+{
+  "owner": "reviewer",
+  "files": [
+    "assets/agw-docs/standalone/virtual-keys.md",
+    "assets/agw-docs/standalone/cost-catalog.md",
+    "assets/agw-docs/standalone/attribution.md",
+    "assets/agw-docs/snippets/model-catalog-import-options.md",
+    "assets/agw-docs/snippets/model-catalog-json-format.md",
+    "assets/agw-docs/snippets/model-catalog-tags.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/per-key.md",
+    "content/docs/standalone/latest/documentation/llm/cost-controls/dashboard.md"
+  ],
+  "state": "proposed",
+  "prose_words": 15454
+}

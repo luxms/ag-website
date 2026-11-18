@@ -1,7 +1,7 @@
 ---
 title: Azure Monitor
 weight: 40
-description: Export standalone agentgateway metrics, access logs, and traces to Azure Monitor.
+description: Экспортируйте метрики, журналы доступа и трассировки agentgateway в автономном режиме в Azure Monitor.
 ---
 
 {{< reuse "agw-docs/standalone/llm/azure-monitor.md" >}}

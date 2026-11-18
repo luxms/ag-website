@@ -1,0 +1,2107 @@
+{
+  "/docs/standalone/latest/": [
+    "why-agentgateway",
+    "challenges-traditional-gateways-cant-solve",
+    "built-for-performance",
+    "features",
+    "llm-gateway",
+    "openai-compatible-providers",
+    "self-hosted-models--inference-routing",
+    "mcp-gateway",
+    "a2a-gateway",
+    "security--observability",
+    "platform-agnostic"
+  ],
+  "/docs/standalone/latest/documentation/": [],
+  "/docs/standalone/latest/not-in-version/": [],
+  "/docs/standalone/latest/release-notes/": [],
+  "/docs/standalone/latest/integrations/": [],
+  "/docs/standalone/latest/deployment/": [],
+  "/docs/standalone/latest/reference/": [],
+  "/docs/standalone/latest/reference/configuration/": [],
+  "/docs/standalone/latest/reference/observability/": [],
+  "/docs/standalone/latest/reference/agctl/": [],
+  "/docs/standalone/latest/reference/helm/": [
+    "download",
+    "source-code",
+    "values"
+  ],
+  "/docs/standalone/latest/reference/cel/": [],
+  "/docs/standalone/latest/reference/cel/playground/": [],
+  "/docs/standalone/latest/reference/cel/custom-functions/": [
+    "define-and-call-a-function",
+    "reuse-functions-across-policies",
+    "function-forms",
+    "global-functions",
+    "receiver-functions",
+    "variadic-functions",
+    "functions-that-call-functions",
+    "validate-and-test-functions",
+    "naming-and-evaluation-constraints",
+    "context-variables-are-not-validated",
+    "reference"
+  ],
+  "/docs/standalone/latest/reference/cel/yaml-and-examples/": [
+    "cel-in-yaml",
+    "example-expressions",
+    "default-function",
+    "logs",
+    "authorization",
+    "rate-limiting"
+  ],
+  "/docs/standalone/latest/reference/cel/variables/": [
+    "variables",
+    "agent-sessions",
+    "session-detection",
+    "session-override",
+    "repeated-headers",
+    "variables-by-policy-type",
+    "mcp-availability",
+    "functions-policy-all"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-version/": [
+    "synopsis",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-migrate/": [],
+  "/docs/standalone/latest/reference/agctl/agctl-controller/": [],
+  "/docs/standalone/latest/reference/agctl/agctl-proxy-profile-cpu/": [
+    "examples",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-standalone-keys-create/": [
+    "synopsis",
+    "examples",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-proxy-trace/": [
+    "synopsis",
+    "examples",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-standalone-analytics/": [
+    "synopsis",
+    "examples",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-standalone-delete/": [
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-standalone-logs/": [
+    "synopsis",
+    "examples",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-standalone-apply/": [
+    "synopsis",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-standalone-get/": [
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-standalone-keys/": [
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-controller-log/": [],
+  "/docs/standalone/latest/reference/agctl/agctl-proxy-profile-heap/": [
+    "examples",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-standalone/": [
+    "synopsis",
+    "examples",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl/": [
+    "options",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-proxy/": [
+    "synopsis",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-catalog/": [
+    "synopsis",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-standalone-budgets/": [
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-catalog-import/": [
+    "synopsis",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/agctl/agctl-proxy-profile/": [
+    "synopsis",
+    "options",
+    "options-inherited-from-parent-commands",
+    "see-also"
+  ],
+  "/docs/standalone/latest/reference/observability/metrics/": [],
+  "/docs/standalone/latest/reference/observability/traces/": [],
+  "/docs/standalone/latest/reference/configuration/validation/": [
+    "default-schema-validation-off-main",
+    "version-specific-schema-validation"
+  ],
+  "/docs/standalone/latest/deployment/docker/": [],
+  "/docs/standalone/latest/deployment/binary/": [],
+  "/docs/standalone/latest/deployment/kubernetes/": [],
+  "/docs/standalone/latest/deployment/helm/": [],
+  "/docs/standalone/latest/deployment/helm/ui/": [],
+  "/docs/standalone/latest/deployment/helm/install/": [],
+  "/docs/standalone/latest/deployment/helm/storage/": [],
+  "/docs/standalone/latest/integrations/cloud-providers/": [
+    "kubernetes-on-a-cloud-provider"
+  ],
+  "/docs/standalone/latest/integrations/platforms/": [],
+  "/docs/standalone/latest/integrations/llm/": [],
+  "/docs/standalone/latest/integrations/auth/": [
+    "authentication-methods",
+    "identity-providers"
+  ],
+  "/docs/standalone/latest/integrations/networking/": [],
+  "/docs/standalone/latest/integrations/netbird/": [
+    "benefits",
+    "how-the-integration-works",
+    "set-up-the-integration",
+    "try-the-end-to-end-example",
+    "production-considerations"
+  ],
+  "/docs/standalone/latest/integrations/mcp/": [],
+  "/docs/standalone/latest/integrations/observability/": [],
+  "/docs/standalone/latest/integrations/web-uis/": [
+    "why-use-agentgateway-with-web-uis"
+  ],
+  "/docs/standalone/latest/integrations/web-uis/open-webui/": [
+    "what-you-get",
+    "architecture",
+    "before-you-begin",
+    "steps",
+    "step-1-configure-agentgateway",
+    "step-2-start-agentgateway",
+    "step-3-run-open-webui-pointing-at-agentgateway",
+    "step-4-send-a-chat-from-open-webui",
+    "step-5-verify-the-request-reached-agentgateway",
+    "run-both-with-docker-compose",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/web-uis/librechat/": [
+    "what-you-get",
+    "architecture",
+    "before-you-begin",
+    "steps",
+    "step-1-configure-agentgateway",
+    "step-2-start-agentgateway",
+    "step-3-add-agentgateway-as-a-custom-endpoint-in-librechat",
+    "step-4-enable-registration-and-restart-librechat",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/web-uis/chatbot-ui/": [
+    "what-you-get",
+    "architecture",
+    "before-you-begin",
+    "steps",
+    "step-1-configure-agentgateway",
+    "step-2-start-agentgateway",
+    "step-3-point-chatbot-ui-at-agentgateway",
+    "step-4-send-a-message",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/web-uis/goose/": [
+    "what-you-get",
+    "architecture",
+    "before-you-begin",
+    "steps",
+    "step-1-configure-agentgateway",
+    "step-2-start-agentgateway",
+    "step-3-point-goose-at-agentgateway",
+    "step-4-run-goose",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/observability/database/": [],
+  "/docs/standalone/latest/integrations/observability/opentelemetry/": [],
+  "/docs/standalone/latest/integrations/observability/jaeger/": [],
+  "/docs/standalone/latest/integrations/observability/grafana/": [],
+  "/docs/standalone/latest/integrations/observability/prometheus/": [],
+  "/docs/standalone/latest/integrations/mcp/clients/": [
+    "before-you-begin"
+  ],
+  "/docs/standalone/latest/integrations/mcp/servers/": [
+    "why-put-agentgateway-in-front-of-an-mcp-server"
+  ],
+  "/docs/standalone/latest/integrations/mcp/servers/openapi/": [
+    "before-you-begin",
+    "openapi-server",
+    "petstore",
+    "agentgateway",
+    "verify-access-to-the-petstore-apis",
+    "tool-names",
+    "tool-response-content",
+    "tool-response-errors",
+    "tool-response-examples",
+    "path-parameters",
+    "other-configurations",
+    "schema-url",
+    "inline-schema",
+    "override-schema-server-path",
+    "stateless-sessions"
+  ],
+  "/docs/standalone/latest/integrations/mcp/servers/stdio/": [
+    "before-you-begin",
+    "configure-the-agentgateway",
+    "verify-access-to-tools"
+  ],
+  "/docs/standalone/latest/integrations/mcp/servers/http/": [
+    "about-streamable-http",
+    "session-key",
+    "stateless-sessions",
+    "mcp-request-body-limits",
+    "dns-rebinding",
+    "before-you-begin",
+    "configure-the-agentgateway",
+    "verify-access-to-tools"
+  ],
+  "/docs/standalone/latest/integrations/mcp/servers/virtual/": [
+    "about",
+    "before-you-begin",
+    "configure-the-agentgateway",
+    "verify-access-to-tools",
+    "tool-name-prefixing",
+    "target-conditions",
+    "server-information-overrides",
+    "capabilities",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/mcp/clients/devin/": [
+    "before-you-begin",
+    "configuration",
+    "authentication",
+    "verifying-the-connection"
+  ],
+  "/docs/standalone/latest/integrations/mcp/clients/cursor/": [
+    "before-you-begin",
+    "configuration",
+    "global-configuration",
+    "authentication",
+    "verifying-the-connection"
+  ],
+  "/docs/standalone/latest/integrations/mcp/clients/claude/": [
+    "before-you-begin",
+    "claude-desktop",
+    "claude-code-cli",
+    "authentication"
+  ],
+  "/docs/standalone/latest/integrations/mcp/clients/windsurf/": [],
+  "/docs/standalone/latest/integrations/mcp/clients/antigravity/": [
+    "before-you-begin",
+    "configuration",
+    "verify-the-connection"
+  ],
+  "/docs/standalone/latest/integrations/mcp/clients/vscode/": [
+    "before-you-begin",
+    "server-configuration",
+    "authentication",
+    "option-1-native-mcp-authentication-flow",
+    "option-2-manual-bearer-token",
+    "verify-the-connection"
+  ],
+  "/docs/standalone/latest/integrations/mcp/clients/opencode/": [
+    "before-you-begin",
+    "configuration",
+    "project-level-configuration",
+    "authentication"
+  ],
+  "/docs/standalone/latest/integrations/networking/external-dns/": [
+    "why-use-external-dns-with-agentgateway",
+    "before-you-begin",
+    "gateway-api-integration",
+    "httproute-hostnames",
+    "annotations",
+    "provider-examples",
+    "cloudflare",
+    "google-cloud-dns",
+    "azure-dns",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/networking/cert-manager/": [
+    "why-use-cert-manager-with-agentgateway",
+    "before-you-begin",
+    "create-a-clusterissuer",
+    "gateway-api-integration",
+    "manual-certificate",
+    "self-signed-certificates-for-development",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/auth/oauth2-proxy/": [
+    "before-you-begin",
+    "step-1-create-a-github-oauth-application",
+    "step-2-set-up-your-environment",
+    "step-3-start-oauth2-proxy",
+    "step-4-configure-agentgateway",
+    "step-6-test-the-authentication-flow",
+    "other-providers",
+    "production-considerations",
+    "cleanup",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/auth/authentik/": [
+    "why",
+    "before-you-begin",
+    "install",
+    "register",
+    "service-account",
+    "configure",
+    "verify",
+    "token",
+    "authorization",
+    "connect",
+    "cleanup",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/auth/okta/": [
+    "why",
+    "before-you-begin",
+    "register",
+    "configure",
+    "verify",
+    "token",
+    "authorization",
+    "connect",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/auth/tailscale/": [
+    "how-it-works",
+    "before-you-begin",
+    "step-1-verify-that-tailscale-is-running",
+    "step-2-configure-and-start-agentgateway",
+    "step-3-test-the-authentication",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/auth/descope/": [
+    "why",
+    "before-you-begin",
+    "register",
+    "configure",
+    "verify",
+    "token",
+    "authorization",
+    "connect",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/auth/entra/": [
+    "why",
+    "before-you-begin",
+    "register",
+    "configure",
+    "verify",
+    "token",
+    "authorization",
+    "client-secret",
+    "connect",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/auth/keycloak/": [
+    "why",
+    "before-you-begin",
+    "keycloak",
+    "realm",
+    "dcr",
+    "configure",
+    "verify",
+    "token",
+    "authorization",
+    "connect",
+    "docker-compose",
+    "cleanup",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/auth/auth0/": [
+    "why",
+    "before-you-begin",
+    "register",
+    "configure",
+    "verify",
+    "token",
+    "authorization",
+    "connect",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/": [
+    "supported-clients",
+    "client-setup"
+  ],
+  "/docs/standalone/latest/integrations/llm/guardrails/": [],
+  "/docs/standalone/latest/integrations/llm/providers/": [
+    "first-class-providers",
+    "custom-providers",
+    "authentication",
+    "api-key",
+    "credential-passthrough",
+    "cloud-provider-auth",
+    "standalone-upstream-tls"
+  ],
+  "/docs/standalone/latest/integrations/llm/observability/": [
+    "how-it-works",
+    "configuration"
+  ],
+  "/docs/standalone/latest/integrations/llm/routing/": [],
+  "/docs/standalone/latest/integrations/llm/routing/vllm/": [],
+  "/docs/standalone/latest/integrations/llm/routing/vllm-semantic-router/": [
+    "how-the-integration-works",
+    "choose-an-integration-path",
+    "integration-considerations",
+    "response-cache-examples",
+    "response-caching-in-production",
+    "cache-correctness",
+    "protect-access",
+    "redis-operations"
+  ],
+  "/docs/standalone/latest/integrations/llm/observability/langfuse/": [
+    "features",
+    "setup",
+    "self-hosted-langfuse",
+    "cloud-langfuse",
+    "configuration",
+    "authentication",
+    "docker-compose-example",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/llm/observability/langsmith/": [
+    "features",
+    "setup",
+    "configuration",
+    "authentication",
+    "docker-compose-example",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/llm/observability/braintrust/": [
+    "before-you-begin",
+    "prepare-braintrust-credentials",
+    "choose-a-braintrust-data-plane",
+    "configure-trace-export",
+    "capture-prompt-and-response-content",
+    "run-agentgateway-with-the-configuration",
+    "verify-the-integration",
+    "troubleshoot-trace-export"
+  ],
+  "/docs/standalone/latest/integrations/llm/observability/phoenix/": [
+    "features",
+    "quick-start",
+    "configuration",
+    "authentication",
+    "docker-compose-example",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/llm/observability/arize/": [
+    "before-you-begin",
+    "get-your-arize-api-key-and-space-id",
+    "choose-an-arize-endpoint",
+    "configure-trace-export",
+    "optional-add-resource-attributes",
+    "verify-the-integration",
+    "troubleshoot-trace-export"
+  ],
+  "/docs/standalone/latest/integrations/llm/observability/axiom/": [
+    "before-you-begin",
+    "create-the-axiom-datasets-and-api-token",
+    "export-traces-and-access-logs",
+    "export-metrics",
+    "optional-add-resource-attributes",
+    "verify-the-integration",
+    "troubleshoot-the-integration",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/integrations/llm/observability/datadog/": [
+    "before-you-begin",
+    "run-the-complete-example",
+    "configure-direct-trace-export",
+    "verify-llm-traces-in-datadog",
+    "troubleshooting",
+    "the-datadog-agent-container-is-unhealthy",
+    "metrics-are-missing",
+    "traces-are-missing",
+    "dashboard-percentile-widgets-are-empty",
+    "cleanup",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/integrations/llm/observability/azure-monitor/": [
+    "before-you-begin",
+    "set-environment-variables",
+    "create-the-native-otlp-trace-resources",
+    "configure-workload-identity-for-the-collector",
+    "deploy-the-opentelemetry-collector",
+    "configure-standalone-helm-values",
+    "export-metrics-to-managed-prometheus",
+    "verify-native-otlp-traces",
+    "verify-access-logs-in-container-insights",
+    "clean-up-the-integration",
+    "troubleshoot-the-integration"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/multiple-llms/": [
+    "reusable-provider-configuration"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/cohere/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/baseten/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/togetherai/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/gemini/": [
+    "configuration"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/openrouter/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/copilot/": [
+    "before-you-begin",
+    "configuration",
+    "example-request",
+    "request-formats",
+    "troubleshoot"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/azure/": [
+    "authentication",
+    "configuration",
+    "advanced-configuration",
+    "use-claude-models-on-azure-ai-foundry",
+    "use-microsoft-decision-models-on-azure-ai-foundry"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/deepinfra/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/fireworks/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/groq/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/meta/": [
+    "before-you-begin",
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/typesafe/": [
+    "configuration",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/deepseek/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/xai/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/bedrock/": [
+    "authentication",
+    "configuration",
+    "passthrough",
+    "claude-platform-on-aws",
+    "bedrock-mantle",
+    "tool-choice",
+    "service-tier",
+    "token-counting",
+    "extended-thinking-and-reasoning",
+    "encrypted-reasoning",
+    "structured-outputs"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/perplexity/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/anthropic/": [
+    "configuration",
+    "example-request",
+    "send-inline-files-through-chat-completions",
+    "token-counting",
+    "extended-thinking-and-reasoning",
+    "structured-outputs",
+    "use-claude-platform-on-aws",
+    "use-claude-on-azure-ai-foundry",
+    "connect-to-claude-code"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/huggingface/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/cerebras/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/vertex/": [
+    "authentication",
+    "configuration",
+    "send-file-content-by-uri"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/ollama/": [
+    "before-you-begin",
+    "configure-agentgateway",
+    "test-the-configuration",
+    "troubleshooting",
+    "connection-refused",
+    "model-not-found"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/custom/": [
+    "before-you-begin",
+    "configuring-a-custom-provider"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/mistral/": [
+    "configuration",
+    "example-request"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/openai/": [
+    "configuration"
+  ],
+  "/docs/standalone/latest/integrations/llm/guardrails/deepkeep/": [
+    "run",
+    "configure",
+    "more-information"
+  ],
+  "/docs/standalone/latest/integrations/llm/guardrails/jev/": [
+    "about",
+    "before-you-begin",
+    "configure",
+    "webhook",
+    "verify",
+    "observability",
+    "more-information"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/devin/": [
+    "about-devin-desktop-and-agentgateway",
+    "before-you-begin",
+    "configure-agentgateway-as-a-proxy",
+    "configure-devin-desktop",
+    "verify-the-connection",
+    "restrict-destinations"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/claude-code/": [
+    "before-you-begin",
+    "configure-agentgateway-with-openai-compatible-backend",
+    "openai-setup",
+    "openai-connect",
+    "configure-agentgateway-with-anthropic-backend",
+    "anthropic-api-key",
+    "anthropic-setup",
+    "anthropic-connect",
+    "claude-teams-or-pro-account",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/openai-sdk/": [
+    "before-you-begin",
+    "example-agentgateway-configuration",
+    "python",
+    "nodejs",
+    "go",
+    "call-more-than-one-provider",
+    "migrate-from-the-litellm-sdk",
+    "authenticate-with-a-jwt"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/microsoft-intune/": [
+    "before-you-begin",
+    "plan-the-intune-policy",
+    "choose-a-management-method",
+    "configure-a-gateway-client-key-for-the-pilot",
+    "manage-codex",
+    "choose-a-codex-authentication-option",
+    "macos",
+    "verify-codex-on-macos",
+    "windows",
+    "manage-claude-code",
+    "manage-claude-desktop",
+    "prepare-the-rollout",
+    "choose-one-authentication-model",
+    "claude-gateway-api-key",
+    "claude-subscription",
+    "claude-entra",
+    "choose-the-entra-sign-in-flow",
+    "register-claude-desktop-in-entra-id",
+    "prepare-managed-devices-for-broker-sign-in",
+    "transition-a-browser-pilot-to-broker-sign-in",
+    "build-and-test-the-managed-configuration",
+    "export-the-configuration",
+    "deploy-the-configuration-on-macos",
+    "deploy-the-configuration-on-windows",
+    "optional-add-conditional-access-for-entra-id",
+    "verify-claude-desktop-enforcement",
+    "update-or-remove-the-claude-desktop-policy",
+    "manage-other-clients",
+    "cursor",
+    "devin-desktop",
+    "vs-code-continue",
+    "github-copilot",
+    "openai-sdk",
+    "curl",
+    "manage-mcp-server-policy",
+    "automate-verification-with-intune",
+    "deploy-the-verification-script-on-macos",
+    "deploy-the-verification-script-on-windows",
+    "add-compliance-reporting",
+    "add-client-compliance-on-macos",
+    "add-client-compliance-on-windows",
+    "verify-the-deployment",
+    "limitations",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/cursor/": [
+    "before-you-begin",
+    "example-agentgateway-configuration",
+    "configure-cursor",
+    "verify-the-connection"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/codex/": [
+    "before-you-begin",
+    "configure-agentgateway",
+    "connect-codex-to-agentgateway",
+    "codex-cli",
+    "choose-a-client-authentication-method",
+    "verify-the-cli-connection",
+    "codex-in-the-chatgpt-desktop-app",
+    "verify-the-app-connection",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/github-copilot/": [
+    "before-you-begin",
+    "example-agentgateway-configuration",
+    "configure-github-copilot",
+    "verify-the-connection"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/claude-desktop/": [
+    "about",
+    "before-you-begin",
+    "gateway-api-key",
+    "configure-agentgateway",
+    "configure-claude-desktop",
+    "sso",
+    "headers",
+    "mdm",
+    "verify-the-connection",
+    "troubleshoot-the-connection",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/curl/": [
+    "before-you-begin",
+    "example-agentgateway-configuration",
+    "send-a-request",
+    "authentication",
+    "streaming-responses"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/windsurf/": [],
+  "/docs/standalone/latest/integrations/llm/clients/continue/": [
+    "before-you-begin",
+    "example-agentgateway-configuration",
+    "configure-continue",
+    "verify-the-connection"
+  ],
+  "/docs/standalone/latest/integrations/llm/clients/opencode/": [
+    "before-you-begin",
+    "configure-agentgateway",
+    "connect-opencode-to-agentgateway",
+    "verify-the-connection",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/platforms/docker/": [],
+  "/docs/standalone/latest/integrations/platforms/azure/": [],
+  "/docs/standalone/latest/integrations/platforms/gcp/": [],
+  "/docs/standalone/latest/integrations/platforms/aws/": [],
+  "/docs/standalone/latest/integrations/platforms/kubernetes/": [],
+  "/docs/standalone/latest/integrations/cloud-providers/azure/": [
+    "authenticate-with-a-managed-identity",
+    "run-on-azure-container-apps",
+    "run-on-aks",
+    "role-assignments",
+    "azure-services",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/cloud-providers/gcp/": [
+    "authenticate-with-a-service-account",
+    "run-on-cloud-run",
+    "store-the-configuration-file-as-a-secret",
+    "deploy-the-service",
+    "run-on-gke",
+    "iam-roles",
+    "google-cloud-services",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/integrations/cloud-providers/aws/": [
+    "authenticate-with-an-iam-role",
+    "run-on-amazon-ecs",
+    "run-on-amazon-eks",
+    "iam-permissions",
+    "aws-services",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/operations/ui/": [],
+  "/docs/standalone/latest/release-notes/release-notes/": [
+    "v17-highlights",
+    "v17-breaking-changes",
+    "v17-session-key",
+    "v17-prompt-guard-scope",
+    "v17-cel-headers",
+    "v17-dynamic-loopback",
+    "v17-error-details",
+    "v17-removed",
+    "v17-behavior-changes",
+    "v17-new-features",
+    "v17-llm",
+    "v17-catalog",
+    "v17-guardrails",
+    "v17-security",
+    "v17-observability",
+    "v17-mcp",
+    "v17-operations",
+    "v17-cli-ui",
+    "v17-fixes"
+  ],
+  "/docs/standalone/latest/security/backend-authn-cross-app-access/": [],
+  "/docs/standalone/latest/security/backend-authn-oauth/": [],
+  "/docs/standalone/latest/llm/spending/": [],
+  "/docs/standalone/latest/llm/providers/openai-compatible/": [],
+  "/docs/standalone/latest/documentation/configuration/": [],
+  "/docs/standalone/latest/documentation/llm/": [],
+  "/docs/standalone/latest/documentation/setup/": [],
+  "/docs/standalone/latest/documentation/agent/": [],
+  "/docs/standalone/latest/documentation/mcp/": [],
+  "/docs/standalone/latest/documentation/about/": [],
+  "/docs/standalone/latest/documentation/observability/": [
+    "observability-by-traffic-type",
+    "external-llm-observability-platforms"
+  ],
+  "/docs/standalone/latest/documentation/quickstart/": [],
+  "/docs/standalone/latest/documentation/operations/": [],
+  "/docs/standalone/latest/documentation/faqs/": [
+    "what-are-mcp-and-a2a",
+    "what-do-mcp-and-a2a-not-solve-for",
+    "whats-the-problem-with-traditional-api-and-ai-gateways",
+    "what-is-agentgateway-and-why-do-i-want-to-use-it",
+    "how-do-i-deploy-agentgateway-on-kubernetes",
+    "whats-the-difference-between-agentgateway-and-kagent",
+    "what-license-is-agentgateway-under",
+    "what-are-the-installation-options",
+    "what-is-the-project-roadmap",
+    "where-is-the-changelog",
+    "how-do-i-report-a-security-vulnerability",
+    "is-there-enterprise-software-that-is-based-on-agentgateway",
+    "what-if-i-have-more-questions-about-agentgateway"
+  ],
+  "/docs/standalone/latest/documentation/inference/": [],
+  "/docs/standalone/latest/documentation/operations/ui/": [],
+  "/docs/standalone/latest/documentation/operations/upgrade/": [
+    "about",
+    "before-you-begin",
+    "upgrade",
+    "binary",
+    "docker",
+    "helm",
+    "rollback",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/operations/inspect-config/": [
+    "about",
+    "before-you-begin",
+    "capture-the-config-dump",
+    "render-the-full-configuration",
+    "use-other-output-formats",
+    "pipe-the-output-to-other-tools",
+    "agctl"
+  ],
+  "/docs/standalone/latest/documentation/operations/agctl/": [
+    "about",
+    "standalone",
+    "before-you-begin",
+    "install-agctl",
+    "verify-the-installation",
+    "enable-shell-completion",
+    "upgrade-agctl",
+    "uninstall-agctl"
+  ],
+  "/docs/standalone/latest/documentation/operations/config-resources/": [
+    "about",
+    "before-you-begin",
+    "resource-kinds",
+    "agctl",
+    "connect",
+    "save-connection-profiles",
+    "storage-behavior",
+    "list-resources",
+    "apply",
+    "update",
+    "delete",
+    "manage-api-keys",
+    "update-rules-for-api-keys",
+    "propagation-timing"
+  ],
+  "/docs/standalone/latest/documentation/operations/trace-requests/": [
+    "about",
+    "before-you-begin",
+    "start-agentgateway",
+    "trace-a-request-from-another-client-watch-mode",
+    "trace-a-request-that-agctl-sends-inject-mode",
+    "open-the-interactive-tui",
+    "sensitive-headers"
+  ],
+  "/docs/standalone/latest/documentation/operations/debug/": [
+    "about",
+    "inspect-the-loaded-configuration",
+    "trace-requests",
+    "debug-logs",
+    "client-safe-error-responses",
+    "expose-error-details",
+    "capture-profiles",
+    "customize-port",
+    "docker-admin-addr"
+  ],
+  "/docs/standalone/latest/documentation/quickstart/llm/": [
+    "before-you-begin",
+    "steps",
+    "step-1-set-up-provider-credentials",
+    "step-2-start-agentgateway",
+    "step-3-enable-llm",
+    "step-4-add-a-model",
+    "step-5-send-a-chat-completion-request",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/quickstart/mcp/": [
+    "before-you-begin",
+    "steps",
+    "step-1-start-the-mcp-test-server",
+    "step-2-start-agentgateway",
+    "step-5-try-a-tool-in-the-playground",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/quickstart/non-agentic-http/": [
+    "before-you-begin",
+    "steps",
+    "step-1-start-httpbin-in-docker",
+    "step-2-configure-agentgateway-to-route-to-httpbin",
+    "step-3-send-a-request-through-agentgateway",
+    "step-4-optional-stop-httpbin",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/observability/metrics/": [],
+  "/docs/standalone/latest/documentation/observability/traces/": [],
+  "/docs/standalone/latest/documentation/observability/access-logs/": [],
+  "/docs/standalone/latest/documentation/observability/access-logs/database/": [
+    "set-up-the-database",
+    "access-log-data-storage",
+    "token-latency-columns",
+    "schema-migrations",
+    "downgrade",
+    "query-the-database",
+    "query-with-a-database-client",
+    "add-custom-fields-to-database-logs",
+    "disable-database-logging"
+  ],
+  "/docs/standalone/latest/documentation/observability/access-logs/view/": [
+    "access-log-format",
+    "preset",
+    "view-access-logs-in-the-ui",
+    "cli",
+    "filter-requests",
+    "add-custom-fields-to-logs",
+    "agent-session",
+    "backend-endpoint",
+    "guardrails",
+    "mcp-guardrails",
+    "remove-fields-from-logs"
+  ],
+  "/docs/standalone/latest/documentation/observability/access-logs/export/": [
+    "binary-docker",
+    "helm",
+    "other-configurations",
+    "filter-logs-before-export",
+    "customize-exported-fields"
+  ],
+  "/docs/standalone/latest/documentation/observability/traces/attribute-reference/": [
+    "core-http-attributes",
+    "conditional-attributes",
+    "generative-ai-attributes-llm",
+    "operation-names",
+    "mcp-attributes",
+    "policy-child-spans"
+  ],
+  "/docs/standalone/latest/documentation/observability/traces/setup/": [
+    "enable-tracing",
+    "set-up-authentication-and-tls",
+    "sampling",
+    "filter-spans",
+    "customize-span-attributes",
+    "add-attributes",
+    "remove-attributes"
+  ],
+  "/docs/standalone/latest/documentation/observability/traces/configs/": [],
+  "/docs/standalone/latest/documentation/observability/traces/configs/jaeger/": [
+    "binary-docker",
+    "helm",
+    "other-configurations",
+    "docker-compose"
+  ],
+  "/docs/standalone/latest/documentation/observability/traces/configs/otel/": [],
+  "/docs/standalone/latest/documentation/observability/traces/configs/honeycomb/": [],
+  "/docs/standalone/latest/documentation/observability/traces/configs/datadog/": [],
+  "/docs/standalone/latest/documentation/observability/traces/configs/grafana-cloud/": [],
+  "/docs/standalone/latest/documentation/observability/traces/configs/saas/": [],
+  "/docs/standalone/latest/documentation/observability/metrics/grafana/": [
+    "before-you-begin",
+    "use-grafana-in-kubernetes",
+    "use-grafana-with-binary-or-docker",
+    "common-promql-queries",
+    "add-a-jaeger-data-source-for-traces"
+  ],
+  "/docs/standalone/latest/documentation/observability/metrics/prometheus/": [
+    "set-up-prometheus",
+    "relabel-metrics",
+    "histogram-types",
+    "native-histograms",
+    "other-configurations",
+    "docker-compose",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/documentation/observability/metrics/overview/": [
+    "view-metrics",
+    "metrics-format",
+    "openmetrics-text-format",
+    "prometheus-protobuf-format",
+    "add-custom-metric-labels",
+    "remove-metrics"
+  ],
+  "/docs/standalone/latest/documentation/observability/metrics/reference/": [
+    "xds",
+    "http",
+    "tcp",
+    "mcp",
+    "llm",
+    "misc"
+  ],
+  "/docs/standalone/latest/documentation/about/introduction/": [
+    "why-agentgateway",
+    "about-mcp-and-a2a",
+    "challenges-with-mcp-and-a2a",
+    "traditional-gateways-vs-agentgateway",
+    "key-features",
+    "standalone-vs-kubernetes-modes",
+    "policies"
+  ],
+  "/docs/standalone/latest/documentation/about/architecture/": [],
+  "/docs/standalone/latest/documentation/mcp/guardrails/": [],
+  "/docs/standalone/latest/documentation/mcp/spec-compatibility/": [
+    "supported-specification-versions",
+    "2026-07-28-support",
+    "automatic-version-negotiation",
+    "list-pagination",
+    "response-caching",
+    "tool-call-error-results",
+    "what-you-can-still-configure"
+  ],
+  "/docs/standalone/latest/documentation/mcp/mcp-authz/": [
+    "related"
+  ],
+  "/docs/standalone/latest/documentation/mcp/about/": [
+    "about-mcp",
+    "mcp-vs-a2a",
+    "challenges-with-mcp-and-a2a"
+  ],
+  "/docs/standalone/latest/documentation/mcp/mcp-authn/": [
+    "identity-provider-guides",
+    "related"
+  ],
+  "/docs/standalone/latest/documentation/mcp/configuration-modes/": [
+    "configuration-modes",
+    "topology",
+    "target-conditions",
+    "multiplex",
+    "separate",
+    "auth",
+    "backend-auth",
+    "user-auth",
+    "tool-filtering",
+    "sse-keep-alive",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/mcp/mcp-target-policies/": [
+    "overview",
+    "best-practices",
+    "supported-policy-types",
+    "policy-inheritance",
+    "before-you-begin",
+    "configuration-examples",
+    "authentication-per-target",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/documentation/mcp/connect/": [],
+  "/docs/standalone/latest/documentation/mcp/apps/": [
+    "how-agentgateway-handles-mcp-apps",
+    "mcp-apps-and-tool-name-prefixing"
+  ],
+  "/docs/standalone/latest/documentation/mcp/mcp-observability/": [
+    "before-you-begin",
+    "view-mcp-metrics",
+    "view-traces",
+    "view-logs",
+    "mcp-logging-fields"
+  ],
+  "/docs/standalone/latest/documentation/mcp/guardrails/setup/": [
+    "before-you-begin",
+    "set-up-remote-guardrails",
+    "verify-the-guardrails",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/documentation/mcp/guardrails/about/": [
+    "compare",
+    "example",
+    "order",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/mcp/guardrails/processors/": [
+    "about-guardrail-processors",
+    "processor-types",
+    "how-it-works",
+    "request-mutation-trust-boundary",
+    "configuration",
+    "expression",
+    "remote",
+    "methods",
+    "phases",
+    "failure-modes",
+    "ordering-and-multiplexing",
+    "error-codes"
+  ],
+  "/docs/standalone/latest/documentation/mcp/guardrails/cel/": [
+    "before-you-begin",
+    "set-up-cel-guardrails",
+    "verify-the-guardrails",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/documentation/agent/a2a/": [
+    "before-you-begin",
+    "agentgateway",
+    "hello-world-agent",
+    "verify",
+    "ui"
+  ],
+  "/docs/standalone/latest/documentation/agent/agentcore/": [
+    "about",
+    "authentication",
+    "before-you-begin",
+    "backend",
+    "verify",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/documentation/agent/about/": [
+    "about-a2a",
+    "what-are-agents",
+    "diagram"
+  ],
+  "/docs/standalone/latest/documentation/setup/ui/": [
+    "about",
+    "where-the-ui-is-served",
+    "admin-interface",
+    "guides"
+  ],
+  "/docs/standalone/latest/documentation/setup/database/": [
+    "about",
+    "features-that-need-a-database",
+    "access-logging-database",
+    "choose-a-database-backend",
+    "postgres-tls",
+    "before-you-begin",
+    "binary-docker",
+    "generated",
+    "own-file",
+    "helm",
+    "helm-sqlite",
+    "helm-postgres",
+    "verify",
+    "agctl",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/setup/install/": [
+    "choose-an-installation-method",
+    "plan-for-a-database",
+    "install-on-a-cloud-provider",
+    "guides"
+  ],
+  "/docs/standalone/latest/documentation/setup/update/": [
+    "about",
+    "restart-required",
+    "check-a-file-before-you-apply-it",
+    "binary",
+    "docker",
+    "helm",
+    "agctl",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/setup/storage/": [
+    "about",
+    "storage-modes",
+    "what-the-database-stores",
+    "how-each-installation-method-differs",
+    "binary-docker",
+    "file-mode",
+    "binary-hybrid",
+    "binary-readonly",
+    "helm",
+    "chart-modes",
+    "sections-must-exist",
+    "deploy-postgresql",
+    "switch-to-database-mode",
+    "add-configuration-in-the-ui",
+    "verify-that-configuration-persists",
+    "scale-the-deployment",
+    "agctl",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/documentation/setup/install/docker/": [
+    "docker",
+    "start-the-container",
+    "verify-that-the-container-runs",
+    "find-the-ui-address",
+    "open-the-ui",
+    "compose",
+    "create-the-compose-file",
+    "start-the-service",
+    "verify-that-the-service-runs",
+    "open-the-ui-1",
+    "cleanup",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/setup/install/binary/": [
+    "binary",
+    "download-and-install",
+    "verify-the-installation",
+    "run-agentgateway",
+    "open-the-ui",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/setup/install/kubernetes/": [],
+  "/docs/standalone/latest/documentation/setup/install/helm/": [
+    "before-you-begin",
+    "install",
+    "namespace",
+    "database",
+    "values",
+    "install-chart",
+    "verify-the-installation",
+    "open-the-ui",
+    "common-helm-values",
+    "helm-pdb",
+    "helm-autoscaling",
+    "helm-session-secret",
+    "uninstall",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/setup/ui/secure-ui/": [
+    "about",
+    "before-you-begin",
+    "secure-binary-docker",
+    "secure-helm",
+    "access-model",
+    "admin-group",
+    "verify-the-rules",
+    "signed-in-user",
+    "verify-the-changes",
+    "agctl",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/setup/ui/gateway-ui/": [
+    "about",
+    "before-you-begin",
+    "serve-the-ui-on-its-own-gateway",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/setup/ui/expose-ui/": [
+    "about",
+    "before-you-begin",
+    "binary-and-docker",
+    "helm",
+    "log-in-to-the-ui",
+    "cleanup",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/setup/ui/launch-ui/": [
+    "about",
+    "before-you-begin",
+    "open-admin-ui",
+    "tour",
+    "tour-traffic",
+    "tour-llm",
+    "tour-mcp",
+    "tour-settings",
+    "try-out-the-ui",
+    "raw-mode",
+    "save-changes",
+    "client-setup",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/llm/virtual-models/": [
+    "public-and-internal-models",
+    "route-selection-modes",
+    "weighted-routing",
+    "failover-routing",
+    "health-vs-eviction",
+    "conditional-routing",
+    "callout-routing"
+  ],
+  "/docs/standalone/latest/documentation/llm/transformations/": [
+    "before-you-begin",
+    "configure-llm-request-transformations",
+    "conditionally-set-fields-based-on-headers",
+    "transform-requests-after-provider-conversion",
+    "llm-request-transformation",
+    "available-cel-variables",
+    "common-transformation-patterns",
+    "cap-token-usage",
+    "set-temperature-based-on-headers",
+    "combine-multiple-transformations",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/llm/playground/": [
+    "before-you-begin",
+    "send-a-test-request",
+    "authentication-behavior",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/llm/providers/": [],
+  "/docs/standalone/latest/documentation/llm/cost-controls/": [],
+  "/docs/standalone/latest/documentation/llm/api-keys/": [
+    "before-you-begin",
+    "configure-your-agentgateway-proxy",
+    "rotate",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/llm/about/": [
+    "what-is-an-llm",
+    "common-problems-with-llm-consumption",
+    "supported-providers",
+    "native-providers",
+    "first-class-providers",
+    "self-hosted-solutions",
+    "custom-providers",
+    "using-the-api",
+    "query-strings-on-converted-requests",
+    "model-routing-and-aliases",
+    "choose-how-to-expose-models",
+    "provider-prefix",
+    "exact-model-name",
+    "prefix-without-a-provider",
+    "catch-all",
+    "custom-model-name",
+    "combine-patterns"
+  ],
+  "/docs/standalone/latest/documentation/llm/observability/": [
+    "before-you-begin",
+    "view-llm-metrics",
+    "token-usage-fields",
+    "view-realized-costs",
+    "view-traces",
+    "view-logs",
+    "process-logs",
+    "request-logs",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/documentation/llm/configuration-modes/": [
+    "choosing-between-the-two",
+    "simplified-llm-configuration",
+    "about",
+    "example",
+    "advanced-example-with-policies-and-matching",
+    "llm-listener-ports-and-tls",
+    "routing-based-configuration",
+    "about-1",
+    "example-1",
+    "advanced-example-with-http-routing"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/": [],
+  "/docs/standalone/latest/documentation/llm/inference/": [
+    "kubernetes-gateway-api-mode",
+    "standalone-request-scheduler-mode",
+    "hostname-destinations"
+  ],
+  "/docs/standalone/latest/documentation/llm/benchmarking/": [],
+  "/docs/standalone/latest/documentation/llm/prompt-guards/": [],
+  "/docs/standalone/latest/documentation/llm/prompt-guards/azure-content-safety/": [
+    "before-you-begin",
+    "configure-azure-ai-content-safety",
+    "scope",
+    "test-the-guardrail"
+  ],
+  "/docs/standalone/latest/documentation/llm/prompt-guards/regex/": [
+    "about-regex-prompt-templating",
+    "built-in-patterns",
+    "custom-regex-patterns",
+    "before-you-begin",
+    "pii-detection",
+    "mask-pii-in-responses",
+    "scope"
+  ],
+  "/docs/standalone/latest/documentation/llm/prompt-guards/bedrock-guardrails/": [
+    "before-you-begin",
+    "configure-bedrock-guardrails"
+  ],
+  "/docs/standalone/latest/documentation/llm/prompt-guards/multi-layer/": [],
+  "/docs/standalone/latest/documentation/llm/prompt-guards/google-model-armor/": [
+    "before-you-begin",
+    "configure-google-model-armor",
+    "scope",
+    "test-the-guardrail"
+  ],
+  "/docs/standalone/latest/documentation/llm/prompt-guards/overview/": [
+    "about",
+    "how-guardrails-works",
+    "route-types",
+    "actions",
+    "customize-rejection-responses",
+    "audit",
+    "provider-failures",
+    "scope",
+    "webhook-scope",
+    "shared-and-model-specific-guardrails",
+    "streaming-guardrails",
+    "streaming-latency",
+    "choosing-the-right-approach",
+    "performance-considerations",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/llm/prompt-guards/webhooks/": [
+    "use-cases-for-custom-webhooks",
+    "configuration",
+    "actions",
+    "pass",
+    "reject",
+    "configure-webhook-backend-policies",
+    "configure-a-webhook-timeout",
+    "deepkeep",
+    "customize-the-request-path-and-headers"
+  ],
+  "/docs/standalone/latest/documentation/llm/prompt-guards/moderation/": [
+    "about-the-two-moderation-options",
+    "before-you-begin",
+    "block-harmful-content-with-the-moderation-prompt-guard",
+    "scope",
+    "moderate-content-inline-on-the-openai-provider",
+    "requirements-and-limitations"
+  ],
+  "/docs/standalone/latest/documentation/llm/inference/benchmarking/": [
+    "test-environment",
+    "workload",
+    "results",
+    "token-throughput",
+    "mean-latency",
+    "time-to-first-token-p90",
+    "interpreting-itl",
+    "methodology-and-metric-definitions",
+    "evidence-and-reproduction"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/messages/": [
+    "about",
+    "route-type-configuration",
+    "provider-format-conversion",
+    "converted-replies-and-errors",
+    "converting-to-the-responses-format",
+    "converting-to-the-chat-completions-format",
+    "converting-to-the-bedrock-converse-format",
+    "using-the-api"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/embeddings/": [
+    "about",
+    "route-type-configuration",
+    "using-the-api"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/gemini/": [
+    "about",
+    "route-type-configuration",
+    "using-the-api",
+    "streaming"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/passthrough/": [
+    "about",
+    "route-type-configuration",
+    "extract-telemetry-from-passthrough-traffic"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/completions/": [
+    "about",
+    "route-type-configuration",
+    "reasoning-carryover-on-a-converted-route",
+    "file-parts-on-a-converted-route",
+    "usage-in-converted-replies",
+    "usage-in-streamed-replies",
+    "streamed-reply-example",
+    "handle-usage-chunk",
+    "using-the-api"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/responses/": [
+    "about",
+    "responses-namespaced-tools",
+    "route-type-configuration",
+    "usage-in-converted-replies",
+    "using-the-api"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/models/": [
+    "about",
+    "route-type-configuration",
+    "wildcard-expansion",
+    "using-the-api"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/decisions/": [
+    "about",
+    "supported-providers",
+    "custom-provider-requirements",
+    "map-the-decisions-route-type",
+    "send-a-decisions-request",
+    "verify-token-tracking"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/realtime/": [
+    "about",
+    "before-you-begin",
+    "step-1-configure-the-realtime-route",
+    "step-2-send-a-realtime-request",
+    "step-3-verify-token-tracking"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/audio/": [
+    "about",
+    "transcribe"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/rerank/": [
+    "about",
+    "route-type-configuration",
+    "using-the-api"
+  ],
+  "/docs/standalone/latest/documentation/llm/api-types/token-count/": [
+    "about",
+    "route-type-configuration",
+    "using-the-api"
+  ],
+  "/docs/standalone/latest/documentation/llm/cost-controls/costs/": [
+    "before-you-begin",
+    "configure-a-model-catalog",
+    "import-costs-agctl",
+    "import-costs-ui",
+    "override-catalog-entries",
+    "use-cost-data",
+    "cache-write-details",
+    "service-tiers",
+    "monitor-catalog-lookups",
+    "agctl",
+    "enforce-budgets",
+    "advanced-catalog-format",
+    "model-tags",
+    "chat-format-tags",
+    "bedrock",
+    "bedrock-endpoint-tags",
+    "anthropic-thinking-tags",
+    "other-tags",
+    "how-tags-merge"
+  ],
+  "/docs/standalone/latest/documentation/llm/cost-controls/dashboard/": [
+    "requirements",
+    "enable-the-dashboard",
+    "open-the-dashboard",
+    "group-by-and-measure",
+    "send-traffic-and-watch-it-get-priced",
+    "cli",
+    "persistence-and-scaling"
+  ],
+  "/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/": [
+    "about-budget-and-spend-limits",
+    "how-per-key-budgets-work",
+    "how-budget-windows-work",
+    "guides"
+  ],
+  "/docs/standalone/latest/documentation/llm/cost-controls/attribution/": [
+    "before-you-begin",
+    "amazon-bedrock",
+    "session-identity-and-tags",
+    "per-request-metadata",
+    "google-vertex-ai",
+    "choose-attribution-values",
+    "verify",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/documentation/llm/cost-controls/virtual-keys/": [
+    "about",
+    "how-virtual-keys-work",
+    "security-considerations",
+    "before-you-begin",
+    "set-up-virtual-keys",
+    "step-1-configure-api-key-authentication",
+    "step-3-test-the-virtual-keys",
+    "manage-client-access",
+    "restrict-model-access",
+    "revoke-a-virtual-key",
+    "rotate-a-virtual-key",
+    "rotate-a-provider-key",
+    "key-owners",
+    "agctl",
+    "agctl-configure",
+    "agctl-create",
+    "agctl-test",
+    "agctl-usage",
+    "agctl-update",
+    "agctl-revoke",
+    "configure-token-budgets",
+    "how-rate-limiting-works",
+    "step-1-add-a-token-budget",
+    "step-2-verify-rate-limits",
+    "step-3-enable-request-time-token-estimation",
+    "per-key-budget",
+    "monitor-per-key-spending",
+    "add-a-per-key-metric-label",
+    "query-with-prometheus"
+  ],
+  "/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/per-key/": [
+    "about-per-key-budgets",
+    "before-you-begin",
+    "set-a-dollar-budget",
+    "step-1-load-a-model-cost-catalog",
+    "step-2-configure-budgets-on-your-api-keys",
+    "step-3-start-agentgateway",
+    "step-4-verify-model-access",
+    "step-5-verify-the-dollar-budget",
+    "step-6-check-budget-usage",
+    "step-7-try-a-token-budget",
+    "limit-model-access-per-key",
+    "clean-up",
+    "whats-next"
+  ],
+  "/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/rate-limit/": [
+    "about-rate-limit-token-budgets",
+    "set-a-per-user-token-budget",
+    "set-a-gateway-wide-token-budget",
+    "convert-a-token-budget-to-cost",
+    "monitor-token-usage",
+    "whats-next"
+  ],
+  "/docs/standalone/latest/documentation/llm/providers/openai-compatible/": [],
+  "/docs/standalone/latest/documentation/configuration/callout-proxy/": [
+    "about-callouts",
+    "configure-the-callout-proxy",
+    "configuration-file",
+    "environment-variables",
+    "destinations-that-bypass-the-proxy",
+    "before-you-begin",
+    "send-a-jwks-fetch-through-the-proxy",
+    "configuration-reference"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/": [],
+  "/docs/standalone/latest/documentation/configuration/static-configuration/": [
+    "shutdown-drain",
+    "static-configuration-file-schema"
+  ],
+  "/docs/standalone/latest/documentation/configuration/backends/": [
+    "static-hosts",
+    "connection-lifetime",
+    "mcp-servers",
+    "session-routing",
+    "llm-providers",
+    "aws-agentcore",
+    "session-affinity",
+    "what-session-affinity-does-not-do"
+  ],
+  "/docs/standalone/latest/documentation/configuration/egress-proxy/": [
+    "about-the-egress-proxy",
+    "before-you-begin",
+    "allowlist-destinations-without-decrypting-traffic",
+    "send-a-permitted-hostname-to-a-different-destination",
+    "require-client-authentication",
+    "terminate-tls-for-selected-hostnames",
+    "inspect-all-https-traffic",
+    "choose-a-pattern",
+    "loopback-destinations",
+    "allow-dynamic-loopback"
+  ],
+  "/docs/standalone/latest/documentation/configuration/policies/": [],
+  "/docs/standalone/latest/documentation/configuration/resiliency/": [],
+  "/docs/standalone/latest/documentation/configuration/gateways/": [
+    "concepts",
+    "define",
+    "bind-address",
+    "attach-routes",
+    "multiple-gateways",
+    "listeners",
+    "protocol",
+    "features",
+    "policies",
+    "migrate-from-binds"
+  ],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/": [],
+  "/docs/standalone/latest/documentation/configuration/overview/": [
+    "sections",
+    "example-file",
+    "add",
+    "run",
+    "configuration-overview"
+  ],
+  "/docs/standalone/latest/documentation/configuration/import/": [
+    "before-you-begin",
+    "import-a-litellm-configuration",
+    "read-compatibility-findings",
+    "review-non-exact-findings",
+    "supported-litellm-mappings",
+    "fallbacks",
+    "failover-chain",
+    "fallback-findings",
+    "cooldowns",
+    "cooldown-findings",
+    "use-stdin-and-stdout",
+    "current-limitations"
+  ],
+  "/docs/standalone/latest/documentation/configuration/routes/": [
+    "types-of-routes",
+    "http-routes",
+    "tcp-routes",
+    "route-configuration",
+    "backend-configuration",
+    "example-configuration-with-policies",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/configuration/listeners/": [
+    "http-listeners",
+    "https-listeners",
+    "redirect-http-to-https",
+    "tcp-listeners",
+    "tls-listeners"
+  ],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/matching/": [
+    "http-routes",
+    "path-matching",
+    "header-matching",
+    "method-matching",
+    "query-parameter-matching",
+    "combined-matching",
+    "tcp-routes",
+    "hostname-matching",
+    "backend-routing"
+  ],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/rewrites/": [],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/llm/": [
+    "prompt-caching",
+    "llm-model-resolution-standalone"
+  ],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/transformations/": [
+    "header-transformation",
+    "route-level-header-transformation",
+    "listener-level-header-transformation",
+    "body-transformation",
+    "conditional-execution"
+  ],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/manipulation/": [],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/direct-response/": [
+    "conditional-execution"
+  ],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/route-delegation/": [
+    "about",
+    "example-request-flow",
+    "more-details",
+    "before-you-begin",
+    "basic-delegation",
+    "header-and-query-matching",
+    "multi-level-delegation",
+    "policy-inheritance",
+    "error-responses",
+    "cyclic-delegation",
+    "missing-route-group"
+  ],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/redirects/": [],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/extproc/": [
+    "about-external-processing",
+    "how-it-works",
+    "failure-modes",
+    "compatibility",
+    "setup",
+    "configure-processing-options",
+    "conditional-execution",
+    "dynamic-target"
+  ],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/buffer/": [
+    "buffer-settings",
+    "buffer-request-and-response-bodies"
+  ],
+  "/docs/standalone/latest/documentation/configuration/resiliency/rate-limits/": [
+    "rate-limit-types",
+    "rate-limit-modes",
+    "request-based-rate-limits",
+    "token-based-rate-limits",
+    "at-request-time",
+    "at-response-time",
+    "configuration",
+    "local",
+    "per-key",
+    "remote",
+    "deploy-a-rate-limit-server",
+    "connect-agentgateway-to-the-rate-limit-server",
+    "failure-behavior",
+    "backend-connection-policies",
+    "conditional-execution"
+  ],
+  "/docs/standalone/latest/documentation/configuration/resiliency/timeouts/": [
+    "route-timeouts",
+    "backend-timeouts"
+  ],
+  "/docs/standalone/latest/documentation/configuration/resiliency/retries/": [],
+  "/docs/standalone/latest/documentation/configuration/resiliency/mirroring/": [],
+  "/docs/standalone/latest/documentation/configuration/resiliency/fault-injection/": [
+    "inject-a-delay",
+    "inject-a-probabilistic-or-random-delay"
+  ],
+  "/docs/standalone/latest/documentation/configuration/policies/attachment/": [
+    "phases",
+    "example-policy-configuration",
+    "more-policy-configuration-guides"
+  ],
+  "/docs/standalone/latest/documentation/configuration/policies/conditional-policies/": [
+    "conditional-policies",
+    "how-it-works",
+    "examples",
+    "example-extauth",
+    "example-ratelimit",
+    "example-transformation",
+    "example-extproc",
+    "example-direct-response"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/http-authz/": [
+    "require-rules",
+    "llm-authorization"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn-cross-app-access/": [],
+  "/docs/standalone/latest/documentation/configuration/security/apikey-authn/": [
+    "configure-api-key-authentication",
+    "llm-budgets-and-model-access"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/basic-authn/": [],
+  "/docs/standalone/latest/documentation/configuration/security/mcp-authz/": [
+    "role-based-access-with-jwt-claims",
+    "different-rules-per-target",
+    "cel-variables",
+    "tool-arguments-are-not-available-during-authorization"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/oidc/": [
+    "about",
+    "navigation-and-fetch-requests",
+    "session-cookies",
+    "configuration",
+    "keycloak-example",
+    "custom-login-page-and-logout",
+    "bearer-id-tokens",
+    "accept-id-tokens",
+    "permissive-credentials",
+    "fields",
+    "access-log-enrichment",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/external-authz/": [
+    "grpc-external-authorization",
+    "cache-authorization-results",
+    "http-external-authorization",
+    "backend-connection-policies",
+    "backend-level-external-authorization",
+    "conditional-execution",
+    "network-extauthz",
+    "network-extauthz-compare"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/mcp-authn/": [
+    "authorization-server-proxy",
+    "providers",
+    "configuration-example",
+    "adding-an-idp",
+    "resource-server-only",
+    "authentication-mode",
+    "jwt-claim-validation",
+    "passthrough"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/csrf/": [
+    "about-csrf-protection",
+    "allowed-requests",
+    "blocked-requests",
+    "configuration"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/cors/": [
+    "about-cors"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn-oauth/": [],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/": [
+    "choose-a-method",
+    "combine-methods",
+    "backend-authentication-and-client-authentication",
+    "backend-authentication-is-not-authorization",
+    "configure-backend-authentication",
+    "next",
+    "method-availability-and-field-differences"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-tls/": [],
+  "/docs/standalone/latest/documentation/configuration/security/jwt-authn/": [],
+  "/docs/standalone/latest/documentation/configuration/security/network-authz/": [
+    "configuration",
+    "rules",
+    "cel-context",
+    "examples",
+    "allow-only-private-network-ranges",
+    "require-mtls-client-identity",
+    "require-tls-sni",
+    "layered-l4l7-controls"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/oauth-token-exchange/": [],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/cross-app-access/": [],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/": [
+    "when-to-use-a-provider-method",
+    "what-the-gateway-sends",
+    "first-request-latency",
+    "guides"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/key/": [
+    "about",
+    "static-keys",
+    "read-the-key-from-a-file",
+    "key-expression",
+    "change-the-credential-location",
+    "pass-through-client-credentials",
+    "send-more-than-one-credential"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/jwt-sign/": [
+    "about"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/": [
+    "about",
+    "choose-an-exchange",
+    "configuration"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/cross-app-access/": [
+    "about",
+    "before-you-begin",
+    "local-example",
+    "set-up-keycloak-as-the-idp",
+    "configure-the-gateway",
+    "verify-the-exchange",
+    "try-it-against-hosted-providers",
+    "xaadev",
+    "okta-and-auth0",
+    "configuration-reference",
+    "access-token-scopes",
+    "private-key-jwt-client-authentication",
+    "limitations",
+    "next-steps"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/standard/": [
+    "about",
+    "before-you-begin",
+    "exchange-a-token",
+    "more-examples",
+    "custom-headers",
+    "actor-tokens",
+    "authenticate-the-gateway-to-the-token-endpoint",
+    "sign-the-client-assertion-with-a-private-key",
+    "configuration-reference",
+    "next-steps",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/jwt-bearer/": [
+    "about",
+    "before-you-begin",
+    "exchange-a-token",
+    "entra-obo",
+    "authenticate-the-gateway-to-the-token-endpoint",
+    "sign-the-client-assertion-with-a-private-key",
+    "configuration-reference",
+    "next-steps",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/": [
+    "about",
+    "providers"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/google/": [
+    "about",
+    "settings",
+    "before-you-begin",
+    "idp",
+    "wif",
+    "token-exchange",
+    "verify",
+    "troubleshooting",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/okta/": [
+    "about",
+    "settings",
+    "before-you-begin",
+    "okta",
+    "user-token",
+    "token-exchange",
+    "verify",
+    "troubleshooting",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/keycloak/": [
+    "about",
+    "settings",
+    "before-you-begin",
+    "realm",
+    "token-exchange",
+    "verify",
+    "next-steps",
+    "troubleshooting",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/copilot/": [
+    "about",
+    "configuration-example",
+    "where-agentgateway-finds-the-token",
+    "what-agentgateway-sends",
+    "troubleshoot"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/azure/": [
+    "about",
+    "configuration-examples",
+    "configure-token-scopes",
+    "how-agentgateway-resolves-an-implicit-credential",
+    "troubleshoot"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/gcp/": [
+    "configuration-examples"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/aws/": [
+    "configuration-examples",
+    "aws-credential-resolution-order",
+    "assume-a-role"
+  ]
+}

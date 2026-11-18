@@ -1,7 +1,7 @@
 ---
-title: Upgrade
+title: Обновление
 weight: 20
-description: Upgrade agentgateway to a new version in each installation method.
+description: "Обновляйте agentgateway до новой версии при любом способе установки."
 ---
 
 {{< reuse "agw-docs/standalone/operations/upgrade.md" >}}

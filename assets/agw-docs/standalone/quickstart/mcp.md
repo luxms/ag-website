@@ -1,17 +1,17 @@
-Use the agentgateway binary to proxy requests to an open source MCP test server, `server-everything`. Then, try a tool in the built-in agentgateway playground.
+Используйте исполняемый файл agentgateway для проксирования запросов к открытому тестовому серверу MCP `server-everything`. Затем опробуйте инструмент на встроенной площадке тестирования agentgateway.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/standalone/quickstart/install-prereq.md" >}}
 
-## Steps
+## Порядок действий {#steps}
 
 {{< version include-if="1.2.x,1.1.x,1.0.x" >}}
 {{% steps %}}
 
-### Step 1: Create the configuration
+### Шаг 1: Создайте конфигурацию {#step-1-create-the-configuration}
 
-Create a `config.yaml` that defines an MCP target for the `server-everything` test server. This configuration uses the simplified MCP format.
+Создайте `config.yaml`, определяющий цель MCP для тестового сервера `server-everything`. Эта конфигурация использует упрощённый формат MCP.
 
 ```yaml
 cat > config.yaml << 'EOF'
@@ -40,7 +40,7 @@ mcp:
       host: http://localhost:3005/mcp/
 ```
 
-### Step 2: Review the configuration
+### Шаг 2: Review the configuration {#step-2-review-the-configuration}
 
 Inspect the file to see how the simplified `mcp` field defines the port and targets.
 
@@ -52,15 +52,15 @@ cat config.yaml
 
 {{< reuse "agw-docs/snippets/example-basic-mcp.md" >}}
 
-### Step 3: Start agentgateway
+### Шаг 3: Запустите agentgateway {#step-3-start-agentgateway}
 
-Run agentgateway with the config file.
+Запустите agentgateway с файлом конфигурации.
 
 ```sh
 agentgateway -f config.yaml
 ```
 
-Example output:
+Пример вывода:
 
 ```
 info  state_manager  loaded config from File("config.yaml")
@@ -68,7 +68,7 @@ info  app            serving UI at http://localhost:15000/ui
 info  proxy::gateway started bind  bind="bind/3000"
 ```
 
-### Step 4: Explore the UI
+### Шаг 4: Explore the UI {#step-4-explore-the-ui}
 
 Open the [agentgateway UI on the default port 15000](http://localhost:15000/ui) in your browser.
 
@@ -80,7 +80,7 @@ You can change the target and port configurations in the UI. Any updates you mak
 
 {{< reuse-image src="img/1.2-earlier/agentgateway-ui-home.png" alt="Earlier agentgateway UI Overview page with port bind, listener, route, and backend counts" >}}
 
-### Step 5: Connect and list tools in the Playground
+### Шаг 5: Connect and list tools in the Playground {#step-5-connect-and-list-tools-in-the-playground}
 
 1. Go to the [Playground](http://localhost:15000/ui/mcp/playground/).
 2. In the **Testing** card, check the **Connection** URL (such as `http://localhost:3000/`) and click **Connect**. The UI connects to the MCP target and lists its tools.
@@ -88,7 +88,7 @@ You can change the target and port configurations in the UI. Any updates you mak
 
 {{< reuse-image src="img/1.2-earlier/ui-playground-tools.png" alt="Earlier agentgateway UI Playground page with a connected MCP route and a list of available tools" >}}
 
-### Step 6: Run a tool
+### Шаг 6: Run a tool {#step-6-run-a-tool}
 
 1. In **Available Tools**, select the `echo` tool.
 2. In the **Message** field, enter a string, such as `This is my first agentgateway setup`.
@@ -103,54 +103,54 @@ You can change the target and port configurations in the UI. Any updates you mak
 {{< version exclude-if="1.2.x,1.1.x,1.0.x" >}}
 {{% steps %}}
 
-### Step 1: Start the MCP test server
+### Шаг 1: Запустите тестовый сервер MCP {#step-1-start-the-mcp-test-server}
 
-Run the open source `server-everything` MCP test server with the streamable HTTP transport.
+Запустите открытый тестовый сервер MCP `server-everything` с транспортом Streamable HTTP.
 
 ```sh
 PORT=3005 npx -y @modelcontextprotocol/server-everything streamableHttp
 ```
 
-### Step 2: Configure agentgateway {#step-2-start-agentgateway}
+### Шаг 2: Настройте agentgateway {#step-2-start-agentgateway}
 
 <span id="step-3-enable-mcp"></span><span id="step-4-add-the-mcp-server"></span>
 
-You can add the MCP server in the UI, or write it in a configuration file.
+Добавьте сервер MCP через веб-интерфейс или укажите его в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-Because you add the MCP server from the UI, you can start agentgateway without a config file. When you run `agentgateway` without specifying a config, it bootstraps a basic config at `~/.config/agentgateway/config.yaml` and uses it automatically.
+{{% tab name="Интерфейс" %}}
+Поскольку вы добавите сервер MCP через веб-интерфейс, запустите agentgateway без файла конфигурации. При запуске без указания конфигурации `agentgateway` создаёт базовый файл `~/.config/agentgateway/config.yaml` и автоматически использует его.
 
-1. Start agentgateway.
+1. Запустите agentgateway.
 
    ```sh
    agentgateway
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    info  app  serving UI at http://localhost:4000/ui
    ```
 
-2. Open the [agentgateway UI](http://localhost:4000/ui/). The first time that you run the UI, the **Welcome to Agentgateway** wizard opens. Click **Enable MCP**, and then click **Continue**. If you already did this, skip to the next step.
+2. Откройте [веб-интерфейс agentgateway](http://localhost:4000/ui/). При первом запуске веб-интерфейса откроется мастер **Welcome to Agentgateway**. Нажмите **Enable MCP**, затем **Continue**. Если вы уже сделали это, переходите к следующему шагу.
 
-   {{< reuse-image-light src="img/ui-welcome-wizard.png" alt="Welcome to Agentgateway dialog with Enable LLM, Enable MCP, and Traffic enabled options and a Continue button" >}}
-   {{< reuse-image-dark srcDark="img/ui-welcome-wizard-dark.png" alt="Welcome to Agentgateway dialog with Enable LLM, Enable MCP, and Traffic enabled options and a Continue button" >}}
+   {{< reuse-image-light src="img/ui-welcome-wizard.png" alt="Диалог Welcome to Agentgateway с переключателями Enable LLM, Enable MCP и Traffic enabled и кнопкой Continue" >}}
+   {{< reuse-image-dark srcDark="img/ui-welcome-wizard-dark.png" alt="Диалог Welcome to Agentgateway с переключателями Enable LLM, Enable MCP и Traffic enabled и кнопкой Continue" >}}
 
-   The **Gateway Overview** home page opens, with the **MCP** row enabled.
+   Откроется главная страница **Gateway Overview** с включённой строкой **MCP**.
 
-3. Add the MCP server.
-   1. In the **MCP** section of the navigation menu, click **Servers**, and then click **Add server**.
-   2. For the **Server name**, enter `server-everything`.
-   3. Keep the **Streamable HTTP** transport. For the **URL**, enter `http://localhost:3005/mcp`.
-   4. Click **Save server**.
+3. Добавьте сервер MCP.
+   1. В разделе **MCP** меню навигации нажмите **Servers**, затем **Add server**.
+   2. В поле **Server name** введите `server-everything`.
+   3. Оставьте транспорт **Streamable HTTP**. В поле **URL** введите `http://localhost:3005/mcp`.
+   4. Нажмите **Save server**.
 
-   {{< reuse-image-light src="img/ui-mcp-add-server.png" alt="Add MCP server drawer with the server name server-everything, the Streamable HTTP transport, and the URL http://localhost:3005/mcp" >}}
-   {{< reuse-image-dark srcDark="img/ui-mcp-add-server-dark.png" alt="Add MCP server drawer with the server name server-everything, the Streamable HTTP transport, and the URL http://localhost:3005/mcp" >}}
+   {{< reuse-image-light src="img/ui-mcp-add-server.png" alt="Панель добавления сервера MCP с именем server-everything, транспортом Streamable HTTP и URL http://localhost:3005/mcp" >}}
+   {{< reuse-image-dark srcDark="img/ui-mcp-add-server-dark.png" alt="Панель добавления сервера MCP с именем server-everything, транспортом Streamable HTTP и URL http://localhost:3005/mcp" >}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
-1. Create a configuration file with the MCP server as a target. The configuration also serves the UI on the same gateway, so that you can use the playground in the next step.
+{{% tab name="Файл конфигурации" %}}
+1. Создайте файл конфигурации с сервером MCP в качестве назначения. Эта конфигурация также размещает веб-интерфейс на том же шлюзе, чтобы на следующем шаге вы могли использовать площадку тестирования.
 
    ```yaml
    cat > config.yaml << 'EOF'
@@ -167,13 +167,13 @@ Because you add the MCP server from the UI, you can start agentgateway without a
    EOF
    ```
 
-2. Start agentgateway with the configuration file.
+2. Запустите agentgateway with the configuration file.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    info  app  serving UI at http://localhost:4000/ui
@@ -181,31 +181,31 @@ Because you add the MCP server from the UI, you can start agentgateway without a
 {{% /tab %}}
 {{< /tabs >}}
 
-### Step 3: Try a tool {#step-5-try-a-tool-in-the-playground}
+### Шаг 3: Опробуйте инструмент {#step-5-try-a-tool-in-the-playground}
 
-You can try a tool in the UI playground or with curl. Both work the same way, whether you added the MCP server in the UI or in the config file.
+Опробуйте инструмент на площадке тестирования в веб-интерфейсе или с помощью curl. Оба способа работают одинаково, независимо от того, добавлен сервер MCP через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="Playground" %}}
+{{% tab name="Площадка тестирования" %}}
 
-1. In the [agentgateway UI](http://localhost:4000/ui/), click **Tool Playground** in the **MCP** section.
-2. If you see a **Browser access is not allowed** notice, click **Apply CORS** so the playground can call the MCP listener from the UI.
-3. Click **Initialize** to open an MCP session. The playground lists the tools that the server exposes, such as `echo` and various `get` commands.
+1. В [веб-интерфейсе agentgateway](http://localhost:4000/ui/) нажмите **Tool Playground** в разделе **MCP**.
+2. Если появится уведомление **Browser access is not allowed**, нажмите **Apply CORS**, чтобы площадка тестирования могла обращаться к слушателю MCP из веб-интерфейса.
+3. Нажмите **Initialize**, чтобы открыть сеанс MCP. Площадка тестирования покажет инструменты сервера, например `echo` и различные команды `get`.
 
-   {{< reuse-image-light src="img/ui-playground-tools.png" alt="MCP Playground with the echo tool selected and a list of 13 discovered tools in the Result panel" >}}
-   {{< reuse-image-dark srcDark="img/ui-playground-tools-dark.png" alt="MCP Playground with the echo tool selected and a list of 13 discovered tools in the Result panel" >}}
+   {{< reuse-image-light src="img/ui-playground-tools.png" alt="Площадка тестирования MCP с выбранным инструментом echo и списком из 13 обнаруженных инструментов на панели Result" >}}
+   {{< reuse-image-dark srcDark="img/ui-playground-tools-dark.png" alt="Площадка тестирования MCP с выбранным инструментом echo и списком из 13 обнаруженных инструментов на панели Result" >}}
 
-4. From the **Tool** dropdown list, select the `echo` tool. 
-5. In the **Message** field, enter a string, such as `This is my first agentgateway setup`, and click **Call tool**.
-6. Verify that the **Result** card shows an `HTTP 200` response with your message echoed back.
+4. В раскрывающемся списке **Tool** выберите инструмент `echo`.
+5. В поле **Message** введите строку, например `This is my first agentgateway setup`, и нажмите **Call tool**.
+6. Убедитесь, что карточка **Result** показывает ответ `HTTP 200` с повтором вашего сообщения.
 
-   {{< reuse-image-light src="img/ui-playground-tool-echo.png" alt="MCP Playground with the echo tool selected, a message entered, and the tool output Echo: This is my first agentgateway setup." >}}
-   {{< reuse-image-dark srcDark="img/ui-playground-tool-echo-dark.png" alt="MCP Playground with the echo tool selected, a message entered, and the tool output Echo: This is my first agentgateway setup." >}}
+   {{< reuse-image-light src="img/ui-playground-tool-echo.png" alt="Площадка тестирования MCP с выбранным инструментом echo, введённым сообщением и результатом Echo: This is my first agentgateway setup." >}}
+   {{< reuse-image-dark srcDark="img/ui-playground-tool-echo-dark.png" alt="Площадка тестирования MCP с выбранным инструментом echo, введённым сообщением и результатом Echo: This is my first agentgateway setup." >}}
 {{% /tab %}}
 {{% tab name="curl" %}}
-Send MCP requests to the gateway with curl. The streamable HTTP transport uses JSON-RPC messages in `POST` requests. Each request needs the `Accept: application/json, text/event-stream` header. After you initialize a session, each request also needs the `mcp-session-id` header that agentgateway returns.
+Отправьте запросы MCP шлюзу с помощью curl. Транспорт Streamable HTTP использует сообщения JSON-RPC в запросах `POST`. Каждый запрос требует заголовка `Accept: application/json, text/event-stream`. После инициализации сеанса каждый запрос также должен содержать заголовок `mcp-session-id`, возвращённый agentgateway.
 
-1. Initialize an MCP session, and save the session ID from the `mcp-session-id` response header. Then, send the `notifications/initialized` message to finish the handshake.
+1. Инициализируйте сеанс MCP и сохраните его идентификатор из заголовка ответа `mcp-session-id`. Затем отправьте сообщение `notifications/initialized`, чтобы завершить согласование соединения.
 
    ```sh
    export MCP_SESSION_ID=$(curl -s -D - http://localhost:4000/mcp \
@@ -220,7 +220,7 @@ Send MCP requests to the gateway with curl. The streamable HTTP transport uses J
      -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
    ```
 
-2. List the tools that the server exposes. The `grep` command prints only the tool names from the response.
+2. Получите список инструментов сервера. Команда `grep` выводит из ответа только имена инструментов.
 
    ```sh
    curl -s http://localhost:4000/mcp \
@@ -231,7 +231,7 @@ Send MCP requests to the gateway with curl. The streamable HTTP transport uses J
      | grep -o '"name":"[^"]*"'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    "name":"echo"
@@ -244,7 +244,7 @@ Send MCP requests to the gateway with curl. The streamable HTTP transport uses J
    ...
    ```
 
-3. Call the `echo` tool with the message `This is my first agentgateway setup`.
+3. Вызовите инструмент `echo` с сообщением `This is my first agentgateway setup`.
 
    ```sh
    curl -s http://localhost:4000/mcp \
@@ -254,7 +254,7 @@ Send MCP requests to the gateway with curl. The streamable HTTP transport uses J
      -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"echo","arguments":{"message":"This is my first agentgateway setup"}}}'
    ```
 
-4. Verify that the response echoes your message back.
+4. Убедитесь, что ответ повторяет ваше сообщение.
 
    ```
    event: message
@@ -267,12 +267,12 @@ Send MCP requests to the gateway with curl. The streamable HTTP transport uses J
 {{< /version >}}
 
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-Check out more guides for using MCP servers with agentgateway.
+Check out more guides for using Серверы MCP with agentgateway.
 
 {{< cards >}}
-  {{< card path="/integrations/mcp/servers/stdio" title="stdio" subtitle="Connect to an MCP server via stdio" >}}
-  {{< card path="/integrations/mcp/servers/virtual" title="Virtual MCP" subtitle="Federate multiple MCP servers." >}}
-  {{< card path="/documentation/mcp/mcp-authn" title="OpenAPI" subtitle="Enable OAuth 2.0 protection for MCP servers." >}}
+  {{< card path="/integrations/mcp/servers/stdio" title="stdio" subtitle="Подключитесь к серверу MCP через stdio" >}}
+  {{< card path="/integrations/mcp/servers/virtual" title="Виртуальный MCP" subtitle="Federate multiple Серверы MCP." >}}
+  {{< card path="/documentation/mcp/mcp-authn" title="OpenAPI" subtitle="Enable OAuth 2.0 protection for Серверы MCP." >}}
 {{< /cards >}}

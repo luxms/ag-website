@@ -1,46 +1,46 @@
 ---
 title: Braintrust
 weight: 25
-description: Export agentgateway LLM traces to Braintrust over OTLP/HTTP.
+description: Экспортируйте трассировки LLM agentgateway в Braintrust через OTLP/HTTP.
 ---
 
-[Braintrust](https://www.braintrust.dev/) is an LLM observability and evaluation platform that accepts OpenTelemetry traces. Agentgateway can export LLM traces directly to Braintrust over OTLP/HTTP, including model, token usage, latency, and optional prompt and response content.
+[Braintrust](https://www.braintrust.dev/) — платформа наблюдаемости и оценки LLM, принимающая трассировки OpenTelemetry. Agentgateway может экспортировать трассировки LLM непосредственно в Braintrust через OTLP/HTTP, включая модель, использование токенов, задержки и, при необходимости, содержимое промптов и ответов.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-1. [Complete the LLM quickstart]({{< link-hextra path="/documentation/quickstart/llm/" >}}).
-2. Create a Braintrust account and a project for agentgateway traces.
-3. Create a Braintrust API key that can write to the project.
-4. Install `curl` for the verification step.
+1. [Пройдите быстрый старт с LLM]({{< link-hextra path="/documentation/quickstart/llm/" >}}).
+2. Создайте учётную запись Braintrust и проект для трассировок agentgateway.
+3. Создайте ключ API Braintrust с правом записи в проект.
+4. Установите `curl` для шага проверки.
 
-## Prepare Braintrust credentials
+## Подготовка учётных данных Braintrust {#prepare-braintrust-credentials}
 
-1. Open the [Braintrust dashboard](https://www.braintrust.dev/app/~/logs), create or select a project, and copy its project ID or exact project name.
-2. Create an API key from the Braintrust organization settings. Keep the key private and grant only the access needed to write traces.
-3. Set the credentials in the shell that starts agentgateway. Do not commit them to the configuration file or source control.
+1. Откройте [панель Braintrust](https://www.braintrust.dev/app/~/logs), создайте или выберите проект и скопируйте его идентификатор либо точное имя.
+2. Создайте ключ API в настройках организации Braintrust. Храните ключ в секрете и предоставьте только доступ, необходимый для записи трассировок.
+3. Задайте учётные данные в оболочке, из которой запускается agentgateway. Не записывайте их в файл конфигурации или систему контроля версий.
 
    ```sh
    export BRAINTRUST_API_KEY="<your-api-key>"
    export BRAINTRUST_PARENT="project_name:<your-project-name>"
    ```
 
-   Use `project_id:<your-project-id>` instead when you prefer to address the project by ID. The `x-bt-parent` header determines where Braintrust stores the trace.
+   Используйте `project_id:<your-project-id>`, если предпочитаете обращаться к проекту по идентификатору. Заголовок `x-bt-parent` определяет, где Braintrust сохраняет трассировку.
 
-## Choose a Braintrust data plane
+## Выбор плоскости данных Braintrust {#choose-a-braintrust-data-plane}
 
-Use the API URL for your Braintrust organization. The path in the agentgateway configuration is the OTLP trace endpoint.
+Используйте URL API своей организации Braintrust. Путь в конфигурации agentgateway — конечная точка трассировок OTLP.
 
-| Data plane | API host | OTLP trace path |
+| Плоскость данных | Хост API | Путь трассировок OTLP |
 |------------|----------|-----------------|
-| US hosted | `api.braintrust.dev:443` | `/otel/v1/traces` |
-| EU hosted | `api-eu.braintrust.dev:443` | `/otel/v1/traces` |
-| Self-hosted | Your Braintrust API host | `/otel/v1/traces` |
+| Размещённая в США | `api.braintrust.dev:443` | `/otel/v1/traces` |
+| Размещённая в ЕС | `api-eu.braintrust.dev:443` | `/otel/v1/traces` |
+| Собственное размещение | Ваш хост API Braintrust | `/otel/v1/traces` |
 
-For a self-hosted deployment, replace the host with the Universal API URL for that data plane. Braintrust's base OTLP endpoint is `/otel`; agentgateway uses the signal-specific `/otel/v1/traces` path below.
+Для собственного развёртывания замените хост на Universal API URL этой плоскости данных. Базовая конечная точка OTLP Braintrust — `/otel`; ниже agentgateway использует путь для конкретного сигнала `/otel/v1/traces`.
 
-## Configure trace export
+## Настройка экспорта трассировок {#configure-trace-export}
 
-Add a tracing policy to the agentgateway configuration. Braintrust accepts OTLP/HTTP and requires TLS, a bearer token, and an `x-bt-parent` header.
+Добавьте политику трассировки в конфигурацию agentgateway. Braintrust принимает OTLP/HTTP и требует TLS, токен Bearer и заголовок `x-bt-parent`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -61,13 +61,13 @@ frontendPolicies:
       service.name: '"agentgateway"'
 ```
 
-Replace `host` with `api-eu.braintrust.dev:443` for the EU data plane, or with your self-hosted API host. The values under `resources` are CEL expressions; the authentication headers are regular header values expanded from the process environment.
+Замените `host` на `api-eu.braintrust.dev:443` для плоскости данных ЕС или на хост API собственного развёртывания. Значения в `resources` — выражения CEL; заголовки аутентификации — обычные значения заголовков с подстановкой из среды процесса.
 
-Agentgateway emits standard `gen_ai.*` span attributes for LLM operation, provider, model, and token usage. Braintrust maps these attributes to the corresponding fields in a trace.
+Agentgateway создаёт стандартные атрибуты спанов `gen_ai.*` для операции LLM, провайдера, модели и использования токенов. Braintrust сопоставляет эти атрибуты с соответствующими полями трассировки.
 
-### Capture prompt and response content
+### Запись содержимого промптов и ответов {#capture-prompt-and-response-content}
 
-Prompt and response bodies can contain sensitive data. Add the `attributes` field to the tracing policy only when your data handling policy allows Braintrust to store message content.
+Тела промптов и ответов могут содержать конфиденциальные данные. Добавляйте поле `attributes` в политику трассировки только тогда, когда ваша политика обработки данных разрешает хранение содержимого сообщений в Braintrust.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -96,11 +96,11 @@ frontendPolicies:
         }))
 ```
 
-Referencing `llm.prompt` or `llm.completion` makes agentgateway inspect request and response bodies. Omit this block when you need metadata and token counts without message content.
+Обращение к `llm.prompt` или `llm.completion` заставляет agentgateway анализировать тела запросов и ответов. Не добавляйте этот блок, если нужны метаданные и количество токенов без содержимого сообщений.
 
-## Run agentgateway with the configuration
+## Запуск agentgateway с конфигурацией {#run-agentgateway-with-the-configuration}
 
-Start agentgateway with the updated file. For Docker, pass the credentials into the container without writing them into the image.
+Запустите agentgateway с обновлённым файлом. Для Docker передавайте учётные данные в контейнер, не записывая их в образ.
 
 ```sh
 agentgateway -f config.yaml
@@ -116,9 +116,9 @@ docker run --rm \
   -f /config.yaml
 ```
 
-## Verify the integration
+## Проверка интеграции {#verify-the-integration}
 
-1. Send a request through the LLM listener. The example assumes an OpenAI-compatible provider and a listener on port `4000`.
+1. Отправьте запрос через слушатель LLM. Пример предполагает OpenAI-совместимого провайдера и слушатель на порту `4000`.
 
    ```sh
    curl http://localhost:4000/v1/chat/completions \
@@ -131,20 +131,20 @@ docker run --rm \
      }'
    ```
 
-2. Copy the `trace.id` value from the agentgateway request log. A successful LLM request includes `http.status=200`, `protocol=llm`, and a `trace.id`.
+2. Скопируйте `trace.id` из журнала запросов agentgateway. Успешный запрос LLM содержит `http.status=200`, `protocol=llm` и `trace.id`.
 
-3. Open the [Braintrust Logs view](https://www.braintrust.dev/app/~/logs), select the project named by `BRAINTRUST_PARENT`, and wait a few seconds for batched export.
+3. Откройте [представление Logs в Braintrust](https://www.braintrust.dev/app/~/logs), выберите проект, указанный в `BRAINTRUST_PARENT`, и подождите несколько секунд для пакетного экспорта.
 
-4. Open the new root trace and verify the model, provider, token usage, latency, and the trace ID. If you enabled the optional attributes, verify that the input and output messages appear in the structured input and output fields.
+4. Откройте новую корневую трассировку и проверьте модель, провайдера, использование токенов, задержку и идентификатор трассировки. Если включены необязательные атрибуты, убедитесь, что входные и выходные сообщения отображаются в структурированных полях ввода и вывода.
 
-Braintrust's Logs view shows root spans. Export the root span for each request; sending only child spans does not create a row in the Logs view.
+Представление Logs в Braintrust показывает корневые спаны. Экспортируйте корневой спан каждого запроса: отправка только дочерних спанов не создаёт строку в Logs.
 
-## Troubleshoot trace export
+## Устранение неполадок экспорта трассировок {#troubleshoot-trace-export}
 
-- A `403` response usually means the API key cannot write to the project selected by `x-bt-parent`. Check the key scope and the exact project name or ID.
-- If no traces appear, confirm that the API host matches your organization's data plane and that `path` is `/otel/v1/traces`.
-- Set `randomSampling: true` while testing. The default is to start no new traces when the request has no incoming trace context.
-- Keep prompt and response attributes disabled when the request body contains data that should not leave the proxy.
-- Braintrust limits a single OTLP trace request to 10 MB. The tracing policy has no batch size setting, so if the exporter reports HTTP `413`, drop the message content attributes or lower `randomSampling` so that fewer spans are exported.
+- Ответ `403` обычно означает, что ключ API не может записывать в проект, выбранный через `x-bt-parent`. Проверьте права ключа и точное имя или идентификатор проекта.
+- Если трассировки не появляются, убедитесь, что хост API соответствует плоскости данных организации и `path` равен `/otel/v1/traces`.
+- При проверке задайте `randomSampling: true`. По умолчанию новые трассировки не начинаются, если запрос не содержит входящего контекста трассировки.
+- Оставляйте атрибуты промптов и ответов отключёнными, если тело запроса содержит данные, которые не должны покидать прокси.
+- Braintrust ограничивает один запрос трассировок OTLP размером 10 МБ. В политике трассировки нет настройки размера пакета, поэтому если экспортёр сообщает HTTP `413`, исключите атрибуты содержимого сообщений или уменьшите `randomSampling`, чтобы экспортировать меньше спанов.
 
-For more information, see the [Braintrust OpenTelemetry integration](https://docs.braintrust.dev/integrations/sdk-integrations/opentelemetry/send-traces-and-logs) and [OpenTelemetry trace setup]({{< link-hextra path="/documentation/observability/traces/setup/" >}}).
+Подробнее см. [интеграцию Braintrust с OpenTelemetry](https://docs.braintrust.dev/integrations/sdk-integrations/opentelemetry/send-traces-and-logs) и [настройку трассировок OpenTelemetry]({{< link-hextra path="/documentation/observability/traces/setup/" >}}).

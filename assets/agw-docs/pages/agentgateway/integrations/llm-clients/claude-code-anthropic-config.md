@@ -1,4 +1,4 @@
-1. Create a configuration file with the Anthropic provider. The wildcard `*` model name accepts any model. Claude Code sends the model in each request, so you do not need to pin a specific model.
+1. Создайте файл конфигурации с провайдером Anthropic. Шаблон `*` в имени модели принимает любую модель. Claude Code передаёт модель в каждом запросе, поэтому закреплять конкретную модель не требуется.
 
    ```yaml
    cat > config.yaml << 'EOF'
@@ -12,7 +12,7 @@
    EOF
    ```
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```bash
    agentgateway -f config.yaml

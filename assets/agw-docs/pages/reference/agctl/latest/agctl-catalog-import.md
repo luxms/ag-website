@@ -1,13 +1,13 @@
-Import a model catalog
+Импорт каталога моделей
 
-### Synopsis
+### Описание {#synopsis}
 
-Import a model catalog.
+Импорт каталога моделей.
 
-Multiple sources are merged in order, so later sources overlay earlier ones (e.g. models.dev
-supplies pricing and aws-bedrock-mantle overlays Bedrock endpoint tags onto it).
+Несколько источников объединяются по порядку: данные из последующих источников накладываются на предыдущие (например, models.dev
+предоставляет цены, а aws-bedrock-mantle добавляет теги конечных точек Bedrock).
 
-Examples:
+Примеры:
 	agctl catalog import --out ./costs/catalog.json
 	agctl catalog import --source models.dev --providers anthropic,google,openai
 	agctl catalog import --source models.dev,aws-bedrock-mantle,vertex-pricing,openai-pricing --overlay ./catalog/model-catalog-overrides.yaml --out ./catalog/model-catalog.json --pretty
@@ -16,7 +16,7 @@ Examples:
 agctl catalog import [flags]
 ```
 
-### Options
+### Параметры {#options}
 
 ```
       --exclude-providers strings   source provider ids to omit
@@ -29,13 +29,13 @@ agctl catalog import [flags]
       --source strings              import sources to merge, in order (aws-bedrock-mantle, github, models.dev, openai-pricing, vertex-pricing) (default [models.dev,aws-bedrock-mantle,vertex-pricing,openai-pricing])
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl catalog](../agctl-catalog/)	 - Manage model catalogs
+* [agctl catalog](../agctl-catalog/)	 - Управление каталогами моделей
 

@@ -1,0 +1,10 @@
+{
+  "owner": "root",
+  "files": [
+    "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-desktop.md",
+    "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-desktop-intune.md",
+    "assets/agw-docs/pages/agentgateway/integrations/llm-clients/microsoft-intune.md"
+  ],
+  "state": "proposed",
+  "prose_words": 11695
+}

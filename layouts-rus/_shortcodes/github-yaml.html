@@ -1,0 +1,17 @@
+{{- $url := .Get "url" -}}
+
+{{- $cacheKey := printf "%s-%s" $url (now.Format "2006-01-02") -}}
+{{- $attempt := try (resources.GetRemote $url (dict "key" $cacheKey "timeout" "15s")) -}}
+{{- with $attempt.Value -}}
+```yaml {base_url="{{ $url | path.Dir}}",filename="{{ $url | path.Base}}"}
+{{ .Content | replaceRE "^# yaml-language-server.*\n" "" | safe.HTML}}
+```
+
+{{- else -}}
+  {{- with $attempt.Err -}}
+    {{- warnf "github-yaml: failed to fetch %q: %s" $url . -}}
+  {{- else -}}
+    {{- warnf "github-yaml: no content at %q (dead or moved URL)" $url -}}
+  {{- end -}}
+  <p><strong>Ошибка:</strong> не удалось загрузить код из <a href="{{ $url }}">{{ $url }}</a></p>
+{{- end -}}

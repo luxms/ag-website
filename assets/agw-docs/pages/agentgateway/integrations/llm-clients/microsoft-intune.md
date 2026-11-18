@@ -1,213 +1,215 @@
-Use Microsoft Intune to install supported LLM clients, configure them to use
-agentgateway, and repair configuration drift. The endpoint-management workflow
-applies to both Kubernetes and standalone deployments. This guide uses Codex
-and Claude Desktop for complete examples and describes the management options
-for the other supported clients.
+Используйте Microsoft Intune для установки поддерживаемых клиентов LLM, их настройки на agentgateway и исправления отклонений конфигурации. Процесс управления конечными устройствами применим к развёртываниям Kubernetes и автономного режима. Руководство содержит полные примеры для Codex и Claude Desktop и описывает варианты управления другими поддерживаемыми клиентами.
 
-Intune manages the client endpoint. Agentgateway remains the enforcement point
-for authentication, authorization, rate limits, guardrails, and observability.
 
-## Before you begin
+
+
+
+Intune управляет конечной точкой клиента. Agentgateway остаётся точкой применения аутентификации, авторизации, ограничений частоты, защитных проверок и наблюдаемости.
+
+
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Configure the [LLM provider]({{< link-hextra path="/integrations/llm/providers/" >}})
-   that your managed clients use.
-3. Expose the Gateway through a stable HTTPS hostname that Intune-managed
-   devices can resolve, such as `https://llm.example.com`.
-4. Enroll your test devices in Intune by following the [Windows enrollment
-   guide](https://learn.microsoft.com/en-us/intune/device-enrollment/windows/guide)
-   or the [macOS enrollment
-   guide](https://learn.microsoft.com/en-us/intune/device-enrollment/apple/guide-macos).
-5. Review the configuration guide for each [supported LLM
-   client]({{< link-hextra path="/integrations/llm/clients/" >}}) that you plan
-   to manage.
+2. Настройте [провайдера LLM]({{< link-hextra path="/integrations/llm/providers/" >}}), используемого управляемыми клиентами.
+
+3. Предоставьте шлюз через стабильное имя хоста HTTPS, разрешаемое устройствами Intune, например `https://llm.example.com`.
+
+4. Зарегистрируйте тестовые устройства в Intune по [руководству для Windows](https://learn.microsoft.com/en-us/intune/device-enrollment/windows/guide) или [руководству для macOS](https://learn.microsoft.com/en-us/intune/device-enrollment/apple/guide-macos).
+
+
+
+5. Изучите руководство по настройке каждого [поддерживаемого клиента LLM]({{< link-hextra path="/integrations/llm/clients/" >}}), которым планируете управлять.
+
+
 
 {{< conditional-text include-if="kubernetes" >}}
-For Kubernetes, terminate TLS on the agentgateway proxy by following the
-[HTTPS listener guide]({{< link-hextra path="/documentation/setup/listeners/https/" >}}).
-Use a certificate whose subject alternative name matches the managed hostname
-and whose issuer is trusted by the client devices.
+Для Kubernetes завершайте TLS на прокси agentgateway по [руководству по слушателю HTTPS]({{< link-hextra path="/documentation/setup/listeners/https/" >}}). Используйте сертификат с subject alternative name, соответствующим управляемому имени хоста, и издателем, которому доверяют клиентские устройства.
+
+
+
 {{< /conditional-text >}}
 {{< conditional-text include-if="standalone" >}}
-For standalone, terminate TLS on agentgateway by following the [HTTPS listener
-configuration]({{< link-hextra path="/documentation/configuration/listeners/#https-listeners"
->}}). Use a certificate whose subject alternative name matches the managed
-hostname and whose issuer is trusted by the client devices.
+Для автономного режима завершайте TLS на agentgateway по [конфигурации слушателя HTTPS]({{< link-hextra path="/documentation/configuration/listeners/#https-listeners"
+>}}). Используйте сертификат с subject alternative name, соответствующим управляемому имени хоста, и издателем, которому доверяют клиентские устройства.
+
+
+
 {{< /conditional-text >}}
 
 > [!WARNING]
-> Do not use a port-forward, localhost address, or temporary load balancer address
-> in a managed configuration. Never include an upstream LLM provider key in an
-> Intune profile or remediation script. A static agentgateway client key is
-> acceptable only for a limited pilot because an administrator of the managed
-> device can recover it.
+> Не используйте перенаправление порта, адрес localhost или временный адрес балансировщика в управляемой конфигурации. Никогда не включайте ключ вышестоящего провайдера LLM в профиль Intune или скрипт исправления. Статический клиентский ключ agentgateway допустим только для ограниченного пилота, поскольку администратор управляемого устройства может его извлечь.
 
-## Plan the Intune policy
 
-Use four controls for each managed client.
 
-1. **Required application:** Deploy the client as a required Intune
-   application. Use a [Win32 app on
-   Windows](https://learn.microsoft.com/en-us/intune/app-management/deployment/win32).
-   On macOS, use a [DMG
-   app](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-dmg-macos)
-   when the vendor image contains the application bundle, or an [unmanaged PKG
-   app](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-unmanaged-pkg-macos)
-   when the vendor supplies a PKG or the installation requires scripts or
-   custom packaging. For either macOS app type, set **Ignore app version** to
-   **Yes** for a self-updating client so that Intune detects the bundle instead
-   of reinstalling an older uploaded version. To enforce an exact version, set
-   it to **No**, control the client's auto-update behavior when supported, and
-   upload each approved replacement package.
-2. **Managed configuration:** See [Choose a management
-   method](#choose-a-management-method) to identify the supported mechanism for
-   each client. When the client supports native managed policy, deploy that
-   policy through Intune. Otherwise, use a platform script or remediation to
-   manage only the gateway-related settings without overwriting unrelated user
-   configuration.
-3. **Drift enforcement:** Prefer native managed policy, such as managed
-   preferences on macOS. For a macOS client without native managed policy,
-   deploy a recurring [Intune shell
-   script](https://learn.microsoft.com/en-us/intune/device-management/tools/run-shell-scripts-macos)
-   to detect and restore the approved configuration. On supported Windows
-   devices, [Intune
-   Remediations](https://learn.microsoft.com/en-us/intune/device-management/tools/deploy-remediations)
-   can run on an hourly schedule. Intune Remediations are not available for
-   macOS.
-4. **Compliance and access:** On enrolled macOS, Linux, and supported Windows
-   devices, optionally use an [Intune custom compliance discovery
-   script](https://learn.microsoft.com/en-us/intune/device-security/compliance/create-custom-script)
-   to report whether the approved gateway configuration is effective. Custom
-   compliance reports drift but does not repair it. Protect agentgateway
-   separately, and optionally use the device compliance result with Microsoft
-   Entra Conditional Access.
 
-A recurring shell script or Windows remediation is periodic, not continuous. A
-user can change an ordinary user configuration between evaluations. Native
-managed policy is stronger, but network and gateway policies are still required
-if users must not bypass agentgateway with another executable or SDK. These
-macOS controls apply to an enrolled BYOD Mac, but the user can unenroll a
-personally owned device. Use compliance and Conditional Access policies when
-access must require continued enrollment.
+
+## Планирование политики Intune {#plan-the-intune-policy}
+
+Используйте четыре средства управления для каждого управляемого клиента.
+
+1. **Обязательное приложение:** Разверните клиент как обязательное приложение Intune. В Windows используйте [приложение Win32](https://learn.microsoft.com/en-us/intune/app-management/deployment/win32). В macOS используйте [приложение DMG](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-dmg-macos), если образ поставщика содержит пакет приложения, либо [неуправляемое приложение PKG](https://learn.microsoft.com/en-us/intune/app-management/deployment/add-unmanaged-pkg-macos), если поставщик предоставляет PKG или установка требует скриптов либо собственной упаковки. Для обоих типов приложений macOS задайте **Ignore app version** равным **Yes** для самообновляемого клиента, чтобы Intune обнаруживал пакет вместо переустановки старой загруженной версии. Для принудительного использования точной версии задайте **No**, управляйте автообновлением клиента, если это поддерживается, и загружайте каждый утверждённый пакет замены.
+
+
+
+
+
+
+
+
+
+
+
+
+2. **Управляемая конфигурация:** Определите поддерживаемый механизм для каждого клиента в разделе [Выбор способа управления](#choose-a-management-method). Если клиент поддерживает нативную управляемую политику, разверните её через Intune. Иначе используйте платформенный скрипт или исправление для управления только настройками шлюза, не перезаписывая постороннюю пользовательскую конфигурацию.
+
+
+
+
+
+3. **Устранение отклонений:** Предпочитайте нативную управляемую политику, например управляемые настройки macOS. Для клиента macOS без такой политики разверните периодический [скрипт оболочки Intune](https://learn.microsoft.com/en-us/intune/device-management/tools/run-shell-scripts-macos), обнаруживающий и восстанавливающий утверждённую конфигурацию. На поддерживаемых устройствах Windows [Intune Remediations](https://learn.microsoft.com/en-us/intune/device-management/tools/deploy-remediations) может выполняться ежечасно. В macOS Intune Remediations недоступен.
+
+
+
+
+
+
+
+
+4. **Соответствие и доступ:** На зарегистрированных устройствах macOS, Linux и поддерживаемых Windows при необходимости используйте [скрипт обнаружения пользовательского соответствия Intune](https://learn.microsoft.com/en-us/intune/device-security/compliance/create-custom-script), сообщающий, действует ли утверждённая конфигурация шлюза. Пользовательское соответствие сообщает об отклонениях, но не исправляет их. Защитите agentgateway отдельно и при необходимости используйте результат соответствия устройства с Microsoft Entra Conditional Access.
+
+
+
+
+
+
+
+Периодический скрипт оболочки или исправление Windows работает с интервалами, а не непрерывно. Между проверками пользователь может изменить обычную пользовательскую конфигурацию. Нативная управляемая политика сильнее, но политики сети и шлюза всё ещё нужны, если пользователям нельзя обходить agentgateway другим исполняемым файлом или SDK. Эти средства macOS применимы к зарегистрированному личному Mac (BYOD), но пользователь может отменить регистрацию личного устройства. Используйте политики соответствия и Conditional Access, если доступ должен требовать сохранения регистрации.
+
+
+
+
+
+
 
 > [!NOTE]
-> **Do not use Discovered apps to verify configuration delivery.** On a
-> personally owned macOS device, Intune reports only apps that Intune manages. An
-> independently installed Codex or Claude Desktop app might not appear. The
-> Discovered apps report also normally refreshes every seven days from the
-> device's enrollment date. Use **Device configuration**, the effective managed
-> preference, and agentgateway request logs to verify this workflow. For more
-> information, see [Intune Discovered
-> Apps](https://learn.microsoft.com/en-us/intune/app-management/discovered-apps).
+> **Не используйте Discovered apps для проверки доставки конфигурации.** На личном устройстве macOS Intune сообщает только о приложениях, которыми управляет. Независимо установленный Codex или Claude Desktop может отсутствовать. Кроме того, отчёт Discovered apps обычно обновляется раз в семь дней от даты регистрации устройства. Для проверки этого процесса используйте **Device configuration**, действующие управляемые настройки и журналы запросов agentgateway. Подробнее см. [Intune Discovered Apps](https://learn.microsoft.com/en-us/intune/app-management/discovered-apps).
 
-## Choose a management method
 
-The supported clients expose different configuration and enforcement
-mechanisms. This guide provides end-to-end application deployment, managed
-configuration, drift enforcement, compliance, and verification examples for
-Codex and Claude Desktop. The other clients receive configuration-specific
-guidance. Start with clients that provide native managed policy.
 
-| Client | Configuration used by the agentgateway guide | Recommended Intune method | Enforcement level |
+
+
+
+
+
+## Выбор способа управления {#choose-a-management-method}
+
+Поддерживаемые клиенты предоставляют разные механизмы конфигурации и её принудительного применения. Это руководство содержит полные примеры развёртывания приложения, управляемой конфигурации, устранения отклонений, соответствия и проверки для Codex и Claude Desktop. Для остальных клиентов приведены рекомендации по конфигурации. Начните с клиентов, предоставляющих нативную управляемую политику.
+
+
+
+
+
+| Клиент | Конфигурация из руководства agentgateway | Рекомендуемый способ Intune | Уровень принудительного применения |
 | --- | --- | --- | --- |
-| Codex | `model_provider` and `model_providers.agentgateway` | Deploy Codex managed configuration. Use a macOS preference profile or a Windows remediation. | Strong managed startup configuration. |
-| Claude Code | `ANTHROPIC_BASE_URL` | Deploy native Claude Code managed settings through a macOS preference profile, Windows registry policy, or `managed-settings.json`. | Strong native managed policy. |
-| Claude Desktop | Gateway connection, a gateway-key or subscription credential helper, Entra sign-in, workspace restrictions, and managed MCP servers | Build and test the configuration in Claude Desktop, export the native `.mobileconfig` or ADMX policy, and deploy it with Intune. | Strong native managed policy. Managed settings override local configuration. |
-| Cursor | **Override OpenAI Base URL** in Cursor settings | Seed and audit the user setting only after validating its on-disk schema for the deployed Cursor version. | Remediation-based. |
-| Devin Desktop | `http.proxy` in the editor settings | Merge the setting into the user's editor configuration and remediate only that key. | Remediation-based. |
-| VS Code Continue | The model entry in `~/.continue/config.json` | Deploy the configuration file or merge the agentgateway model entry with a user-context script. | Remediation-based. |
-| GitHub Copilot | `github.copilot.advanced.debug.overrideProxyUrl` in VS Code settings | Merge the setting into VS Code user settings. Preserve unrelated settings when remediating the JSON file. | Remediation-based; requires Copilot Business or Enterprise. |
-| OpenAI SDK | `base_url` or `baseURL` in application code | Deploy an organization-owned wrapper, environment file, or application configuration. | Not enforceable by managing the SDK package alone. |
-| curl | Request URL | Deploy an organization-owned wrapper command for convenience. | Not an application-policy boundary. |
+| Codex | `model_provider` и `model_providers.agentgateway` | Разверните управляемую конфигурацию Codex. Используйте профиль настроек macOS или исправление Windows. | Строгая управляемая конфигурация при запуске. |
+| Claude Code | `ANTHROPIC_BASE_URL` | Разверните нативные управляемые настройки Claude Code через профиль настроек macOS, политику реестра Windows или `managed-settings.json`. | Строгая нативная управляемая политика. |
+| Claude Desktop | Соединение Gateway, помощник ключа шлюза или подписки, вход Entra, ограничения рабочей области и управляемые серверы MCP | Создайте и проверьте конфигурацию в Claude Desktop, экспортируйте нативную политику `.mobileconfig` или ADMX и разверните через Intune. | Строгая нативная управляемая политика. Управляемые настройки переопределяют локальную конфигурацию. |
+| Cursor | **Override OpenAI Base URL** в настройках Cursor | Задавайте и проверяйте пользовательскую настройку только после проверки её схемы на диске для развёртываемой версии Cursor. | На основе исправления. |
+| Devin Desktop | `http.proxy` в настройках редактора | Объедините настройку с пользовательской конфигурацией редактора и исправляйте только этот ключ. | На основе исправления. |
+| VS Code Continue | Запись модели в `~/.continue/config.json` | Разверните файл конфигурации или добавьте запись модели agentgateway скриптом в контексте пользователя. | На основе исправления. |
+| GitHub Copilot | `github.copilot.advanced.debug.overrideProxyUrl` в настройках VS Code | Добавьте настройку в пользовательские настройки VS Code. При исправлении JSON сохраняйте посторонние настройки. | На основе исправления; требуется Copilot Business или Enterprise. |
+| OpenAI SDK | `base_url` или `baseURL` в коде приложения | Разверните принадлежащую организации обёртку, файл среды или конфигурацию приложения. | Нельзя обеспечить только управлением пакетом SDK. |
+| curl | URL запроса | Разверните принадлежащую организации команду-обёртку для удобства. | Не является границей политики приложения. |
 
-For clients with an ordinary user settings file, detect and update only the
-gateway-related keys. Replacing the entire file can delete a user's unrelated
-editor, model, or accessibility settings.
+Для клиентов с обычным файлом пользовательских настроек обнаруживайте и обновляйте только ключи шлюза. Замена всего файла может удалить посторонние настройки редактора, моделей или специальных возможностей пользователя.
 
-## Configure a gateway client key for the pilot
 
-Use one revocable agentgateway client key for the Codex and Claude Desktop
-pilot examples in this guide. Protect the OpenAI and Anthropic routes with the
-same [virtual key]({{< link-hextra
-path="/documentation/llm/cost-controls/virtual-keys/" >}}), and keep the provider credentials
-separate.
 
-| Credential | Purpose | Send to managed clients? |
+## Настройка клиентского ключа шлюза для пилота {#configure-a-gateway-client-key-for-the-pilot}
+
+Используйте один отзывной клиентский ключ agentgateway для пилотных примеров Codex и Claude Desktop в этом руководстве. Защитите маршруты OpenAI и Anthropic одним [виртуальным ключом]({{< link-hextra
+path="/documentation/llm/cost-controls/virtual-keys/" >}}) и храните учётные данные провайдеров отдельно.
+
+
+
+
+
+| Учётные данные | Назначение | Передавать управляемым клиентам? |
 | --- | --- | --- |
-| Gateway client key | Authenticates Codex and Claude Desktop to agentgateway | Yes, for the pilot |
-| OpenAI provider key | Authenticates agentgateway to OpenAI | No |
-| Anthropic provider key | Authenticates agentgateway to Anthropic | No |
+| Клиентский ключ шлюза | Аутентифицирует Codex и Claude Desktop в agentgateway | Да, для пилота |
+| Ключ провайдера OpenAI | Аутентифицирует agentgateway в OpenAI | Нет |
+| Ключ провайдера Anthropic | Аутентифицирует agentgateway в Anthropic | Нет |
 
-For the pilot, you do not need a different gateway client key or client-key
-store for each application. In Kubernetes, configure the API key policies on
-both client HTTPRoutes to use the same virtual-key source. Do not apply the
-policy to a shared Gateway listener if another route must accept a different
-credential.
+Для пилота не нужны отдельные клиентский ключ шлюза или хранилище ключей для каждого приложения. В Kubernetes настройте политики ключей API обоих клиентских HTTPRoute на один источник виртуальных ключей. Не применяйте политику к общему слушателю Gateway, если другой маршрут должен принимать иные учётные данные.
 
-For production, use separate gateway client keys for each application or
-security boundary. Separate keys provide per-client attribution and let you
-rotate, revoke, and apply policy to one client without affecting the others.
-Claude Desktop's Entra ID mode does not use a gateway client key because
-agentgateway validates the signed-in user's JWT instead.
 
-Store the raw pilot key in a password manager while you build the client
-policies. The examples refer to it as `AGENTGATEWAY_API_KEY`. Before a broad
-production assignment, replace the shared static key with per-user,
-per-device, or identity-based credentials so that you can revoke access and
-attribute usage independently.
 
-## Manage Codex
 
-Codex supports [managed
-configuration](https://learn.chatgpt.com/docs/enterprise/managed-configuration)
-in the Codex CLI, IDE extension, and Codex in the ChatGPT desktop app. Managed
-configuration overrides the user's `config.toml` and CLI `--config` values
-when the client starts.
 
-### Choose a Codex authentication option
+В рабочей среде используйте отдельные клиентские ключи шлюза для каждого приложения или границы безопасности. Они обеспечивают отнесение использования к клиенту и позволяют ротировать, отзывать и применять политику к одному клиенту без влияния на других. Режим Entra ID Claude Desktop не использует клиентский ключ шлюза: вместо него agentgateway проверяет JWT вошедшего пользователя.
 
-Choose one authentication method for the custom agentgateway provider.
 
-| Method | When to use | Managed TOML |
+
+
+
+При создании клиентских политик храните исходный пилотный ключ в менеджере паролей. В примерах он называется `AGENTGATEWAY_API_KEY`. Перед широким рабочим назначением замените общий статический ключ учётными данными для отдельных пользователей, устройств или удостоверений, чтобы независимо отзывать доступ и учитывать использование.
+
+
+
+
+
+## Управление Codex {#manage-codex}
+
+Codex поддерживает [управляемую конфигурацию](https://learn.chatgpt.com/docs/enterprise/managed-configuration) в Codex CLI, расширении IDE и Codex в настольном приложении ChatGPT. При запуске клиента управляемая конфигурация переопределяет пользовательские `config.toml` и значения CLI `--config`.
+
+
+
+
+
+### Выбор варианта аутентификации Codex {#choose-a-codex-authentication-option}
+
+Выберите один метод аутентификации пользовательского провайдера agentgateway.
+
+| Метод | Когда использовать | Управляемый TOML |
 | --- | --- | --- |
-| Gateway client key from an environment variable | Initial pilot and the complete example in this guide | Set `env_key = "AGENTGATEWAY_API_KEY"`. Provision the variable with the pilot gateway client key. |
-| Command-backed bearer token | Production extension point | Configure `model_providers.agentgateway.auth` to invoke an organization-owned credential helper that prints a short-lived or device-specific bearer token. |
-| OpenAI authentication | Advanced, separately tested deployments | Set `requires_openai_auth = true`. Codex uses its ChatGPT or OpenAI API-key login with the proxy. Agentgateway must be configured and tested to accept that credential. |
-| No client authentication | Only when another trusted access control protects agentgateway | Omit `env_key`, `auth`, and `requires_openai_auth`. Do not expose an unauthenticated route publicly. |
+| Клиентский ключ шлюза из переменной среды | Начальный пилот и полный пример этого руководства | Задайте `env_key = "AGENTGATEWAY_API_KEY"`. Предоставьте переменной пилотный клиентский ключ шлюза. |
+| Токен Bearer из команды | Точка расширения для рабочей среды | Настройте `model_providers.agentgateway.auth` на вызов принадлежащего организации помощника, выводящего краткоживущий токен Bearer или токен устройства. |
+| Аутентификация OpenAI | Расширенные, отдельно проверенные развёртывания | Задайте `requires_openai_auth = true`. Codex использует вход ChatGPT или ключ API OpenAI с прокси. Agentgateway должен быть настроен и проверен для приёма этих учётных данных. |
+| Без аутентификации клиента | Только если agentgateway защищён другим доверенным средством контроля доступа | Не задавайте `env_key`, `auth` и `requires_openai_auth`. Не публикуйте неаутентифицированный маршрут. |
 
-This guide uses the environment-variable method. The variable must be
-available to the process that launches Codex. Setting it only in an interactive
-shell does not make it available to a Codex desktop application launched from
-the macOS Finder or Windows Start menu. Use your organization's secret
-delivery mechanism to provision the value in the intended user context. Do
-not place the raw value in the managed TOML.
+Это руководство использует метод переменной среды. Переменная должна быть доступна процессу, запускающему Codex. Задание только в интерактивной оболочке не делает её доступной настольному приложению Codex, запущенному из Finder macOS или меню «Пуск» Windows. Используйте механизм доставки секретов организации для предоставления значения в нужном контексте пользователя. Не помещайте исходное значение в управляемый TOML.
 
-The Codex verification and compliance scripts in this guide validate this
-complete environment-variable example. Adapt and test the scripts before you
-use them to enforce a different Codex authentication method.
 
-For production, a command-backed authentication helper can retrieve a
-short-lived or device-specific credential from Keychain, Credential Manager,
-or an internal secret broker. Do not combine `auth` with `env_key`,
-`experimental_bearer_token`, or `requires_openai_auth`. For the supported
-fields, see the [Codex configuration
-reference](https://learn.chatgpt.com/docs/config-file/config-reference).
+
+
+
+
+Скрипты проверки и соответствия Codex в этом руководстве проверяют этот полный пример с переменной среды. Адаптируйте и проверьте скрипты перед применением другого метода аутентификации Codex.
+
+
+
+Для рабочей среды помощник аутентификации на основе команды может получать краткоживущие учётные данные или данные устройства из Keychain, Credential Manager или внутреннего брокера секретов. Не сочетайте `auth` с `env_key`, `experimental_bearer_token` или `requires_openai_auth`. Поддерживаемые поля см. в [справочнике конфигурации Codex](https://learn.chatgpt.com/docs/config-file/config-reference).
+
+
+
+
+
 
 > [!NOTE]
-> Codex does not provide Claude Desktop's native custom-provider fields for an
-> arbitrary OIDC issuer, client ID, or browser-versus-broker flow. A direct Entra
-> ID integration requires an organization-owned command-backed helper that
-> acquires and refreshes the Entra bearer token. Signing in to an Entra-backed
-> ChatGPT workspace with `requires_openai_auth` is OpenAI authentication through
-> the organization's SSO; it is not a direct Entra-issued token that
-> agentgateway can validate with the Claude Desktop JWT policy.
+> Codex не предоставляет нативных полей пользовательского провайдера Claude Desktop для произвольного issuer OIDC, идентификатора клиента или выбора браузерного либо брокерного потока. Прямая интеграция Entra ID требует принадлежащего организации помощника на основе команды, получающего и обновляющего токен Bearer Entra. Вход в рабочую область ChatGPT с Entra через `requires_openai_auth` — это аутентификация OpenAI через SSO организации, а не прямой токен Entra, который agentgateway может проверить политикой JWT Claude Desktop.
 
-For the distinction between these methods, see [Codex custom-provider
-authentication](https://learn.chatgpt.com/docs/auth#alternative-model-providers).
 
-Create the following approved configuration. Replace the example hostname with
-the stable HTTPS address that exposes agentgateway. Keep the `/v1` suffix
-because Codex sends Responses API requests to `/v1/responses`.
+
+
+
+
+
+Различия методов см. в разделе [Аутентификация пользовательских провайдеров Codex](https://learn.chatgpt.com/docs/auth#alternative-model-providers).
+
+
+Создайте следующую утверждённую конфигурацию. Замените пример имени хоста стабильным адресом HTTPS, предоставляющим agentgateway. Сохраните суффикс `/v1`, поскольку Codex отправляет запросы Responses API на `/v1/responses`.
+
+
 
 ```toml
 model_provider = "agentgateway"
@@ -220,29 +222,30 @@ env_key = "AGENTGATEWAY_API_KEY"
 ```
 
 > [!WARNING]
-> Do not distribute a plain HTTP gateway URL. It sends prompts, responses, and
-> credentials without transport encryption. Use a publicly trusted or
-> organization-trusted certificate on the HTTPS listener before assigning the
-> managed Codex configuration.
+> Не распространяйте URL шлюза с обычным HTTP. Он передаёт промпты, ответы и учётные данные без транспортного шифрования. Перед назначением управляемой конфигурации Codex используйте на слушателе HTTPS сертификат, которому доверяют публично или в организации.
 
-For more information about the client behavior, see [Codex]({{< link-hextra
+
+
+
+Подробнее о поведении клиента см. [Codex]({{< link-hextra
 path="/integrations/llm/clients/codex/" >}}).
+
 
 ### macOS
 
-Codex reads managed preferences from the `com.openai.codex` domain. Deploy the
-TOML as a base64-encoded `config_toml_base64` value.
+Codex читает управляемые настройки из домена `com.openai.codex`. Разверните TOML как значение `config_toml_base64` в кодировке base64.
 
-1. Save the approved configuration as `managed_config.toml`.
-2. Encode the file without line wrapping.
+
+1. Сохраните утверждённую конфигурацию как `managed_config.toml`.
+2. Закодируйте файл без переноса строк.
 
    ```sh
    base64 < managed_config.toml | tr -d '\n'
    ```
 
-3. Save the following Intune preference-file content as
-   `codex-managed-preferences.xml`. Replace `BASE64_ENCODED_TOML` with the
-   output from the previous step.
+3. Сохраните следующее содержимое файла настроек Intune как `codex-managed-preferences.xml`. Замените `BASE64_ENCODED_TOML` выводом предыдущего шага.
+
+
 
    ```xml
    <key>config_toml_base64</key>
@@ -250,43 +253,43 @@ TOML as a base64-encoded `config_toml_base64` value.
    ```
 
    > [!WARNING]
-   > The Intune **Preference file** template accepts a `.plist` or `.xml` file,
-   > but the uploaded file must contain only the key-value pairs. Do not add an
-   > XML declaration, `DOCTYPE`, `<plist>`, or `<dict>` wrapper. Those elements
-   > cause Intune to reject or incorrectly process this preference-file payload.
+   > Шаблон Intune **Preference file** принимает `.plist` или `.xml`, но загружаемый файл должен содержать только пары ключ-значение. Не добавляйте объявление XML, `DOCTYPE`, обёртку `<plist>` или `<dict>`. Эти элементы заставляют Intune отклонить или неверно обработать содержимое файла настроек.
 
-4. In the Intune admin center, go to **Devices > Manage devices >
-   Configuration > Create > New policy**.
-5. Select **macOS** and **Templates > Preference file**.
-6. Use `com.openai.codex` as the preference domain, upload
-   `codex-managed-preferences.xml`, and assign the policy to your pilot device
-   group.
-7. Restart Codex.
 
-For more information about the Intune workflow, see [Add preference file
-settings to macOS
-devices](https://learn.microsoft.com/en-us/intune/device-configuration/templates/configure-preference-file-macos).
 
-You can also deploy `requirements_toml_base64` in the same preference domain
-to enforce supported Codex security requirements. Provider and base URL fields
-are managed defaults, not supported `requirements.toml` constraints.
 
-#### Verify Codex on macOS
+4. В центре администрирования Intune перейдите в **Devices > Manage devices > Configuration > Create > New policy**.
 
-1. In the Intune admin center, open **Devices > All devices**, select the Mac,
-   and open **Device configuration**. Confirm that the Codex preference policy
-   reports **Succeeded**.
-2. On the Mac, open Company Portal, select the device, and select **Check
-   status** to request the latest assigned configuration.
-3. Configure the macOS verification script with Codex enabled, and then follow
-   [Deploy the verification script on
-   macOS](#deploy-the-verification-script-on-macos). Confirm that Intune
-   reports success for the installation, effective managed configuration, and
-   network checks. The script reports only check results and does not return
-   the decoded TOML.
-4. From the intended user context, verify the gateway key independently. The
-   environment variable must contain the gateway client key, not the OpenAI
-   provider key.
+5. Выберите **macOS** и **Templates > Preference file**.
+6. Используйте `com.openai.codex` как домен настроек, загрузите `codex-managed-preferences.xml` и назначьте политику пилотной группе устройств.
+
+
+7. Перезапустите Codex.
+
+Подробнее о процессе Intune см. [Добавление настроек файла предпочтений на устройства macOS](https://learn.microsoft.com/en-us/intune/device-configuration/templates/configure-preference-file-macos).
+
+
+
+В том же домене настроек можно развернуть `requirements_toml_base64` для применения поддерживаемых требований безопасности Codex. Поля провайдера и базового URL — управляемые значения по умолчанию, а не поддерживаемые ограничения `requirements.toml`.
+
+
+
+#### Проверка Codex в macOS {#verify-codex-on-macos}
+
+1. В центре администрирования Intune откройте **Devices > All devices**, выберите Mac и откройте **Device configuration**. Убедитесь, что политика настроек Codex сообщает **Succeeded**.
+
+
+2. На Mac откройте Company Portal, выберите устройство и **Check status**, чтобы запросить последнюю назначенную конфигурацию.
+
+3. Настройте скрипт проверки macOS с включённым Codex и выполните [Развёртывание скрипта проверки в macOS](#deploy-the-verification-script-on-macos). Убедитесь, что Intune сообщает об успехе установки, действующей управляемой конфигурации и сетевых проверок. Скрипт сообщает только результаты проверок и не возвращает декодированный TOML.
+
+
+
+
+
+4. В нужном контексте пользователя независимо проверьте ключ шлюза. Переменная среды должна содержать клиентский ключ шлюза, а не ключ провайдера OpenAI.
+
+
 
    ```sh
    curl --fail-with-body \
@@ -294,52 +297,52 @@ are managed defaults, not supported `requirements.toml` constraints.
      "https://llm.example.com/v1/models?client_version=intune-verification"
    ```
 
-5. Fully quit Codex. On macOS, use **Command-Q** instead of only closing the
-   window. Reopen Codex so that it loads the managed defaults, and start a new
-   local task. A cloud task does not run through the local managed provider.
-6. Start the agentgateway log stream as described in [Verify the
-   deployment](#verify-the-deployment), and then send a harmless prompt from
-   the new task.
+5. Полностью закройте Codex. В macOS используйте **Command-Q**, а не простое закрытие окна. Снова откройте Codex, чтобы загрузить управляемые значения, и начните новую локальную задачу. Облачная задача не проходит через локальный управляемый провайдер.
+
+
+6. Запустите поток журналов agentgateway, как описано в разделе [Проверка развёртывания](#verify-the-deployment), затем отправьте безвредный промпт из новой задачи.
+
+
 
    ```text
    Reply exactly: AGW-CODEX-VERIFY. Do not use tools.
    ```
 
-   To test the Codex CLI on the same managed Mac, you can instead run the
-   following command.
+   Для проверки Codex CLI на том же управляемом Mac вместо этого можно выполнить следующую команду.
+
 
    ```sh
    codex exec 'Reply exactly: AGW-CODEX-VERIFY. Do not use tools.'
    ```
 
-7. Correlate the request by its time. Codex might first send `GET /v1/models`.
-   The decisive entry is a successful `POST /v1/responses` with the configured
-   gateway hostname, the expected route, and `http.status=200`. The access log
-   does not need to contain the prompt text.
-8. If no entry appears, check that the task is local, Codex was fully
-   restarted, DNS resolves the managed hostname, the HTTPS listener serves a
-   trusted certificate for that hostname, and the managed URL uses `https`.
-   If the authenticated `curl` request succeeds but Codex returns HTTP 401,
-   confirm that `AGENTGATEWAY_API_KEY` is available to the Codex process and
-   restart the application. If both requests return HTTP 401, confirm that the
-   supplied value matches the virtual key configured on the route.
-9. Add a conflicting provider or base URL to the user's `config.toml`, or start
-   Codex with a conflicting `--config` value. Restart Codex and confirm that it
-   starts with the managed agentgateway values.
+7. Сопоставьте запрос по времени. Codex может сначала отправить `GET /v1/models`. Определяющая запись — успешный `POST /v1/responses` с настроенным именем хоста шлюза, ожидаемым маршрутом и `http.status=200`. Журнал доступа не обязан содержать текст промпта.
 
-Managed defaults apply when Codex starts. A user can change a supported setting
-during a running session, but Codex reapplies the managed value at the next
-launch. Use `requirements.toml` for supported security constraints and use
-gateway or network policy when a control must not depend on a client restart.
+
+
+8. Если запись не появилась, убедитесь, что задача локальная, Codex полностью перезапущен, DNS разрешает управляемое имя хоста, слушатель HTTPS предоставляет доверенный сертификат для него и управляемый URL использует `https`. Если аутентифицированный запрос `curl` успешен, но Codex возвращает HTTP 401, проверьте доступность `AGENTGATEWAY_API_KEY` процессу Codex и перезапустите приложение. Если оба запроса возвращают HTTP 401, проверьте соответствие переданного значения виртуальному ключу маршрута.
+
+
+
+
+
+
+9. Добавьте конфликтующий провайдер или базовый URL в пользовательский `config.toml` либо запустите Codex с конфликтующим `--config`. Перезапустите Codex и убедитесь, что он запускается с управляемыми значениями agentgateway.
+
+
+
+Управляемые значения по умолчанию применяются при запуске Codex. Пользователь может изменить поддерживаемую настройку в работающей сессии, но при следующем запуске Codex применит управляемое значение снова. Используйте `requirements.toml` для поддерживаемых ограничений безопасности и политики шлюза или сети, если контроль не должен зависеть от перезапуска клиента.
+
+
+
 
 ### Windows
 
-Codex reads managed defaults from `~/.codex/managed_config.toml` on Windows.
-Use an Intune Remediation script package to detect and restore the file. Run
-both scripts with the logged-on user's credentials so that `USERPROFILE`
-resolves to the intended Codex user.
+В Windows Codex читает управляемые значения по умолчанию из `~/.codex/managed_config.toml`. Используйте пакет скриптов Intune Remediation для обнаружения и восстановления файла. Запускайте оба скрипта с учётными данными вошедшего пользователя, чтобы `USERPROFILE` разрешался в нужного пользователя Codex.
 
-Create the detection script.
+
+
+
+Создайте скрипт обнаружения.
 
 ```powershell
 $path = Join-Path $env:USERPROFILE ".codex\managed_config.toml"
@@ -368,7 +371,7 @@ Write-Output "Codex managed configuration matches policy."
 exit 0
 ```
 
-Create the remediation script with the same approved TOML.
+Создайте скрипт исправления с тем же утверждённым TOML.
 
 ```powershell
 $directory = Join-Path $env:USERPROFILE ".codex"
@@ -389,31 +392,31 @@ $encoding = New-Object Text.UTF8Encoding($false)
 Write-Output "Restored the Codex managed configuration."
 ```
 
-In the Intune admin center, go to **Devices > Manage devices > Scripts and
-remediations** and create a script package with these settings.
+В центре администрирования Intune перейдите в **Devices > Manage devices > Scripts and remediations** и создайте пакет скриптов со следующими настройками.
 
-- Upload the detection and remediation scripts.
-- Set **Run this script using the logged-on credentials** to **Yes**.
-- Set **Run script in 64-bit PowerShell** to **Yes**.
-- Sign the scripts and enable signature enforcement if your organization has a
-  code-signing process.
-- Assign the package to a pilot group and select an hourly schedule.
 
-Change `managed_config.toml` on a pilot device. At the next evaluation, the
-detection script exits with code 1 and Intune runs the remediation script to
-restore the approved content.
+- Загрузите скрипты обнаружения и исправления.
+- Задайте **Run this script using the logged-on credentials** равным **Yes**.
+- Задайте **Run script in 64-bit PowerShell** равным **Yes**.
+- Подпишите скрипты и включите проверку подписи, если в организации действует процесс подписи кода.
+
+- Назначьте пакет пилотной группе и выберите ежечасное расписание.
+
+Измените `managed_config.toml` на пилотном устройстве. При следующей проверке скрипт обнаружения завершится с кодом 1, а Intune запустит скрипт исправления для восстановления утверждённого содержимого.
+
+
 
 > [!NOTE]
-> Intune Remediations restore the file on their configured schedule. Codex reads
-> managed defaults at startup, so restart the client after remediation when you
-> validate a policy change.
+> Intune Remediations восстанавливает файл по настроенному расписанию. Codex читает управляемые значения при запуске, поэтому при проверке изменения политики перезапускайте клиент после исправления.
 
-## Manage Claude Code
 
-Claude Code provides [native endpoint-managed
-settings](https://code.claude.com/docs/en/settings#settings-files) that users
-and projects cannot normally override. Set `ANTHROPIC_BASE_URL` in the managed
-`env` object.
+
+## Управление Claude Code {#manage-claude-code}
+
+Claude Code предоставляет [нативные настройки под управлением конечного устройства](https://code.claude.com/docs/en/settings#settings-files), которые пользователи и проекты обычно не могут переопределить. Задайте `ANTHROPIC_BASE_URL` в управляемом объекте `env`.
+
+
+
 
 ```json
 {
@@ -423,144 +426,149 @@ and projects cannot normally override. Set `ANTHROPIC_BASE_URL` in the managed
 }
 ```
 
-Deploy the JSON through one of these Intune-compatible policy locations.
+Разверните JSON в одном из следующих мест политики, совместимых с Intune.
 
-- macOS managed preference domain: `com.anthropic.claudecode`.
-- Windows machine policy: the `Settings` string value under
-  `HKLM\SOFTWARE\Policies\ClaudeCode`.
-- Managed file: `/Library/Application Support/ClaudeCode/managed-settings.json`
-  on macOS or `C:\Program Files\ClaudeCode\managed-settings.json` on Windows.
+- Домен управляемых настроек macOS: `com.anthropic.claudecode`.
+- Политика компьютера Windows: строковое значение `Settings` в `HKLM\SOFTWARE\Policies\ClaudeCode`.
 
-Use the machine policy or managed file instead of `~/.claude/settings.json`.
-The managed source has higher precedence and is designed for endpoint
-management.
+- Управляемый файл: `/Library/Application Support/ClaudeCode/managed-settings.json` в macOS или `C:\Program Files\ClaudeCode\managed-settings.json` в Windows.
 
-## Manage Claude Desktop
+
+Используйте политику компьютера или управляемый файл вместо `~/.claude/settings.json`. Управляемый источник имеет более высокий приоритет и предназначен для управления конечными устройствами.
+
+
+
+## Управление Claude Desktop {#manage-claude-desktop}
 
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/claude-desktop-intune.md" >}}
 
-## Manage other clients
+## Управление другими клиентами {#manage-other-clients}
 
-The Codex and Claude Desktop sections provide complete rollout examples. The
-Claude Code section provides native managed-settings guidance, and the
-remaining clients below provide configuration-specific guidance. Pin and test
-a client version before you depend on its settings-file format, and update
-only the keys that route traffic through agentgateway.
+Разделы Codex и Claude Desktop содержат полные примеры развёртывания. Раздел Claude Code описывает нативные управляемые настройки, а остальные клиенты ниже — рекомендации по конкретной конфигурации. Зафиксируйте и проверьте версию клиента перед использованием его формата файла настроек и обновляйте только ключи, направляющие трафик через agentgateway.
+
+
+
+
 
 ### Cursor
 
-Follow the [Cursor]({{< link-hextra
-path="/integrations/llm/clients/cursor/" >}}) guide to enable **Override OpenAI
-Base URL**. Seed and audit that setting only after you confirm its on-disk
-schema for the Cursor version that Intune deploys. Preserve all unrelated user
-settings when a remediation changes the value.
+По руководству [Cursor]({{< link-hextra
+path="/integrations/llm/clients/cursor/" >}}) включите **Override OpenAI Base URL**. Задавайте и проверяйте эту настройку только после подтверждения её схемы на диске для версии Cursor, развёртываемой Intune. При изменении значения скриптом исправления сохраняйте все посторонние настройки пользователя.
+
+
+
+
 
 ### Devin Desktop
 
-Follow the [Devin Desktop]({{< link-hextra
-path="/integrations/llm/clients/devin/" >}}) guide and manage the `http.proxy`
-value in the editor settings. Use a user-context script that merges only this
-key, because replacing the file can remove unrelated editor settings.
+Следуйте руководству [Devin Desktop]({{< link-hextra
+path="/integrations/llm/clients/devin/" >}}) и управляйте `http.proxy` в настройках редактора. Используйте скрипт в контексте пользователя, объединяющий только этот ключ, поскольку замена файла может удалить посторонние настройки редактора.
+
+
+
 
 ### VS Code Continue
 
-Follow the [VS Code Continue]({{< link-hextra
-path="/integrations/llm/clients/continue/" >}}) guide and deploy or merge the
-agentgateway model entry in `~/.continue/config.json`. If users can define
-other models, identify the managed entry by a stable name and leave the other
-array entries unchanged.
+Следуйте руководству [VS Code Continue]({{< link-hextra
+path="/integrations/llm/clients/continue/" >}}) и разверните либо добавьте запись модели agentgateway в `~/.continue/config.json`. Если пользователи могут определять другие модели, идентифицируйте управляемую запись стабильным именем и оставляйте остальные элементы массива без изменений.
+
+
+
+
 
 ### GitHub Copilot
 
-Follow the [GitHub Copilot]({{< link-hextra
-path="/integrations/llm/clients/github-copilot/" >}}) guide and manage
-`github.copilot.advanced.debug.overrideProxyUrl` in the VS Code user settings.
-This workflow requires Copilot Business or Enterprise. Merge the property into
-the JSON file instead of replacing the user's complete VS Code configuration.
+Следуйте руководству [GitHub Copilot]({{< link-hextra
+path="/integrations/llm/clients/github-copilot/" >}}) и управляйте `github.copilot.advanced.debug.overrideProxyUrl` в пользовательских настройках VS Code. Требуется Copilot Business или Enterprise. Добавляйте свойство в JSON вместо замены всей конфигурации VS Code пользователя.
+
+
+
+
 
 ### OpenAI SDK
 
-Follow the [OpenAI SDK]({{< link-hextra
-path="/integrations/llm/clients/openai-sdk/" >}}) guide and set `base_url` for
-Python or `baseURL` for JavaScript in organization-owned application
-configuration. Intune can deploy a wrapper, environment file, or managed
-application, but managing the SDK package alone cannot force application code
-to use agentgateway.
+Следуйте руководству [OpenAI SDK]({{< link-hextra
+path="/integrations/llm/clients/openai-sdk/" >}}) и задайте `base_url` для Python или `baseURL` для JavaScript в принадлежащей организации конфигурации приложения. Intune может развернуть обёртку, файл среды или управляемое приложение, но управление одним пакетом SDK не может заставить код приложения использовать agentgateway.
+
+
+
+
+
 
 ### curl
 
-Follow the [curl]({{< link-hextra path="/integrations/llm/clients/curl/" >}})
-guide and deploy an organization-owned wrapper command when users need a
-convenient request template. The curl executable accepts any URL, so this is
-not an enforcement boundary. Use gateway authentication and endpoint network
-controls when direct provider access must be blocked.
+Следуйте руководству [curl]({{< link-hextra path="/integrations/llm/clients/curl/" >}}) и разверните принадлежащую организации команду-обёртку, если пользователям нужен удобный шаблон запроса. Исполняемый файл curl принимает любой URL, поэтому это не граница принудительного контроля. Если нужно блокировать прямой доступ к провайдерам, используйте аутентификацию шлюза и сетевые средства конечных устройств.
 
-## Manage MCP server policy
 
-You can use the same endpoint-management channels to control Model Context
-Protocol (MCP) servers in supported clients.
 
-- For Codex, deploy `requirements.toml` with an `mcp_servers` allowlist. On
-  macOS, encode it in the `requirements_toml_base64` managed preference.
-- For Claude Code, deploy `allowedMcpServers`, `deniedMcpServers`, and
-  `allowManagedMcpServersOnly` through the native managed settings. Deploy a
-  `managed-mcp.json` file when you also need to define the approved servers.
-- For Claude Desktop, deploy `managedMcpServers` and set per-tool `toolPolicy`
-  values. Set `isLocalDevMcpEnabled` to `false` when users must not add local
-  MCP servers, and set `mcpPersistentAlwaysAllowEnabled` to `false` when tool
-  approvals must not persist across sessions.
 
-MCP policy controls which tool servers the client can load. It is separate from
-the model-provider configuration that routes LLM requests through agentgateway.
 
-## Automate verification with Intune
+## Управление политикой серверов MCP {#manage-mcp-server-policy}
 
-The complete Codex and Claude Desktop workflows use the example verification
-scripts in the agentgateway repository so administrators can check both
-clients without asking users to run local commands.
+Те же каналы управления конечными устройствами можно использовать для контроля серверов Model Context Protocol (MCP) в поддерживаемых клиентах.
 
-- [macOS shell
-  script](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/verification/verify-agentgateway-clients-macos.sh)
-- [Windows PowerShell
-  script](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/verification/Verify-AgentgatewayClientsWindows.ps1)
-- [Script configuration and deployment
-  instructions](https://github.com/agentgateway/agentgateway/tree/main/examples/microsoft-intune)
 
-Before you upload a script, edit its configuration block. Set the approved
-Codex URL including `/v1`, and set the approved Claude Desktop URL to match its
-route layout. Include a prefix such as `/claude` only when the route matches
-and rewrites it. Enable only the clients required for the target group. The
-optional installation check recognizes the common paths listed in the script.
-Add your organization's package path or disable that check and use the Intune
-managed-app report when the approved package uses a different path. Never add
-a gateway client key, provider key, bearer token, or another secret.
+- Для Codex разверните `requirements.toml` со списком разрешённых `mcp_servers`. В macOS закодируйте его в управляемой настройке `requirements_toml_base64`.
 
-For Claude Desktop, also set the expected credential kind. The examples
-default to `static`. For Entra ID, set it to `interactive` and populate the
-expected OIDC flow (`browser` or `broker`), issuer, and client ID. The scripts
-then reject a leftover static key without returning its value.
+- Для Claude Code разверните `allowedMcpServers`, `deniedMcpServers` и `allowManagedMcpServersOnly` через нативные управляемые настройки. Если также нужно определить утверждённые серверы, разверните `managed-mcp.json`.
 
-The scripts perform these checks for every enabled client.
 
-1. Confirm that the application is installed in a recognized location when
-   the installation check is enabled.
-2. Read the effective managed preference, file, or registry policy and confirm
-   the approved agentgateway URL. For Codex, also confirm that the TOML names
-   the approved credential environment variable. For Claude Desktop, confirm
-   the expected credential kind and, in Entra mode, the OIDC flow, issuer,
-   client ID, ID-token setting, and absence of a static key. The scripts do not
-   inspect secret values or print the configuration.
-3. Connect to the approved URL and confirm that it returns an HTTP response. A
-   `401` or `403` response passes this connectivity check because it proves
-   that DNS, transport, and the protected Gateway listener are reachable.
+- Для Claude Desktop разверните `managedMcpServers` и задайте значения `toolPolicy` для каждого инструмента. Задайте `isLocalDevMcpEnabled` равным `false`, если пользователям нельзя добавлять локальные серверы MCP, и `mcpPersistentAlwaysAllowEnabled` равным `false`, если разрешения инструментов не должны сохраняться между сессиями.
 
-### Deploy the verification script on macOS
 
-1. Download
-   [`verify-agentgateway-clients-macos.sh`](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/verification/verify-agentgateway-clients-macos.sh).
-2. Edit the configuration block at the beginning of the script. For a
-   Codex-only assignment, set the approved URL and credential-variable name,
-   enable Codex, and disable Claude Desktop.
+
+
+Политика MCP определяет, какие серверы инструментов клиент может загружать. Она отделена от конфигурации провайдера моделей, направляющей запросы LLM через agentgateway.
+
+
+## Автоматизация проверки с Intune {#automate-verification-with-intune}
+
+Полные процессы Codex и Claude Desktop используют примеры скриптов проверки из репозитория agentgateway, чтобы администраторы могли проверять оба клиента, не прося пользователей выполнять локальные команды.
+
+
+
+- [Скрипт оболочки macOS](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/verification/verify-agentgateway-clients-macos.sh)
+
+- [Скрипт PowerShell Windows](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/verification/Verify-AgentgatewayClientsWindows.ps1)
+
+- [Инструкции по настройке и развёртыванию скриптов](https://github.com/agentgateway/agentgateway/tree/main/examples/microsoft-intune)
+
+
+Перед загрузкой скрипта измените его блок конфигурации. Задайте утверждённый URL Codex с `/v1`, а URL Claude Desktop — в соответствии с маршрутом. Добавляйте префикс вроде `/claude` только если маршрут сопоставляет и переписывает его. Включите только клиенты, нужные целевой группе. Необязательная проверка установки распознаёт типичные пути, перечисленные в скрипте. Если утверждённый пакет использует другой путь, добавьте путь пакета организации или отключите эту проверку и используйте отчёт управляемых приложений Intune. Никогда не добавляйте клиентский ключ шлюза, ключ провайдера, токен Bearer или другой секрет.
+
+
+
+
+
+
+
+
+Для Claude Desktop также задайте ожидаемый вид учётных данных. В примерах по умолчанию используется `static`. Для Entra ID задайте `interactive` и заполните ожидаемый поток OIDC (`browser` или `broker`), issuer и идентификатор клиента. Тогда скрипты отклонят оставшийся статический ключ, не возвращая его значение.
+
+
+
+
+Скрипты выполняют следующие проверки для каждого включённого клиента.
+
+1. Подтверждают установку приложения в распознаваемом месте, если проверка установки включена.
+
+2. Читают действующую управляемую настройку, файл или политику реестра и проверяют утверждённый URL agentgateway. Для Codex также проверяют, что TOML указывает утверждённую переменную среды учётных данных. Для Claude Desktop проверяют ожидаемый вид учётных данных, а в режиме Entra — поток OIDC, issuer, идентификатор клиента, настройку ID-токена и отсутствие статического ключа. Скрипты не читают значения секретов и не выводят конфигурацию.
+
+
+
+
+
+3. Подключаются к утверждённому URL и проверяют получение ответа HTTP. Ответ `401` или `403` проходит эту проверку связности, поскольку подтверждает доступность DNS, транспорта и защищённого слушателя Gateway.
+
+
+
+### Развёртывание скрипта проверки в macOS {#deploy-the-verification-script-on-macos}
+
+1. Загрузите [`verify-agentgateway-clients-macos.sh`](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/verification/verify-agentgateway-clients-macos.sh).
+
+2. Измените блок конфигурации в начале скрипта. Для назначения только Codex задайте утверждённый URL и имя переменной учётных данных, включите Codex и отключите Claude Desktop.
+
+
 
    ```sh
    EXPECTED_CODEX_BASE_URL="https://llm.example.com/v1"
@@ -571,147 +579,119 @@ The scripts perform these checks for every enabled client.
    VERIFY_NETWORK=true
    ```
 
-   Replace `https://llm.example.com/v1` with the managed Codex `base_url`.
-   Do not add the gateway key or another secret to the script. To verify both
-   clients in one assignment, leave both client flags enabled and configure
-   the expected Claude Desktop values too.
-3. Test the edited script locally from the intended user context. Resolve any
-   failed check before uploading it.
-4. In the Intune admin center, go to **Devices > By platform > macOS > Manage
-   devices > Scripts > Add**, provide a name, and upload the edited script.
-5. Set **Run script as signed-in user** to **Yes**. The effective Codex and
-   Claude Desktop settings are user-scoped. Enable signature enforcement only
-   when your organization signs the uploaded script.
-6. Select an execution frequency and retry behavior appropriate for the pilot.
-7. Assign the script to the same pilot group as the client configuration, and
-   create it.
-8. On the Mac, open Company Portal, select the device, and select **Check
-   status**. Script retrieval depends on the Intune management agent check-in,
-   which is separate from the normal MDM configuration sync.
-9. In Intune, reopen the script and review **Device status** or **User status**.
-   Exit code `0` reports success; a nonzero exit code reports one or more
-   failed checks. Use [Verify delivery and
-   execution](https://github.com/agentgateway/agentgateway/tree/main/examples/microsoft-intune#verify-delivery-and-execution)
-   to interpret pending or failed results and collect the sanitized log.
+   Замените `https://llm.example.com/v1` управляемым `base_url` Codex. Не добавляйте ключ шлюза или другой секрет в скрипт. Для проверки обоих клиентов одним назначением оставьте оба флага включёнными и также настройте ожидаемые значения Claude Desktop.
 
-The Mac must have the Microsoft Intune management agent. For prerequisites,
-scheduling, and reporting behavior, see [Use shell scripts on macOS devices in
-Intune](https://learn.microsoft.com/en-us/intune/device-management/tools/run-shell-scripts-macos).
 
-### Deploy the verification script on Windows
 
-1. In the Intune admin center, go to **Devices > Manage devices > Scripts and
-   remediations** and create a script package.
-2. Upload the PowerShell script as the detection script. A remediation script
-   is optional when the managed client policy already restores configuration.
-3. Set **Run this script using the logged-on credentials** and **Run script in
-   64-bit PowerShell** to **Yes**.
-4. Assign a schedule and the pilot group, and then monitor **Device status**.
+3. Проверьте изменённый скрипт локально из нужного контекста пользователя. Перед загрузкой устраните все неуспешные проверки.
 
-You can instead upload the PowerShell file as a [Windows platform
-script](https://learn.microsoft.com/en-us/intune/device-management/tools/run-powershell-scripts-windows)
-for a one-time check. For recurring checks, review the enrollment, Windows
-edition, and licensing requirements for [Intune
-Remediations](https://learn.microsoft.com/en-us/intune/device-management/tools/deploy-remediations).
+4. В центре администрирования Intune перейдите в **Devices > By platform > macOS > Manage devices > Scripts > Add**, задайте имя и загрузите изменённый скрипт.
+
+5. Задайте **Run script as signed-in user** равным **Yes**. Действующие настройки Codex и Claude Desktop относятся к пользователю. Включайте обязательную проверку подписи только если организация подписывает загружаемый скрипт.
+
+
+6. Выберите частоту выполнения и поведение повторных попыток, подходящие для пилота.
+7. Назначьте скрипт той же пилотной группе, что и клиентскую конфигурацию, и создайте его.
+
+8. На Mac откройте Company Portal, выберите устройство и **Check status**. Получение скрипта зависит от сеанса связи агента управления Intune, отдельного от обычной синхронизации конфигурации MDM.
+
+
+9. В Intune снова откройте скрипт и просмотрите **Device status** или **User status**. Код выхода `0` означает успех, ненулевой код — одну или несколько неуспешных проверок. Используйте [Проверку доставки и выполнения](https://github.com/agentgateway/agentgateway/tree/main/examples/microsoft-intune#verify-delivery-and-execution) для интерпретации ожидающих или неуспешных результатов и сбора очищенного журнала.
+
+
+
+
+
+На Mac должен быть агент управления Microsoft Intune. Предварительные условия, расписание и особенности отчётности см. в разделе [Использование скриптов оболочки на устройствах macOS в Intune](https://learn.microsoft.com/en-us/intune/device-management/tools/run-shell-scripts-macos).
+
+
+
+### Развёртывание скрипта проверки в Windows {#deploy-the-verification-script-on-windows}
+
+1. В центре администрирования Intune перейдите в **Devices > Manage devices > Scripts and remediations** и создайте пакет скриптов.
+
+2. Загрузите скрипт PowerShell как скрипт обнаружения. Скрипт исправления необязателен, если управляемая политика клиента уже восстанавливает конфигурацию.
+
+3. Задайте **Run this script using the logged-on credentials** и **Run script in 64-bit PowerShell** равными **Yes**.
+
+4. Назначьте расписание и пилотную группу, затем следите за **Device status**.
+
+Вместо этого можно загрузить файл PowerShell как [платформенный скрипт Windows](https://learn.microsoft.com/en-us/intune/device-management/tools/run-powershell-scripts-windows) для однократной проверки. Для периодических проверок изучите требования к регистрации, выпуску Windows и лицензированию [Intune Remediations](https://learn.microsoft.com/en-us/intune/device-management/tools/deploy-remediations).
+
+
+
+
 
 > [!NOTE]
-> These operational scripts are not custom compliance discovery scripts. Custom
-> compliance requires platform-specific discovery output and a matching JSON
-> rule definition. Use the dedicated artifacts described in [Add compliance
-> reporting](#add-compliance-reporting).
+> Эти эксплуатационные скрипты не являются скриптами обнаружения пользовательского соответствия. Для пользовательского соответствия нужны платформенный вывод обнаружения и подходящее определение правил JSON. Используйте специальные файлы из раздела [Добавление отчётности о соответствии](#add-compliance-reporting).
 
-The network check does not send an LLM prompt and cannot prove that an
-interactive client request used agentgateway. After the script passes, complete
-the interactive test in [Verify the deployment](#verify-the-deployment) and
-correlate the request with the agentgateway access log.
 
-## Add compliance reporting
 
-Use [custom
-compliance](https://learn.microsoft.com/en-us/intune/device-security/compliance/custom-settings)
-when access decisions must include the state of a client configuration. Custom
-compliance supports enrolled and managed macOS devices, including a BYOD Mac
-enrolled through Company Portal. It does not cover an unenrolled or MAM-only
-device. On macOS, a Bash discovery script can report a client-specific Boolean
-after checking the effective file or managed preference.
 
-The agentgateway examples include independently assignable compliance
-artifacts for Codex and Claude Desktop.
+Сетевая проверка не отправляет промпт LLM и не доказывает, что интерактивный запрос клиента использовал agentgateway. После успеха скрипта выполните интерактивную проверку из раздела [Проверка развёртывания](#verify-the-deployment) и сопоставьте запрос с журналом доступа agentgateway.
 
-| Client | macOS discovery | Windows discovery | Rule JSON | Reported setting |
+
+
+
+## Добавление отчётности о соответствии {#add-compliance-reporting}
+
+Используйте [пользовательское соответствие](https://learn.microsoft.com/en-us/intune/device-security/compliance/custom-settings), если решения о доступе должны учитывать состояние клиентской конфигурации. Пользовательское соответствие поддерживает зарегистрированные управляемые устройства macOS, включая личный Mac, зарегистрированный через Company Portal. Оно не охватывает незарегистрированные устройства или устройства только с MAM. В macOS скрипт обнаружения Bash может сообщать логическое значение для конкретного клиента после проверки действующего файла или управляемой настройки.
+
+
+
+
+
+
+
+Примеры agentgateway включают независимо назначаемые файлы соответствия для Codex и Claude Desktop.
+
+
+| Клиент | Обнаружение в macOS | Обнаружение в Windows | Правила JSON | Сообщаемая настройка |
 | --- | --- | --- | --- | --- |
-| Codex | [Bash script](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/codex/discover-gateway-macos.sh) | [PowerShell script](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/codex/Discover-GatewayWindows.ps1) | [Rules](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/codex/compliance.json) | `CodexGatewayConfigured` |
-| Claude Desktop | [Bash script](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/claude-desktop/discover-gateway-macos.sh) | [PowerShell script](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/claude-desktop/Discover-GatewayWindows.ps1) | [Rules](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/claude-desktop/compliance.json) | `ClaudeDesktopGatewayConfigured` |
+| Codex | [Скрипт Bash](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/codex/discover-gateway-macos.sh) | [Скрипт PowerShell](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/codex/Discover-GatewayWindows.ps1) | [Правила](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/codex/compliance.json) | `CodexGatewayConfigured` |
+| Claude Desktop | [Скрипт Bash](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/claude-desktop/discover-gateway-macos.sh) | [Скрипт PowerShell](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/claude-desktop/Discover-GatewayWindows.ps1) | [Правила](https://github.com/agentgateway/agentgateway/blob/main/examples/microsoft-intune/compliance/claude-desktop/compliance.json) | `ClaudeDesktopGatewayConfigured` |
 
-These scripts apply the same managed-configuration intent as the operational
-verifiers but implement the custom-compliance contract. They return only the
-discovered state and never return configuration contents, tokens, prompts, or
-credentials. A missing or mismatched configuration is a valid discovered
-`false` value and uses exit code `0`. A nonzero exit code is reserved for a
-script execution error.
+Эти скрипты проверяют те же требования к управляемой конфигурации, что и эксплуатационные проверки, но реализуют контракт пользовательского соответствия. Они возвращают только обнаруженное состояние и никогда не возвращают содержимое конфигурации, токены, промпты или учётные данные. Отсутствующая или несовпадающая конфигурация — корректно обнаруженное значение `false` с кодом выхода `0`. Ненулевой код выхода предназначен для ошибки выполнения скрипта.
 
-The discovery scripts do not test Gateway reachability. A temporary Gateway or
-network outage must not make every managed device noncompliant or unexpectedly
-affect Conditional Access.
 
-Before uploading a script, replace its example URL with the approved address.
-Include `/v1` for Codex and keep `EXPECTED_CODEX_ENV_KEY` aligned with the
-managed TOML. For Claude Desktop, include a route prefix such as `/claude` only
-when the `HTTPRoute` matches and rewrites it; use only the origin for a
-dedicated hostname that matches `/`. Keep the expected values aligned with the
-corresponding managed configuration policy. For Entra ID, set the expected
-Claude credential kind to `interactive` and populate the expected OIDC flow,
-issuer, and client ID.
 
-Use separate compliance policies and assignments for the two clients. This
-prevents a device that requires only one client from being marked noncompliant
-because the other client is not configured.
 
-### Add client compliance on macOS
 
-1. Download the macOS discovery script and rule JSON for the required client.
-2. In the Intune admin center, go to **Endpoint security > Device compliance >
-   Scripts > Add > macOS** and upload the script.
-3. The script resolves the signed-in console user and reads both per-user and
-   machine managed preferences, so it supports either the default system
-   context or logged-in-user context. If Intune displays an execution-context
-   setting, either context is supported. Enable signature enforcement when
-   your organization signs scripts.
-4. Create a macOS compliance policy, add **Custom Compliance**, select the
-   discovery script, and upload the custom-compliance rule JSON.
-5. Assign the policy to the same pilot group as the client application and
-   managed preference policies.
 
-Each macOS discovery script returns one JSON object on a single line. For
-example:
+Скрипты обнаружения не проверяют доступность шлюза. Временный сбой шлюза или сети не должен делать все управляемые устройства несоответствующими требованиям или неожиданно влиять на Conditional Access.
 
-```json
-{"CodexGatewayConfigured":true}
-```
 
-```json
-{"ClaudeDesktopGatewayConfigured":true}
-```
 
-The setting name is case-sensitive and must match the corresponding
-`SettingName` in the rule JSON. The value is a JSON Boolean, not a quoted
-string. Each script returns exit code `0` for either discovered value. A
-nonzero exit code is reserved for a script execution error.
+Перед загрузкой скрипта замените пример URL утверждённым адресом. Для Codex включите `/v1` и поддерживайте соответствие `EXPECTED_CODEX_ENV_KEY` управляемому TOML. Для Claude Desktop добавляйте префикс маршрута вроде `/claude` только если `HTTPRoute` сопоставляет и переписывает его; для выделенного имени хоста с маршрутом `/` используйте только origin. Согласуйте ожидаемые значения с соответствующей политикой управляемой конфигурации. Для Entra ID задайте ожидаемый вид учётных данных Claude равным `interactive` и заполните ожидаемый поток OIDC, issuer и идентификатор клиента.
 
-### Add client compliance on Windows
 
-1. Download the Windows discovery script and rule JSON for the required client.
-2. In the Intune admin center, go to **Endpoint security > Device compliance >
-   Scripts > Add > Windows** and upload the script.
-3. Set **Run this script using the logged on credentials** and **Run script in
-   64-bit PowerShell Host** to **Yes**. Enable signature enforcement when your
-   organization signs scripts.
-4. Create a Windows compliance policy, add **Custom Compliance**, select the
-   discovery script, and upload the custom-compliance rule JSON.
-5. Assign the policy to the same pilot group as the client application and
-   managed configuration policies.
 
-Each Windows discovery script returns one compressed JSON object. For example:
+
+
+
+
+
+Используйте отдельные политики соответствия и назначения для двух клиентов. Это предотвращает признание устройства, которому нужен только один клиент, несоответствующим из-за отсутствия конфигурации второго.
+
+
+
+### Добавление соответствия клиента в macOS {#add-client-compliance-on-macos}
+
+1. Загрузите скрипт обнаружения macOS и правила JSON для нужного клиента.
+2. В центре администрирования Intune перейдите в **Endpoint security > Device compliance > Scripts > Add > macOS** и загрузите скрипт.
+
+3. Скрипт определяет вошедшего пользователя консоли и читает управляемые настройки пользователя и компьютера, поэтому поддерживает стандартный системный контекст и контекст вошедшего пользователя. Если Intune показывает настройку контекста выполнения, поддерживаются оба варианта. Включайте обязательную проверку подписи, если организация подписывает скрипты.
+
+
+
+
+4. Создайте политику соответствия macOS, добавьте **Custom Compliance**, выберите скрипт обнаружения и загрузите правила JSON пользовательского соответствия.
+
+5. Назначьте политику той же пилотной группе, что и политики клиентского приложения и управляемых настроек.
+
+
+Каждый скрипт обнаружения macOS возвращает один объект JSON в одной строке. Например:
+
 
 ```json
 {"CodexGatewayConfigured":true}
@@ -721,29 +701,57 @@ Each Windows discovery script returns one compressed JSON object. For example:
 {"ClaudeDesktopGatewayConfigured":true}
 ```
 
-Use a grace period during the pilot so that application installation and first
-policy evaluation can complete. If access to agentgateway uses an Entra
-enterprise application, optionally use the resulting device compliance state
-in a Conditional Access policy after the pilot reports the expected results.
+Имя настройки чувствительно к регистру и должно совпадать с соответствующим `SettingName` в правилах JSON. Значение — логический тип JSON, а не строка в кавычках. Каждый скрипт возвращает код выхода `0` для любого из обнаруженных значений. Ненулевой код предназначен для ошибки выполнения скрипта.
 
-Compliance reporting does not repair configuration. Keep the native managed
-policy, recurring macOS shell script, or Windows remediation assigned when you
-add compliance reporting. A corrected custom setting can take up to eight hours
-to appear compliant. On macOS, a user can open Company Portal, select the
-device, and select **Check Status** to request an evaluation.
 
-## Verify the deployment
 
-Test each policy on a pilot device before broad assignment. The automated
-script verifies the local prerequisites and network path; retain this final
-interactive test to prove that the client actually sends inference traffic
-through agentgateway.
 
-1. If Intune deploys the client, confirm its installation under **Managed
-   apps** or the app installation report. On a personally owned device, do not
-   expect an independently installed application under **Discovered apps**.
-2. Start the client and send a request.
-3. Check that the request appears in the agentgateway proxy logs.
+### Добавление соответствия клиента в Windows {#add-client-compliance-on-windows}
+
+1. Загрузите скрипт обнаружения Windows и правила JSON для нужного клиента.
+2. В центре администрирования Intune перейдите в **Endpoint security > Device compliance > Scripts > Add > Windows** и загрузите скрипт.
+
+3. Задайте **Run this script using the logged on credentials** и **Run script in 64-bit PowerShell Host** равными **Yes**. Включайте обязательную проверку подписи, если организация подписывает скрипты.
+
+
+4. Создайте политику соответствия Windows, добавьте **Custom Compliance**, выберите скрипт обнаружения и загрузите правила JSON пользовательского соответствия.
+
+5. Назначьте политику той же пилотной группе, что и политики клиентского приложения и управляемой конфигурации.
+
+
+Каждый скрипт обнаружения Windows возвращает один компактный объект JSON. Например:
+
+```json
+{"CodexGatewayConfigured":true}
+```
+
+```json
+{"ClaudeDesktopGatewayConfigured":true}
+```
+
+Используйте льготный период в пилоте, чтобы установка приложения и первая проверка политики успели завершиться. Если доступ к agentgateway использует корпоративное приложение Entra, при необходимости примените результирующее состояние соответствия устройства в политике Conditional Access после получения ожидаемых результатов пилота.
+
+
+
+
+Отчётность о соответствии не исправляет конфигурацию. При её добавлении сохраняйте назначение нативной управляемой политики, периодического скрипта macOS или исправления Windows. Исправленная пользовательская настройка может отображаться как соответствующая только спустя до восьми часов. В macOS пользователь может открыть Company Portal, выбрать устройство и **Check Status**, чтобы запросить проверку.
+
+
+
+
+
+## Проверка развёртывания {#verify-the-deployment}
+
+Проверяйте каждую политику на пилотном устройстве перед широким назначением. Автоматизированный скрипт проверяет локальные предварительные условия и сетевой путь; сохраните эту итоговую интерактивную проверку, чтобы доказать, что клиент действительно отправляет трафик инференса через agentgateway.
+
+
+
+
+1. Если Intune развёртывает клиент, подтвердите установку в **Managed apps** или отчёте установки приложения. На личном устройстве не ожидайте независимо установленного приложения в **Discovered apps**.
+
+
+2. Запустите клиент и отправьте запрос.
+3. Проверьте появление запроса в журналах прокси agentgateway.
 
    {{< conditional-text include-if="kubernetes" >}}
    ```sh
@@ -755,69 +763,69 @@ through agentgateway.
    {{< /conditional-text >}}
 
    {{< conditional-text include-if="standalone" >}}
-   Review the terminal output from the `agentgateway` process or the logs from the
-   service that runs agentgateway. Confirm that the request uses the expected
-   listener, route, and model.
+   Просмотрите вывод терминала процесса `agentgateway` или журналы сервиса, запускающего agentgateway. Убедитесь, что запрос использует ожидаемые слушатель, маршрут и модель.
+
+
    {{< /conditional-text >}}
 
-   Start the log stream before sending the client request so that unrelated
-   traffic is easier to distinguish. Correlate the request by time; access logs do
-   not need to include prompt text. Confirm the managed hostname, expected route
-   and API path, upstream provider, and a successful status. No matching entry
-   indicates a client, DNS, listener, or network problem. An unauthorized response
-   indicates an authentication problem.
+   Запустите поток журналов до отправки клиентского запроса, чтобы легче отличать посторонний трафик. Сопоставляйте запрос по времени; журналы доступа не обязаны включать текст промпта. Проверьте управляемое имя хоста, ожидаемые маршрут и путь API, вышестоящего провайдера и успешный статус. Отсутствие соответствующей записи указывает на проблему клиента, DNS, слушателя или сети. Ответ об отсутствии авторизации указывает на проблему аутентификации.
 
-4. For a client managed by a recurring macOS shell script or Windows
-   remediation, change the gateway setting, wait for the next script run, and
-   confirm that Intune restores the approved value.
-5. For a client with native managed policy, test a user-level setting and any
-   supported command-line override. Restart the client and confirm that the
-   managed value remains effective.
-6. Review the applicable Intune device configuration, managed app, macOS shell
-   script, or Windows remediation status for failures.
 
-## Limitations
 
-- Intune manages enrolled endpoints. It does not manage cloud-hosted agents,
-  continuous integration runners, or unmanaged personal devices.
-- A recurring macOS shell-script or Windows remediation interval creates a
-  window in which an ordinary user setting can differ from policy.
-- Custom compliance is periodic reporting, not continuous enforcement. A
-  corrected setting can take up to eight hours to appear compliant.
-- A personally owned Mac must remain enrolled and managed for its custom
-  compliance policy to run. A user who unenrolls the Mac removes this Intune
-  control.
-- Local administrators can subvert many endpoint controls. Use agentgateway
-  authentication and authorization, and consider network controls that block
-  direct access to LLM providers.
-- Client configuration formats and supported enterprise settings can change.
-  Pin and test an approved client version before updating the Intune package.
 
-## Next steps
 
-Review the client guides that underpin the two complete Intune examples, then
-apply the Gateway security controls appropriate for your deployment.
+
+4. Для клиента под управлением периодического скрипта macOS или исправления Windows измените настройку шлюза, дождитесь следующего запуска скрипта и убедитесь, что Intune восстанавливает утверждённое значение.
+
+
+5. Для клиента с нативной управляемой политикой проверьте пользовательскую настройку и поддерживаемое переопределение командной строки. Перезапустите клиент и убедитесь, что управляемое значение остаётся действующим.
+
+
+6. Проверьте соответствующий статус конфигурации устройства Intune, управляемого приложения, скрипта macOS или исправления Windows на наличие сбоев.
+
+
+## Ограничения {#limitations}
+
+- Intune управляет зарегистрированными конечными устройствами. Он не управляет облачными агентами, исполнителями непрерывной интеграции или неуправляемыми личными устройствами.
+
+- Интервал периодического скрипта macOS или исправления Windows создаёт окно, в котором обычная пользовательская настройка может отличаться от политики.
+
+- Пользовательское соответствие — периодическая отчётность, а не непрерывное принудительное применение. Исправленная настройка может отображаться как соответствующая только спустя до восьми часов.
+
+- Личный Mac должен оставаться зарегистрированным и управляемым для выполнения политики пользовательского соответствия. Пользователь, отменивший регистрацию Mac, удаляет этот контроль Intune.
+
+
+- Локальные администраторы могут обойти многие средства конечных устройств. Используйте аутентификацию и авторизацию agentgateway и рассмотрите сетевые средства, блокирующие прямой доступ к провайдерам LLM.
+
+
+- Форматы конфигурации клиентов и поддерживаемые корпоративные настройки могут меняться. Зафиксируйте и проверьте утверждённую версию клиента перед обновлением пакета Intune.
+
+
+## Следующие шаги {#next-steps}
+
+Изучите руководства клиентов, лежащие в основе двух полных примеров Intune, затем примените средства безопасности шлюза, подходящие вашему развёртыванию.
+
 
 {{< cards >}}
-  {{< card path="/integrations/llm/clients/codex" title="Codex" subtitle="Configure and verify Codex with agentgateway" >}}
-  {{< card path="/integrations/llm/clients/claude-desktop" title="Claude Desktop" subtitle="Configure and verify Claude Desktop with agentgateway" >}}
+  {{< card path="/integrations/llm/clients/codex" title="Codex" subtitle="Настройка и проверка Codex с agentgateway" >}}
+  {{< card path="/integrations/llm/clients/claude-desktop" title="Claude Desktop" subtitle="Настройка и проверка Claude Desktop с agentgateway" >}}
 {{< conditional-text include-if="kubernetes" >}}
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
-  {{< card path="/documentation/security/extauth/jwt/" title="JWT authentication" subtitle="Authenticate managed clients at the Gateway" >}}
+  {{< card path="/documentation/security/extauth/jwt/" title="Аутентификация JWT" subtitle="Аутентификация управляемых клиентов на шлюзе" >}}
 {{< /version >}}
 {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
-  {{< card path="/documentation/security/jwt/" title="JWT authentication" subtitle="Authenticate managed clients at the Gateway" >}}
+  {{< card path="/documentation/security/jwt/" title="Аутентификация JWT" subtitle="Аутентификация управляемых клиентов на шлюзе" >}}
 {{< /version >}}
-  {{< card path="/documentation/llm/rbac/" title="Authorization" subtitle="Control which identities can use the Gateway" >}}
+  {{< card path="/documentation/llm/rbac/" title="Авторизация" subtitle="Управление доступом удостоверений к шлюзу" >}}
 {{< /conditional-text >}}
 {{< conditional-text include-if="standalone" >}}
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
-  {{< card path="/documentation/configuration/security/authentication/jwt-authn/" title="JWT authentication" subtitle="Authenticate managed clients at the Gateway" >}}
-  {{< card path="/documentation/configuration/security/authorization/http-authz/" title="Authorization" subtitle="Control which identities can use the Gateway" >}}
+  {{< card path="/documentation/configuration/security/authentication/jwt-authn/" title="Аутентификация JWT" subtitle="Аутентификация управляемых клиентов на шлюзе" >}}
+  {{< card path="/documentation/configuration/security/authorization/http-authz/" title="Авторизация" subtitle="Управление доступом удостоверений к шлюзу" >}}
 {{< /version >}}
 {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
-  {{< card path="/documentation/configuration/security/jwt-authn/" title="JWT authentication" subtitle="Authenticate managed clients at the Gateway" >}}
-  {{< card path="/documentation/configuration/security/http-authz/" title="Authorization" subtitle="Control which identities can use the Gateway" >}}
+  {{< card path="/documentation/configuration/security/jwt-authn/" title="Аутентификация JWT" subtitle="Аутентификация управляемых клиентов на шлюзе" >}}
+  {{< card path="/documentation/configuration/security/http-authz/" title="Авторизация" subtitle="Управление доступом удостоверений к шлюзу" >}}
 {{< /version >}}
 {{< /conditional-text >}}
 {{< /cards >}}

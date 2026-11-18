@@ -1,7 +1,7 @@
 ---
-title: Invoice-grade attribution
+title: Атрибуция в счетах провайдера
 weight: 15
-description: Carry a validated caller identity into AWS and Google Cloud billing records, so LLM spend is attributed per team, app, user, or any chosen attribution value on the provider's own bill.
+description: Передавайте проверенную идентичность вызывающей стороны в платёжные записи AWS и Google Cloud, чтобы распределять расходы LLM по командам, приложениям, пользователям или любому выбранному значению прямо в счёте провайдера.
 ---
 
 {{< reuse "agw-docs/standalone/attribution.md" >}}

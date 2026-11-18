@@ -1,0 +1,17 @@
+{{ define "main" }}
+  {{- /* Render the actual overview in its version context: reuse, conditional
+         content and links must resolve exactly as on the source docs page. */ -}}
+  {{- $overview := site.GetPage "/docs/standalone/latest" -}}
+  {{ partial "docs/chrome-top.html" $overview }}
+  {{ partial "docs-tabs.html" $overview }}
+  <div class="hx:mx-auto hx:flex hextra-max-page-width">
+    {{ partial "sidebar.html" (dict "context" $overview) }}
+    {{ partial "toc.html" $overview }}
+    <article class="hx:w-full hx:min-w-0 hx:break-words hx:pb-8">
+      <main id="content" class="content hx:px-6 hx:pt-4 hx:md:px-12">
+        <h1>{{ $overview.Title }}</h1>
+        {{ $overview.Content }}
+      </main>
+    </article>
+  </div>
+{{ end }}

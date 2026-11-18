@@ -1,48 +1,48 @@
 ---
-title: Egress proxy
+title: Исходящий прокси
 weight: 37
-description: Run agentgateway as an HTTP CONNECT proxy to control which destinations your clients can reach.
+description: "Запустите agentgateway как HTTP CONNECT прокси для контроля доступных клиентам адресов назначения."
 ---
 
-Agentgateway can act as an HTTP CONNECT proxy for outbound traffic. Clients point their proxy settings at agentgateway, and agentgateway decides which destinations they are allowed to reach.
+Agentgateway может выступать HTTP CONNECT прокси для исходящего трафика. Клиенты указывают agentgateway в настройках прокси, а шлюз решает, какие адреса назначения им доступны.
 
-## About the egress proxy
+## Об исходящем прокси {#about-the-egress-proxy}
 
-A client selects the proxy through the standard environment variable that most tools read.
+Клиент выбирает прокси через стандартную переменную среды, которую поддерживает большинство инструментов.
 
 ```sh
 export HTTPS_PROXY=http://127.0.0.1:3000
 ```
 
-The client then sends `CONNECT <host>:443` to agentgateway instead of connecting to the destination directly. What agentgateway does with that request depends on which of the two CONNECT handling modes you configure.
+Затем клиент отправляет `CONNECT <host>:443` в agentgateway вместо прямого подключения. Обработка зависит от выбранного режима CONNECT.
 
-| Area | Tunnel mode | Route mode |
+| Аспект | Режим туннеля | Режим маршрута |
 | -- | -- | -- |
-| Configuration | `tunnelProtocol: connect` on a bind | `frontendPolicies.connect.mode: route` |
-| How a destination is matched | TLS SNI, through `tcpRoutes` hostnames | The CONNECT authority, through route `hostnames` |
-| HTTP policies apply to the CONNECT request | No | Yes |
-| Client authentication | Not available | Available, through `basicAuth` |
-| A blocked destination fails with | A TLS error, after the tunnel is established | A `404` response to the CONNECT request |
-| Can terminate TLS for selected hostnames | Yes | No |
+| Конфигурация | `tunnelProtocol: connect` в привязке | `frontendPolicies.connect.mode: route` |
+| Сопоставление назначения | TLS SNI через имена хостов `tcpRoutes` | Authority запроса CONNECT через `hostnames` маршрута |
+| Политики HTTP действуют на CONNECT | Нет | Да |
+| Аутентификация клиента | Недоступна | Доступна через `basicAuth` |
+| Отказ для запрещённого назначения | Ошибка TLS после установления туннеля | Ответ `404` на CONNECT |
+| Завершение TLS для выбранных имён | Да | Нет |
 
-Neither mode is a replacement for the other. Tunnel mode gives you SNI-based control and the option to terminate TLS, and route mode gives you the HTTP policy engine, including client authentication.
+Режимы не заменяют друг друга. Туннель даёт контроль по SNI и возможность завершать TLS, а режим маршрута — механизм политик HTTP, включая аутентификацию клиента.
 
-To send the requests that agentgateway makes on its own behalf, such as JWKS fetches, through an upstream proxy instead of proxying traffic from your clients, see [Callout proxy]({{< link-hextra path="/documentation/configuration/callout-proxy/" >}}).
+Передача через вышестоящий прокси запросов самого agentgateway, например получения JWKS, описана в разделе [Прокси служебных запросов]({{< link-hextra path="/documentation/configuration/callout-proxy/" >}}).
 
 > [!NOTE]
-> Policies that you attach to a listener on a `tunnelProtocol: connect` bind are not applied to the CONNECT request, because tunnel mode handles the request before route matching. To authenticate clients, use route mode.
+> Политики слушателя привязки `tunnelProtocol: connect` не действуют на CONNECT: режим туннеля обрабатывает запрос до выбора маршрута. Для аутентификации клиентов используйте режим маршрута.
 
-By default, dynamic backends refuse to connect to loopback and link-local addresses. For more information, see [Loopback and link-local destinations](#loopback-destinations).
+По умолчанию динамические бэкенды запрещают подключения к адресам обратной петли и локального канала. Подробнее см. [Адреса обратной петли и локального канала](#loopback-destinations).
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-## Allowlist destinations without decrypting traffic
+## Список разрешённых адресов без расшифровки трафика {#allowlist-destinations-without-decrypting-traffic}
 
-Use this pattern when you need to restrict outbound HTTPS by hostname and the traffic must stay encrypted end to end. Agentgateway reads the TLS SNI hostname for routing and forwards the encrypted connection without decrypting it.
+Используйте эту схему для ограничения исходящего HTTPS по имени хоста с сохранением сквозного шифрования. Agentgateway читает TLS SNI для маршрутизации и передаёт зашифрованное соединение без расшифровки.
 
-1. Create a configuration file that accepts CONNECT requests on port 3000 and allowlists destinations by hostname.
+1. Создайте конфигурацию приёма CONNECT на порту 3000 со списком разрешённых имён хостов.
    ```yaml
    cat <<EOF > egress.yaml
    # yaml-language-server: \$schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -70,47 +70,47 @@ Use this pattern when you need to restrict outbound HTTPS by hostname and the tr
 
    {{% reuse "agw-docs/snippets/review-table.md" %}}
 
-   | Setting | Description |
+   | Параметр | Описание |
    | -- | -- |
-   | `binds[].tunnelProtocol` | Set to `connect` so that the bind accepts HTTP CONNECT requests. The other values are `direct`, which is the default, `proxy`, `hboneWaypoint`, and `hboneGateway`. |
-   | `binds[].listeners` | Empty, because the tunneled traffic is handled by the `gateways` entry rather than by a listener on this bind. |
-   | `gateways.secure.listeners[].protocol` | Set to `TLS` so that agentgateway inspects the SNI hostname without terminating the connection. |
-   | `tcpRoutes[].hostnames` | The destinations that clients are allowed to reach. A destination that matches no entry has no route. |
-   | `backends[].dynamic` | Sends the connection to the hostname from SNI, on the original destination port. |
+   | `binds[].tunnelProtocol` | Задайте `connect`, чтобы привязка принимала HTTP CONNECT. Другие значения: `direct` (по умолчанию), `proxy`, `hboneWaypoint` и `hboneGateway`. |
+   | `binds[].listeners` | Пусто: туннелируемый трафик обрабатывается записью `gateways`, а не слушателем этой привязки. |
+   | `gateways.secure.listeners[].protocol` | Задайте `TLS` для проверки имени SNI без завершения соединения. |
+   | `tcpRoutes[].hostnames` | Разрешённые клиентам адреса назначения. Без совпадающей записи для адреса нет маршрута. |
+   | `backends[].dynamic` | Отправляет соединение на имя хоста из SNI по исходному порту назначения. |
 
-2. Start agentgateway.
+2. Запустите agentgateway.
    ```sh
    agentgateway -f egress.yaml
    ```
 
-3. In another terminal, verify that an allowed destination works.
+3. В другом терминале проверьте доступ к разрешённому адресу.
    ```sh
    curl --proxy http://127.0.0.1:3000 --head https://pypi.org/
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    HTTP/1.1 200 OK
    ```
 
-4. Verify that a destination that is not in the allowlist is refused.
+4. Убедитесь, что адрес вне списка разрешений отклоняется.
    ```sh
    curl --proxy http://127.0.0.1:3000 --head https://example.com/
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    curl: (35) LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to example.com:443
    ```
 
    > [!IMPORTANT]
-   > The CONNECT tunnel is established before the destination is checked, so the client sees a TLS error rather than a refusal from the proxy. To refuse a blocked destination at the proxy instead, use route mode, described in [Require client authentication](#require-client-authentication).
+   > Туннель CONNECT устанавливается до проверки назначения, поэтому клиент видит ошибку TLS вместо отказа прокси. Для отказа непосредственно на прокси используйте режим маршрута из раздела [Обязательная аутентификация клиента](#require-client-authentication).
 
-Package managers often download from several hostnames. Include artifact and redirect destinations, such as `files.pythonhosted.org`, not only the primary site.
+Менеджеры пакетов часто загружают файлы с нескольких хостов. Добавьте адреса артефактов и перенаправлений, например `files.pythonhosted.org`, а не только основной сайт.
 
-### Send a permitted hostname to a different destination
+### Перенаправление разрешённого имени на другой адрес {#send-a-permitted-hostname-to-a-different-destination}
 
-To redirect an allowed hostname, set a TCP dynamic target expression. The expression must return a `host:port` string.
+Для перенаправления разрешённого имени задайте выражение динамической цели TCP. Оно должно возвращать строку `host:port`.
 
 ```yaml
 tcpRoutes:
@@ -121,18 +121,18 @@ tcpRoutes:
       target: 'destination.hostname == "pypi.org" ? "mirror.example.com:8443" : destination.hostname + ":" + string(destination.port)'
 ```
 
-TCP target expressions can use `destination.hostname`, `destination.address`, `destination.port`, and `source.*`. This form applies to `tcpRoutes` only. A dynamic backend is not accepted as the destination for a policy call.
+Выражения целей TCP могут использовать `destination.hostname`, `destination.address`, `destination.port` и `source.*`. Эта форма действует только для `tcpRoutes`. Динамический бэкенд не допускается как назначение вызова политики.
 
-## Require client authentication
+## Обязательная аутентификация клиента {#require-client-authentication}
 
-Use this pattern when only known clients may use the proxy. Route mode sends the CONNECT request through normal route matching, so HTTP policies such as `basicAuth` apply to it.
+Используйте схему для ограничения доступа к прокси известными клиентами. Режим маршрута направляет CONNECT через обычное сопоставление маршрутов, позволяя применять политики HTTP, например `basicAuth`.
 
-1. Create a user database in htpasswd format.
+1. Создайте базу пользователей в формате htpasswd.
    ```sh
    printf 'egressuser:%s\n' "$(openssl passwd -apr1 'secretpw')" > htpasswd.txt
    ```
 
-2. Create a configuration file that enables route mode and requires credentials.
+2. Создайте конфигурацию с режимом маршрута и обязательными учётными данными.
    ```yaml
    cat <<EOF > egress-auth.yaml
    # yaml-language-server: \$schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -166,26 +166,26 @@ Use this pattern when only known clients may use the proxy. Route mode sends the
 
    {{% reuse "agw-docs/snippets/review-table.md" %}}
 
-   | Setting | Description |
+   | Параметр | Описание |
    | -- | -- |
-   | `frontendPolicies.connect.mode` | Set to `route` so that CONNECT requests go through route matching. The other values are `tunnel`, which behaves like tunnel mode, and `deny`, which refuses CONNECT requests. |
-   | `basicAuth.htpasswd` | The user database, either inline or loaded from a file. |
-   | `basicAuth.mode` | Set to `strict` to require valid credentials. The default is `optional`, which validates credentials when a client sends them but allows requests that omit them. |
-   | `basicAuth.realm` | The realm that agentgateway returns in the challenge. |
-   | `basicAuth.authorizationLocation` | Set to the `proxy-authorization` header. Reading the credential from this header is what makes agentgateway answer with `407` and `Proxy-Authenticate` instead of `401` and `WWW-Authenticate`. |
-   | `routes[].hostnames` | The destinations that clients are allowed to reach, matched against the CONNECT authority. |
+   | `frontendPolicies.connect.mode` | Задайте `route` для сопоставления CONNECT с маршрутами. Другие значения: `tunnel`, соответствующее режиму туннеля, и `deny`, запрещающее CONNECT. |
+   | `basicAuth.htpasswd` | База пользователей, заданная непосредственно или загруженная из файла. |
+   | `basicAuth.mode` | Задайте `strict` для обязательных действительных учётных данных. По умолчанию `optional`: данные проверяются при наличии, но запросы без них разрешены. |
+   | `basicAuth.realm` | Область аутентификации, возвращаемая agentgateway в запросе учётных данных. |
+   | `basicAuth.authorizationLocation` | Задайте заголовок `proxy-authorization`. Чтение данных из него заставляет agentgateway отвечать `407` и `Proxy-Authenticate` вместо `401` и `WWW-Authenticate`. |
+   | `routes[].hostnames` | Разрешённые адреса назначения, сопоставляемые с authority запроса CONNECT. |
 
-3. Start agentgateway.
+3. Запустите agentgateway.
    ```sh
    agentgateway -f egress-auth.yaml
    ```
 
-4. Verify that a request without credentials is challenged. The `--verbose` flag is required, because the proxy response is not the response that `curl` reports.
+4. Убедитесь, что запрос без данных получает требование аутентификации. Нужен `--verbose`: ответ прокси не совпадает с ответом, который показывает `curl`.
    ```sh
    curl --verbose --proxy http://127.0.0.1:3000 --head https://pypi.org/
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    * CONNECT tunnel: HTTP/1.1 negotiated
    < HTTP/1.1 407 Proxy Authentication Required
@@ -193,22 +193,22 @@ Use this pattern when only known clients may use the proxy. Route mode sends the
    * CONNECT tunnel failed, response 407
    ```
 
-5. Verify that a request with credentials reaches an allowed destination.
+5. Проверьте, что запрос с учётными данными достигает разрешённого адреса.
    ```sh
    curl --proxy http://127.0.0.1:3000 --proxy-user egressuser:secretpw --head https://pypi.org/
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    HTTP/1.1 200 OK
    ```
 
-6. Verify that a destination that is not in the allowlist is refused, even for an authenticated client. Agentgateway returns `404` to the CONNECT request, because no route matches the destination.
+6. Убедитесь, что адрес вне списка отклоняется даже для аутентифицированного клиента. Agentgateway возвращает `404` на CONNECT, поскольку нет совпадающего маршрута.
    ```sh
    curl --verbose --proxy http://127.0.0.1:3000 --proxy-user egressuser:secretpw --head https://example.com/
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    * CONNECT tunnel: HTTP/1.1 negotiated
    < HTTP/1.1 404 Not Found
@@ -216,13 +216,13 @@ Use this pattern when only known clients may use the proxy. Route mode sends the
    ```
 
 > [!TIP]
-> A proxy response is not the response that `curl` reports. When the proxy refuses a request, `curl` writes `000` for the HTTP status and exits with code `56`, so the `407` and the `404` are visible only with `--verbose`.
+> Ответ прокси не совпадает с ответом, который показывает `curl`. При отказе прокси `curl` выводит HTTP-статус `000` и завершается с кодом `56`. Ответы `407` и `404` видны только с `--verbose`.
 
-## Terminate TLS for selected hostnames
+## Завершение TLS для выбранных имён хостов {#terminate-tls-for-selected-hostnames}
 
-Use this pattern when most destinations must stay encrypted end to end, but agentgateway must serve selected hostnames itself. This pattern uses tunnel mode, and adds HTTPS listeners for the hostnames that agentgateway terminates.
+Используйте эту схему, если большинство соединений должны сохранять сквозное шифрование, а отдельные имена должен обслуживать сам agentgateway. Схема использует режим туннеля и HTTPS-слушатели для имён с завершением TLS на agentgateway.
 
-1. Generate a certificate authority and a certificate for the hostnames that agentgateway serves.
+1. Создайте центр сертификации и сертификат для имён хостов, обслуживаемых agentgateway.
    ```sh
    openssl req -x509 -newkey rsa:2048 -nodes -keyout ca-key.pem -out ca-cert.pem -days 30 \
      -subj "/CN=agentgateway egress CA"
@@ -233,9 +233,9 @@ Use this pattern when most destinations must stay encrypted end to end, but agen
    ```
 
    > [!WARNING]
-   > This certificate authority is for local testing. Do not distribute it outside your test environment. Generate and protect a certificate authority that is appropriate for your environment.
+   > Этот центр сертификации предназначен для локальных проверок. Не распространяйте его за пределы тестового окружения. Создайте и защитите центр сертификации, подходящий вашей среде.
 
-2. Create a configuration file that terminates TLS for two hostnames and passes every other allowed hostname through.
+2. Создайте конфигурацию, завершающую TLS для двух имён и пропускающую остальные разрешённые имена без изменений.
    ```yaml
    cat <<EOF > egress-conditional.yaml
    # yaml-language-server: \$schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -287,48 +287,48 @@ Use this pattern when most destinations must stay encrypted end to end, but agen
    EOF
    ```
 
-   The listener with the `*` hostname matches last, so the two named hostnames are terminated and every other allowed hostname passes through encrypted.
+   Слушатель с именем `*` сопоставляется последним: для двух явных имён TLS завершается, а остальные разрешённые соединения проходят зашифрованными.
 
-3. Start agentgateway. The LLM routes need a provider key to be present, but listing models is handled locally and does not call the provider.
+3. Запустите agentgateway. Маршрутам LLM нужен ключ провайдера, но список моделей обрабатывается локально без обращения к нему.
    ```sh
    OPENAI_API_KEY=dummy agentgateway -f egress-conditional.yaml
    ```
 
-4. Verify that an allowlisted public destination still passes through unchanged.
+4. Убедитесь, что разрешённый публичный адрес по-прежнему доступен без изменений.
    ```sh
    curl --proxy http://127.0.0.1:3000 --head https://pypi.org/
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    HTTP/1.1 200 OK
    ```
 
-5. Verify the hostname that returns a configured response.
+5. Проверьте имя хоста, возвращающее настроенный ответ.
    ```sh
    curl --proxy http://127.0.0.1:3000 --cacert ca-cert.pem https://static.example.com/
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    hello from agentgateway
    ```
 
-6. Verify that the LLM hostname serves the configured model catalog.
+6. Убедитесь, что хост LLM предоставляет настроенный каталог моделей.
    ```sh
    curl --proxy http://127.0.0.1:3000 --cacert ca-cert.pem https://llm.example.com/v1/models
    ```
 
-   Example output:
+   Пример вывода:
    ```json
    {"data":[{"id":"smart","object":"model","created":1787773708,"owned_by":"openai"}],"object":"list"}
    ```
 
-## Inspect all HTTPS traffic
+## Проверка всего трафика HTTPS {#inspect-all-https-traffic}
 
-Use this pattern when agentgateway must apply HTTP policies to every outbound request. Agentgateway issues a certificate for each requested hostname from a certificate authority that you supply, then opens a separate TLS connection to the destination.
+Используйте схему для применения политик HTTP ко всем исходящим запросам. Agentgateway выдаёт сертификат для каждого запрошенного имени от предоставленного вами центра сертификации, затем открывает отдельное TLS-соединение к назначению.
 
-1. Create a configuration file that terminates every HTTPS stream with a dynamic certificate.
+1. Создайте конфигурацию, завершающую каждый поток HTTPS с динамическим сертификатом.
    ```yaml
    cat <<EOF > egress-inspect.yaml
    # yaml-language-server: \$schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -362,29 +362,29 @@ Use this pattern when agentgateway must apply HTTP policies to every outbound re
 
    {{% reuse "agw-docs/snippets/review-table.md" %}}
 
-   | Setting | Description |
+   | Параметр | Описание |
    | -- | -- |
-   | `binds[].mode` | Set to `internal` so that the bind routes traffic without opening a listener socket on port 443. The default is `standard`, which binds the port. |
-   | `tls.mode` | Set to `dynamicCa` so that `cert` and `key` are treated as a certificate authority that issues a leaf certificate for each requested hostname. The default is `static`, which treats them as the leaf certificate. |
-   | `backendTLS` | Adds TLS back to the outgoing request, because agentgateway terminated the client connection. |
-   | `transformations` | Included to show that HTTP policies now apply. Replace this policy with the policies that you need. |
+   | `binds[].mode` | Задайте `internal` для маршрутизации без открытия сокета слушателя на порту 443. По умолчанию `standard` привязывает порт. |
+   | `tls.mode` | Задайте `dynamicCa`, чтобы `cert` и `key` представляли центр сертификации, выдающий конечный сертификат для каждого имени. По умолчанию `static` трактует их как конечный сертификат. |
+   | `backendTLS` | Восстанавливает TLS для исходящего запроса после завершения клиентского соединения в agentgateway. |
+   | `transformations` | Показывает, что политики HTTP теперь применяются. Замените нужными вам политиками. |
 
-2. Start agentgateway.
+2. Запустите agentgateway.
    ```sh
    agentgateway -f egress-inspect.yaml
    ```
 
-3. Send a request to an endpoint that echoes request headers, and trust the certificate authority.
+3. Отправьте запрос к конечной точке, возвращающей заголовки запроса, указав доверие центру сертификации.
    ```sh
    curl --proxy http://127.0.0.1:3000 --cacert ca-cert.pem --include https://httpbingo.org/headers
    ```
 
-   The response headers include the header that the response policy adds:
+   Заголовки ответа содержат заголовок, добавленный политикой ответа:
    ```console
    x-agentgateway-resp-message: Hello from agentgateway!
    ```
 
-   The response body shows the header that the request policy added to the upstream request:
+   Тело ответа показывает заголовок, добавленный политикой запроса в запрос к серверу:
    ```console
    "X-Agentgateway-Req-Message": [
      "Hello from agentgateway!"
@@ -392,49 +392,49 @@ Use this pattern when agentgateway must apply HTTP policies to every outbound re
    ```
 
 > [!WARNING]
-> This configuration has no hostname allowlist, so it permits every HTTPS destination. To restrict destinations as well, add route `hostnames` entries, or combine this pattern with one of the allowlist patterns on this page.
+> В этой конфигурации нет списка разрешённых имён, поэтому доступны все адреса HTTPS. Для ограничения добавьте `hostnames` маршрутов или объедините схему с одним из списков разрешений этой страницы.
 
-## Choose a pattern
+## Выбор схемы {#choose-a-pattern}
 
-* To restrict outbound traffic by hostname and keep it encrypted, use [Allowlist destinations without decrypting traffic](#allowlist-destinations-without-decrypting-traffic).
-* To restrict who may use the proxy, use [Require client authentication](#require-client-authentication). This pattern also refuses a blocked destination at the proxy rather than through a TLS error.
-* To serve selected hostnames from agentgateway while everything else passes through, use [Terminate TLS for selected hostnames](#terminate-tls-for-selected-hostnames).
-* To apply HTTP policies to every outbound request, use [Inspect all HTTPS traffic](#inspect-all-https-traffic).
+* Для ограничения исходящего трафика по имени с сохранением шифрования используйте [список разрешённых адресов без расшифровки](#allowlist-destinations-without-decrypting-traffic).
+* Для ограничения круга пользователей прокси используйте [обязательную аутентификацию клиента](#require-client-authentication). Эта схема также отклоняет запрещённые адреса на прокси, а не через ошибку TLS.
+* Для обслуживания отдельных имён самим agentgateway со сквозной передачей остальных используйте [завершение TLS для выбранных имён](#terminate-tls-for-selected-hostnames).
+* Для применения политик HTTP ко всем исходящим запросам используйте [проверку всего трафика HTTPS](#inspect-all-https-traffic).
 
-Run one configuration at a time. Each configuration on this page listens for proxy requests on port 3000.
+Запускайте одну конфигурацию за раз. Каждая конфигурация страницы принимает запросы прокси на порту 3000.
 
-## Loopback and link-local destinations {#loopback-destinations}
+## Адреса обратной петли и локального канала {#loopback-destinations}
 
-A dynamic backend uses the destination named in each request. Without restrictions, clients could reach services on the gateway host.
+Динамический бэкенд использует назначение из запроса. Без ограничений клиенты могли бы обращаться к сервисам хоста шлюза.
 
-Examples include the admin interface on `localhost:15000` and the cloud metadata server at `169.254.169.254`, which can issue cloud credentials. This is called server-side request forgery (SSRF).
+Примеры — административный интерфейс `localhost:15000` и сервер облачных метаданных `169.254.169.254`, способный выдавать облачные учётные данные. Это называется подделкой запросов на стороне сервера (SSRF).
 
-To prevent this attack, a dynamic backend refuses to connect to the following addresses.
+Для предотвращения атаки динамический бэкенд запрещает подключения к следующим адресам.
 
-| Address type | IPv4 | IPv6 |
+| Тип адреса | IPv4 | IPv6 |
 | -- | -- | -- |
-| Loopback | `127.0.0.0/8` | `::1` |
-| Link-local, including the cloud metadata server | `169.254.0.0/16` | `fe80::/10` |
-| Unspecified, which connects to the local host | `0.0.0.0` | `::` |
+| Обратная петля | `127.0.0.0/8` | `::1` |
+| Локальный канал, включая сервер облачных метаданных | `169.254.0.0/16` | `fe80::/10` |
+| Неопределённый адрес, подключающий к локальному хосту | `0.0.0.0` | `::` |
 
-The check has the following scope:
+Область проверки:
 
-* **Checks run after DNS resolution.** Hostnames resolving to blocked addresses, such as `localhost`, are also blocked. The check covers IPv4-mapped forms of blocked addresses, such as `::ffff:127.0.0.1`.
-* **Private networks remain reachable.** To restrict destinations in ranges such as `10.0.0.0/8` and `192.168.0.0/16`, use route `hostnames` allowlists.
-* **Only dynamic backends are checked.** A backend with a fixed address, such as `host: localhost:8080`, still connects to loopback.
+* **Проверка после разрешения DNS.** Имена, разрешающиеся в запрещённые адреса, например `localhost`, тоже блокируются. Проверка включает IPv4-отображённые формы, например `::ffff:127.0.0.1`.
+* **Частные сети остаются доступны.** Для ограничения диапазонов `10.0.0.0/8` и `192.168.0.0/16` используйте списки разрешений `hostnames` маршрутов.
+* **Проверяются только динамические бэкенды.** Бэкенд с фиксированным адресом, например `host: localhost:8080`, по-прежнему подключается к обратной петле.
 
-A refused request fails with a `503` response and the body `backend not allowed`. The request log records the reason as `dynamic backend resolved to a loopback or link-local address`.
+Отклонённый запрос получает `503` с телом `backend not allowed`. В журнале причина записывается как `dynamic backend resolved to a loopback or link-local address`.
 
-### Allow loopback destinations {#allow-dynamic-loopback}
+### Разрешение адресов обратной петли {#allow-dynamic-loopback}
 
-Set `config.backend.allowDynamicLoopback` to `true` to allow local destinations.
+Для разрешения локальных адресов задайте `config.backend.allowDynamicLoopback: true`.
 
 > [!WARNING]
-> This setting affects every dynamic backend in the configuration. Clients using these routes can reach the cloud metadata server at `169.254.169.254` and every service on the gateway host, including the admin interface. Keep a `hostnames` allowlist on every route with a dynamic backend.
+> Настройка действует на все динамические бэкенды конфигурации. Их клиенты могут обращаться к серверу облачных метаданных `169.254.169.254` и всем сервисам хоста шлюза, включая административный интерфейс. Сохраняйте список разрешений `hostnames` на каждом маршруте с динамическим бэкендом.
 
-These steps first verify the default behavior using agentgateway's readiness endpoint at `localhost:15021`.
+Сначала следующие шаги проверяют поведение по умолчанию через конечную точку готовности agentgateway на `localhost:15021`.
 
-1. Create a configuration file that forwards proxy requests for `localhost` to a dynamic backend.
+1. Создайте конфигурацию передачи запросов прокси к `localhost` динамическому бэкенду.
    ```yaml
    cat <<EOF > egress-loopback.yaml
    # yaml-language-server: \$schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -452,17 +452,17 @@ These steps first verify the default behavior using agentgateway's readiness end
    EOF
    ```
 
-2. Start agentgateway.
+2. Запустите agentgateway.
    ```sh
    agentgateway -f egress-loopback.yaml
    ```
 
-3. In another terminal, send a request through the proxy to the readiness endpoint. The request is refused.
+3. В другом терминале отправьте запрос через прокси к конечной точке готовности. Он будет отклонён.
    ```sh
    curl -i --proxy http://127.0.0.1:3000 http://localhost:15021/healthz/ready
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    HTTP/1.1 503 Service Unavailable
    content-type: text/plain
@@ -471,33 +471,33 @@ These steps first verify the default behavior using agentgateway's readiness end
    backend not allowed
    ```
 
-   The agentgateway log records the reason.
+   Журнал agentgateway фиксирует причину.
    ```console
    error	request gateway=default/default listener=forward route=default/local-services endpoint=localhost:15021 ... http.status=503 protocol=http error="dynamic backend resolved to a loopback or link-local address" reason=NoHealthyBackend
    ```
 
-4. Stop agentgateway. Then add the `config.backend.allowDynamicLoopback` setting to the top of the configuration file.
+4. Остановите agentgateway. Добавьте `config.backend.allowDynamicLoopback` в начало файла конфигурации.
    ```yaml
    config:
      backend:
        allowDynamicLoopback: true
    ```
 
-   | Setting | Description |
+   | Параметр | Описание |
    | -- | -- |
-   | `config.backend.allowDynamicLoopback` | Allows loopback, link-local, and unspecified destinations when `true`. Defaults to `false`. Read at startup; restart agentgateway after changing it. |
+   | `config.backend.allowDynamicLoopback` | При `true` разрешает адреса обратной петли, локального канала и неопределённые адреса. По умолчанию `false`. Читается при запуске; после изменения перезапустите agentgateway. |
 
-5. Start agentgateway again.
+5. Снова запустите agentgateway.
    ```sh
    agentgateway -f egress-loopback.yaml
    ```
 
-6. Send the request again. The proxy now forwards it to the readiness endpoint.
+6. Повторите запрос. Теперь прокси передаёт его конечной точке готовности.
    ```sh
    curl -i --proxy http://127.0.0.1:3000 http://localhost:15021/healthz/ready
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    HTTP/1.1 200 OK
    content-type: text/plain

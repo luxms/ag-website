@@ -1,24 +1,24 @@
-Collect a CPU pprof profile
+Сбор профиля CPU в формате pprof
 
 ```
 agctl proxy profile cpu [resource] [flags]
 ```
 
-### Examples
+### Примеры {#examples}
 
 ```
   agctl proxy profile cpu gateway/my-gateway --seconds 30 -o ./profile.pb.gz
   agctl proxy profile cpu --local -p 15000
 ```
 
-### Options
+### Параметры {#options}
 
 ```
   -h, --help          help for cpu
       --seconds int   CPU profile duration in seconds (default 30)
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
   -k, --kubeconfig string   kubeconfig
@@ -28,7 +28,7 @@ agctl proxy profile cpu [resource] [flags]
   -p, --port int            Agentgateway proxy admin port (default 15000)
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl proxy profile](../agctl-proxy-profile/)	 - Collect Agentgateway proxy pprof profiles
+* [agctl proxy profile](../agctl-proxy-profile/)	 - Сбор профилей прокси agentgateway в формате pprof
 

@@ -1,13 +1,13 @@
-## About
+## Обзор {#about}
 
-Agentgateway always reads a configuration file at startup. To control how configuration updates are persisted while agentgateway is running, such as when you use the UI or send a request to the config resource API, decide on your storage mode.
+Agentgateway всегда читает файл конфигурации при запуске. Выберите режим хранения, чтобы управлять сохранением обновлений конфигурации во время работы, например через интерфейс или запросы к API ресурсов конфигурации.
 
 > [!NOTE]
-> This page covers the storage mode for agentgateway configuration only. For the `config.database` field, the choice between SQLite and PostgreSQL, and the other features that use the same database, see [Database]({{< link-hextra path="/documentation/setup/database/" >}}).
+> Эта страница описывает режим хранения только конфигурации agentgateway. О поле `config.database`, выборе между SQLite и PostgreSQL и других возможностях, использующих ту же базу данных, см. [База данных]({{< link-hextra path="/documentation/setup/database/" >}}).
 
-### Storage modes
+### Режимы хранения {#storage-modes}
 
-Set the mode in the `config.storage.mode` field of your configuration file. The mode values are `file`, `hybrid`, and `readOnly`, which are the literal values that the field accepts. Because the field is in the `config` section, agentgateway applies it at startup only, so a change to it takes effect after a restart.
+Задайте режим в поле `config.storage.mode` файла конфигурации. Допустимые литеральные значения: `file`, `hybrid` и `readOnly`. Поле находится в разделе `config`, поэтому agentgateway применяет его только при запуске: изменение вступает в силу после перезапуска.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -23,94 +23,94 @@ ui:
   gateways: default
 ```
 
-Review the following table to understand this configuration.
+Следующая таблица поясняет поведение режимов.
 
-| Mode | What a write does | Requires a database |
+| Режим | Действие при записи | Требуется база данных |
 | --- | --- | --- |
-| `file` (default) | Agentgateway writes the resource into your configuration file, adding the section if the file does not have one yet. | No |
-| `hybrid` | Agentgateway keeps your configuration file as a read-only baseline and stores the resource in the database. At read time, it merges the stored resources over the baseline. | Yes |
-| `readOnly` | Agentgateway rejects the write with a `403` response and the message `UI is configured as read-only`. The same applies to **Refresh base costs** on the **LLM Costs** page. For more information, see [Model costs]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}). | No |
+| `file` (по умолчанию) | Agentgateway записывает ресурс в файл конфигурации, добавляя раздел, если его ещё нет. | Нет |
+| `hybrid` | Agentgateway использует файл конфигурации как базу только для чтения и сохраняет ресурс в базе данных. При чтении сохранённые ресурсы накладываются на базовую конфигурацию. | Да |
+| `readOnly` | Agentgateway отклоняет запись с ответом `403` и сообщением `UI is configured as read-only`. Это также относится к **Refresh base costs** на странице **LLM Costs**. Подробнее см. [Стоимость моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}). | Нет |
 
-In `hybrid` mode, agentgateway never writes back to your configuration file. Instead, it stores the resource in the database that you configure in the UI or API, and layers it over the file value when it reads the configuration. Note that you can only update certain resources through the UI or API. For more information, see [What the database stores](#what-the-database-stores).
+В режиме `hybrid` agentgateway никогда не записывает изменения обратно в файл конфигурации. Ресурс, настроенный через интерфейс или API, сохраняется в базе данных и накладывается на значение файла при чтении конфигурации. Через интерфейс или API можно обновлять лишь определённые ресурсы. Подробнее см. [Что хранится в базе данных](#what-the-database-stores).
 
 > [!NOTE]
-> The Helm chart uses its own `mode` value with the names `readonly` and `database`, which the chart translates into the `file` and `hybrid` values of `config.storage.mode`. For more information, see [Helm](#helm).
+> Helm-чарт использует собственное значение `mode` с вариантами `readonly` и `database`, которые преобразуются в значения `file` и `hybrid` поля `config.storage.mode`. Подробнее см. [Helm](#helm).
 
-### What the database stores
+### Что хранится в базе данных {#what-the-database-stores}
 
-The database holds only the resource types in the following table. Everything else in the configuration file, such as the `config` section and the structure of the file itself, comes from your configuration file.
+База данных содержит только типы ресурсов из следующей таблицы. Всё остальное, например раздел `config` и структура самого файла, берётся из файла конфигурации.
 
-| Area | Resource types that the database can store |
+| Область | Типы ресурсов, сохраняемые в базе данных |
 | --- | --- |
-| LLM | Providers, models, virtual models, API keys, and policies |
-| MCP | Targets, policies, and settings |
-| Traffic | Gateways, routes, and TCP routes |
-| UI | Policies and the model catalog |
+| LLM | Поставщики, модели, виртуальные модели, ключи API и политики |
+| MCP | Цели, политики и настройки |
+| Трафик | Шлюзы, маршруты и маршруты TCP |
+| Интерфейс | Политики и каталог моделей |
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-Besides these resources, the database holds the MCP session key that agentgateway generates when you do not set one, so every instance that shares the database encrypts session IDs with the same key. The key is not a configuration resource, so the UI and the config resource API do not show it. Anyone with read access to the database can read the key. For more information, see [Session key]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
+Помимо этих ресурсов база данных хранит ключ сессий MCP, генерируемый agentgateway, если вы не задали свой. Поэтому все экземпляры с общей базой данных шифруют идентификаторы сессий одним ключом. Это не ресурс конфигурации, и интерфейс и API ресурсов его не показывают. Любой обладатель доступа на чтение базы данных может прочитать ключ. Подробнее см. [Ключ сессии]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
 {{< /version >}}
 
-The overlay only adds resources. It does not replace a resource that your configuration file already defines. For example, in `hybrid` mode you can add a gateway in the UI, and agentgateway serves it alongside the gateways in your file. But if the resource that you store has the same name as one in your file, agentgateway rejects the write with a `409` response.
+Слой базы данных только добавляет ресурсы и не заменяет уже определённые в файле. Например, в режиме `hybrid` можно добавить шлюз через интерфейс, и agentgateway будет обслуживать его вместе со шлюзами из файла. Но при сохранении ресурса с именем, уже существующим в файле, agentgateway отклонит запись с ответом `409`.
 
 ```txt
 "config resource traffic.gateway/default conflicts with file-owned resource"
 ```
 
-To change a resource that your configuration file already defines, or to change a field that the database cannot hold, such as anything in the top-level `config` section, edit the configuration file that agentgateway reads at startup.
+Чтобы изменить ресурс, уже определённый в файле, либо поле, которое нельзя сохранить в базе данных, например любое поле раздела верхнего уровня `config`, отредактируйте файл конфигурации, читаемый agentgateway при запуске.
 
-### How each installation method differs
+### Различия способов установки {#how-each-installation-method-differs}
 
-All three modes are available in all three installation methods, because the mode is a field in the same configuration file that every method reads. What differs is whether that file is writable, and how you set the mode.
+Все три режима доступны при всех трёх способах установки, поскольку режим задаётся полем одного и того же файла конфигурации. Различаются возможность записи в файл и способ задания режима.
 
-| Method | Configuration file | Default behavior |
+| Способ | Файл конфигурации | Поведение по умолчанию |
 | --- | --- | --- |
-| [Binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}) | A local file, writable. | `file` mode. UI edits are saved to your file. A generated configuration also sets a SQLite database for local runtime features, so `hybrid` mode needs no extra setup. |
-| [Docker]({{< link-hextra path="/documentation/setup/install/docker/" >}}) | A mounted file or directory, writable unless you mount it read-only. | `file` mode. UI edits are saved to the file on your host. `hybrid` mode requires an additional database setup. |
-| [Helm]({{< link-hextra path="/documentation/setup/install/helm/" >}}) | A ConfigMap that the chart renders from your values and mounts read-only. | The chart sets `file` mode, and because the mount is read-only, a UI save fails. Set the chart's `mode` value to `database` to switch to `hybrid` and store edits in [PostgreSQL](#deploy-postgresql). |
+| [Бинарный файл]({{< link-hextra path="/documentation/setup/install/binary/" >}}) | Локальный файл, доступный для записи. | Режим `file`. Изменения интерфейса сохраняются в файл. Сгенерированная конфигурация также задаёт SQLite для локальных возможностей среды выполнения, поэтому режим `hybrid` не требует дополнительной настройки. |
+| [Docker]({{< link-hextra path="/documentation/setup/install/docker/" >}}) | Подключённый файл или каталог, доступный для записи, если не подключён только для чтения. | Режим `file`. Изменения интерфейса сохраняются в файл на хосте. Режим `hybrid` требует дополнительной настройки базы данных. |
+| [Helm]({{< link-hextra path="/documentation/setup/install/helm/" >}}) | ConfigMap, создаваемый чартом из значений и подключаемый только для чтения. | Чарт задаёт режим `file`, но из-за подключения только для чтения сохранение из интерфейса завершается ошибкой. Задайте значение чарта `mode` равным `database`, чтобы переключиться на `hybrid` и сохранять изменения в [PostgreSQL](#deploy-postgresql). |
 
-In the binary and Docker installations, you set `config.storage.mode` in your file, so all three modes are available to you directly. In the Helm installation, the chart derives `config.storage.mode` from its own `mode` value and overwrites anything that you set for the field yourself, so the chart offers `file` and `hybrid` storage only.
+При запуске исполняемого файла или Docker вы задаёте `config.storage.mode` в своём файле, и все три режима доступны напрямую. В Helm чарт выводит `config.storage.mode` из собственного значения `mode` и перезаписывает вручную заданное поле, поэтому предлагает только хранение `file` и `hybrid`.
 
-## Binary and Docker {#binary-docker}
+## Бинарный файл и Docker {#binary-docker}
 
-With the binary and Docker installations, your configuration file is writable, so the default `file` mode works with no extra setup and the UI can save your changes.
+При запуске исполняемого файла или Docker файл конфигурации доступен для записи, поэтому режим `file` по умолчанию работает без дополнительной настройки и интерфейс может сохранять изменения.
 
-### `file` mode {#file-mode}
+### Режим `file` {#file-mode}
 
-Use `file` mode when you want the UI to save your changes into the same configuration file that you edit by hand. No configuration is needed for this mode, because `file` is the default. The following steps confirm the behavior and show what agentgateway writes.
+Используйте режим `file`, чтобы интерфейс сохранял изменения в тот же файл конфигурации, который вы редактируете вручную. Дополнительная настройка не нужна: `file` используется по умолчанию. Следующие шаги проверяют поведение и показывают, что записывает agentgateway.
 
-1. Confirm the storage mode that the running instance uses.
+1. Проверьте режим хранения работающего экземпляра.
 
    ```sh
    curl -s http://localhost:15000/api/runtime | jq '.ui.configStoreMode'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    "file"
    ```
 
-2. Add an MCP server. The UI and the config resource API write to the same place, so use whichever you prefer.
+2. Добавьте сервер MCP. Интерфейс и API ресурсов конфигурации записывают данные в одно место: используйте любой способ.
 
    {{< tabs >}}
-   {{% tab name="UI" %}}
-   1. Open the [UI](http://localhost:15000/ui) in your browser.
+   {{% tab name="Интерфейс" %}}
+   1. Откройте [интерфейс](http://localhost:15000/ui) в браузере.
 
-   2. In the navigation, click **MCP**. If your configuration file has no `mcp` section yet, the entry is **Get started**. Click it, then click **Enable** to have agentgateway add the section to your file. If the file already has an `mcp` section, the entry is **Servers** instead and you can skip this step.
+   2. В навигации нажмите **MCP**. Если в файле конфигурации ещё нет раздела `mcp`, пункт называется **Get started**. Нажмите его, затем **Enable**, чтобы agentgateway добавил раздел в файл. Если раздел `mcp` уже есть, пункт называется **Servers**, и этот шаг можно пропустить.
 
-   3. On the **MCP Servers** page, click **Add server**.
+   3. На странице **MCP Servers** нажмите **Add server**.
 
-   4. Enter a **Server name**, such as `my-target`, keep the **Streamable HTTP** transport, and enter the **URL** of your MCP server, such as `http://example.com/mcp`.
+   4. Введите **Server name**, например `my-target`, оставьте транспорт **Streamable HTTP** и введите **URL** сервера MCP, например `http://example.com/mcp`.
 
       {{< reuse-image src="img/agentgateway-ui-storage-file-add-server.png" srcDark="img/agentgateway-ui-storage-file-add-server-dark.png" >}}
 
-   5. Click **Save server**. Agentgateway writes the server into your configuration file, reloads the file, and confirms with **Configuration saved**.
+   5. Нажмите **Save server**. Agentgateway записывает сервер в файл конфигурации, перезагружает его и подтверждает сохранение сообщением **Configuration saved**.
 
       {{< reuse-image src="img/agentgateway-ui-storage-file-saved.png" srcDark="img/agentgateway-ui-storage-file-saved-dark.png" >}}
    {{% /tab %}}
    {{% tab name="API" %}}
-   Send the same request that the UI sends when you save a server. The request is a `PUT` to the config resource API for the `mcp.target` resource type, and its body is the list of MCP targets that you want that resource type to hold.
+   Отправьте тот же запрос, который интерфейс отправляет при сохранении сервера. Это `PUT` к API ресурсов конфигурации для типа `mcp.target`; тело содержит список целей MCP, который должен храниться для этого типа ресурса.
 
    ```sh
    curl -s -X PUT http://localhost:15000/api/config/resources/mcp.target \
@@ -120,7 +120,7 @@ Use `file` mode when you want the UI to save your changes into the same configur
    {{% /tab %}}
    {{< /tabs >}}
 
-3. Review your configuration file. Agentgateway added the server, and created the `mcp` section because the file did not have one.
+3. Просмотрите файл конфигурации. Agentgateway добавил сервер и создал отсутствовавший раздел `mcp`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -137,28 +137,28 @@ Use `file` mode when you want the UI to save your changes into the same configur
    ```
 
    > [!NOTE]
-   > If you enabled MCP in the UI, the `mcp` section also has a `port` field, because **Enable** writes the capability's default port along with the empty `targets` list.
+   > Если MCP включён через интерфейс, раздел `mcp` также содержит поле `port`: действие **Enable** записывает порт возможности по умолчанию вместе с пустым списком `targets`.
 
-Agentgateway preserves the schema comment at the top of the file, and reloads the file after it writes to it.{{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} Agentgateway edits the file in place, so it also keeps your other comments.{{< /version >}}{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} If agentgateway cannot edit the file in place, it rewrites the whole file, and those comments are lost.{{< /version >}}
+Agentgateway сохраняет комментарий схемы в начале файла и перезагружает файл после записи.{{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} Agentgateway редактирует файл на месте, сохраняя и остальные комментарии.{{< /version >}}{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} Если редактирование на месте невозможно, agentgateway перезаписывает файл целиком, и эти комментарии теряются.{{< /version >}}
 
 > [!IMPORTANT]
-> In this mode the UI is a writer of your configuration file, not only a reader. If you keep your configuration in version control, or if you generate it from another tool, use `readOnly` or `hybrid` mode so that a UI edit cannot overwrite it.
+> В этом режиме интерфейс не только читает файл конфигурации, но и записывает его. Если конфигурация хранится в системе контроля версий или генерируется другим инструментом, используйте режим `readOnly` или `hybrid`, чтобы изменение через интерфейс не перезаписало файл.
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-Agentgateway also writes to your configuration file at startup when you do not set an MCP session key. It generates a key and saves it in the `config.session.key` field, with a comment that marks the key as generated. The UI and the `/api/config` admin endpoint show your configuration file as it is, including the key and any other secrets in the file. For more information, see [Secure the UI]({{< link-hextra path="/documentation/setup/ui/secure-ui/" >}}). To keep the key out of your file, set the `SESSION_KEY` environment variable. For more information, see [Session key]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
+Agentgateway также записывает файл при запуске, если ключ сессий MCP не задан. Он генерирует ключ и сохраняет его в поле `config.session.key` с комментарием о генерации. Интерфейс и административная конечная точка `/api/config` показывают файл как есть, включая ключ и другие секреты. Подробнее см. [Защита интерфейса]({{< link-hextra path="/documentation/setup/ui/secure-ui/" >}}). Чтобы не хранить ключ в файле, задайте переменную окружения `SESSION_KEY`. Подробнее см. [Ключ сессии]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
 {{< /version >}}
 
-### `hybrid` mode {#binary-hybrid}
+### Режим `hybrid` {#binary-hybrid}
 
-Use `hybrid` mode when you want the configuration file to stay exactly as you wrote it, and UI edits to persist somewhere else. Agentgateway accepts a `postgres://` or `postgresql://` URL for PostgreSQL, and treats any other value as a SQLite database path.
+Используйте режим `hybrid`, чтобы файл конфигурации оставался неизменным, а изменения интерфейса сохранялись отдельно. Agentgateway принимает URL `postgres://` или `postgresql://` для PostgreSQL, а любое другое значение считает путём к базе SQLite.
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
 {{< reuse "agw-docs/snippets/standalone-hybrid-env-expansion.md" >}}
 {{< /version >}}
 
-1. Set the storage mode and a database URL in your configuration file. A generated configuration already has the `database` field, which points at a SQLite file next to the configuration file. In that case, you add only the `storage` field.
+1. Задайте режим хранения и URL базы данных в файле конфигурации. В сгенерированной конфигурации уже есть поле `database`, указывающее на файл SQLite рядом с файлом конфигурации. В этом случае добавьте только поле `storage`.
 
-   The example also adds an empty `mcp` section. In `hybrid` mode agentgateway treats your file as a read-only baseline, so the UI cannot add a section to it, only resources within a section that already exists. For more information, see [Sections must exist in the file](#sections-must-exist).
+   Пример также добавляет пустой раздел `mcp`. В режиме `hybrid` agentgateway считает файл базовой конфигурацией только для чтения: интерфейс может добавлять лишь ресурсы внутри существующего раздела, но не сам раздел. Подробнее см. [Разделы должны существовать в файле](#sections-must-exist).
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -176,11 +176,11 @@ Use `hybrid` mode when you want the configuration file to stay exactly as you wr
      targets: []
    ```
 
-2. Restart agentgateway. The `config` section is applied at startup, so the new mode does not take effect until the process restarts. For more information, see [Fields that require a restart]({{< link-hextra path="/documentation/setup/update/#restart-required" >}}).
+2. Перезапустите agentgateway. Раздел `config` применяется при запуске, поэтому новый режим вступит в силу только после перезапуска. Подробнее см. [Поля, требующие перезапуска]({{< link-hextra path="/documentation/setup/update/#restart-required" >}}).
 
    {{< tabs >}}
-   {{% tab name="Binary" %}}
-   Stop the current process, such as with `ctrl+c`, then start it again.
+   {{% tab name="Бинарный файл" %}}
+   Остановите текущий процесс, например сочетанием `ctrl+c`, и запустите снова.
 
    ```sh
    agentgateway -f config.yaml
@@ -193,39 +193,39 @@ Use `hybrid` mode when you want the configuration file to stay exactly as you wr
    {{% /tab %}}
    {{< /tabs >}}
 
-3. Confirm the storage mode.
+3. Проверьте режим хранения.
 
    ```sh
    curl -s http://localhost:15000/api/runtime | jq '.ui.configStoreMode'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    "hybrid"
    ```
 
-4. Add an MCP server. The UI and the config resource API write to the same place, so use whichever you prefer.
+4. Добавьте сервер MCP. Интерфейс и API ресурсов конфигурации записывают данные в одно место: используйте любой способ.
 
    {{< tabs >}}
-   {{% tab name="UI" %}}
-   1. Open the [UI](http://localhost:15000/ui) in your browser.
+   {{% tab name="Интерфейс" %}}
+   1. Откройте [интерфейс](http://localhost:15000/ui) в браузере.
 
-   2. In the navigation, click **MCP** > **Servers**, then click **Add server**.
+   2. В навигации нажмите **MCP** > **Servers**, затем **Add server**.
 
-   3. Enter a **Server name**, such as `persisted-target`, keep the **Streamable HTTP** transport, and enter the **URL** of your MCP server, such as `http://example.com/mcp`.
+   3. Введите **Server name**, например `persisted-target`, оставьте транспорт **Streamable HTTP** и введите **URL** сервера MCP, например `http://example.com/mcp`.
 
       {{< reuse-image src="img/agentgateway-ui-storage-add-server.png" srcDark="img/agentgateway-ui-storage-add-server-dark.png" >}}
 
-   4. Click **Save server**. Agentgateway stores the server in the database, leaves your configuration file untouched, and confirms with **Configuration saved**.
+   4. Нажмите **Save server**. Agentgateway сохраняет сервер в базе данных, не меняя файл конфигурации, и подтверждает сохранение сообщением **Configuration saved**.
 
       {{< reuse-image src="img/agentgateway-ui-storage-server-saved.png" srcDark="img/agentgateway-ui-storage-server-saved-dark.png" >}}
 
    > [!NOTE]
-   > The navigation offers **Servers** only because your configuration file already has an `mcp` section. Without it, the entry is **Get started**, and clicking **Enable** fails with `File configuration is read-only in hybrid mode`. For more information, see [Sections must exist in the file](#sections-must-exist).
+   > Пункт **Servers** доступен только потому, что файл конфигурации уже содержит раздел `mcp`. Без него отображается **Get started**, а нажатие **Enable** завершается ошибкой `File configuration is read-only in hybrid mode`. Подробнее см. [Разделы должны существовать в файле](#sections-must-exist).
    {{% /tab %}}
    {{% tab name="API" %}}
-   Send the same request that the UI sends when you save a server.
+   Отправьте тот же запрос, который интерфейс отправляет при сохранении сервера.
 
    ```sh
    curl -s -X PUT http://localhost:15000/api/config/resources/mcp.target \
@@ -233,7 +233,7 @@ Use `hybrid` mode when you want the configuration file to stay exactly as you wr
      -d '{"resources":[{"value":{"name":"persisted-target","mcp":{"host":"http://example.com/mcp"}}}]}'
    ```
 
-   Agentgateway returns the stored resource, with the revision and timestamps that it tracks in the database.
+   Agentgateway возвращает сохранённый ресурс с ревизией и временными метками, отслеживаемыми в базе данных.
 
    ```json
    {"resources":[{"kind":"mcp.target","id":"persisted-target","value":{"name":"persisted-target","mcp":{"host":"http://example.com/mcp"}},"revision":1,"createdAt":"2026-08-21T21:51:21.951418797Z","updatedAt":"2026-08-21T21:51:21.951418797Z"}]}
@@ -241,13 +241,13 @@ Use `hybrid` mode when you want the configuration file to stay exactly as you wr
    {{% /tab %}}
    {{< /tabs >}}
 
-5. Confirm that your configuration file is unchanged. The `mcp` section is still the empty one that you wrote, because agentgateway stored the server in the database instead of adding it here. In `file` mode, the same save would have appended the target to this list.
+5. Убедитесь, что файл конфигурации не изменился. Раздел `mcp` остаётся пустым: agentgateway сохранил сервер в базе данных, а не добавил его сюда. В режиме `file` то же сохранение добавило бы цель в этот список.
 
    ```sh
    cat config.yaml
    ```
 
-   Example output:
+   Пример вывода:
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -265,35 +265,35 @@ Use `hybrid` mode when you want the configuration file to stay exactly as you wr
      targets: []
    ```
 
-6. Confirm that the effective configuration includes the server anyway. Agentgateway merges the stored resource over the file.
+6. Убедитесь, что итоговая конфигурация всё равно включает сервер. Agentgateway объединяет сохранённый ресурс с файлом.
 
    ```sh
    curl -s http://localhost:15000/api/config/effective | jq -c '.mcp'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {"targets":[{"name":"persisted-target","mcp":{"host":"http://example.com/mcp"}}]}
    ```
 
-7. Restart agentgateway again, then confirm that the server is still stored.
+7. Снова перезапустите agentgateway и убедитесь, что сервер по-прежнему сохранён.
 
    ```sh
    curl -s http://localhost:15000/api/config/resources | jq '.resources[].id'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    "persisted-target"
    ```
 
-### `readOnly` mode {#binary-readonly}
+### Режим `readOnly` {#binary-readonly}
 
-Use `readOnly` mode when your configuration file is the only source of truth and you want the UI to have read access only.
+Используйте режим `readOnly`, когда файл конфигурации — единственный источник истины, а интерфейс должен иметь только доступ на чтение.
 
-1. Set the mode in your configuration file.
+1. Задайте режим в файле конфигурации.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -307,19 +307,19 @@ Use `readOnly` mode when your configuration file is the only source of truth and
      gateways: default
    ```
 
-2. Restart agentgateway, then confirm the mode.
+2. Перезапустите agentgateway и проверьте режим.
 
    ```sh
    curl -s http://localhost:15000/api/runtime | jq '.ui.configStoreMode'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    "readOnly"
    ```
 
-3. Confirm that a write is rejected.
+3. Убедитесь, что запись отклоняется.
 
    ```sh
    curl -s -X PUT http://localhost:15000/api/config/resources/mcp.target \
@@ -328,54 +328,54 @@ Use `readOnly` mode when your configuration file is the only source of truth and
      -w "\nHTTP %{http_code}\n"
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    "UI is configured as read-only"
    HTTP 403
    ```
 
-The UI still shows the running configuration in this mode. Only writes are rejected.
+В этом режиме интерфейс по-прежнему показывает действующую конфигурацию. Отклоняются только операции записи.
 
 ## Helm {#helm}
 
-With the Helm chart, the configuration file is a ConfigMap that the chart renders from your Helm values and mounts read-only at the `/config` path. The proxy reads that file at startup, and the Helm values remain the source of truth.
+При использовании Helm-чарта файл конфигурации — это ConfigMap, создаваемый из значений Helm и подключаемый только для чтения по пути `/config`. Прокси читает файл при запуске, а значения Helm остаются источником истины.
 
-Read-only storage keeps the deployment reproducible, but it also means that the UI cannot save anything. A save returns the following error, because write access to the mounted ConfigMap is denied.
+Хранение только для чтения обеспечивает воспроизводимость развёртывания, но интерфейс не может ничего сохранить. Сохранение возвращает следующую ошибку, поскольку запись в подключённый ConfigMap запрещена.
 
 ```txt
 failed to write to file `/config/config.yaml`: Read-only file system (os error 30)
 ```
 
-To let the UI store configuration, connect a PostgreSQL instance to your agentgateway pod and switch the Helm chart to database mode. Agentgateway then treats the ConfigMap as a baseline and keeps UI-managed resources in the database. When you make updates to these resources in the UI, agentgateway merges the resources from the database with the baseline in the ConfigMap.
+Чтобы интерфейс мог сохранять конфигурацию, подключите экземпляр PostgreSQL к поду agentgateway и переключите Helm-чарт в режим базы данных. Тогда agentgateway использует ConfigMap как базу, а управляемые интерфейсом ресурсы хранит в базе данных. При их обновлении в интерфейсе agentgateway объединяет ресурсы базы данных с базовой конфигурацией ConfigMap.
 
-### Chart modes
+### Режимы чарта {#chart-modes}
 
-In a Helm installation, you do not set `config.storage.mode` yourself. Instead, you set the chart's `mode` value, and the chart renders the equivalent agentgateway storage mode into the ConfigMap for you.
+При установке через Helm вы не задаёте `config.storage.mode` напрямую. Вместо этого задаётся значение чарта `mode`, и чарт записывает соответствующий режим хранения agentgateway в ConfigMap.
 
-| Chart `mode` | Equivalent storage mode | Configuration source | UI saves |
+| Значение чарта `mode` | Соответствующий режим хранения | Источник конфигурации | Сохранение через интерфейс |
 | --- | --- | --- | --- |
-| `readonly` (default) | `file` | The Helm values that you provide to configure agentgateway. The values are translated and stored in a ConfigMap that is mounted to the agentgateway pod. | Config is read-only. UI updates are rejected. |
-| `database` | `hybrid` | The ConfigMap as a baseline, with an overlay in PostgreSQL. | Updates to resources that are editable in the UI are stored in the database. |
+| `readonly` (по умолчанию) | `file` | Значения Helm для настройки agentgateway. Они преобразуются и сохраняются в ConfigMap, подключённом к поду agentgateway. | Конфигурация доступна только для чтения. Изменения интерфейса отклоняются. |
+| `database` | `hybrid` | Базовая конфигурация ConfigMap с дополнительным слоем PostgreSQL. | Изменения ресурсов, доступных для редактирования через интерфейс, сохраняются в базе данных. |
 
-Everything that you put in your Helm values is part of the baseline, including the fields that you can later edit in the UI. In `database` mode, agentgateway never writes back to the ConfigMap. Instead, it stores your UI edit in the database and layers it over the baseline value when it reads the configuration.
+Всё заданное в значениях Helm относится к базовой конфигурации, включая поля, которые позднее можно редактировать через интерфейс. В режиме `database` agentgateway никогда не записывает изменения обратно в ConfigMap. Он сохраняет изменение интерфейса в базе данных и накладывает его на базовое значение при чтении конфигурации.
 
-To choose a mode, set the chart's `mode` value. Do not set the `config.storage.mode` or `config.database.url` fields in your Helm values, because the chart derives both fields from `mode` and overwrites anything that you set for them. The chart also rejects a `mode` value other than `readonly` or `database`.
+Для выбора режима задайте значение чарта `mode`. Не задавайте поля `config.storage.mode` и `config.database.url` в значениях Helm: чарт выводит оба из `mode` и перезаписывает вручную заданные значения. Чарт также отклоняет значение `mode`, отличное от `readonly` и `database`.
 
 > [!IMPORTANT]
-> Even in database mode, you cannot save the configuration file as a whole in the UI's configuration editor, because the mounted file itself remains read-only. Treat your Helm values as the source of truth for the file, and the UI as the way to manage the resources that are layered on top of it.
+> Даже в режиме базы данных нельзя сохранить весь файл через редактор конфигурации интерфейса: подключённый файл остаётся доступным только для чтения. Считайте значения Helm источником истины для файла, а интерфейс — способом управления ресурсами, накладываемыми поверх него.
 
-### Sections must exist in the file {#sections-must-exist}
+### Разделы должны существовать в файле {#sections-must-exist}
 
-Adding a capability in the UI adds a section to the configuration file, and in `hybrid` mode agentgateway never writes that file. Although the database can store the resources within a section, the UI cannot add the section itself.
+Включение возможности через интерфейс добавляет раздел в файл конфигурации, а в режиме `hybrid` agentgateway никогда не записывает этот файл. База данных может хранить ресурсы внутри раздела, но интерфейс не может добавить сам раздел.
 
-Without a pre-existing section in the config for MCPs, LLMs, or gateways, the UI navigation shows a **Get started** path, but clicking **Enable** fails with the following error, because enabling the capability requires adding the section to the file.
+Если в конфигурации нет раздела MCP, LLM или шлюзов, навигация показывает **Get started**, но нажатие **Enable** завершается следующей ошибкой: включение возможности требует добавления раздела в файл.
 
 ```txt
 File configuration is read-only in hybrid mode. Copy the diff and update the configuration file directly.
 ```
 
-To allow the UI to configure sections in your configuration file, you must define these sections in your Helm values file, even if they are empty, as shown in the following example and in the following steps.
+Чтобы интерфейс мог настраивать разделы конфигурации, определите их в файле значений Helm, даже пустыми, как показано в примере и следующих шагах.
 
 ```yaml
 config:
@@ -384,21 +384,21 @@ config:
 ```
 
 > [!NOTE]
-> This constraint comes from `hybrid` mode, not from the read-only mount, so it applies to a binary or Docker installation in `hybrid` mode as well. Only `file` mode lets the UI add a section, because only `file` mode writes to your configuration file.
+> Это ограничение режима `hybrid`, а не подключения только для чтения, поэтому оно относится и к исполняемому файлу или Docker в режиме `hybrid`. Только режим `file` позволяет интерфейсу добавлять раздел, поскольку только `file` записывает файл конфигурации.
 
-### Deploy PostgreSQL {#deploy-postgresql}
+### Развёртывание PostgreSQL {#deploy-postgresql}
 
-Deploy PostgreSQL in the namespace of your agentgateway release. For production, use a managed PostgreSQL service or an operator that handles backups and failover. The following steps deploy one PostgreSQL instance for testing.
+Разверните PostgreSQL в пространстве имён релиза agentgateway. Для рабочей среды используйте управляемый сервис PostgreSQL или оператор, обеспечивающий резервное копирование и переключение при отказе. Следующие шаги позволяют развернуть один тестовый экземпляр PostgreSQL.
 
 {{< reuse "agw-docs/standalone/helm-postgres-deploy.md" >}}
 
-### Switch to database mode
+### Переключение в режим базы данных {#switch-to-database-mode}
 
-1. Set the `mode` value to `database` and provide the connection URL in your Helm values file. Agentgateway creates the schema that it needs on first startup, so no migration step is required. You can optionally preset `llm` and `mcp` sections so that you can edit in the UI later.
+1. Задайте `mode` равным `database` и укажите URL подключения в файле значений Helm. Agentgateway создаёт нужную схему при первом запуске, поэтому миграция не требуется. При желании заранее задайте разделы `llm` и `mcp` для последующего редактирования через интерфейс.
 
    {{< tabs >}}
-   {{% tab name="Storage settings" %}}
-   Switch the release to database mode without changing which capabilities the UI can manage. Use this option when you manage the configuration file in Helm values and use the database only to persist the resources for the sections that you already define.
+   {{% tab name="Настройки хранения" %}}
+   Переключите релиз в режим базы данных без изменения возможностей, управляемых интерфейсом. Используйте этот вариант, когда файл конфигурации управляется через значения Helm, а база данных нужна только для сохранения ресурсов уже определённых разделов.
 
    ```yaml
    cat <<'EOF' > values.yaml
@@ -415,8 +415,8 @@ Deploy PostgreSQL in the namespace of your agentgateway release. For production,
    EOF
    ```
    {{% /tab %}}
-   {{% tab name="Storage settings and UI sections" %}}
-   Switch the release to database mode and add empty `llm` and `mcp` sections so that the UI can manage models, providers, and MCP servers. Agentgateway stores the resources that you add to these sections in the database, so the sections stay empty in your Helm values.
+   {{% tab name="Настройки хранения и разделы интерфейса" %}}
+   Переключите релиз в режим базы данных и добавьте пустые разделы `llm` и `mcp`, чтобы интерфейс мог управлять моделями, провайдерами и серверами MCP. Agentgateway сохраняет добавляемые в эти разделы ресурсы в базе данных, поэтому в значениях Helm разделы остаются пустыми.
 
    ```yaml
    cat <<'EOF' > values.yaml
@@ -449,62 +449,62 @@ Deploy PostgreSQL in the namespace of your agentgateway release. For production,
    EOF
    ```
 
-   Because neither section sets `gateways`, agentgateway attaches the LLM and MCP routes to the gateway that is named `default`. To serve them on another gateway, such as a gateway that you restrict to internal clients, set `gateways` in each section, such as `gateways: [internal]`.
+   Поскольку ни один раздел не задаёт `gateways`, agentgateway прикрепляет маршруты LLM и MCP к шлюзу с именем `default`. Для другого шлюза, например доступного только внутренним клиентам, задайте `gateways` в каждом разделе, например `gateways: [internal]`.
    {{% /tab %}}
    {{< /tabs >}}
 
-   | Setting | Description |
+   | Параметр | Описание |
    | --- | --- |
-   | `mode` | Set to `database`. The chart rejects `database.postgres.url` in `readonly` mode. |
-   | `database.postgres.url` | Must start with `postgres://` or `postgresql://`. The `${POSTGRES_PASSWORD}` reference keeps the password out of the ConfigMap. Startup logs contain the resolved URL, including the password. Limit access to proxy logs and use a database user with only the required privileges. |
-   | `extraEnv` | Loads `POSTGRES_PASSWORD` from the PostgreSQL Secret. The proxy resolves the password reference at startup. |
+   | `mode` | Задайте `database`. Чарт отклоняет `database.postgres.url` в режиме `readonly`. |
+   | `database.postgres.url` | Должен начинаться с `postgres://` или `postgresql://`. Ссылка `${POSTGRES_PASSWORD}` не даёт паролю попасть в ConfigMap. Журналы запуска содержат разрешённый URL, включая пароль. Ограничьте доступ к журналам прокси и используйте пользователя базы данных только с необходимыми правами. |
+   | `extraEnv` | Загружает `POSTGRES_PASSWORD` из Secret PostgreSQL. Прокси разрешает ссылку на пароль при запуске. |
 
-2. Upgrade the release with your values file.
+2. Обновите релиз с вашим файлом значений.
 
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
-3. Port-forward the admin address.
+3. Настройте перенаправление административного порта.
 
    ```sh
    kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
      deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} 15000:15000
    ```
 
-4. Confirm that agentgateway now runs in hybrid storage mode.
+4. Убедитесь, что agentgateway теперь работает в гибридном режиме хранения.
 
    ```sh
    curl -s http://localhost:15000/api/runtime | jq '.ui.configStoreMode'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    "hybrid"
    ```
 
-### Add configuration in the UI
+### Добавление конфигурации через интерфейс {#add-configuration-in-the-ui}
 
-Now that storage is writable, add an MCP server. The UI and the config resource API write to the same place, so use whichever you prefer.
+Теперь, когда хранилище доступно для записи, добавьте сервер MCP. Интерфейс и API ресурсов конфигурации записывают данные в одно место: используйте любой способ.
 
 > [!NOTE]
-> The UI steps require the `mcp` section from the **Storage settings and UI sections** tab in the previous step. For more information, see [Sections must exist in the file](#sections-must-exist). The API steps work with either set of values, because the API creates the section for you when it stores the first MCP target.
+> Для шагов в интерфейсе нужен раздел `mcp` со вкладки **Настройки хранения и разделы интерфейса** предыдущего шага. Подробнее см. [Разделы должны существовать в файле](#sections-must-exist). Шаги через API работают с любым набором значений: API создаёт раздел при сохранении первой цели MCP.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open the [UI](http://localhost:15000/ui) in your browser.
+{{% tab name="Интерфейс" %}}
+1. Откройте [интерфейс](http://localhost:15000/ui) в браузере.
 
-2. In the navigation, click **MCP** > **Servers**, then click **Add server**.
+2. В навигации нажмите **MCP** > **Servers**, затем **Add server**.
 
-3. Enter a **Server name**, such as `persisted-target`, keep the **Streamable HTTP** transport, and enter the **URL** of your MCP server, such as `http://example.com/mcp`.
+3. Введите **Server name**, например `persisted-target`, оставьте транспорт **Streamable HTTP** и введите **URL** сервера MCP, например `http://example.com/mcp`.
 
    {{< reuse-image src="img/agentgateway-ui-storage-add-server.png" srcDark="img/agentgateway-ui-storage-add-server-dark.png" >}}
 
-4. Click **Save server**. Agentgateway confirms with **Configuration saved** and lists the server. The save succeeds only because storage is writable. In the default read-only mode, the same action fails.
+4. Нажмите **Save server**. Agentgateway подтверждает сохранение сообщением **Configuration saved** и показывает сервер в списке. Сохранение успешно только потому, что хранилище доступно для записи. В режиме только для чтения по умолчанию то же действие завершается ошибкой.
 
    {{< reuse-image src="img/agentgateway-ui-storage-server-saved.png" srcDark="img/agentgateway-ui-storage-server-saved-dark.png" >}}
 {{% /tab %}}
 {{% tab name="API" %}}
-Send the same request that the UI sends when you save a server. The request is a `PUT` to the config resource API for the `mcp.target` resource type, and its body is the list of MCP targets that you want that resource type to hold. Agentgateway writes the targets in the body to the database, replacing any `mcp.target` resources that it stored before, and merges them over the `mcp` section in the ConfigMap. The following example stores one target that is named `persisted-target` and that proxies to an MCP server at `http://example.com/mcp`.
+Отправьте тот же запрос, который интерфейс отправляет при сохранении сервера. Это `PUT` к API ресурсов конфигурации для типа `mcp.target`; тело содержит список целей MCP, который должен храниться для этого типа ресурса. Agentgateway записывает цели из тела в базу данных, заменяя ранее сохранённые ресурсы `mcp.target`, и объединяет их с разделом `mcp` в ConfigMap. Следующий пример сохраняет одну цель `persisted-target`, проксирующую запросы к серверу MCP по адресу `http://example.com/mcp`.
 
 ```sh
 curl -s -X PUT http://localhost:15000/api/config/resources/mcp.target \
@@ -514,15 +514,15 @@ curl -s -X PUT http://localhost:15000/api/config/resources/mcp.target \
 {{% /tab %}}
 {{< /tabs >}}
 
-### Verify that configuration persists
+### Проверка сохранности конфигурации {#verify-that-configuration-persists}
 
-1. Review the effective configuration. Agentgateway merges the database overlay over the ConfigMap baseline, so the server appears alongside the routes that you set in your Helm values.
+1. Просмотрите итоговую конфигурацию. Agentgateway объединяет слой базы данных с базовой конфигурацией ConfigMap, поэтому сервер появляется вместе с маршрутами из значений Helm.
 
    ```sh
    curl -s http://localhost:15000/api/config/effective | jq
    ```
 
-   Example output: Notice that your MCP server configuration is part of the merged config.
+   Пример вывода: обратите внимание, что конфигурация сервера MCP входит в объединённую конфигурацию.
 
    ```json
    "mcp": {
@@ -537,7 +537,7 @@ curl -s -X PUT http://localhost:15000/api/config/resources/mcp.target \
    },
    ```
 
-2. Restart the agentgateway pod.
+2. Перезапустите под agentgateway.
 
    ```sh
    kubectl rollout restart deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -549,7 +549,7 @@ curl -s -X PUT http://localhost:15000/api/config/resources/mcp.target \
      -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
-3. Port-forward the admin address again, then confirm that the server is still available, even after the restart. You can also refresh **MCP** > **Servers** in the UI and see it still listed.
+3. Снова настройте перенаправление административного порта и убедитесь, что сервер доступен после перезапуска. Можно также обновить **MCP** > **Servers** в интерфейсе и проверить его наличие в списке.
 
    ```sh
    kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
@@ -560,17 +560,17 @@ curl -s -X PUT http://localhost:15000/api/config/resources/mcp.target \
    curl -s http://localhost:15000/api/config/resources | jq '.resources[].id'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    "persisted-target"
    ```
 
-### Scale the deployment
+### Масштабирование развёртывания {#scale-the-deployment}
 
-Both storage modes support running more than one agentgateway proxy pod. In `readonly` mode, every agentgateway pod reads the same ConfigMap. In `database` mode, every agentgateway pod reads the same overlay from PostgreSQL, so a change that you make in the UI reaches all of them.
+Оба режима хранения поддерживают несколько подов прокси agentgateway. В режиме `readonly` каждый под читает один и тот же ConfigMap. В режиме `database` каждый под читает общий слой PostgreSQL, поэтому изменение через интерфейс достигает всех подов.
 
-1. Add the `replicaCount` value to the values file that you created earlier, and set it to the number of agentgateway pods that you want to run. Keep the rest of your values, because the upgrade command passes the whole file and a value that you leave out returns to its default, which would send the release back to read-only storage.
+1. Добавьте значение `replicaCount` в созданный ранее файл значений и задайте нужное число подов agentgateway. Сохраните остальные значения: команда обновления передаёт весь файл, а отсутствующее значение возвращается к значению по умолчанию, что вернуло бы релиз в режим хранения только для чтения.
 
    ```yaml
    replicaCount: 3
@@ -602,11 +602,11 @@ Both storage modes support running more than one agentgateway proxy pod. In `rea
        - host: httpbin.httpbin.svc.cluster.local:8000
    ```
 
-2. Upgrade the release with your values file.
+2. Обновите релиз с вашим файлом значений.
 
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
-3. Verify that the deployment scaled to three agentgateway pods.
+3. Убедитесь, что развёртывание масштабировано до трёх подов agentgateway.
 
    ```sh
    kubectl get pods -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
@@ -614,11 +614,11 @@ Both storage modes support running more than one agentgateway proxy pod. In `rea
    ```
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-## Manage stored resources with agctl {#agctl}
+## Управление сохранёнными ресурсами через agctl {#agctl}
 
-You can run the same resource operations as the API examples on this page with `agctl standalone`. [Install agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}) and [connect it]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}) to the API address of your installation. For Helm, keep the port-forward to the admin address running.
+Через `agctl standalone` можно выполнять те же операции с ресурсами, что и в примерах API на этой странице. [Установите agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}) и [подключите его]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}) к адресу API вашей установки. Для Helm оставьте перенаправление административного порта работающим.
 
-1. Create an MCP target resource. Replace the example host with the URL of your MCP server.
+1. Создайте ресурс цели MCP. Замените хост из примера URL вашего сервера MCP.
 
    ```sh
    cat <<'EOF' > target.yaml
@@ -631,37 +631,37 @@ You can run the same resource operations as the API examples on this page with `
    agctl standalone apply -f target.yaml
    ```
 
-2. Verify the stored resource.
+2. Проверьте сохранённый ресурс.
 
    ```sh
    agctl standalone get mcp.target cli-target -o yaml
    ```
 
-3. Remove the target when you finish testing.
+3. После тестирования удалите цель.
 
    ```sh
    agctl standalone delete mcp.target cli-target
    ```
 
-For where the CLI writes and what it lists in each storage mode, see [Storage behavior]({{< link-hextra path="/documentation/operations/config-resources/#storage-behavior" >}}).
+О месте записи CLI и выводимых им ресурсах в каждом режиме хранения см. [Поведение хранилища]({{< link-hextra path="/documentation/operations/config-resources/#storage-behavior" >}}).
 {{< /version >}}
 
-## Cleanup
+## Очистка {#cleanup}
 
 {{< reuse "agw-docs/snippets/cleanup.md" >}}
 
 {{< tabs >}}
-{{% tab name="Binary and Docker" %}}
-1. Remove the MCP target that you created.
+{{% tab name="Бинарный файл и Docker" %}}
+1. Удалите созданную цель MCP.
 
    ```sh
    curl -s -X DELETE http://localhost:15000/api/config/resources/mcp.target/persisted-target
    ```
 
-2. Remove the `storage` field from your configuration file, and restart agentgateway to return to the default `file` mode.
+2. Удалите поле `storage` из файла конфигурации и перезапустите agentgateway, чтобы вернуться к режиму `file` по умолчанию.
 {{% /tab %}}
 {{% tab name="Helm" %}}
-1. Remove the MCP target that you created.
+1. Удалите созданную цель MCP.
 
    ```sh
    kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
@@ -672,7 +672,7 @@ For where the CLI writes and what it lists in each storage mode, see [Storage be
    curl -s -X DELETE http://localhost:15000/api/config/resources/mcp.target/persisted-target
    ```
 
-2. Return the release to read-only storage.
+2. Верните релиз в режим хранения только для чтения.
 
    ```sh
    helm upgrade -i {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -682,7 +682,7 @@ For where the CLI writes and what it lists in each storage mode, see [Storage be
      --set mode=readonly
    ```
 
-3. Delete PostgreSQL, its data, and its Secret.
+3. Удалите PostgreSQL, его данные и Secret.
 
    ```sh
    kubectl delete deploy/postgres svc/postgres pvc/postgres-data secret/agentgateway-postgres \

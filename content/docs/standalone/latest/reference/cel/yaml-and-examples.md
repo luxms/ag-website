@@ -1,14 +1,14 @@
 ---
-title: CEL in YAML and example expressions
+title: CEL в YAML и примеры выражений
 weight: 2
-description: How to embed CEL expressions in YAML configuration, plus worked examples for common use cases.
+description: Запись выражений CEL в конфигурации YAML и примеры для распространённых задач.
 ---
 
-## CEL in YAML
+## CEL в YAML {#cel-in-yaml}
 
-When writing CEL expressions in agentgateway, typically they are expressed as YAML string values, which can cause confusion. Any string literals within the expression need to be escaped with additional quotes.
+Выражения CEL в agentgateway обычно записываются как строковые значения YAML, что может вызывать путаницу. Строковые литералы внутри выражения необходимо экранировать дополнительными кавычками.
 
-These examples all represent the same CEL expression, a string literal `"hello"`.
+Все эти примеры представляют одно и то же выражение CEL — строковый литерал `"hello"`.
 
 ```yaml
 doubleQuote: "'hello'"
@@ -20,7 +20,7 @@ blockDouble: |
   "hello"
 ```
 
-These examples all represent the same CEL expression, a variable `request`:
+Все эти примеры представляют одно и то же выражение CEL — переменную `request`:
 
 ```yaml
 doubleQuote: "request"
@@ -29,35 +29,35 @@ block: |
   request
 ```
 
-The `block` style is often the most readable for complex expressions, and also allows for multi-line expressions without needing to escape quotes.
+Стиль `block` часто наиболее удобен для чтения сложных выражений. Он также позволяет записывать выражения в несколько строк без экранирования кавычек.
 
-## Example expressions
+## Примеры выражений {#example-expressions}
 
-Review the following examples of expressions for different use cases.
+Ниже приведены примеры выражений для разных задач.
 
-### Default function {#default-function}
+### Функция default {#default-function}
 
-You can use the `default` function to provide a fallback value if the expression cannot be resolved.
+Функция `default` позволяет подставить запасное значение, если выражение не удаётся вычислить.
 
-Request header fallback with example of an anonymous user:
+Запасное значение заголовка запроса на примере анонимного пользователя:
 
 ```
 default(request.headers["x-user-id"], "anonymous")
 ```
 
-Nested object fallback with example of light theme:
+Запасное значение вложенного объекта на примере светлой темы:
 
 ```
 default(json(request.body).user.preferences.theme, "light")
 ```
 
-{{< gloss "JWT (JSON Web Token)" >}}JWT{{< /gloss >}} claim fallback with example of default "user" role:
+Запасное значение утверждения {{< gloss "JWT (JSON Web Token)" >}}JWT{{< /gloss >}} на примере роли "user" по умолчанию:
 
 ```
 default(jwt.role, "user")
 ```
 
-### Logs, traces, and observability {#logs}
+### Журналы, трассировки и наблюдаемость {#logs}
 
 ```yaml
 # Include logs where there was no response or there was an error
@@ -84,7 +84,7 @@ fields:
 
 ```
 
-### Authorization {#authorization}
+### Авторизация {#authorization}
 
 ```yaml
 mcpAuthorization:
@@ -97,7 +97,7 @@ mcpAuthorization:
   - 'mcp.tool.name == "printEnv" && jwt.nested.key == "value"'
 ```
 
-MCP authorization rules control both which tools, prompts, and resources a client can see and which ones it can use. When a client sends a list request, such as `tools/list`, the rules run once for each item in the response. In each run, `mcp.methodName` is the list method, and the target field, such as `mcp.tool`, contains that item. Any item that no rule allows is removed from the list. A rule that checks only the tool, such as `mcp.tool.name == "echo"`, therefore both lists `echo` and allows calls to it. To give listing and calling different access, check `mcp.methodName` in the rule. The following rules let every client see all tools, but let only `test-user` call them. Because no rule matches the prompt or resource methods, prompts and resources are removed from list responses, and requests for them, such as `prompts/get` and `resources/read`, are denied.
+Правила авторизации MCP определяют, какие инструменты, промпты и ресурсы клиент видит и какие может использовать. При запросе списка, например `tools/list`, правила выполняются один раз для каждого элемента ответа. На каждом выполнении `mcp.methodName` содержит метод получения списка, а поле цели, например `mcp.tool`, — соответствующий элемент. Если ни одно правило не разрешает элемент, он удаляется из списка. Поэтому правило, проверяющее только инструмент, например `mcp.tool.name == "echo"`, одновременно показывает `echo` в списке и разрешает его вызов. Чтобы разделить доступ к просмотру списка и вызовам, проверяйте в правиле `mcp.methodName`. Следующие правила позволяют каждому клиенту видеть все инструменты, но вызывать их может только `test-user`. Поскольку ни одно правило не соответствует методам промптов или ресурсов, они удаляются из списков, а запросы к ним, например `prompts/get` и `resources/read`, запрещаются.
 
 ```yaml
 mcpAuthorization:
@@ -108,7 +108,7 @@ mcpAuthorization:
   - 'mcp.methodName == "tools/call" && jwt.sub == "test-user"'
 ```
 
-### Rate limiting {#rate-limiting}
+### Ограничение частоты запросов {#rate-limiting}
 
 ```yaml
 remoteRateLimit:

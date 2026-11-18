@@ -1,41 +1,41 @@
 ---
 title: Tailscale
 weight: 30
-description: Authenticate users with their Tailscale identity for zero-trust access to your MCP servers.
+description: Аутентифицируйте пользователей по удостоверению Tailscale для доступа к серверам MCP по модели нулевого доверия.
 ---
 
-Agentgateway can integrate with [Tailscale](https://tailscale.com/) to authenticate users based on their Tailscale identity, which enables zero-trust access to your MCP servers. Agentgateway uses an [external authorization (`extAuthz`)]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}) policy to call the local Tailscale daemon's `whois` API and identify the user behind each connection.
+Agentgateway может интегрироваться с [Tailscale](https://tailscale.com/) для аутентификации пользователей по удостоверению Tailscale, обеспечивая доступ к серверам MCP по модели нулевого доверия. Agentgateway использует политику [внешней авторизации (`extAuthz`)]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}) для вызова API `whois` локальной службы Tailscale и определения пользователя каждого соединения.
 
-## How it works
+## Как это работает {#how-it-works}
 
-1. The client connects from its Tailscale IP address (`100.x.x.x`).
-2. Agentgateway calls the Tailscale local `whois` API with the source IP address.
-3. Tailscale returns the node and user information.
-4. Agentgateway allows or denies the request and logs the identity.
+1. Клиент подключается со своего IP-адреса Tailscale (`100.x.x.x`).
+2. Agentgateway вызывает локальный API `whois` Tailscale с IP-адресом источника.
+3. Tailscale возвращает сведения об узле и пользователе.
+4. Agentgateway разрешает или отклоняет запрос и записывает удостоверение в журнал.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-- [Install agentgateway]({{< link-hextra path="/documentation/quickstart/" >}}).
-- [Install Tailscale](https://tailscale.com/download) and connect it to your tailnet.
-- Have another device on your tailnet to test from, or use the same machine through its Tailscale IP.
+- [Установите agentgateway]({{< link-hextra path="/documentation/quickstart/" >}}).
+- [Установите Tailscale](https://tailscale.com/download) и подключите его к своей сети tailnet.
+- Подготовьте другое устройство в tailnet для проверки или используйте ту же машину через её IP-адрес Tailscale.
 
-## Step 1: Verify that Tailscale is running
+## Шаг 1: Убедитесь, что Tailscale работает {#step-1-verify-that-tailscale-is-running}
 
-1. Check that Tailscale is connected. You should see your machine listed with a `100.x.x.x` IP address.
+1. Убедитесь, что Tailscale подключён. В списке должна отображаться ваша машина с IP-адресом `100.x.x.x`.
 
    ```bash
    tailscale status
    ```
 
-2. Note your Tailscale IP address. You use this address to test access later.
+2. Запишите свой IP-адрес Tailscale. Позже вы используете его для проверки доступа.
 
    ```bash
    tailscale ip -4
    ```
 
-## Step 2: Configure and start agentgateway
+## Шаг 2: Настройте и запустите agentgateway {#step-2-configure-and-start-agentgateway}
 
-1. Create a `config.yaml` file. The configuration uses an `extAuthz` policy to call the Tailscale daemon's local `whois` API with the source IP address of each request, then extracts the node name and user email from the response. The socket path for the Tailscale daemon differs by platform.
+1. Создайте файл `config.yaml`. Конфигурация использует политику `extAuthz` для вызова локального API `whois` службы Tailscale с IP-адресом источника каждого запроса, затем извлекает из ответа имя узла и адрес электронной почты пользователя. Путь сокета службы Tailscale зависит от платформы.
 
    {{< tabs >}}
    {{% tab name="Linux" %}}
@@ -122,33 +122,33 @@ Agentgateway can integrate with [Tailscale](https://tailscale.com/) to authentic
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-   | Setting | Description |
+   | Настройка | Описание |
    |---------|-------------|
-   | `frontendPolicies.accessLog.add` | Adds the Tailscale identity to the access logs. |
-   | `extAuthz.host` | The Unix socket path to the Tailscale daemon. |
-   | `extAuthz.protocol.http.path` | A CEL expression that calls the Tailscale `whois` API with the client's source IP address. |
-   | `addRequestHeaders.:authority` | The hostname that the Tailscale local API requires. |
-   | `metadata.tailscaleNode` | Extracts the machine name from the Tailscale response. |
-   | `metadata.tailscaleEmail` | Extracts the user email from the Tailscale response. |
+   | `frontendPolicies.accessLog.add` | Добавляет удостоверение Tailscale в журналы доступа. |
+   | `extAuthz.host` | Путь Unix-сокета службы Tailscale. |
+   | `extAuthz.protocol.http.path` | Выражение CEL, вызывающее API `whois` Tailscale с IP-адресом источника клиента. |
+   | `addRequestHeaders.:authority` | Имя хоста, необходимое локальному API Tailscale. |
+   | `metadata.tailscaleNode` | Извлекает имя машины из ответа Tailscale. |
+   | `metadata.tailscaleEmail` | Извлекает адрес электронной почты пользователя из ответа Tailscale. |
 
-   The value for `extAuthz.host` is the path to the Tailscale daemon's local socket, which differs by platform. Use the path that matches the platform where agentgateway runs.
+   Значение `extAuthz.host` — путь локального сокета службы Tailscale, зависящий от платформы. Используйте путь для платформы, на которой работает agentgateway.
 
-   | Platform | Socket path |
+   | Платформа | Путь сокета |
    |----------|-------------|
    | Linux | `/run/tailscale/tailscaled.sock` |
    | macOS | `/var/run/tailscale/tailscaled.sock` |
-   | Windows | Named pipe (not supported through a Unix socket) |
+   | Windows | Именованный канал (не поддерживается через Unix-сокет) |
 
    > [!NOTE]
-   > On most Linux systems, `/var/run` is a symlink to `/run`, so `/var/run/tailscale/tailscaled.sock` and `/run/tailscale/tailscaled.sock` point to the same socket.
+   > В большинстве систем Linux `/var/run` — символическая ссылка на `/run`, поэтому `/var/run/tailscale/tailscaled.sock` и `/run/tailscale/tailscaled.sock` указывают на один сокет.
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```bash
    agentgateway -f config.yaml
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    info  state_manager  loaded config from File("config.yaml")
@@ -156,36 +156,36 @@ Agentgateway can integrate with [Tailscale](https://tailscale.com/) to authentic
    info  proxy::gateway started bind  bind="bind/3000"
    ```
 
-## Step 3: Test the authentication
+## Шаг 3: Проверьте аутентификацию {#step-3-test-the-authentication}
 
-1. Send a request from localhost. Because localhost does not have a Tailscale identity, the request is denied with a `403 Forbidden` response.
+1. Отправьте запрос с localhost. Поскольку у localhost нет удостоверения Tailscale, запрос отклоняется с ответом `403 Forbidden`.
 
    ```bash
    curl -i http://localhost:3000/mcp
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    HTTP/1.1 403 Forbidden
    authorization failed
    ```
 
-2. Send a request through your Tailscale IP address. The request passes authentication and reaches the MCP server, which returns a `406 Not Acceptable` response because the request does not include the required `text/event-stream` header.
+2. Отправьте запрос через свой IP-адрес Tailscale. Запрос проходит аутентификацию и достигает сервера MCP, который возвращает `406 Not Acceptable`, поскольку запрос не содержит обязательного заголовка `text/event-stream`.
 
    ```bash
    TAILSCALE_IP=$(tailscale ip -4)
    curl -i http://$TAILSCALE_IP:3000/mcp
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    HTTP/1.1 406 Not Acceptable
    client must accept text/event-stream
    ```
 
-3. Send a complete MCP request through your Tailscale IP address with the required headers.
+3. Отправьте полный запрос MCP через свой IP-адрес Tailscale с обязательными заголовками.
 
    ```bash
    TAILSCALE_IP=$(tailscale ip -4)
@@ -195,7 +195,7 @@ Agentgateway can integrate with [Tailscale](https://tailscale.com/) to authentic
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}},"id":1}'
    ```
 
-4. Check the agentgateway logs. After a successful request, the logs show the Tailscale identity from the access log fields that you configured.
+4. Проверьте журналы agentgateway. После успешного запроса в настроенных полях журнала доступа отображается удостоверение Tailscale.
 
    ```
    info request ... tailscale.node="your-machine-name" tailscale.email="you@example.com"
@@ -217,10 +217,10 @@ ls -la /var/run/tailscale/tailscaled.sock
 **`no match for IP:port` in the Tailscale response**: The connecting IP address is not recognized by Tailscale. Make sure that you connect through a Tailscale IP address, not localhost or a LAN IP address.
 -->
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
 {{< cards >}}
-  {{< card path="/documentation/configuration/security/external-authz" title="External authorization" subtitle="ExtAuthz configuration reference" >}}
-  {{< card path="/documentation/configuration/security/" title="Security configuration" subtitle="Complete security options" >}}
-  {{< card link="https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-tailscale-auth" title="traffic-tailscale-auth example" subtitle="Agentgateway config example that protects a plain HTTP backend" >}}
+  {{< card path="/documentation/configuration/security/external-authz" title="Внешняя авторизация" subtitle="Справочник конфигурации ExtAuthz" >}}
+  {{< card path="/documentation/configuration/security/" title="Настройка безопасности" subtitle="Все параметры безопасности" >}}
+  {{< card link="https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-tailscale-auth" title="Пример traffic-tailscale-auth" subtitle="Пример конфигурации agentgateway для защиты обычного HTTP-бэкенда" >}}
 {{< /cards >}}

@@ -1,1 +1,1 @@
-Review the [release notes highlights]({{< link path="/release-notes/release-notes/" >}}) and [GitHub release](https://github.com/agentgateway/agentgateway/releases) for the version that you are moving to.
+Изучите [основные изменения релиза]({{< link path="/release-notes/release-notes/" >}}) и [релиз на GitHub](https://github.com/agentgateway/agentgateway/releases) для версии, на которую переходите.

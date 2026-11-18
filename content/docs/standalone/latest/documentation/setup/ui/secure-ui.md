@@ -1,7 +1,7 @@
 ---
-title: Secure the UI
+title: Защита веб-интерфейса
 weight: 30
-description: Require users to log in to the UI with an OIDC policy on the gateway that serves it.
+description: "Требуйте входа пользователей в веб-интерфейс с помощью политики OIDC на обслуживающем его шлюзе."
 ---
 
 {{< reuse "agw-docs/standalone/setup/ui/secure.md" >}}

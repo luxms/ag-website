@@ -1,6 +1,6 @@
-A tag is a freeform string on a model entry that describes the model rather than pricing it. Tags let one catalog carry model attributes next to cost data, so you can change how {{< reuse "agw-docs/snippets/agentgateway.md" >}} treats a model by editing the catalog instead of the gateway configuration.
+Тег — произвольная строка в записи модели, описывающая её свойства, а не стоимость. Теги позволяют хранить атрибуты моделей рядом с ценами в одном каталоге и менять обработку модели в {{< reuse "agw-docs/snippets/agentgateway.md" >}} через каталог, не изменяя конфигурацию шлюза.
 
-Because tags are independent of pricing, a model entry can carry tags and no rates.
+Теги не зависят от цен, поэтому запись модели может содержать теги без тарифов.
 
 ```json
 {
@@ -16,11 +16,11 @@ Because tags are independent of pricing, a model entry can carry tags and no rat
 }
 ```
 
-### Chat format tags
+### Теги форматов чата {#chat-format-tags}
 
-Some providers expose different endpoints for different models, so {{< reuse "agw-docs/snippets/agentgateway.md" >}} keeps a built-in list of accepted request formats per model and converts the client's request into a format on that list. Tags override that list for a single model, which matters when a provider changes which endpoints a model serves.
+Некоторые провайдери предоставляют разные конечные точки для разных моделей, поэтому {{< reuse "agw-docs/snippets/agentgateway.md" >}} хранит встроенный список принимаемых форматов запросов для каждой модели и преобразует запрос клиента в один из них. Теги переопределяют этот список для отдельной модели, что важно при изменении поддерживаемых ею конечных точек.
 
-| Tag | Request format |
+| Тег | Формат запроса |
 |-----|----------------|
 | `openai_completions` | OpenAI Chat Completions |
 | `openai_responses` | OpenAI Responses |
@@ -28,71 +28,71 @@ Some providers expose different endpoints for different models, so {{< reuse "ag
 | `bedrock_converse` | Amazon Bedrock Converse |
 | `vertex_gemini` | Google Vertex AI Gemini |
 
-The tags apply as follows.
+Теги применяются следующим образом.
 
-- A model entry that carries at least one tag from this table replaces the built-in list for that model. Only the formats that you tag are accepted, so list every format that the model serves.
-- A model entry with no tags, or with only tags outside this table, keeps the built-in list.
-- {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} lowercases the requested model name before it looks up tags. Write model names in the catalog in lowercase; otherwise, the lookup misses, and the built-in list applies.
-- A client request in a format that the model does not accept fails with an unsupported conversion error that lists the accepted formats.
+- Если запись модели содержит хотя бы один тег из таблицы, он заменяет встроенный список форматов для модели. Принимаются только отмеченные тегами форматы, поэтому перечислите все поддерживаемые моделью форматы.
+- Запись без тегов или только с тегами вне этой таблицы сохраняет встроенный список.
+- {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} переводит запрошенное имя модели в нижний регистр перед поиском тегов. Записывайте имена моделей в каталоге в нижнем регистре; иначе поиск не даст результата и будет применён встроенный список.
+- Запрос клиента в неподдерживаемом моделью формате завершается ошибкой неподдерживаемого преобразования со списком принимаемых форматов.
 
 <!-- Bedrock tag support is new in 1.6. The include/exclude lists must stay a
      complete, matching pair — shortening either to "1.5.x" would also match
      1.4.x and older, and adding "main" would need an edit every release. -->
-{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}These tags apply only to the `copilot` provider, which is available in standalone mode. Tag values that are not listed in this table are stored and merged, but {{< reuse "agw-docs/snippets/agentgateway.md" >}} does not act on them yet.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}These tags apply to the `copilot` provider{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}, which is available in standalone mode,{{< /version >}} and to Amazon Bedrock. The `aws-bedrock-mantle` import source sets them on Bedrock models for you.{{< /version >}}
+{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Эти теги применяются только к провайдеру `copilot`, доступному в автономном режиме. Значения тегов, не указанные в таблице, сохраняются и объединяются, но {{< reuse "agw-docs/snippets/agentgateway.md" >}} пока не использует их.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}Эти теги применяются к провайдеру `copilot`{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}, доступному в автономном режиме,{{< /version >}} и к Amazon Bedrock. Источник импорта `aws-bedrock-mantle` автоматически задаёт их моделям Bedrock.{{< /version >}}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" %}}
 #### Bedrock
 
-On Bedrock, the tags are narrower than the rules above, because they are read only after the request picks an endpoint.
+В Bedrock теги действуют уже, чем описано выше: они читаются только после выбора конечной точки запроса.
 
-| Bedrock request | Accepted formats |
+| Запрос Bedrock | Принимаемые форматы |
 |-----------------|------------------|
-| Resolves to the Runtime endpoint | Bedrock Converse only. The chat format tags do not apply. |
-| Resolves to the Mantle endpoint, `anthropic.claude*` model | Anthropic Messages only. The chat format tags do not apply. |
-| Resolves to the Mantle endpoint, any other model | The formats in the model's tags, limited to `openai_completions`, `openai_responses`, and `anthropic_messages`. An untagged model falls back to a built-in list. |
+| Выбрана конечная точка Runtime | Только Bedrock Converse. Теги форматов чата не применяются. |
+| Выбрана конечная точка Mantle, модель `anthropic.claude*` | Только Anthropic Messages. Теги форматов чата не применяются. |
+| Выбрана конечная точка Mantle, любая другая модель | Форматы из тегов модели, ограниченные `openai_completions`, `openai_responses` и `anthropic_messages`. Для модели без тегов используется встроенный список. |
 
-Under the default endpoint preference, a model tagged both `runtime` and `mantle` resolves to Runtime, so its chat format tags never take effect. For the preference that decides this, see [Bedrock Mantle]({{< link-hextra path="/integrations/llm/providers/bedrock/#bedrock-mantle" >}}).
+При предпочтении конечных точек по умолчанию модель с тегами `runtime` и `mantle` направляется в Runtime, поэтому её теги форматов чата не действуют. О выборе предпочтения см. [Bedrock Mantle]({{< link-hextra path="/integrations/llm/providers/bedrock/#bedrock-mantle" >}}).
 {{% /version %}}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" %}}
-### Bedrock endpoint tags
+### Теги конечных точек Bedrock {#bedrock-endpoint-tags}
 
-Two tags record which Amazon Bedrock API surface serves a model. {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} reads them when it picks the endpoint for a chat request, together with the endpoint preference on the Bedrock provider.
+Два тега указывают, какой API Amazon Bedrock обслуживает модель. {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} читает их при выборе конечной точки запроса чата вместе с настройкой предпочтения конечных точек провайдера Bedrock.
 
-| Tag | Meaning |
+| Тег | Значение |
 |-----|---------|
-| `runtime` | The model is served on the Bedrock Runtime endpoint, which carries the Converse and Invoke APIs. |
-| `mantle` | The model is served on the Bedrock Mantle endpoint, which carries the native OpenAI and Anthropic APIs. |
+| `runtime` | Модель доступна на конечной точке Bedrock Runtime с API Converse и Invoke. |
+| `mantle` | Модель доступна на конечной точке Bedrock Mantle с нативными API OpenAI и Anthropic. |
 
-A model can carry both tags, which means that either endpoint serves it. Run `agctl catalog import` with the default sources to populate these tags, because `aws-bedrock-mantle` reads them from the AWS model cards. For the preference setting that consumes them, see [Bedrock Mantle]({{< link-hextra path="/integrations/llm/providers/bedrock/#bedrock-mantle" >}}).
+Модель может иметь оба тега: это означает доступность через обе конечные точки. Запустите `agctl catalog import` с источниками по умолчанию для заполнения тегов: `aws-bedrock-mantle` читает их из карточек моделей AWS. О настройке предпочтения, использующей эти теги, см. [Bedrock Mantle]({{< link-hextra path="/integrations/llm/providers/bedrock/#bedrock-mantle" >}}).
 
-### Anthropic thinking tags
+### Теги рассуждений Anthropic {#anthropic-thinking-tags}
 
-These tags tell agentgateway which thinking format a model supports when translating a request to Anthropic Messages or Bedrock Converse.
+Эти теги сообщают agentgateway, какой формат рассуждений поддерживает модель при преобразовании запроса в Anthropic Messages или Bedrock Converse.
 
-| Tag | Meaning |
+| Тег | Значение |
 | --- | --- |
-| `adaptive_thinking` | Supports adaptive thinking with an effort level. When the request asks for reasoning, the translation can use `thinking.type: adaptive` and `output_config.effort`. |
-| `legacy_thinking` | Supports thinking with an explicit token budget. An explicit budget takes precedence when the model supports this format. |
+| `adaptive_thinking` | Поддерживает адаптивные рассуждения с уровнем усилий. Если запрос требует рассуждения, преобразование может использовать `thinking.type: adaptive` и `output_config.effort`. |
+| `legacy_thinking` | Поддерживает рассуждения с явным бюджетом токенов. Явный бюджет имеет приоритет, если модель поддерживает этот формат. |
 
-The tags describe model capabilities; adding a tag does not itself request reasoning. For an adaptive-only model, a request with an explicit thinking budget is translated to adaptive thinking, with `high` effort when no effort is supplied. Keep these tags aligned with the model's actual capabilities.
+Теги описывают возможности модели; добавление тега само по себе не запрашивает рассуждение. Для модели только с адаптивными рассуждениями запрос с явным бюджетом преобразуется в адаптивное рассуждение с уровнем усилий `high`, если уровень не указан. Поддерживайте соответствие тегов реальным возможностям модели.
 
-### Other tags
+### Другие теги {#other-tags}
 
-Tag values that are not listed in the tables above are stored and merged, but {{< reuse "agw-docs/snippets/agentgateway.md" >}} does not act on them yet.
+Значения тегов, не указанные в таблицах выше, сохраняются и объединяются, но {{< reuse "agw-docs/snippets/agentgateway.md" >}} пока не использует их.
 {{% /version %}}
 
-### How tags merge
+### Объединение тегов {#how-tags-merge}
 
-Catalog sources are merged in order. Tags merge differently from the pricing fields, so a later source can add a tag without restating the earlier source's costs.
+Источники каталога объединяются по порядку. Теги объединяются иначе, чем поля цен, поэтому поздний источник может добавить тег без повторного задания стоимости из предыдущего.
 
-| Field | Merge behavior |
+| Поле | Поведение при объединении |
 |-------|----------------|
-| `rates` | Field by field. A later source overrides only the rates that it sets. |
-| `tiers` | Whole list. A later source that sets `tiers` replaces the earlier list. |
-| `tags` | Union. A later source adds to the earlier tags. |
+| `rates` | По полям. Поздний источник переопределяет только заданные им тарифы. |
+| `tiers` | Целым списком. Поздний источник с `tiers` заменяет предыдущий список. |
+| `tags` | Объединение множеств. Поздний источник добавляет свои теги к предыдущим. |
 
-Because tags union, you cannot remove a tag in a later source. To change a model's tags, edit the source that sets them.
+Поскольку теги объединяются, поздний источник не может удалить тег. Для изменения тегов модели отредактируйте источник, который их задаёт.
 
 > [!WARNING]
-> Tag lookup is by model name only, and it ignores the provider. If two providers in your catalog define the same model name and both set tags, only one of the two tag sets is used. Keep tagged model names unique across the providers in your catalog.
+> Поиск тегов выполняется только по имени модели и игнорирует провайдера. Если два провайдера в каталоге определяют одинаковое имя модели и оба задают теги, используется только один из двух наборов. Сохраняйте уникальность имён моделей с тегами среди провайдеров каталога.

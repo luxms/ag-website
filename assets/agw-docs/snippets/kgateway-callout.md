@@ -1,2 +1,2 @@
 > [!IMPORTANT]
-> Want to use agentgateway in a Kubernetes environment with the Gateway API? Check out the [agentgateway on Kubernetes docs](https://agentgateway.dev/docs/kubernetes/).
+> Чтобы использовать agentgateway в Kubernetes с Gateway API, обратитесь к [документации agentgateway для Kubernetes](https://agentgateway.dev/docs/kubernetes/).

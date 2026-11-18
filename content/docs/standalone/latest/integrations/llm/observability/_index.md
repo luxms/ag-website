@@ -1,24 +1,24 @@
 ---
-title: Observability
+title: Наблюдаемость
 weight: 40
-description: Send LLM telemetry to Axiom, Braintrust, Datadog, Langfuse, LangSmith, and other observability platforms.
+description: Отправляйте телеметрию LLM в Axiom, Braintrust, Datadog, Langfuse, LangSmith и другие платформы наблюдаемости.
 ---
 
-Agentgateway can send LLM telemetry to specialized observability platforms for prompt logging, cost tracking, audit trail, and performance monitoring.
+Agentgateway может отправлять телеметрию LLM в специализированные платформы наблюдаемости для журналирования промптов, отслеживания стоимости, ведения аудита и мониторинга производительности.
 
-## How it works
+## Как это работает {#how-it-works}
 
-Agentgateway exports LLM telemetry via OpenTelemetry, which can be forwarded to LLM-specific observability platforms. These platforms provide the following.
+Agentgateway экспортирует телеметрию LLM через OpenTelemetry, откуда её можно переслать в платформы наблюдаемости для LLM. Эти платформы предоставляют следующие возможности.
 
-- **Prompt/response logging** - Full request and response capture
-- **Token usage tracking** - Monitor costs across models and users
-- **Latency analytics** - Track response times and identify bottlenecks
-- **Evaluation** - Score and evaluate LLM outputs
-- **Prompt management** - Version and manage prompts
+- **Журналирование промптов и ответов** — полная запись запросов и ответов
+- **Отслеживание использования токенов** — контроль стоимости по моделям и пользователям
+- **Анализ задержек** — отслеживание времени ответа и поиск узких мест
+- **Оценка** — выставление оценок и анализ результатов LLM
+- **Управление промптами** — ведение версий и управление промптами
 
-## Configuration
+## Конфигурация {#configuration}
 
-Enable OpenTelemetry tracing with LLM-specific attributes.
+Включите трассировку OpenTelemetry с атрибутами, специфичными для LLM.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -43,16 +43,16 @@ routes:
       key: "$OPENAI_API_KEY"
 ```
 
-Agentgateway automatically includes these LLM-specific trace attributes:
+Agentgateway автоматически включает следующие атрибуты трассировки LLM:
 
-| Attribute | Description |
+| Атрибут | Описание |
 |-----------|-------------|
-| `gen_ai.operation.name` | Operation type, such as `chat` or `embeddings`. For all values, see [Operation names]({{< link-hextra path="/documentation/observability/traces/attribute-reference/#operation-names" >}}) |
-| `gen_ai.request.model` | Requested model name |
-| `gen_ai.response.model` | Actual model used |
-| `gen_ai.usage.input_tokens` | Input token count, including the tokens read from or written to the prompt cache. See [Token usage fields]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}). |
-| `gen_ai.usage.output_tokens` | Output token count |
-| `gen_ai.provider.name` | LLM provider (openai, anthropic, etc.) |
+| `gen_ai.operation.name` | Тип операции, например `chat` или `embeddings`. Все значения см. в разделе [Имена операций]({{< link-hextra path="/documentation/observability/traces/attribute-reference/#operation-names" >}}) |
+| `gen_ai.request.model` | Имя запрошенной модели |
+| `gen_ai.response.model` | Фактически использованная модель |
+| `gen_ai.usage.input_tokens` | Количество входных токенов, включая токены, прочитанные из кэша промптов или записанные в него. См. [Поля использования токенов]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}). |
+| `gen_ai.usage.output_tokens` | Количество выходных токенов |
+| `gen_ai.provider.name` | Провайдер LLM (openai, anthropic и т. д.) |
 
-For complete metrics, traces, and a dashboard, see the
-[Datadog observability guide]({{< link-hextra path="/integrations/llm/observability/datadog/" >}}).
+Полный набор метрик, трассировок и панель мониторинга описаны в
+[руководстве по наблюдаемости с Datadog]({{< link-hextra path="/integrations/llm/observability/datadog/" >}}).

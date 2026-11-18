@@ -1,23 +1,22 @@
 ---
 title: Messages
 weight: 30
-description: Send requests through agentgateway using the Anthropic Messages API.
+description: Отправляйте запросы через agentgateway с помощью Anthropic Messages API.
 ---
 
-The Anthropic Messages API (`/v1/messages`) is the native interface for Anthropic Claude models.
+Anthropic Messages API (`/v1/messages`) — нативный интерфейс моделей Anthropic Claude.
 
-## About
+## Об API {#about}
 
-The [Anthropic Messages API](https://platform.claude.com/docs/en/api/messages) is the primary endpoint for Claude models.
-Agentgateway proxies these requests to your configured providers while providing token usage tracking, observability metrics, and policy enforcement.
+[Anthropic Messages API](https://platform.claude.com/docs/en/api/messages) — основная конечная точка моделей Claude. Agentgateway проксирует эти запросы настроенным провайдерам, обеспечивая учёт токенов, метрики наблюдаемости и применение политик.
 
-When using the Anthropic provider, Agentgateway automatically handles additional requirements, such as the `x-api-key` and `anthropic-version` headers that the Anthropic API requires.
+При использовании провайдера Anthropic agentgateway автоматически выполняет дополнительные требования, например задаёт обязательные заголовки `x-api-key` и `anthropic-version`.
 
-The related [`/v1/messages/count_tokens`]({{< link-hextra path="/documentation/llm/api-types/token-count/" >}}) endpoint estimates token usage before sending a request and is handled by the `anthropicTokenCount` route type.
+Связанная конечная точка [`/v1/messages/count_tokens`]({{< link-hextra path="/documentation/llm/api-types/token-count/" >}}) оценивает использование токенов до отправки запроса и обрабатывается типом маршрута `anthropicTokenCount`.
 
-## Route type configuration
+## Настройка типа маршрута {#route-type-configuration}
 
-In the simplified `llm` configuration, agentgateway automatically maps `/v1/messages` requests to the `messages` route type, so no explicit route configuration is required.
+В упрощённой конфигурации `llm` agentgateway автоматически назначает запросам `/v1/messages` тип маршрута `messages`, поэтому явно настраивать маршрут не требуется.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -29,7 +28,7 @@ llm:
       apiKey: "$ANTHROPIC_API_KEY"
 ```
 
-To configure the route type explicitly, use the `gateways` and `routes` format and set the `messages` route type in the `policies.ai.routes` map. To also support token counting, map `/v1/messages/count_tokens` to the `anthropicTokenCount` route type.
+Для явной настройки типа маршрута используйте формат `gateways` и `routes` и задайте тип `messages` в отображении `policies.ai.routes`. Для поддержки подсчёта токенов также сопоставьте `/v1/messages/count_tokens` с типом `anthropicTokenCount`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -52,146 +51,146 @@ routes:
 ```
 
 > [!NOTE]
-> For detailed information about model routing and configuration modes, see [Model routing and aliases]({{< link-hextra path="/documentation/llm/about/" >}}).
+> Подробнее о маршрутизации моделей и режимах конфигурации см. [Маршрутизация моделей и псевдонимы]({{< link-hextra path="/documentation/llm/about/" >}}).
 
-## Provider format conversion
+## Преобразование форматов провайдеров {#provider-format-conversion}
 
-A Messages request does not need a provider that speaks the Anthropic Messages format. When the selected provider advertises a different format, agentgateway converts the request on the way out and converts the reply back into the Messages shape, so the client receives Anthropic responses either way.
+Для запроса Messages не обязателен провайдер с поддержкой формата Anthropic Messages. Если выбранный провайдер объявляет другой формат, agentgateway преобразует исходящий запрос и возвращает ответ в формате Messages. В обоих случаях клиент получает ответ Anthropic.
 
-A client query string, such as the `?beta=true` that Claude Code sends, is kept only when the provider receives the Messages format. When the request is converted to Responses, Chat Completions, or Bedrock Converse, the client query string is dropped, because its parameters belong to the Messages API. One exception applies: a built-in provider that sets `hostOverride` without `pathPrefix` receives the client path and query string unchanged.
+Строка параметров клиента, например `?beta=true` в Claude Code, сохраняется только при отправке провайдеру формата Messages. При преобразовании в Responses, Chat Completions или Bedrock Converse она удаляется, поскольку её параметры относятся к Messages API. Есть одно исключение: встроенный провайдер с `hostOverride` без `pathPrefix` получает исходный путь и строку параметров клиента без изменений.
 
-Agentgateway uses the first of these formats that the provider supports.
+Agentgateway использует первый из следующих форматов, поддерживаемый провайдером.
 
-| Order | Provider format | What happens |
+| Порядок | Формат провайдера | Поведение |
 |-------|-----------------|--------------|
-| 1 | `messages` | The request is sent natively, with no conversion. |
-| 2 | `responses` | The request is converted to the OpenAI Responses format. |
-| 3 | `completions` | The request is converted to the OpenAI Chat Completions format. |
-| 4 | Bedrock Converse | The request is converted to the Amazon Bedrock Converse format. |
+| 1 | `messages` | Запрос отправляется в исходном формате без преобразования. |
+| 2 | `responses` | Запрос преобразуется в формат OpenAI Responses. |
+| 3 | `completions` | Запрос преобразуется в формат OpenAI Chat Completions. |
+| 4 | Bedrock Converse | Запрос преобразуется в формат Amazon Bedrock Converse. |
 
-The first three rows are values that a `custom` provider declares in its `formats` list. Built-in providers support a fixed set of formats. The `openAI`, `ollama`, `groq`, `huggingface`, and `xai` providers support both `responses` and `completions`. The `azure` provider also supports both formats for models other than Claude.
+Первые три строки — значения, объявляемые провайдером `custom` в списке `formats`. Встроенные провайдеры поддерживают фиксированный набор форматов. Провайдеры `openAI`, `ollama`, `groq`, `huggingface` и `xai` поддерживают и `responses`, и `completions`. Провайдер `azure` также поддерживает оба формата для моделей, отличных от Claude.
 
-Bedrock Converse is not a `formats` value. A [`bedrock` provider]({{< link-hextra path="/integrations/llm/providers/bedrock/" >}}) supports only Converse, so agentgateway always converts Messages requests to that format.
+Bedrock Converse не является значением `formats`. [Провайдер `bedrock`]({{< link-hextra path="/integrations/llm/providers/bedrock/" >}}) поддерживает только Converse, поэтому agentgateway всегда преобразует запросы Messages в этот формат.
 
-When a provider supports both `responses` and `completions`, agentgateway always converts Messages requests to Responses. This rule is fixed, regardless of the `formats` list order.
+Если провайдер поддерживает и `responses`, и `completions`, agentgateway всегда преобразует запросы Messages в Responses. Это правило не зависит от порядка списка `formats`.
 
-The Responses conversion drops extended-thinking history. The Chat Completions conversion preserves it.
+Преобразование Responses удаляет историю расширенных рассуждений. Преобразование Chat Completions сохраняет её.
 
-Use the `openAI` provider only for the OpenAI API. For other OpenAI-compatible servers, use a [`custom` provider]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) with the formats that the server supports. If the server does not support `/v1/responses`, declare `completions` and omit `responses`. Use the same configuration to preserve extended-thinking history.
+Используйте провайдера `openAI` только для OpenAI API. Для других совместимых с OpenAI серверов используйте [провайдера `custom`]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) с форматами, поддерживаемыми сервером. Если сервер не поддерживает `/v1/responses`, объявите `completions` и не задавайте `responses`. Эта же конфигурация позволяет сохранить историю расширенных рассуждений.
 
-### Converted replies and errors
+### Преобразованные ответы и ошибки {#converted-replies-and-errors}
 
-These behaviors apply to both the Responses and the Chat Completions conversion.
+Следующее поведение относится к преобразованиям и Responses, и Chat Completions.
 
-- A reply that the provider stops for content filtering returns `stop_reason: "refusal"`, in both the buffered and the streamed form. The provider signals content filtering as `finish_reason: "content_filter"` in Chat Completions, and as a refusal or `incomplete_details.reason: "content_filter"` in Responses.
-- A function call with empty arguments becomes a `tool_use` block whose `input` is `{}`. When the reply reaches the output token limit partway through the arguments, `stop_reason` is `max_tokens`, and a buffered reply returns the partial arguments in `input` as a string instead of an object. Check `stop_reason` before you parse `input`.
-- When the provider rejects a prompt that is longer than the model's context window, the converted error message starts with `capability_rejected: prompt_too_long`, followed by the original message. Clients such as Claude Code use this marker to compact the prompt and retry. The marker is added only to an HTTP 400 error that has the `context_length_exceeded` code, or that has no code and a message that says the prompt exceeds the context window. An error that already contains `capability_rejected:` keeps its message. A Gemini or Vertex AI provider returns errors in the Google format, which does not get the marker.
-- Response usage follows Anthropic Messages conventions. The `usage.input_tokens` field excludes prompt-cache tokens. When the provider returns them, `usage.cache_read_input_tokens` and `usage.cache_creation_input_tokens` report cache tokens separately. When a Gemini OpenAI-compatible response reports reasoning tokens separately from `usage.completion_tokens`, the converted `usage.output_tokens` value includes visible output and reasoning tokens.
+- Ответ, остановленный провайдером из-за фильтрации контента, возвращает `stop_reason: "refusal"` в буферизованном и потоковом режимах. Провайдер сообщает о фильтрации как `finish_reason: "content_filter"` в Chat Completions и как отказ или `incomplete_details.reason: "content_filter"` в Responses.
+- Вызов функции с пустыми аргументами становится блоком `tool_use` с `input: {}`. Если лимит выходных токенов достигнут посреди аргументов, `stop_reason` равен `max_tokens`, а буферизованный ответ возвращает частичные аргументы в `input` как строку, а не объект. Проверяйте `stop_reason` перед разбором `input`.
+- Если провайдер отклоняет промпт, превышающий контекстное окно модели, преобразованная ошибка начинается с `capability_rejected: prompt_too_long`, после чего следует исходное сообщение. Клиенты, например Claude Code, используют этот маркер для сжатия промпта и повторной попытки. Он добавляется только к ошибке HTTP 400 с кодом `context_length_exceeded` либо без кода, но с сообщением о превышении контекстного окна. Ошибка, уже содержащая `capability_rejected:`, сохраняет исходное сообщение. Провайдеры Gemini и Vertex AI возвращают ошибки в формате Google, к которому маркер не добавляется.
+- Учёт использования в ответах следует соглашениям Anthropic Messages. Поле `usage.input_tokens` исключает токены кэша промптов. Если провайдер возвращает их, они учитываются отдельно в `usage.cache_read_input_tokens` и `usage.cache_creation_input_tokens`. Если совместимый с OpenAI ответ Gemini сообщает токены рассуждений отдельно от `usage.completion_tokens`, преобразованное `usage.output_tokens` включает видимый вывод и токены рассуждений.
 
-### Converting to the Responses format
+### Преобразование в формат Responses {#converting-to-the-responses-format}
 
-The Responses conversion covers a common agent subset:
+Преобразование Responses охватывает типичный набор возможностей агентов:
 
-- Text and system instructions
-- Image inputs, supplied by URL, base64 data, or file ID
-- Function tools, tool choice, and the parallel tool-call preference. A tool that omits `strict` is sent with `strict: false`, so that the optional properties of its input schema stay optional.
-- Assistant tool-use history, and tool results that are text or images
-- Structured output JSON schemas. The converted Responses request sets `text.format.strict` to `false`, so optional schema properties stay optional.
-- Reasoning effort, from `output_config.effort` or from a `thinking` budget
-- Prompt cache breakpoints on system text, input text, input images, assistant text, tool result text, and tool result images. The model name must start with `gpt-`, and its major and minor version must be `5.6` or later.
-- Streaming and usage reporting
+- Текст и системные инструкции
+- Входные изображения, переданные через URL, данные base64 или идентификатор файла
+- Инструменты-функции, выбор инструмента и предпочтение параллельных вызовов. Если у инструмента не задан `strict`, он отправляется с `strict: false`, чтобы необязательные свойства входной схемы оставались необязательными.
+- История вызовов инструментов ассистентом и результаты инструментов в виде текста или изображений
+- Схемы JSON структурированного вывода. Преобразованный запрос Responses задаёт `text.format.strict: false`, сохраняя необязательность свойств схемы.
+- Уровень усилий рассуждения из `output_config.effort` или бюджета `thinking`
+- Точки кэширования промпта в системном и входном тексте, входных изображениях, тексте ассистента, тексте и изображениях результатов инструментов. Имя модели должно начинаться с `gpt-`, а основная и дополнительная версия должны быть `5.6` или выше.
+- Потоковая передача и данные использования
 
-The reasoning effort is sent as the Responses `reasoning.effort` field. A request that sets `thinking.type` to `disabled` sends no reasoning setting, even when `output_config.effort` is set. An adaptive `thinking` request without an effort uses `high` as the reasoning effort. Older OpenAI chat models whose IDs start with `gpt-3.5`, `gpt-4`, or `chatgpt-4o` also receive no reasoning setting, because those models reject reasoning parameters. The tools exception for models such as `gpt-5.3`, which the [Chat Completions conversion](#converting-to-the-chat-completions-format) applies, does not apply here.
+Уровень усилий рассуждения передаётся в поле `reasoning.effort` Responses. Запрос с `thinking.type: disabled` не передаёт настройки рассуждений, даже если задан `output_config.effort`. Адаптивный запрос `thinking` без уровня усилий использует `high`. Старые чат-модели OpenAI с идентификаторами, начинающимися с `gpt-3.5`, `gpt-4` или `chatgpt-4o`, также не получают эти настройки, поскольку отклоняют параметры рассуждений. Исключение для инструментов у моделей вроде `gpt-5.3`, применяемое при [преобразовании Chat Completions](#converting-to-the-chat-completions-format), здесь не действует.
 
-When `output_config.effort` is omitted, a `thinking` budget maps to these OpenAI effort buckets.
+Если `output_config.effort` не задан, бюджет `thinking` сопоставляется со следующими уровнями OpenAI.
 
-| `thinking.budget_tokens` | OpenAI effort |
+| `thinking.budget_tokens` | Уровень OpenAI |
 |--------------------------|---------------|
-| `0` through `2047` | `low` |
-| `2048` through `4095` | `medium` |
-| `4096` through `8191` | `high` |
-| `8192` through `16383` | `xhigh` |
-| `16384` or higher | `max` |
+| от `0` до `2047` | `low` |
+| от `2048` до `4095` | `medium` |
+| от `4096` до `8191` | `high` |
+| от `8192` до `16383` | `xhigh` |
+| `16384` и выше | `max` |
 
 > [!WARNING]
-> The Responses format has no equivalent for `stop_sequences` or `top_k`. Agentgateway accepts both fields and drops them, with no error and no warning to the client. A request that relies on a stop sequence to end generation behaves differently against a provider that takes the Responses conversion.
+> В формате Responses нет эквивалентов `stop_sequences` и `top_k`. Agentgateway принимает оба поля и удаляет их без ошибки или предупреждения клиенту. Запрос, полагающийся на стоп-последовательность для завершения генерации, будет вести себя иначе у провайдера, использующего преобразование Responses.
 
-A Messages feature that the Responses format cannot represent is dropped from the converted request, with no error and no warning to the client. These features are dropped this way:
+Возможности Messages, не представимые в Responses, удаляются из преобразованного запроса без ошибки или предупреждения клиенту. Таким образом удаляются:
 
-- Thinking and redacted-thinking history, so the model loses its prior reasoning on each turn
-- Citations on text blocks in the message history. The text itself is kept.
-- Document, search-result, and server-tool content blocks, and content blocks of a type that agentgateway does not recognize, including these parts of a tool result
-- Server tools, such as web search, in the `tools` list
+- История рассуждений и скрытых рассуждений: модель теряет предыдущие рассуждения на каждом ходе
+- Цитаты в текстовых блоках истории сообщений. Сам текст сохраняется.
+- Блоки документов, результатов поиска, серверных инструментов и блоки неизвестных agentgateway типов, включая такие части результатов инструментов
+- Серверные инструменты, например веб-поиск, в списке `tools`
 
-The reply is converted back with these differences:
+Ответ преобразуется обратно со следующими отличиями:
 
-- The reasoning output of the model is dropped, so the reply has no `thinking` block.
-- A buffered reply keeps each URL citation as a `web_search_result_location` citation with the source `url` and `title`. The `cited_text` and `encrypted_index` fields are empty strings, because the Responses format does not return them. File citations and `logprobs` are dropped. A streamed reply has no citations.
-- If a streaming Responses reply fails, the converted Messages stream emits the content blocks that arrived before the failure, then emits an Anthropic `error` event. After the error, the failed stream does not emit `message_delta` or `message_stop`. Later Responses events are ignored.
+- Рассуждения модели удаляются, поэтому в ответе нет блока `thinking`.
+- Буферизованный ответ сохраняет каждую URL-цитату как `web_search_result_location` с `url` и `title` источника. Поля `cited_text` и `encrypted_index` — пустые строки, поскольку формат Responses не возвращает их. Ссылки на файлы и `logprobs` удаляются. В потоковом ответе цитат нет.
+- При сбое потокового ответа Responses преобразованный поток Messages выдаёт блоки содержимого, поступившие до сбоя, а затем событие Anthropic `error`. После ошибки поток не выдаёт `message_delta` или `message_stop`. Последующие события Responses игнорируются.
 
-### Converting to the Chat Completions format
+### Преобразование в формат Chat Completions {#converting-to-the-chat-completions-format}
 
-Agentgateway converts a Messages request to Chat Completions only when the provider declares `completions` and omits `responses`. To configure the supported formats, see [Custom providers]({{< link-hextra path="/integrations/llm/providers/custom/" >}}).
+Agentgateway преобразует запрос Messages в Chat Completions только тогда, когда провайдер объявляет `completions` без `responses`. О настройке поддерживаемых форматов см. [Собственные провайдеры]({{< link-hextra path="/integrations/llm/providers/custom/" >}}).
 
-The Chat Completions conversion carries extended-thinking history in both directions, so a thinking session on a converted route keeps its prior reasoning from one turn to the next. Self-hosted engines that report reasoning as `reasoning_content` also accept it back on an assistant message, which is what makes the carryover possible.
+Преобразование Chat Completions переносит историю расширенных рассуждений в обоих направлениях, сохраняя её между ходами сеанса на преобразуемом маршруте. Движки в собственной инфраструктуре, возвращающие рассуждения как `reasoning_content`, также принимают их обратно в сообщении ассистента, что и делает перенос возможным.
 
-On the way out, an assistant `thinking` block in the message history is sent as `reasoning_content`. A turn made of thinking alone is still sent.
+При отправке блок ассистента `thinking` в истории сообщений передаётся как `reasoning_content`. Ход, состоящий только из рассуждений, также отправляется.
 
-On the way back, the `reasoning_content` in a buffered response becomes a `thinking` block ahead of the text block. In a stream, a thinking content block opens with `thinking_delta` events, adds a `signature_delta` when the engine sends a signature, and stops before the text or tool-use block that follows. Reasoning that the engine withholds arrives with an empty text and a signature that carries it, so the block is sent on the signature alone, in both the buffered and the streamed form.
+При возврате `reasoning_content` буферизованного ответа становится блоком `thinking` перед текстовым блоком. В потоке блок рассуждений открывается событиями `thinking_delta`, добавляет `signature_delta` при получении подписи от движка и завершается перед следующим текстовым блоком или блоком вызова инструмента. Скрытые движком рассуждения поступают с пустым текстом и содержащей их подписью, поэтому блок передаётся только по подписи и в буферизованном, и в потоковом режиме.
 
-Three cases do not round-trip.
+В трёх случаях полное обратное преобразование невозможно.
 
-| Case | What happens |
+| Случай | Поведение |
 |------|--------------|
-| A turn with more than one signed thinking block | The thinking text is joined, but no `reasoning_signature` is sent. The signature is carried only when the turn has exactly one signed block. |
-| A `redacted_thinking` block | Dropped, because it holds nothing that an OpenAI-compatible engine can replay. |
-| A request that takes the Responses conversion instead | The thinking history is dropped from the converted request, with no error and no warning, so the model loses its prior reasoning. See [Converting to the Responses format](#converting-to-the-responses-format). |
+| Ход с несколькими подписанными блоками рассуждений | Текст рассуждений объединяется, но `reasoning_signature` не передаётся. Подпись переносится только при наличии ровно одного подписанного блока. |
+| Блок `redacted_thinking` | Удаляется, поскольку не содержит данных, которые может повторно принять совместимый с OpenAI движок. |
+| Запрос с преобразованием Responses | История рассуждений удаляется из преобразованного запроса без ошибки или предупреждения, и модель теряет предыдущие рассуждения. См. [Преобразование в формат Responses](#converting-to-the-responses-format). |
 
-Function tools keep their `strict` setting. A tool that omits `strict` is sent without it.
+Инструменты-функции сохраняют настройку `strict`. Если она не задана, инструмент передаётся без неё.
 
-The `stop_sequences` field is sent to the provider as `stop`. The reply reports which stop sequence ended generation only when the engine names it. When the Chat Completions reply has `finish_reason: "stop"` and a string in the vLLM `stop_reason` field or the SGLang `matched_stop` field, the Messages reply has `stop_reason: "stop_sequence"` and that string in `stop_sequence`. A numeric stop-token ID is ignored, so a natural end of turn still returns `stop_reason: "end_turn"`. This applies to buffered and streamed replies.
+Поле `stop_sequences` передаётся провайдеру как `stop`. Ответ сообщает стоп-последовательность, завершившую генерацию, только если движок назвал её. Если ответ Chat Completions содержит `finish_reason: "stop"` и строку в поле `stop_reason` vLLM или `matched_stop` SGLang, ответ Messages содержит `stop_reason: "stop_sequence"` и эту строку в `stop_sequence`. Числовой идентификатор стоп-токена игнорируется, поэтому естественное завершение хода возвращает `stop_reason: "end_turn"`. Это относится к буферизованным и потоковым ответам.
 
-The reasoning effort comes from `output_config.effort`, or from the `thinking` budget when `output_config.effort` is not set, and is sent as `reasoning_effort`. The effort applies even when the request omits `thinking`. A request that sets `thinking.type` to `disabled` sends no `reasoning_effort`, even when `output_config.effort` is set. An adaptive `thinking` request without an effort is sent with `reasoning_effort: "high"`. A `thinking` budget maps to the same OpenAI effort buckets as the Responses conversion.
+Уровень усилий рассуждения берётся из `output_config.effort` или, если он не задан, из бюджета `thinking` и передаётся как `reasoning_effort`. Он применяется и без `thinking` в запросе. Запрос с `thinking.type: disabled` не отправляет `reasoning_effort`, даже при заданном `output_config.effort`. Адаптивный запрос `thinking` без уровня усилий отправляется с `reasoning_effort: "high"`. Бюджет `thinking` сопоставляется с теми же уровнями OpenAI, что и при преобразовании Responses.
 
-Certain models, such as `gpt-5.3`, reject a Chat Completions request that sets both a reasoning effort and tools. In the Chat Completions conversion, a request with tools to one of these models is sent with `reasoning_effort: "none"`, and any thinking that the client asked for through `thinking` or `output_config.effort` is dropped.
+Некоторые модели, например `gpt-5.3`, отклоняют запрос Chat Completions, одновременно задающий уровень рассуждений и инструменты. При преобразовании Chat Completions запрос с инструментами к такой модели отправляется с `reasoning_effort: "none"`, а рассуждения, запрошенные клиентом через `thinking` или `output_config.effort`, удаляются.
 
-Older OpenAI chat models whose IDs start with `gpt-3.5`, `gpt-4`, or `chatgpt-4o` reject reasoning effort. In the Chat Completions conversion, requests to those models are sent without `reasoning_effort`, and any thinking that the client asked for is dropped. Every other model receives the reasoning effort that the client asked for, if any.
+Старые чат-модели OpenAI с идентификаторами, начинающимися с `gpt-3.5`, `gpt-4` или `chatgpt-4o`, отклоняют уровень рассуждений. При преобразовании Chat Completions запросы к ним отправляются без `reasoning_effort`, а запрошенные клиентом рассуждения удаляются. Все остальные модели получают запрошенный клиентом уровень, если он задан.
 
-In both conversions, these prefixes are matched against the model name that is sent to the provider. A model name with a vendor prefix, such as `openai/gpt-4o`, does not match, so the reasoning effort is still sent.
+При обоих преобразованиях эти префиксы сопоставляются с именем модели, отправляемым провайдеру. Имя с префиксом поставщика, например `openai/gpt-4o`, не совпадает, поэтому уровень рассуждений всё равно передаётся.
 
-### Converting to the Bedrock Converse format
+### Преобразование в формат Bedrock Converse {#converting-to-the-bedrock-converse-format}
 
-The Bedrock Converse conversion carries extended-thinking history in both directions, including encrypted reasoning.
+Преобразование Bedrock Converse переносит историю расширенных рассуждений в обоих направлениях, включая зашифрованные рассуждения.
 
-The Bedrock Converse conversion preserves tool choice for Messages requests. The `auto` value becomes the Bedrock `toolChoice.auto` value, and `any` becomes `toolChoice.any`. A `tool` choice becomes `toolChoice.tool`. The `none` value or an omitted tool choice is omitted, and the tools are still sent, so the model can still call them. Extended thinking does not rewrite the choice. A model that rejects forced tool use with thinking returns a provider error.
+Преобразование Bedrock Converse сохраняет выбор инструмента запросов Messages. Значение `auto` становится `toolChoice.auto` Bedrock, а `any` — `toolChoice.any`. Выбор `tool` становится `toolChoice.tool`. Значение `none` или отсутствие выбора опускается, но инструменты передаются, и модель может вызывать их. Расширенные рассуждения не меняют выбор. Модель, не допускающая принудительный вызов инструмента вместе с рассуждениями, возвращает ошибку провайдера.
 
-On the way out, a `thinking` block in the message history becomes a Bedrock `reasoningContent.reasoningText` block, with its signature. A `redacted_thinking` block becomes a Bedrock `reasoningContent.redactedContent` block, so that a client can replay encrypted reasoning that Bedrock returned on an earlier turn. `document`, `search_result`, `server_tool_use`, and `web_search_tool_result` blocks are dropped because Bedrock Converse has no equivalent block types.
+При отправке блок `thinking` из истории сообщений становится блоком `reasoningContent.reasoningText` Bedrock вместе с подписью. Блок `redacted_thinking` становится `reasoningContent.redactedContent`, позволяя клиенту повторно передавать зашифрованные рассуждения из предыдущего хода Bedrock. Блоки `document`, `search_result`, `server_tool_use` и `web_search_tool_result` удаляются, поскольку Bedrock Converse не имеет аналогичных типов.
 
-Bedrock Converse has no system role inside the message list. A system message that comes before any user or assistant message is added to the Bedrock system prompt. A system message after a user or assistant message stays in place instead: its text is sent as user text wrapped in `<system-reminder>` tags, and its cache markers are kept. Moving the message into the system prompt would change the cached prefix of every request. When the system message follows a tool call, its text is sent after the tool results, because tool results must directly follow the tool call.
+В списке сообщений Bedrock Converse нет системной роли. Системное сообщение перед всеми сообщениями пользователя или ассистента добавляется в системный промпт Bedrock. Системное сообщение после сообщения пользователя или ассистента остаётся на месте: его текст передаётся как пользовательский в тегах `<system-reminder>`, с сохранением маркеров кэша. Перенос в системный промпт изменил бы кэшируемый префикс каждого запроса. Если системное сообщение следует за вызовом инструмента, его текст отправляется после результатов инструментов, поскольку они должны непосредственно следовать за вызовом.
 
-Each `cache_control` marker becomes a Bedrock cache point after the content that the marker is on, and the `cache_control.ttl` value becomes the TTL of the cache point. The conversion drops some content before sending the request to Bedrock. When dropped content has a cache marker, the marker moves to nearby content that the conversion keeps:
+Каждый маркер `cache_control` становится точкой кэширования Bedrock после отмеченного содержимого, а `cache_control.ttl` — временем жизни этой точки. Перед отправкой в Bedrock преобразование удаляет часть содержимого. Маркер кэша удаляемого содержимого переносится на ближайшее сохраняемое содержимое:
 
-- **Dropped blocks:** A marker on a dropped block moves to the nearest earlier content that the conversion keeps:
+- **Удаляемые блоки:** маркер удаляемого блока переносится на ближайшее предшествующее сохраняемое содержимое:
 
-  - When content comes before the dropped block in the same message, the marker moves to the end of that content.
-  - When the dropped block is the first block of the message, the marker moves to the end of the closest earlier message that has content.
-  - When no earlier message has content, the marker moves to the end of the system prompt.
+  - Если в том же сообщении перед удаляемым блоком есть содержимое, маркер переносится в его конец.
+  - Если удаляется первый блок сообщения, маркер переносится в конец ближайшего предыдущего сообщения с содержимым.
+  - Если ни одно предыдущее сообщение не содержит данных, маркер переносится в конец системного промпта.
 
-  If that content already ends with a cache point, no cache point is added.
-- **Dropped server tools:** Server tools, such as web search, are dropped from the `tools` list. A marker on a dropped server tool moves to the closest earlier tool definition that the conversion keeps, unless that tool definition already has a marker. When no kept tool definition comes before the server tool, the marker is dropped.
-- **Tool results:** Bedrock accepts cache points only between top-level content blocks. A marker on any part inside a tool result moves to after the whole tool result.
+  Если это содержимое уже заканчивается точкой кэширования, новая точка не добавляется.
+- **Удаляемые серверные инструменты:** серверные инструменты, например веб-поиск, удаляются из списка `tools`. Их маркер переносится на ближайшее предшествующее сохраняемое определение инструмента, если в нём ещё нет маркера. Если такого определения нет, маркер удаляется.
+- **Результаты инструментов:** Bedrock принимает точки кэширования только между блоками содержимого верхнего уровня. Маркер любой части результата инструмента переносится за весь результат.
 
-Messages that are left empty after the conversion drops unsupported blocks are not sent to Bedrock. The conversion adds at most four cache points to a request, so a marker is dropped when four cache points are already set.
+Сообщения, опустевшие после удаления неподдерживаемых блоков, не отправляются в Bedrock. Преобразование добавляет не более четырёх точек кэширования на запрос, поэтому при наличии четырёх точек следующий маркер удаляется.
 
-In replies, Bedrock reasoning text becomes a `thinking` block. Encrypted reasoning becomes a `redacted_thinking` block that preserves the payload for replay. This applies to both buffered and streamed replies.
+В ответах текст рассуждений Bedrock становится блоком `thinking`. Зашифрованные рассуждения становятся блоком `redacted_thinking`, сохраняющим данные для повторной передачи. Это относится к буферизованным и потоковым ответам.
 
-A stream sends the encrypted block in one `content_block_start` event after Bedrock finishes the block. If the buffered fragments exceed the LLM buffer limit, the stream emits an `api_error` event with `Stream processing error` and stops. The limit is 32 MiB unless you set `frontendPolicies.http.maxBufferSize`. For more information, see [Body buffering]({{< link-hextra path="/documentation/configuration/traffic-management/buffer/" >}}).
+Поток отправляет зашифрованный блок одним событием `content_block_start` после завершения блока в Bedrock. Если буферизованные фрагменты превышают лимит буфера LLM, поток выдаёт событие `api_error` с `Stream processing error` и останавливается. Лимит равен 32 МиБ, если не задан `frontendPolicies.http.maxBufferSize`. Подробнее см. [Буферизация тела]({{< link-hextra path="/documentation/configuration/traffic-management/buffer/" >}}).
 
-For other client APIs, see [Encrypted reasoning]({{< link-hextra path="/integrations/llm/providers/bedrock/#encrypted-reasoning" >}}).
+О других клиентских API см. [Зашифрованные рассуждения]({{< link-hextra path="/integrations/llm/providers/bedrock/#encrypted-reasoning" >}}).
 
-## Using the API
+## Использование API {#using-the-api}
 
-Send a request to the `/v1/messages` endpoint. The request is forwarded to the Anthropic API and the response is returned to the client.
+Отправьте запрос к конечной точке `/v1/messages`. Запрос будет передан в Anthropic API, а ответ возвращён клиенту.
 
 {{< tabs >}}
 {{% tab name="Curl" %}}
@@ -207,11 +206,11 @@ curl -X POST http://localhost:4000/v1/messages \
 ```
 
 {{% /tab %}}
-{{% tab name="Other" %}}
+{{% tab name="Другие" %}}
 
-[View other LLM client integrations]({{< link-hextra path="/integrations/llm/clients/" >}}).
+[Другие интеграции с клиентами LLM]({{< link-hextra path="/integrations/llm/clients/" >}}).
 
 {{% /tab %}}
 {{< /tabs >}}
 
-For Anthropic-specific features such as token counting, extended thinking, and structured outputs, see the [Anthropic provider]({{< link-hextra path="/integrations/llm/providers/anthropic/" >}}) guide.
+Возможности Anthropic, такие как подсчёт токенов, расширенные рассуждения и структурированный вывод, описаны в руководстве [Провайдер Anthropic]({{< link-hextra path="/integrations/llm/providers/anthropic/" >}}).

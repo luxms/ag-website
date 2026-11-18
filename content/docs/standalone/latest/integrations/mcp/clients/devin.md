@@ -1,20 +1,20 @@
 ---
 title: Devin Desktop
 weight: 4
-description: Connect Devin Desktop to agentgateway
+description: Подключите Devin Desktop к agentgateway.
 aliases:
   - windsurf
 ---
 
-Configure Devin Desktop (formerly Windsurf), the AI-powered code editor from Cognition, to use agentgateway as an MCP server.
+Настройте Devin Desktop (ранее Windsurf), редактор кода с ИИ от Cognition, для использования agentgateway в качестве сервера MCP.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/standalone/prereq-mcp-clients.md" >}}
 
-## Configuration
+## Конфигурация {#configuration}
 
-Add agentgateway to your Devin Desktop MCP configuration. Create or edit `~/.codeium/windsurf/mcp_config.json`. On Windows, this file is at `%USERPROFILE%\.codeium\windsurf\mcp_config.json`. Devin Desktop does not create this file automatically, so create it if it does not exist.
+Добавьте agentgateway в конфигурацию MCP Devin Desktop. Создайте или измените `~/.codeium/windsurf/mcp_config.json`. В Windows файл находится по пути `%USERPROFILE%\.codeium\windsurf\mcp_config.json`. Devin Desktop не создаёт его автоматически, поэтому при отсутствии файла создайте его самостоятельно.
 
 ```json
 {
@@ -27,11 +27,11 @@ Add agentgateway to your Devin Desktop MCP configuration. Create or edit `~/.cod
 ```
 
 > [!NOTE]
-> For remote MCP servers, Devin Desktop uses the `serverUrl` field rather than the `url` field that some other clients use.
+> Для удалённых серверов MCP Devin Desktop использует поле `serverUrl`, а не поле `url`, применяемое некоторыми другими клиентами.
 
-## Authentication
+## Аутентификация {#authentication}
 
-Include authentication headers if required:
+При необходимости добавьте заголовки аутентификации:
 
 ```json
 {
@@ -46,8 +46,8 @@ Include authentication headers if required:
 }
 ```
 
-## Verifying the Connection
+## Проверка соединения {#verifying-the-connection}
 
-1. Open the Cascade panel in Devin Desktop.
-2. Click the **MCPs** icon in the top right of the Cascade panel, or open **Settings** > **Cascade** > **MCP Servers**, then refresh the server list.
-3. Confirm that the agentgateway tools appear in the available tools list.
+1. Откройте панель Cascade в Devin Desktop.
+2. Нажмите значок **MCPs** в правом верхнем углу панели Cascade или откройте **Settings** > **Cascade** > **MCP Servers**, затем обновите список серверов.
+3. Убедитесь, что инструменты agentgateway появились в списке доступных инструментов.

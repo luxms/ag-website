@@ -1,5 +1,5 @@
 ---
-title: Metrics
+title: Метрики
 weight: 10
-description: View and monitor agentgateway metrics for traffic, LLM, MCP, and connection insights.
+description: "Просматривайте метрики agentgateway для анализа трафика, LLM, MCP и соединений."
 ---

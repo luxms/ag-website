@@ -2,39 +2,39 @@
 title: Gemini
 weight: 15
 icon: /integrations/providers/bw/gemini.svg
-description: Route agentgateway LLM traffic to Google Gemini models.
+description: Направляйте трафик LLM из agentgateway к моделям Google Gemini.
 ---
 
-Configure Google Gemini as an LLM provider in agentgateway.
+Настройте Google Gemini как провайдера LLM в agentgateway.
 
-## Configuration
+## Конфигурация {#configuration}
 
-You can add the model in the UI or in your configuration file.
+Добавьте модель через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To add the model in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same model as the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы добавить модель в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают ту же модель, что и вкладка **Файл конфигурации**.
 
-1. Set your API key in the `GEMINI_API_KEY` environment variable. The UI checks that the variable exists when you save the model.
+1. Задайте ключ API в переменной окружения `GEMINI_API_KEY`. При сохранении модели веб-интерфейс проверяет наличие этой переменной.
 
    ```sh
    export GEMINI_API_KEY='<your-api-key>'
    ```
 
 2. {{< reuse "agw-docs/standalone/llm/providers/ui-start-empty-llm.md" >}}
-3. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-4. From the **Provider** dropdown, select **Gemini**.
-5. Keep the default `gemini/*` in the **Incoming model match** field.
-6. For the **Provider API key**, select **Env var**, and enter `GEMINI_API_KEY`.
-7. For **Outgoing model**, keep **Strip gemini/**. This option removes the `gemini/` prefix before the request is forwarded. To send every request to one model instead, select **Explicit**, and enter the model name. This option sets `params.model`.
+3. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+4. В списке **Provider** выберите **Gemini**.
+5. Оставьте значение по умолчанию `gemini/*` в поле **Incoming model match**.
+6. В поле **Provider API key** выберите **Env var** и введите `GEMINI_API_KEY`.
+7. В поле **Outgoing model** оставьте **Strip gemini/**. Этот вариант удаляет префикс `gemini/` перед отправкой запроса. Чтобы направлять все запросы к одной модели, выберите **Explicit** и введите имя модели. Этот вариант задаёт `params.model`.
 
-   {{< reuse-image src="img/ui-llm-add-model-gemini-prefix.png" srcDark="img/ui-llm-add-model-gemini-prefix-dark.png" alt="Add model drawer with Gemini selected as the provider, gemini/* as the incoming model match, and GEMINI_API_KEY as the environment variable for the provider API key" >}}
+   {{< reuse-image src="img/ui-llm-add-model-gemini-prefix.png" srcDark="img/ui-llm-add-model-gemini-prefix-dark.png" alt="Панель добавления модели с провайдером Gemini, шаблоном gemini/* для входящих запросов и ключом API из переменной окружения GEMINI_API_KEY" >}}
 
-8. Click **Save model**.
+8. Нажмите **Save model**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 ```yaml
@@ -51,12 +51,12 @@ llm:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | The model name to match in incoming requests. When a client sends `"model": "<name>"`, the request is routed to this provider. The `gemini/*` pattern matches any model name that starts with `gemini/`. |
-| `provider` | The LLM provider, set to `gemini` for Google Gemini models. |
-| `params.model` | The specific Gemini model to use. If set, this model is used for all requests. If not set, the request must include the model to use. |
-| `params.apiKey` | The Gemini API key for authentication. You can reference environment variables using the `$VAR_NAME` syntax. |
-| `transformation.model` | Removes the `gemini/` prefix from the model name before the request is forwarded, so the provider receives its own model name. |
+| `name` | Имя модели для сопоставления с входящими запросами. Когда клиент отправляет `"model": "<name>"`, запрос направляется этому провайдеру. Шаблон `gemini/*` соответствует любому имени с префиксом `gemini/`. |
+| `provider` | Провайдер LLM. Для моделей Google Gemini укажите `gemini`. |
+| `params.model` | Конкретная модель Gemini. Если поле задано, эта модель используется для всех запросов. Иначе модель должна быть указана в запросе. |
+| `params.apiKey` | Ключ API Gemini для аутентификации. Для ссылки на переменные окружения используйте синтаксис `$VAR_NAME`. |
+| `transformation.model` | Удаляет префикс `gemini/` из имени модели перед отправкой запроса, чтобы провайдер получил собственное имя модели. |
 {{% /tab %}}
 {{< /tabs >}}

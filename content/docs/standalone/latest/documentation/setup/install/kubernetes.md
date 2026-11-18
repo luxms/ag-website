@@ -1,7 +1,7 @@
 ---
-title: Kubernetes control plane
+title: Плоскость управления Kubernetes
 weight: 40
-description: Where to find the docs for the managed Kubernetes deployment model, which is not a standalone installation method.
+description: "Документация по управляемому развёртыванию в Kubernetes, которое не относится к способам установки в автономном режиме."
 aliases:
   - ../../../deployment/kubernetes/
   - ../../../integrations/platforms/kubernetes/

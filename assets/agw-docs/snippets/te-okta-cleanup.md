@@ -1,9 +1,9 @@
 {{< tabs >}}
-{{% tab name="Admin Console" %}}
-In the Okta Admin Console, delete the resources that you created, including the `agentgateway-test-password-only` authentication policy, the `agentgateway-backend` authorization server, the `agentgateway` and `agentgateway-test-client` apps, and the test user. Deactivate each app and the user before you delete them.
+{{% tab name="Консоль администратора" %}}
+В Okta Admin Console удалите созданные ресурсы: политику аутентификации `agentgateway-test-password-only`, сервер авторизации `agentgateway-backend`, приложения `agentgateway` и `agentgateway-test-client` и тестового пользователя. Перед удалением деактивируйте каждое приложение и пользователя.
 {{% /tab %}}
-{{% tab name="Okta API" %}}
-Delete the Okta resources that you created. Okta deletes only deactivated apps, users, and authorization servers, so each resource is deactivated first. Each delete command returns `204`.
+{{% tab name="API Okta" %}}
+Удалите созданные ресурсы Okta. Okta удаляет только деактивированные приложения, пользователей и серверы авторизации, поэтому каждый ресурс сначала деактивируется. Каждая команда удаления возвращает `204`.
 
 ```sh
 for APP_ID in $GATEWAY_APP_ID $TEST_APP_ID; do
@@ -24,6 +24,6 @@ curl -s -X DELETE https://$OKTA_DOMAIN/api/v1/authorizationServers/$AUTH_SERVER_
   -H "Authorization: SSWS $OKTA_API_TOKEN" -w "%{http_code}\n"
 ```
 
-If you no longer need the API token, revoke it in the Okta Admin Console, in **Security** > **API** > **Tokens**.
+Если токен API больше не нужен, отзовите его в Okta Admin Console в разделе **Security** > **API** > **Tokens**.
 {{% /tab %}}
 {{< /tabs >}}

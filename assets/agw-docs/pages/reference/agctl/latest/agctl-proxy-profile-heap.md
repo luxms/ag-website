@@ -1,23 +1,23 @@
-Collect a heap pprof profile
+Сбор профиля кучи в формате pprof
 
 ```
 agctl proxy profile heap [resource] [flags]
 ```
 
-### Examples
+### Примеры {#examples}
 
 ```
   agctl proxy profile heap gateway/my-gateway -o ./heap.pb.gz
   agctl proxy profile heap --local -p 15000
 ```
 
-### Options
+### Параметры {#options}
 
 ```
   -h, --help   help for heap
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
   -k, --kubeconfig string   kubeconfig
@@ -27,7 +27,7 @@ agctl proxy profile heap [resource] [flags]
   -p, --port int            Agentgateway proxy admin port (default 15000)
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl proxy profile](../agctl-proxy-profile/)	 - Collect Agentgateway proxy pprof profiles
+* [agctl proxy profile](../agctl-proxy-profile/)	 - Сбор профилей прокси agentgateway в формате pprof
 

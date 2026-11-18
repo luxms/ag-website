@@ -1,0 +1,16 @@
+{
+  "proposed_transfer_to": "reviewer",
+  "files": [
+    "assets/agw-docs/standalone/setup/database.md",
+    "assets/agw-docs/standalone/setup/helm.md",
+    "assets/agw-docs/standalone/setup/storage.md",
+    "assets/agw-docs/standalone/setup/update.md",
+    "assets/agw-docs/standalone/setup/ui/expose.md",
+    "assets/agw-docs/standalone/setup/ui/gateway-config.md",
+    "assets/agw-docs/standalone/setup/ui/gateway.md",
+    "assets/agw-docs/standalone/setup/ui/launch.md",
+    "assets/agw-docs/standalone/setup/ui/overview.md",
+    "assets/agw-docs/standalone/setup/ui/secure-config.md",
+    "assets/agw-docs/standalone/setup/ui/secure.md"
+  ]
+}

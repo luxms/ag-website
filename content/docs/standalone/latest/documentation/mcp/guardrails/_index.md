@@ -1,7 +1,7 @@
 ---
-title: MCP guardrails
+title: Защитные правила MCP
 weight: 45
-description: Filter MCP requests, targets, and tools with guardrail processors, target conditions, and MCP authorization.
+description: "Фильтруйте запросы, цели и инструменты MCP с помощью процессоров защитных правил, условий целей и авторизации MCP."
 ---
 
-Control what MCP clients can reach through agentgateway. Filter entire requests and responses with guardrail processors, entire MCP servers with target conditions, and individual tools, prompts, and resources with MCP authorization.
+Управляйте доступом MCP-клиентов через agentgateway. Фильтруйте целые запросы и ответы процессорами защитных правил, MCP-серверы — условиями целей, а отдельные инструменты, промпты и ресурсы — авторизацией MCP.

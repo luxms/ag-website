@@ -1,7 +1,7 @@
 ---
-title: Update your configuration
+title: Обновление конфигурации
 weight: 40
-description: Change the agentgateway configuration of a running instance, for each installation method.
+description: "Изменяйте конфигурацию работающего экземпляра agentgateway при любом способе установки."
 ---
 
 {{< reuse "agw-docs/standalone/setup/update.md" >}}

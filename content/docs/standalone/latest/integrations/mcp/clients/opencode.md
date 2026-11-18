@@ -1,36 +1,20 @@
 ---
 title: OpenCode
 weight: 3
-description: Connect OpenCode to agentgateway
+description: Подключите OpenCode к agentgateway.
 ---
 
-Configure OpenCode, the open source AI coding assistant, to use agentgateway as an MCP server.
+Настройте открытого ИИ-помощника программирования OpenCode для использования agentgateway в качестве сервера MCP.
 
-To route OpenCode's LLM requests through agentgateway, see [OpenCode LLM client]({{< link-hextra path="/integrations/llm/clients/opencode/" >}}).
+О маршрутизации запросов OpenCode к LLM через agentgateway см. [Клиент LLM OpenCode]({{< link-hextra path="/integrations/llm/clients/opencode/" >}}).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/standalone/prereq-mcp-clients.md" >}}
 
-## Configuration
+## Конфигурация {#configuration}
 
-Add agentgateway to your OpenCode configuration file `opencode.json`:
-
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "agentgateway": {
-      "type": "remote",
-      "url": "http://localhost:3000/mcp"
-    }
-  }
-}
-```
-
-## Project-Level Configuration
-
-For project-specific configuration, create `opencode.json` in your project root:
+Добавьте agentgateway в файл конфигурации OpenCode `opencode.json`:
 
 ```json
 {
@@ -44,9 +28,25 @@ For project-specific configuration, create `opencode.json` in your project root:
 }
 ```
 
-## Authentication
+## Конфигурация проекта {#project-level-configuration}
 
-Include authentication if required:
+Для настройки отдельного проекта создайте `opencode.json` в его корне:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "agentgateway": {
+      "type": "remote",
+      "url": "http://localhost:3000/mcp"
+    }
+  }
+}
+```
+
+## Аутентификация {#authentication}
+
+При необходимости добавьте аутентификацию:
 
 ```json
 {

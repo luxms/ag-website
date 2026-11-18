@@ -1,6 +1,6 @@
-Review the following table to compare agentgateway's support of different LLM provider APIs.
+В таблице показано, как agentgateway поддерживает API разных провайдеров LLM.
 
-| Provider | Chat Completions | Responses | Messages | Embeddings | Realtime | Count Tokens | Rerank |
+| Провайдер | Chat Completions | Responses | Messages | Embeddings | Realtime | Count Tokens | Rerank |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | <img class="provider-icon-invert-dark" src="/integrations/providers/openai.svg" alt="" width="20" height="20" style="vertical-align:middle;margin-right:0.4rem;"> OpenAI | ✅ | ✅ | ✅¹ | ✅ | ✅ | ✅² | - |
 | <img class="provider-icon-invert-dark" src="/integrations/providers/anthropic.svg" alt="" width="20" height="20" style="vertical-align:middle;margin-right:0.4rem;"> Anthropic | ✅¹ | ◇ | ✅ | - | - | ✅ | - |
@@ -27,14 +27,14 @@ Review the following table to compare agentgateway's support of different LLM pr
 | <img src="/integrations/providers/meta.svg" alt="" width="20" height="20" style="vertical-align:middle;margin-right:0.4rem;"> Meta | ✅ | ✅ | ✅ | ◇ | ◇ | ✅² | ◇ |{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
 | <img class="provider-icon-invert-dark" src="/integrations/providers/typesafe.svg" alt="" width="20" height="20" style="vertical-align:middle;margin-right:0.4rem;"> TypeSafe | - | - | - | - | - | - | - |{{< /version >}}
 
-Legend:
+Обозначения:
 
-| Symbol | Meaning                                                                        |
+| Символ | Значение                                                                        |
 |--------|--------------------------------------------------------------------------------|
-| ✅      | Supported natively                                                             |
-| ✅¹     | Supported via Agentgateway translation                                         |
-| ✅²     | Supported by a local estimate by Agentgateway                                  |
-| ⚠️³    | Passthrough/provider-dependent; works only with a compatible upstream endpoint |
-| ✅⁴     | Supported, but behavior depends on model family or provider route              |
-| ◇      | Not currently implemented in Agentgateway                                      |
-| -      | Provider does not offer this capability                                        |
+| ✅      | Встроенная поддержка                                                             |
+| ✅¹     | Поддерживается через преобразование в Agentgateway                                         |
+| ✅²     | Поддерживается с помощью локальной оценки в Agentgateway                                  |
+| ⚠️³    | Передача без преобразования; зависит от провайдера и работает только с совместимой конечной точкой бэкенда |
+| ✅⁴     | Поддерживается, но поведение зависит от семейства моделей или маршрута провайдера              |
+| ◇      | Пока не реализовано в Agentgateway                                      |
+| -      | Провайдер не предоставляет эту возможность                                        |

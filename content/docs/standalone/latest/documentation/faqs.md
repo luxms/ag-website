@@ -1,77 +1,77 @@
 ---
-title: FAQs
+title: Частые вопросы
 weight: 200
-description: Answers to common questions about agentgateway's features, configuration, and deployment.
+description: "Ответы на частые вопросы о возможностях, конфигурации и развёртывании agentgateway."
 prev: /docs/reference
---- 
+---
 
-Check out frequently asked questions about agentgateway. 
+Ознакомьтесь с ответами на частые вопросы об agentgateway.
 
-## What are MCP and A2A? 
+## Что такое MCP и A2A? {#what-are-mcp-and-a2a}
 
 {{< reuse "agw-docs/snippets/about-mcp-a2a.md" >}}
 
-## What do MCP and A2A not solve for? 
+## Какие задачи не решают MCP и A2A? {#what-do-mcp-and-a2a-not-solve-for}
 
 {{< reuse "agw-docs/snippets/about-mcp-challenges.md" >}}
 
-## What's the problem with traditional API and AI gateways? 
+## В чём проблема традиционных API-шлюзов и шлюзов ИИ? {#whats-the-problem-with-traditional-api-and-ai-gateways}
 
 {{< reuse "agw-docs/snippets/about-traditional-gw.md" >}}
 
-## What is agentgateway and why do I want to use it? 
+## Что такое agentgateway и зачем его использовать? {#what-is-agentgateway-and-why-do-i-want-to-use-it}
 
 {{< reuse "agw-docs/snippets/about-agw.md" >}}
 
 {{< reuse "agw-docs/snippets/key-benefits.md" >}}
 
-## How do I deploy agentgateway on Kubernetes?
+## Как развернуть agentgateway в Kubernetes? {#how-do-i-deploy-agentgateway-on-kubernetes}
 
-Agentgateway includes a built-in Kubernetes controller, which allows users to use the [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) to provision and configure agentgateway proxies.
+Agentgateway включает встроенный контроллер Kubernetes, который позволяет использовать [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) для создания и настройки прокси agentgateway.
 
-For more information, see the [Agentgateway on Kubernetes documentation](https://agentgateway.dev/docs/kubernetes/). 
+Подробнее см. в [документации agentgateway для Kubernetes](https://agentgateway.dev/docs/kubernetes/).
 
-## What's the difference between agentgateway and kagent? 
+## Чем agentgateway отличается от kagent? {#whats-the-difference-between-agentgateway-and-kagent}
 
-Agentgateway governs agent-to-tool, agent-to-agent, and agent-to-LLM communication ensuring that these components can securely and reliably talk to each other and exchange data. However, agentgateway assumes that the MCP servers, tools, and agents that you want to access already exist in your environment.
+Agentgateway управляет взаимодействием агентов с инструментами, другими агентами и LLM, обеспечивая безопасный и надёжный обмен данными между компонентами. При этом MCP-серверы, инструменты и агенты, к которым нужен доступ, должны уже существовать в вашей среде.
 
-That’s where [kagent](https://kagent.dev) comes in. With kagent, you can quickly develop, build, and run MCP servers and agents directly in Kubernetes. Kagent automates complex DevOps and platform engineering operations for you with out-of-the-box agents and tools, intelligent workflows, and built-in troubleshooting. 
+Здесь помогает [kagent](https://kagent.dev). С kagent вы можете быстро разрабатывать, собирать и запускать MCP-серверы и агентов непосредственно в Kubernetes. Kagent автоматизирует сложные операции DevOps и платформенной инженерии с помощью готовых агентов и инструментов, интеллектуальных рабочих процессов и встроенных средств диагностики.
 
-Together, kagent and agentgateway give you all the tools to successfully build a production-ready agentic AI environment that is scalable, reliable, and secure. 
+Вместе kagent и agentgateway предоставляют все инструменты для создания масштабируемой, надёжной и безопасной среды агентного ИИ, готовой к промышленной эксплуатации.
 
-## What license is agentgateway under?
+## По какой лицензии распространяется agentgateway? {#what-license-is-agentgateway-under}
 
-The agentgateway project uses [Apache License 2.0](https://www.apache.org/licenses/).
+Проект agentgateway использует [лицензию Apache 2.0](https://www.apache.org/licenses/).
 
-## What are the installation options?
+## Какие есть способы установки? {#what-are-the-installation-options}
 
 {{< reuse "agw-docs/snippets/standalone-k8s-modes.md" >}}
 
-## What is the project roadmap?
+## Каков план развития проекта? {#what-is-the-project-roadmap}
 
-The agentgateway project organizes issues into milestones for each release. For more details, see the following agentgateway links: 
-* [Issues](https://github.com/agentgateway/agentgateway/issues)
-* [Milestones](https://github.com/agentgateway/agentgateway/milestones)
-* [Project board](https://github.com/orgs/agentgateway/projects/1)
+Проект agentgateway объединяет задачи в этапы для каждого релиза. Подробнее см. по следующим ссылкам:
+* [Задачи](https://github.com/agentgateway/agentgateway/issues)
+* [Этапы](https://github.com/agentgateway/agentgateway/milestones)
+* [Доска проекта](https://github.com/orgs/agentgateway/projects/1)
 
-## Where is the changelog? 
+## Где найти список изменений? {#where-is-the-changelog}
 
-The changelog is part of each [GitHub release](https://github.com/agentgateway/agentgateway/releases/).
+Список изменений входит в описание каждого [релиза на GitHub](https://github.com/agentgateway/agentgateway/releases/).
 
-## How do I report a security vulnerability? 
+## Как сообщить об уязвимости? {#how-do-i-report-a-security-vulnerability}
 
-Report vulnerabilities privately by [filing a GitHub security advisory](https://github.com/agentgateway/agentgateway/security/advisories/new). The agentgateway security team reviews each report privately. Do not report security vulnerabilities in public GitHub issues. If you are unsure whether an issue is a security vulnerability, report it privately.
+Сообщайте об уязвимостях конфиденциально, [создавая уведомление безопасности GitHub](https://github.com/agentgateway/agentgateway/security/advisories/new). Команда безопасности agentgateway рассматривает каждое сообщение конфиденциально. Не сообщайте об уязвимостях в публичных задачах GitHub. Если вы не уверены, является ли проблема уязвимостью, сообщите о ней конфиденциально.
 
-For more details, see the [agentgateway security policy](https://github.com/agentgateway/agentgateway/security/policy). To review vulnerabilities that the project already disclosed, see the [published security advisories](https://github.com/agentgateway/agentgateway/security/advisories).
+Подробнее см. в [политике безопасности agentgateway](https://github.com/agentgateway/agentgateway/security/policy). Информацию об уже раскрытых проектом уязвимостях см. в [опубликованных уведомлениях безопасности](https://github.com/agentgateway/agentgateway/security/advisories).
 
-## Is there enterprise software that is based on agentgateway?
+## Есть ли корпоративное ПО на основе agentgateway? {#is-there-enterprise-software-that-is-based-on-agentgateway}
 
 {{< cards >}}
   {{< card link="https://www.solo.io/products/agentgateway" title="Solo Enterprise for agentgateway" icon="external-link">}}
 {{< /cards >}}
 
-## What if I have more questions about agentgateway? 
+## Куда обратиться с другими вопросами об agentgateway? {#what-if-i-have-more-questions-about-agentgateway}
 
-Join the weekly agentgateway [community meeting](https://github.com/agentgateway/agentgateway?tab=readme-ov-file#community-meetings) or engage with the agentgateway community on [Discord](https://discord.com/invite/y9efgEmppm).
+Присоединяйтесь к еженедельной [встрече сообщества](https://github.com/agentgateway/agentgateway?tab=readme-ov-file#community-meetings) agentgateway или общайтесь с сообществом agentgateway в [Discord](https://discord.com/invite/y9efgEmppm).
 
 

@@ -1,39 +1,39 @@
 ---
-title: Listeners
+title: Слушатели
 weight: 25
-description: Define the ports, protocols, and TLS settings where agentgateway accepts incoming traffic.
+description: "Задайте порты, протоколы и параметры TLS, с которыми agentgateway принимает входящий трафик."
 ---
 
-Listeners are the entrypoints for traffic into agentgateway.
-Agentgateway supports both {{< gloss "HTTP (Hypertext Transfer Protocol)" >}}HTTP{{< /gloss >}} and {{< gloss "TCP (Transmission Control Protocol)" >}}TCP{{< /gloss >}} traffic, with and without {{< gloss "TLS (Transport Layer Security)" >}}TLS{{< /gloss >}}.
+Слушатели — точки входа трафика в agentgateway.
+Agentgateway поддерживает трафик {{< gloss "HTTP (Hypertext Transfer Protocol)" >}}HTTP{{< /gloss >}} и {{< gloss "TCP (Transmission Control Protocol)" >}}TCP{{< /gloss >}} с {{< gloss "TLS (Transport Layer Security)" >}}TLS{{< /gloss >}} и без него.
 
-You configure a listener as part of a gateway. A gateway with a single listener sets the protocol and TLS settings directly, and a gateway that serves multiple hostnames on one port uses the `listeners` field to define each one. For more information about gateways and how routes attach to them, see [Gateways]({{< link-hextra path="/documentation/configuration/gateways/" >}}).
+Слушатель настраивается как часть шлюза. Шлюз с одним слушателем задаёт протокол и TLS напрямую. Для нескольких имён хостов на одном порту шлюз определяет каждый слушатель в поле `listeners`. Подробнее о шлюзах и подключении маршрутов см. [Шлюзы]({{< link-hextra path="/documentation/configuration/gateways/" >}}).
 
-## HTTP Listeners
+## Слушатели HTTP {#http-listeners}
 
-An HTTP listener can be configured by setting `protocol: HTTP` on the gateway.
-This is also the default protocol if no protocol is specified.
+Для настройки HTTP-слушателя задайте `protocol: HTTP` на шлюзе.
+Этот протокол также используется по умолчанию, если протокол не указан.
 
-You can add an HTTP listener in the UI or in your configuration file.
+HTTP-слушатель можно добавить через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-To add a gateway with an HTTP listener in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same `http` gateway as the **Config file** tab.
+Чтобы добавить шлюз с HTTP-слушателем в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают тот же шлюз `http`, что и пример на вкладке **Файл конфигурации**.
 
-1. Open **Traffic** > **Gateways**, and click **Add gateway**.
-2. Enter `http` for the **Name** and `3000` for the **Port**.
-3. Keep **HTTP** as the **Protocol**.
+1. Откройте **Traffic** > **Gateways** и нажмите **Add gateway**.
+2. Введите `http` в **Name** и `3000` в **Port**.
+3. Оставьте **HTTP** в **Protocol**.
 
-   {{< reuse-image src="img/ui-listeners-http.png" srcDark="img/ui-listeners-http-dark.png" alt="Add gateway drawer for the http gateway on port 3000 with the HTTP protocol" >}}
+   {{< reuse-image src="img/ui-listeners-http.png" srcDark="img/ui-listeners-http-dark.png" alt="Панель добавления шлюза http на порту 3000 с протоколом HTTP" >}}
 
-4. Click **Save gateway**.
+4. Нажмите **Save gateway**.
 
-Because HTTP is the default protocol, the UI leaves the `protocol` field out of the gateway entry.
+HTTP используется по умолчанию, поэтому веб-интерфейс не записывает поле `protocol` в запись шлюза.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
-For example:
+{{% tab name="Файл конфигурации" %}}
+Например:
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -45,28 +45,28 @@ routes: []
 {{% /tab %}}
 {{< /tabs >}}
 
-## HTTPS Listeners
+## Слушатели HTTPS {#https-listeners}
 
-Serving {{< gloss "HTTPS (HTTP Secure)" >}}HTTPS{{< /gloss >}} traffic requires TLS certificates and setting `protocol: HTTPS` on the gateway. When you set `tls`, the protocol defaults to `HTTPS`, so you can also omit the `protocol` field.
+Для обслуживания {{< gloss "HTTPS (HTTP Secure)" >}}HTTPS{{< /gloss >}} нужны сертификаты TLS и `protocol: HTTPS` на шлюзе. При заданном `tls` протокол по умолчанию — `HTTPS`, поэтому поле `protocol` можно не указывать.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-The following steps create the same `https` gateway as the **Config file** tab.
+Следующие действия создают тот же шлюз `https`, что и пример на вкладке **Файл конфигурации**.
 
-1. Open **Traffic** > **Gateways**, and click **Add gateway**.
-2. Enter `https` for the **Name** and `443` for the **Port**.
-3. Select **HTTPS** as the **Protocol**.
-4. Expand the **TLS** section, and enter the paths to your files.
+1. Откройте **Traffic** > **Gateways** и нажмите **Add gateway**.
+2. Введите `https` в **Name** и `443` в **Port**.
+3. Выберите **HTTPS** в **Protocol**.
+4. Разверните раздел **TLS** и введите пути к файлам.
    * **Certificate**: `examples/tls/certs/cert.pem`
    * **Key**: `examples/tls/certs/key.pem`
 
-   {{< reuse-image src="img/ui-listeners-https.png" srcDark="img/ui-listeners-https-dark.png" alt="Add gateway drawer for the https gateway on port 443 with the HTTPS protocol and the certificate and key from examples/tls/certs" >}}
+   {{< reuse-image src="img/ui-listeners-https.png" srcDark="img/ui-listeners-https-dark.png" alt="Панель добавления шлюза https на порту 443 с протоколом HTTPS, сертификатом и ключом из examples/tls/certs" >}}
 
-5. Click **Save gateway**.
+5. Нажмите **Save gateway**.
 
-The certificate and key files must exist when you save. Relative paths resolve from the directory where agentgateway runs. The UI leaves out `protocol: HTTPS`, because setting `tls` implies it.
+Файлы сертификата и ключа должны существовать при сохранении. Относительные пути отсчитываются от рабочего каталога agentgateway. Веб-интерфейс не записывает `protocol: HTTPS`: он подразумевается при заданном `tls`.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -81,44 +81,44 @@ routes: []
 {{% /tab %}}
 {{< /tabs >}}
 
-To generate a self-signed certificate for local testing, you can use `openssl`. Self-signed certificates trigger security warnings in browsers and clients, so use a certificate from a trusted certificate authority, such as Let's Encrypt, in production.
+Для создания самоподписанного сертификата для локальных проверок используйте `openssl`. Такие сертификаты вызывают предупреждения безопасности в браузерах и клиентах. В промышленной среде используйте сертификат доверенного центра сертификации, например Let's Encrypt.
 
 ```sh
 openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 365 -nodes -subj "/CN=localhost"
 ```
 
-By default, a listener will match any traffic on the port.
-To serve multiple hostnames on one port, add a named listener for each one under the gateway's `listeners` field and set the `hostname` field. Traffic is then routed based on the [hostname](https://en.wikipedia.org/wiki/Server_Name_Indication).
-The most exact match will be used, as well as the corresponding TLS certificates.
+По умолчанию слушатель принимает любой трафик на порту.
+Для нескольких имён хостов на одном порту добавьте именованный слушатель для каждого в поле `listeners` шлюза и задайте `hostname`. Трафик маршрутизируется по [имени хоста](https://en.wikipedia.org/wiki/Server_Name_Indication).
+Используются наиболее точное совпадение и соответствующие сертификаты TLS.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Open **Traffic** > **Gateways**, and click **Add gateway**.
-2. Enter a **Name** and a **Port**, such as `web` and `443`.
-3. Select **Multiple listeners**, and click **Save gateway**. The gateway gets one listener named `listener1`.
+1. Откройте **Traffic** > **Gateways** и нажмите **Add gateway**.
+2. Задайте **Name** и **Port**, например `web` и `443`.
+3. Выберите **Multiple listeners** и нажмите **Save gateway**. У шлюза появится один слушатель `listener1`.
 
    > [!NOTE]
-   > Select **Multiple listeners** before you change other fields. The option is unavailable after you select HTTPS or TLS, or add a policy to the gateway.
+   > Выберите **Multiple listeners** до изменения остальных полей. Этот вариант недоступен после выбора HTTPS или TLS либо добавления политики к шлюзу.
 
-4. In the listener table of the `web` gateway, click the **Edit listener** icon for `listener1`, and fill out the **Edit listener** drawer.
-   1. Enter `discrete` for the **Name**.
-   2. Select **HTTPS** as the **Protocol**.
-   3. Enter `a.example.com` for the **Hostname**.
-   4. Expand the **TLS** section. Enter `examples/tls/certs/cert-a.pem` for the **Certificate** and `examples/tls/certs/key-a.pem` for the **Key**.
+4. В таблице слушателей шлюза `web` нажмите **Edit listener** у `listener1` и заполните панель **Edit listener**.
+   1. Введите `discrete` в **Name**.
+   2. Выберите **HTTPS** в **Protocol**.
+   3. Введите `a.example.com` в **Hostname**.
+   4. Разверните **TLS**. Введите `examples/tls/certs/cert-a.pem` в **Certificate** и `examples/tls/certs/key-a.pem` в **Key**.
 
-   {{< reuse-image src="img/ui-listeners-hostname.png" srcDark="img/ui-listeners-hostname-dark.png" alt="Edit listener drawer for listener1 on the web gateway, set up as an HTTPS listener for a.example.com with the cert-a.pem certificate and key-a.pem key" >}}
+   {{< reuse-image src="img/ui-listeners-hostname.png" srcDark="img/ui-listeners-hostname-dark.png" alt="Панель редактирования listener1 на шлюзе web: слушатель HTTPS для a.example.com с сертификатом cert-a.pem и ключом key-a.pem" >}}
 
-5. Click **Save listener**.
-6. In the header of the `web` gateway, click the **Add listener** icon. In the **Add listener** drawer, create the `wildcard` listener in the same way as the `discrete` listener.
-   1. Enter `wildcard` for the **Name**.
-   2. Select **HTTPS** as the **Protocol**.
-   3. Enter `*.example.com` for the **Hostname**.
-   4. Expand the **TLS** section. Enter `examples/tls/certs/cert-wildcard.pem` for the **Certificate** and `examples/tls/certs/key-wildcard.pem` for the **Key**.
-   5. Click **Save listener**.
+5. Нажмите **Save listener**.
+6. В заголовке шлюза `web` нажмите значок **Add listener**. В панели **Add listener** создайте `wildcard` так же, как `discrete`.
+   1. Введите `wildcard` в **Name**.
+   2. Выберите **HTTPS** в **Protocol**.
+   3. Введите `*.example.com` в **Hostname**.
+   4. Разверните **TLS**. Введите `examples/tls/certs/cert-wildcard.pem` в **Certificate** и `examples/tls/certs/key-wildcard.pem` в **Key**.
+   5. Нажмите **Save listener**.
 
-The UI leaves out `protocol: HTTPS` on each listener, because setting `tls` implies it.
+Веб-интерфейс не записывает `protocol: HTTPS` в слушателях: он подразумевается при заданном `tls`.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -142,11 +142,11 @@ routes: []
 {{% /tab %}}
 {{< /tabs >}}
 
-To attach a route to one of these listeners instead of the whole gateway, reference it as `web/discrete` or `web/wildcard` in the route's `gateways` field.
+Для подключения маршрута к одному слушателю вместо всего шлюза укажите `web/discrete` или `web/wildcard` в поле `gateways` маршрута.
 
-### Redirect HTTP to HTTPS
+### Перенаправление HTTP на HTTPS {#redirect-http-to-https}
 
-Listeners under one gateway share a port, so they cannot mix encrypted and plaintext traffic. To serve both HTTP and HTTPS, define a separate gateway for each, and attach a route with a `requestRedirect` policy to the HTTP gateway. The following example listens for plaintext HTTP on port 80 and redirects it to HTTPS, while serving encrypted traffic on port 443.
+Слушатели одного шлюза используют общий порт, поэтому не могут смешивать зашифрованный и открытый трафик. Для одновременного обслуживания HTTP и HTTPS задайте отдельные шлюзы и подключите маршрут с `requestRedirect` к HTTP-шлюзу. Следующий пример принимает открытый HTTP на порту 80 и перенаправляет его на HTTPS, обслуживая зашифрованный трафик на порту 443.
 
 ```yaml
 gateways:
@@ -167,25 +167,25 @@ routes:
       scheme: https
 ```
 
-## TCP Listeners
+## Слушатели TCP {#tcp-listeners}
 
-TCP listeners can be configured by setting `protocol: TCP` on the gateway.
-TCP listeners are useful when serving traffic that is not HTTP based.
+Для настройки TCP-слушателя задайте `protocol: TCP` на шлюзе.
+TCP-слушатели подходят для трафика, не использующего HTTP.
 
 > [!NOTE]
-> A large portion of agentgateway's functionality is specific to HTTP traffic, and not available for TCP traffic.
+> Многие функции agentgateway предназначены для HTTP и недоступны для трафика TCP.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Open **Traffic** > **Gateways**, and click **Add gateway**.
-2. Enter a **Name** and a **Port**, such as `tcp` and `9000`.
-3. Select **TCP** as the **Protocol**.
+1. Откройте **Traffic** > **Gateways** и нажмите **Add gateway**.
+2. Задайте **Name** и **Port**, например `tcp` и `9000`.
+3. Выберите **TCP** в **Protocol**.
 
-   {{< reuse-image src="img/ui-listeners-tcp.png" srcDark="img/ui-listeners-tcp-dark.png" alt="Add gateway drawer for the tcp gateway on port 9000 with the TCP protocol" >}}
+   {{< reuse-image src="img/ui-listeners-tcp.png" srcDark="img/ui-listeners-tcp-dark.png" alt="Панель добавления шлюза tcp на порту 9000 с протоколом TCP" >}}
 
-4. Click **Save gateway**.
+4. Нажмите **Save gateway**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -197,42 +197,42 @@ tcpRoutes: []
 {{% /tab %}}
 {{< /tabs >}}
 
-Additionally, note the use of `tcpRoutes` instead of `routes` (which are HTTP routes) in the example.
+Обратите внимание: пример использует `tcpRoutes` вместо `routes`, предназначенного для HTTP-маршрутов.
 
-## TLS Listeners
+## Слушатели TLS {#tls-listeners}
 
-For serving TLS traffic, the `protocol: TLS` can be used.
+Для обслуживания TLS задайте `protocol: TLS`.
 
 > [!NOTE]
-> TLS encrypted HTTP traffic should use [HTTPS listeners](#https-listeners).
+> Для HTTP-трафика, зашифрованного TLS, используйте [слушатели HTTPS](#https-listeners).
 
-TLS listeners can either _terminate_ or _passthrough_ TLS traffic.
-While both a TCP and TLS passthrough listener do not terminate TLS, the latter enables the use of routing based on the hostname (utilizing [SNI](https://en.wikipedia.org/wiki/Server_Name_Indication)).
+Слушатели TLS могут _завершать_ TLS или _пропускать_ его без изменений.
+Ни TCP-слушатель, ни слушатель TLS со сквозной передачей не завершают TLS. Однако последний позволяет маршрутизировать по имени хоста через [SNI](https://en.wikipedia.org/wiki/Server_Name_Indication).
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-A TLS listener without a certificate passes TLS through. A TLS listener with a certificate and key terminates TLS.
+TLS-слушатель без сертификата пропускает TLS без изменений. С сертификатом и ключом он завершает TLS.
 
-1. Open **Traffic** > **Gateways**, and click **Add gateway**.
-2. Enter a **Name** and a **Port**, such as `tls` and `8443`.
-3. Select **Multiple listeners**, and click **Save gateway**. The gateway gets one listener named `listener1`.
-4. In the listener table of the `tls` gateway, click the **Edit listener** icon for `listener1`, and add the passthrough listener.
-   1. Enter `passthrough` for the **Name**.
-   2. Select **TLS** as the **Protocol**.
-   3. Enter `passthrough.example.com` for the **Hostname**.
-   4. Leave the **TLS** section empty.
-5. Click **Save listener**.
-6. In the header of the `tls` gateway, click the **Add listener** icon, and add the termination listener.
-   1. Enter `termination` for the **Name**.
-   2. Select **TLS** as the **Protocol**.
-   3. Enter `termination.example.com` for the **Hostname**.
-   4. Expand the **TLS** section. Enter `examples/tls/certs/cert.pem` for the **Certificate** and `examples/tls/certs/key.pem` for the **Key**.
+1. Откройте **Traffic** > **Gateways** и нажмите **Add gateway**.
+2. Задайте **Name** и **Port**, например `tls` и `8443`.
+3. Выберите **Multiple listeners** и нажмите **Save gateway**. У шлюза появится один слушатель `listener1`.
+4. В таблице слушателей шлюза `tls` нажмите **Edit listener** у `listener1` и добавьте слушатель со сквозной передачей.
+   1. Введите `passthrough` в **Name**.
+   2. Выберите **TLS** в **Protocol**.
+   3. Введите `passthrough.example.com` в **Hostname**.
+   4. Оставьте раздел **TLS** пустым.
+5. Нажмите **Save listener**.
+6. В заголовке шлюза `tls` нажмите **Add listener** и добавьте слушатель с завершением TLS.
+   1. Введите `termination` в **Name**.
+   2. Выберите **TLS** в **Protocol**.
+   3. Введите `termination.example.com` в **Hostname**.
+   4. Разверните **TLS**. Введите `examples/tls/certs/cert.pem` в **Certificate** и `examples/tls/certs/key.pem` в **Key**.
 
-   {{< reuse-image src="img/ui-listeners-tls.png" srcDark="img/ui-listeners-tls-dark.png" alt="Add listener drawer for the tls gateway, set up as a TLS termination listener for termination.example.com with the cert.pem certificate and key.pem key" >}}
+   {{< reuse-image src="img/ui-listeners-tls.png" srcDark="img/ui-listeners-tls-dark.png" alt="Панель добавления слушателя шлюза tls с завершением TLS для termination.example.com, сертификатом cert.pem и ключом key.pem" >}}
 
-7. Click **Save listener**.
+7. Нажмите **Save listener**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:

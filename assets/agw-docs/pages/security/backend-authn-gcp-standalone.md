@@ -1,15 +1,15 @@
-## Configuration examples
+## Примеры конфигурации {#configuration-examples}
 
-To connect to a Google Cloud service, use `gcp`. Agentgateway reads [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials) from the environment and attaches a token to each request.
+Для подключения к сервису Google Cloud используйте `gcp`. Agentgateway читает [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials) из окружения и добавляет токен к каждому запросу.
 
-Each example shows the `backendAuth` policy only. Attach it to a backend under `backends[].policies`, or to a route under `routes[].policies`.
+В примерах показана только политика `backendAuth`. Назначьте её бэкенду в `backends[].policies` или маршруту в `routes[].policies`.
 
 ```yaml
 backendAuth:
   gcp: {}
 ```
 
-Set the `type` field to choose the kind of token. Most Google services take an access token, and Cloud Run takes an ID token.
+Поле `type` выбирает вид токена. Большинство сервисов Google принимают токен доступа, а Cloud Run — ID-токен.
 
 ```yaml
 backendAuth:
@@ -25,27 +25,27 @@ backendAuth:
 ```
 
 > [!IMPORTANT]
-> The token type is camelCase in the standalone binary: `accessToken` and `idToken`. The Kubernetes custom resources spell the same values in PascalCase, as `AccessToken` and `IdToken`. Agentgateway rejects the PascalCase spelling rather than falling back to a default.
+> В автономном исполняемом файле тип токена записывается в camelCase: `accessToken` и `idToken`. Пользовательские ресурсы Kubernetes используют PascalCase: `AccessToken` и `IdToken`. Agentgateway отклоняет запись PascalCase, а не подставляет значение по умолчанию.
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Field | Description |
+| Поле | Описание |
 | -- | -- |
-| `type` | Kind of token to fetch: `accessToken` for most Google services, or `idToken` for Cloud Run. Omit the field and agentgateway fetches an access token. |
-| `audience` | The `aud` claim of the ID token. Valid only with `idToken`. Omit the field and agentgateway uses the hostname of the backend. |
-| `credential` | ADC-compatible Google credential JSON, either inline or as `{file: <path>}`. Omit the field to use the ambient credentials of the environment. |
+| `type` | Вид получаемого токена: `accessToken` для большинства сервисов Google или `idToken` для Cloud Run. Если поле не задано, agentgateway получает токен доступа. |
+| `audience` | Утверждение `aud` ID-токена. Допустимо только с `idToken`. Если поле не задано, используется имя хоста бэкенда. |
+| `credential` | Совместимый с ADC JSON учётных данных Google, заданный непосредственно или как `{file: <path>}`. Если поле не задано, используются учётные данные из окружения. |
 
-By default, agentgateway resolves credentials from the environment. It reads the path in the `GOOGLE_APPLICATION_CREDENTIALS` environment variable, and falls back to `$HOME/.config/gcloud/application_default_credentials.json`. On Windows the fallback path is `%APPDATA%/gcloud/application_default_credentials.json`. Set the `credential` field to supply the credential JSON directly instead.
+По умолчанию agentgateway ищет учётные данные в окружении: читает путь из переменной `GOOGLE_APPLICATION_CREDENTIALS`, а при её отсутствии использует `$HOME/.config/gcloud/application_default_credentials.json`. В Windows запасной путь — `%APPDATA%/gcloud/application_default_credentials.json`. Чтобы передать JSON учётных данных напрямую, задайте поле `credential`.
 
-Not every credential type works with both token types.
+Не каждый тип учётных данных поддерживает оба вида токенов.
 
-| Credential JSON `type` | `accessToken` | `idToken` |
+| `type` JSON учётных данных | `accessToken` | `idToken` |
 | -- | -- | -- |
-| `authorized_user` | Yes | Yes |
-| `service_account` | Yes | Yes |
-| `impersonated_service_account` | Yes | Yes |
-| `external_account` | Yes | No |
-| `gdch_service_account` | No | Yes, and `audience` is required |
+| `authorized_user` | Да | Да |
+| `service_account` | Да | Да |
+| `impersonated_service_account` | Да | Да |
+| `external_account` | Да | Нет |
+| `gdch_service_account` | Нет | Да, требуется `audience` |
 
 > [!NOTE]
-> Agentgateway parses the `credential` JSON when it loads the configuration, not on the first request. A malformed or incomplete credential therefore fails `--validate-only`, which is where you want to find out about it.
+> Agentgateway разбирает JSON `credential` при загрузке конфигурации, а не при первом запросе. Поэтому некорректные или неполные учётные данные обнаруживаются уже при `--validate-only`.

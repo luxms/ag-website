@@ -1,42 +1,42 @@
-Inspect the runtime configuration that a standalone agentgateway instance loaded by using `agctl proxy config`.
+Просматривайте конфигурацию, загруженную автономным экземпляром agentgateway, с помощью `agctl proxy config`.
 
-## About
+## Обзор {#about}
 
-`agctl proxy config` reads the agentgateway admin endpoint at `/config_dump` and renders the result as a structured table or as JSON or YAML. Use it to confirm what the proxy actually loaded, especially when a config change appears to apply but the proxy does not behave as expected.
+`agctl proxy config` читает данные административной конечной точки agentgateway `/config_dump` и показывает результат в виде структурированной таблицы, JSON или YAML. Используйте команду для проверки фактически загруженной конфигурации, особенно если изменение выглядит применённым, но прокси работает не так, как ожидалось.
 
-For a standalone agentgateway instance, you provide the config dump as a file. `agctl proxy config` does not have a `--local` flag. Instead, capture the dump from the admin port and pass it to `agctl proxy config all --file <path>`.
+Для автономного экземпляра agentgateway дамп конфигурации передаётся файлом. У `agctl proxy config` нет флага `--local`. Получите дамп с административного порта и передайте его в `agctl proxy config all --file <path>`.
 
-`agctl proxy config` includes the following subcommands.
+`agctl proxy config` включает следующие подкоманды.
 
-| Subcommand | What it returns |
+| Подкоманда | Результат |
 | -- | -- |
-| `agctl proxy config all` | The full runtime configuration: binds, listeners, routes, backends, workloads, services, and policies. |
-| `agctl proxy config backends` | A table of backends and their endpoint health, request counts, and latency. Most useful in Kubernetes mode where xDS feeds the service list. |
+| `agctl proxy config all` | Полная рабочая конфигурация: привязки, слушатели, маршруты, бэкенды, рабочие нагрузки, сервисы и политики. |
+| `agctl proxy config backends` | Таблица бэкендов с состоянием конечных точек, числом запросов и задержками. Наиболее полезна в режиме Kubernetes, где список сервисов поступает через xDS. |
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
-* [Install agctl]({{< link-hextra path="/documentation/operations/agctl" >}}).
-* Have an agentgateway instance running locally, such as the [non-agentic HTTP quickstart]({{< link-hextra path="/documentation/quickstart/non-agentic-http" >}}) setup.
+* [Установите agctl]({{< link-hextra path="/documentation/operations/agctl" >}}).
+* Запустите экземпляр agentgateway локально, например по [руководству быстрого старта для обычного HTTP]({{< link-hextra path="/documentation/quickstart/non-agentic-http" >}}).
 
-## Capture the config dump
+## Получение дампа конфигурации {#capture-the-config-dump}
 
-Save the agentgateway admin endpoint's `/config_dump` output to a file.
+Сохраните вывод административной конечной точки agentgateway `/config_dump` в файл.
 
 ```sh
 curl -s http://127.0.0.1:15000/config_dump > /tmp/agw-dump.json
 ```
 
-If you set a custom admin address in your config file, replace `127.0.0.1:15000` with the host and port that you configured.
+Если вы задали собственный административный адрес в конфигурации, замените `127.0.0.1:15000` настроенными хостом и портом.
 
-## Render the full configuration
+## Просмотр полной конфигурации {#render-the-full-configuration}
 
-Render the dump as YAML, which is easier to scan than JSON.
+Выведите дамп в формате YAML, который удобнее просматривать, чем JSON.
 
 ```sh
 agctl proxy config all --file /tmp/agw-dump.json -o yaml
 ```
 
-Example output (truncated):
+Пример вывода (сокращённый):
 
 ```yaml
 backends:
@@ -70,11 +70,11 @@ binds:
 ...
 ```
 
-The output includes the agentgateway version, build info, and all loaded `binds`, `listeners`, `routes`, `backends`, and `policies`. Use it to confirm that your config file loaded as expected.
+Вывод включает версию agentgateway, сведения о сборке и все загруженные `binds`, `listeners`, `routes`, `backends` и `policies`. Убедитесь по нему, что файл конфигурации загружен правильно.
 
-## Use other output formats
+## Другие форматы вывода {#use-other-output-formats}
 
-`agctl proxy config all` accepts the `-o` flag with `short` (default), `json`, and `yaml` values. The `short` and `json` outputs both return the full pretty-printed configuration. Note that there is no compressed table view for the full configuration.
+`agctl proxy config all` принимает флаг `-o` со значениями `short` (по умолчанию), `json` и `yaml`. Форматы `short` и `json` возвращают полную конфигурацию с форматированием. Краткое табличное представление полной конфигурации отсутствует.
 
 ```sh
 # Pretty-printed JSON
@@ -84,9 +84,9 @@ agctl proxy config all --file /tmp/agw-dump.json -o json
 agctl proxy config all --file /tmp/agw-dump.json -o yaml
 ```
 
-## Pipe the output to other tools
+## Передача вывода другим инструментам {#pipe-the-output-to-other-tools}
 
-Pipe the JSON output through tools like `jq` to extract specific fields. The following examples assume that you are running the standalone agentgateway example with a single bind on port `3000`.
+Передавайте JSON-вывод инструментам вроде `jq` для извлечения отдельных полей. Следующие примеры предполагают автономный запуск agentgateway с одной привязкой на порту `3000`.
 
 ```sh
 # List route names
@@ -97,9 +97,9 @@ agctl proxy config all --file /tmp/agw-dump.json -o json | jq '.backends'
 ```
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-## Inspect managed resources with agctl {#agctl}
+## Просмотр управляемых ресурсов с agctl {#agctl}
 
-To list the configuration resources that the config resource API manages, use `agctl standalone get`.
+Чтобы вывести ресурсы конфигурации под управлением API ресурсов конфигурации, используйте `agctl standalone get`.
 
 ```sh
 agctl standalone get all
@@ -107,5 +107,5 @@ agctl standalone get llm.model -o yaml
 agctl standalone get traffic.route -o yaml
 ```
 
-The output shows the saved resource definitions. It does not show the runtime health of endpoints, or the translated configuration from the config dump. For the resources that the output includes in each storage mode, see [Storage behavior]({{< link-hextra path="/documentation/operations/config-resources/#storage-behavior" >}}). To investigate the configuration that the proxy loaded, use the config dump steps earlier on this page. For resource kinds, see [Manage config resources]({{< link-hextra path="/documentation/operations/config-resources/#agctl" >}}).
+Вывод показывает сохранённые определения ресурсов. Он не содержит текущее состояние конечных точек или преобразованную конфигурацию из дампа. Состав ресурсов в выводе для каждого режима хранения см. в разделе [Поведение хранения]({{< link-hextra path="/documentation/operations/config-resources/#storage-behavior" >}}). Для проверки загруженной прокси конфигурации используйте инструкции получения дампа выше. Виды ресурсов см. в разделе [Управление ресурсами конфигурации]({{< link-hextra path="/documentation/operations/config-resources/#agctl" >}}).
 {{< /version >}}

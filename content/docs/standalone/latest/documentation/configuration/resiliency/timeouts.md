@@ -1,34 +1,34 @@
 ---
-title: Timeouts
+title: Тайм-ауты
 weight: 10
-description: Set request and backend timeouts to prevent long-running requests.
+description: "Задайте тайм-ауты запросов и обращений к бэкендам, чтобы избежать слишком долгого ожидания."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}} {{< badge content="Backend" path="/documentation/configuration/backends/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}} {{< badge content="Бэкенд" path="/documentation/configuration/backends/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-Request {{< gloss "Timeout" >}}timeouts{{< /gloss >}} allow returning an error for requests that take too long to complete.
+{{< gloss "Timeout" >}}Тайм-ауты{{< /gloss >}} позволяют возвращать ошибку для запросов, обработка которых занимает слишком много времени.
 
 > [!NOTE]
-> Timeouts bound how long a request might take. To stop an intermediary from closing a long-lived MCP stream that is merely idle, use `sseKeepAlive` on the MCP backend instead. For more information, see [Keep idle MCP streams alive]({{< link-hextra path="/documentation/mcp/configuration-modes#sse-keep-alive" >}}).
+> Тайм-ауты ограничивают длительность запроса. Чтобы промежуточный узел не закрывал длительный поток MCP во время простоя, используйте `sseKeepAlive` на MCP-бэкенде. Подробнее см. в разделе [Поддержание неактивных потоков MCP]({{< link-hextra path="/documentation/mcp/configuration-modes#sse-keep-alive" >}}).
 
-## Route Timeouts
+## Тайм-ауты маршрута {#route-timeouts}
 
-You can configure these types of timeouts on a route.
+На маршруте можно настроить следующие типы тайм-аутов.
 
-|Timeout|Description|
+|Тайм-аут|Описание|
 |-|-|
-|`requestTimeout`|The time budget for an incoming request, including the total time across retries, before agentgateway returns response headers to the client. It does not limit the duration of a response body streamed to the client.|
-|`backendRequestTimeout`|The time budget for each request to a backend, including receiving response headers and any response body that agentgateway buffers. With retries, each attempt has its own budget. Receiving headers does not reset or end the deadline for buffered body reads. The deadline does not limit a response body that agentgateway streams without buffering.|
-|`responseIdleTimeout`|The maximum time to wait for the next frame from the upstream response body. Time spent processing the response body, buffering response guardrails, transforming the response, or waiting for the client to receive data does not count. Use this setting to terminate a backend that stalls mid-stream, without capping how long a legitimately long upstream response might run. The timeout is disabled when the field is unset or set to zero, and it never applies to responses that switch protocols, so upgraded WebSocket and CONNECT tunnels are not terminated by it.|
+|`requestTimeout`|Время на входящий запрос, включая все повторные попытки, до возврата заголовков ответа клиенту. Не ограничивает длительность потоковой передачи тела ответа клиенту.|
+|`backendRequestTimeout`|Время на каждый запрос к бэкенду, включая получение заголовков и буферизуемого тела ответа. Каждая повторная попытка получает собственный лимит времени. Получение заголовков не сбрасывает и не отменяет срок чтения буферизуемого тела. Тайм-аут не ограничивает потоковую передачу тела без буферизации.|
+|`responseIdleTimeout`|Максимальное время ожидания следующего фрейма тела ответа от вышестоящего сервиса. Время обработки тела, буферизации проверок ответа, преобразования ответа и ожидания приёма данных клиентом не учитывается. Используйте этот параметр для завершения зависшего потока бэкенда без ограничения общей длительности работающего потока. Тайм-аут отключён, если поле не задано или равно нулю. Он не применяется к ответам с переключением протокола, поэтому не завершает WebSocket и туннели CONNECT.|
 
-The `backendRequestTimeout` deadline also applies when agentgateway buffers a body for processing, such as CEL body inspection, non-SSE MCP responses, A2A responses, or external authorization response processing. For example, if the timeout is `5s` and the response headers arrive after `1s`, buffered body reads have only the remaining `4s`.
+Срок `backendRequestTimeout` также действует при буферизации тела для обработки: проверке тела через CEL, обработке ответов MCP без SSE, ответов A2A и ответов внешней авторизации. Например, при тайм-ауте `5s` и получении заголовков через `1s` на чтение буферизуемого тела остаётся `4s`.
 
-For streaming responses, use `responseIdleTimeout` to limit how long agentgateway waits for the next upstream body frame. This idle timeout can end a stalled stream while allowing a stream that continues to send data to run longer than `backendRequestTimeout`.
+Для потоковых ответов ограничивайте ожидание следующего фрейма тела с помощью `responseIdleTimeout`. Он завершает зависший поток, но позволяет потоку с продолжающейся передачей данных работать дольше `backendRequestTimeout`.
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -43,7 +43,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -57,7 +57,7 @@ llm:
     provider: openai
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -73,14 +73,14 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-## Backend Timeouts
+## Тайм-ауты бэкенда {#backend-timeouts}
 
-In addition to route level timeouts, you can configure per-backend timeouts within the backend configuration section.
+Помимо тайм-аутов маршрута можно задавать отдельные тайм-ауты в разделе конфигурации бэкенда.
 
-| Timeout          | Description                                                                                       |
+| Тайм-аут         | Описание                                                                                       |
 |------------------|---------------------------------------------------------------------------------------------------|
-| `requestTimeout` | The time budget for an HTTP request to this backend, including receiving response headers and any response body that agentgateway buffers. Buffered reads use the remaining budget; streamed response bodies are not limited by this deadline. |
-| `connectTimeout` | The time from the start of a TCP connection to a backend until the connection is established.     |
+| `requestTimeout` | Время на HTTP-запрос к этому бэкенду, включая получение заголовков и буферизуемого тела ответа. На чтение буфера используется оставшееся время; потоковые тела ответа этим сроком не ограничены. |
+| `connectTimeout` | Время от начала TCP-подключения к бэкенду до установления соединения.     |
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}

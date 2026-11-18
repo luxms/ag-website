@@ -1,66 +1,66 @@
-Backend authentication is how the gateway proves its own identity to an upstream service. Client authentication is the opposite direction: how a client proves its identity to the gateway. The two are separate settings, and most routes need both.
+Аутентификация в бэкенде — это подтверждение шлюзом своей подлинности перед вышестоящим сервисом. Аутентификация клиента работает в обратном направлении: клиент подтверждает свою подлинность перед шлюзом. Эти настройки независимы, и большинству маршрутов нужны обе.
 
-A request therefore carries up to two credentials at different points in its life. The client sends one to the gateway, and the gateway sends a different one to the backend. What connects them is that the client credential is often what the gateway uses to get the backend credential.
+Поэтому на разных этапах обработки запрос может содержать до двух учётных данных. Одни клиент отправляет шлюзу, другие шлюз отправляет бэкенду. Связь между ними в том, что шлюз часто использует учётные данные клиента для получения учётных данных бэкенда.
 
-## Choose a method
+## Выбор метода {#choose-a-method}
 
-Start from what the upstream expects, not from what the client sends.
+Исходите из требований вышестоящего сервиса, а не из того, что отправляет клиент.
 
-| The upstream expects | Use | Where the credential comes from |
+| Что ожидает вышестоящий сервис | Метод | Источник учётных данных |
 | -- | -- | -- |
-| A fixed API key or token | **Static key** | A value that you configure, or a Secret or file that you control |
-| The credential that the client already sent | **Passthrough** | The incoming request |
-| A token issued by AWS, Azure, or Google Cloud | **Cloud provider credentials** | The cloud provider, in exchange for the gateway's own identity |
-| A GitHub Copilot token | **Cloud provider credentials** | {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}A Kubernetes Secret, or local token discovery in standalone mode{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}Local token discovery in standalone mode{{< /version >}} |
-| A JWT signed by your private key, fresh on every request | **Signed JWT** | The gateway signs one per request from a key that you supply |
-| A narrower token, derived from the client's credential at one authorization server | **OAuth token exchange** | An authorization server, in exchange for the client credential |
-| A token from an authorization server that did not authenticate the user | **Cross App Access** | Two authorization servers, across a trust boundary |
+| Фиксированный API-ключ или токен | **Статический ключ** | Заданное вами значение, контролируемый вами Secret или файл |
+| Учётные данные, уже отправленные клиентом | **Сквозная передача** | Входящий запрос |
+| Токен, выданный AWS, Azure или Google Cloud | **Учётные данные облачного провайдера** | Облачный провайдер в обмен на удостоверение самого шлюза |
+| Токен GitHub Copilot | **Учётные данные облачного провайдера** | {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}Secret Kubernetes или локальное обнаружение токена в автономном режиме{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}Локальное обнаружение токена в автономном режиме{{< /version >}} |
+| Новый для каждого запроса JWT, подписанный вашим закрытым ключом | **Подписанный JWT** | Шлюз подписывает токен для каждого запроса предоставленным вами ключом |
+| Токен с более узкими правами, полученный из учётных данных клиента на одном сервере авторизации | **Обмен токенами OAuth** | Сервер авторизации в обмен на учётные данные клиента |
+| Токен сервера авторизации, который не аутентифицировал пользователя | **Cross App Access** | Два сервера авторизации по разные стороны границы доверия |
 
-The families in more detail:
+Подробнее о группах методов:
 
-* **Static key.** The simplest case, and the right one whenever the backend issues you a long-lived credential. Prefer a Secret or a file over an inline value, so that the credential is not stored in the configuration.
-* **Passthrough.** Sends the client credential on to the backend unchanged. Use it when the backend validates the same credential that the gateway validated, such as two services that trust the same issuer.
-* **Cloud provider credentials.** The gateway authenticates as itself, using the identity of the workload it runs as. This is the method to reach for on a managed cluster, because it needs no stored secret: the cloud supplies the identity and the gateway exchanges it for a token. Each provider also accepts an explicit credential when the ambient identity is not the one you want.
-* **Signed JWT.** For an upstream that rejects durable credentials outright and wants a fresh keypair-signed JWT on each call. The Snowflake SQL API is the common example.
-* **OAuth token exchange.** Narrows or re-scopes the client's credential. Use it when the client identity should reach the backend, but not the client's original token, and when one authorization server can issue the new token.
-* **Cross App Access.** Token exchange across a trust boundary, using the OAuth Identity Assertion Authorization Grant. The identity provider that authenticated the user and the authorization server that guards the resource are different parties, so the gateway performs two exchanges and holds a client registration at each. For a single-leg exchange, use OAuth token exchange instead.
+* **Статический ключ.** Простейший вариант, подходящий, когда бэкенд выдаёт долгоживущие учётные данные. Предпочитайте Secret или файл значению непосредственно в конфигурации, чтобы не хранить в ней учётные данные.
+* **Сквозная передача.** Передаёт учётные данные клиента бэкенду без изменений. Используйте, если бэкенд проверяет те же учётные данные, что и шлюз, например когда два сервиса доверяют одному издателю.
+* **Учётные данные облачного провайдера.** Шлюз аутентифицируется от своего имени с удостоверением рабочей нагрузки. Этот метод подходит для управляемого кластера, поскольку не требует хранения секрета: облако предоставляет удостоверение, а шлюз обменивает его на токен. Каждый провайдер также принимает явно заданные учётные данные, если удостоверение из окружения не подходит.
+* **Подписанный JWT.** Для вышестоящего сервиса, который не принимает постоянные учётные данные и требует новый JWT, подписанный парой ключей, при каждом вызове. Типичный пример — Snowflake SQL API.
+* **Обмен токенами OAuth.** Сужает права или меняет области доступа учётных данных клиента. Используйте, когда бэкенду нужно передать личность клиента, но не его исходный токен, и новый токен может выдать один сервер авторизации.
+* **Cross App Access.** Обмен токенами через границу доверия с помощью OAuth Identity Assertion Authorization Grant. Провайдер удостоверений, аутентифицировавший пользователя, и сервер авторизации, защищающий ресурс, — разные стороны. Поэтому шлюз выполняет два обмена и имеет регистрацию клиента на каждом сервере. Для одноэтапного обмена используйте обмен токенами OAuth.
 
-Availability and configuration vary by mode and version. For example, Signed JWT arrived in 1.5.x. For the full matrix, see [Method availability](#method-availability-and-field-differences).
+Доступность и настройки зависят от режима и версии. Например, подписанный JWT появился в 1.5.x. Полная таблица приведена в разделе [Доступность методов](#method-availability-and-field-differences).
 
-{{% conditional-text include-if="kubernetes" %}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}To use [GitHub Copilot]({{< link-hextra path="/documentation/security/backend-authn/providers/copilot/" >}}) in Kubernetes, store the token in a Secret and reference it from the backend with `policies.auth.secretRef`.{{< /version >}}{{% /conditional-text %}}
+{{% conditional-text include-if="kubernetes" %}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}Для использования [GitHub Copilot]({{< link-hextra path="/documentation/security/backend-authn/providers/copilot/" >}}) в Kubernetes сохраните токен в Secret и укажите ссылку на него в бэкенде через `policies.auth.secretRef`.{{< /version >}}{{% /conditional-text %}}
 
-## Combine methods
+## Сочетание методов {#combine-methods}
 
-A policy sets **at most one** of the methods above. They are alternatives, not layers, and configuring two is rejected rather than applied in some order.
+Политика задаёт **не более одного** из перечисленных методов. Это альтернативы, а не последовательные слои: при указании двух методов конфигурация отклоняется, а не применяется в некотором порядке.
 
-One mechanism is additive. A `credentials` list injects extra credentials, each to its own location, and it works either on its own or alongside a primary method. Use it for an upstream that wants two credentials on the same request, such as a bearer token and a subscription key.
+Один механизм допускает дополнение. Список `credentials` добавляет дополнительные учётные данные, каждые в своё место, самостоятельно или вместе с основным методом. Используйте его, если вышестоящий сервис требует два набора учётных данных в одном запросе, например bearer-токен и ключ подписки.
 
-## Backend authentication and client authentication
+## Аутентификация в бэкенде и аутентификация клиента {#backend-authentication-and-client-authentication}
 
-The two directions interact in one way that is easy to miss: **a client authentication policy removes the credential it validates.**
+Взаимодействие двух направлений имеет важную особенность: **политика аутентификации клиента удаляет проверенные учётные данные.**
 
-A JWT, API key, or basic auth policy reads the client credential from a location, validates it, and then strips it from the request so the backend never sees it. That is usually what you want. It also means the credential is gone by the time backend authentication runs, which matters for two of the methods:
+Политика JWT, API-ключа или базовой аутентификации читает учётные данные клиента из указанного места, проверяет их и удаляет из запроса, чтобы бэкенд их не получил. Обычно это желаемое поведение. Но к моменту аутентификации в бэкенде учётных данных уже нет, что важно для двух методов:
 
-* **Passthrough puts it back.** The method exists for exactly this reason. On a route with no client authentication policy, passthrough does nothing, because nothing removed the credential in the first place.
-* **Token exchange and Cross App Access read the request.** Both take the subject token from a location on the incoming request, defaulting to the `Authorization` header with a `Bearer ` prefix. If a client authentication policy on the same route has already stripped that header, the exchange finds nothing to exchange.
+* **Сквозная передача восстанавливает их.** Метод существует именно для этого. На маршруте без политики аутентификации клиента сквозная передача ничего не делает, поскольку учётные данные не удалялись.
+* **Обмен токенами и Cross App Access читают запрос.** Оба берут токен субъекта из указанного места во входящем запросе, по умолчанию — из заголовка `Authorization` с префиксом `Bearer `. Если политика аутентификации клиента на том же маршруте уже удалила заголовок, обменивать нечего.
 
 > [!WARNING]
-> Do not point a client authentication policy and a token exchange at the same location. The JWT policy validates the token and strips it, the exchange then has no subject token, and the request fails with a `400` and a body of `invalid request`. The policy status looks healthy, and the reason appears only in the gateway log at debug level.
+> Не указывайте одно и то же место для политики аутентификации клиента и обмена токенами. Политика JWT проверяет и удаляет токен; обмен остаётся без токена субъекта, и запрос завершается кодом `400` с телом `invalid request`. Состояние политики выглядит исправным, а причина появляется только в журнале шлюза на уровне debug.
 >
 > ```
 > debug http::auth::oauth oauth token exchange subject token missing source=Header { name: "authorization", prefix: Some("Bearer ") }
 > ```
 >
-> Any of the following fixes it.
+> Любой из следующих способов устраняет проблему.
 >
-> * **Read the validated token instead of the header.** Set the exchange's `subjectToken.source.expression` to the `jwt.rawToken.unredacted()` CEL expression, which reads the token from the JWT policy's own result rather than from the request.
-> * **Move one of the two locations.** Read the client credential from a different header in the client authentication policy, or point `subjectToken.source` at wherever the credential actually is.{{< version exclude-if="2026.7.1" >}}
-> * **Keep the credential in place.** Set `preserveToken: true` on the client authentication policy so that it leaves the validated token where it found it, and the exchange reads it as usual. The token then stays in the request for every policy that runs later, so prefer one of the other two options when only the exchange needs it.{{< /version >}}
+> * **Читайте проверенный токен вместо заголовка.** Задайте для `subjectToken.source.expression` в обмене выражение CEL `jwt.rawToken.unredacted()`. Оно читает токен из результата самой политики JWT, а не из запроса.
+> * **Измените одно из двух мест.** Читайте учётные данные клиента из другого заголовка в политике аутентификации или укажите в `subjectToken.source` фактическое расположение учётных данных.{{< version exclude-if="2026.7.1" >}}
+> * **Оставьте учётные данные на месте.** Задайте `preserveToken: true` в политике аутентификации клиента, чтобы она оставляла проверенный токен на месте, и обмен читал его как обычно. Тогда токен сохраняется в запросе для всех последующих политик, поэтому, если он нужен только для обмена, предпочтите один из первых двух способов.{{< /version >}}
 
-The other methods do not read the client credential at all, so they compose with any client authentication policy without further thought.
+Остальные методы вообще не читают учётные данные клиента, поэтому сочетаются с любой политикой его аутентификации без дополнительных условий.
 
-## Backend authentication is not authorization
+## Аутентификация в бэкенде и авторизация {#backend-authentication-is-not-authorization}
 
-Backend authentication decides **what credential the gateway sends**. It does not decide **who is allowed through**. A route that attaches a static key to every backend request still forwards every request that reaches it.
+Аутентификация в бэкенде определяет, **какие учётные данные отправляет шлюз**. Она не определяет, **кого пропускать**. Маршрут, добавляющий статический ключ к каждому запросу бэкенда, по-прежнему пересылает все поступающие к нему запросы.
 
-To decide which callers are allowed, and which tools or models they may reach, use an authorization policy alongside backend authentication. The two are complementary: authorization runs on the way in, backend authentication on the way out.
+Чтобы определить разрешённых вызывающих клиентов и доступные им инструменты или модели, используйте политику авторизации вместе с аутентификацией в бэкенде. Они дополняют друг друга: авторизация выполняется на входе, а аутентификация в бэкенде — на выходе.

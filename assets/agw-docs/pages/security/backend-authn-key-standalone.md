@@ -1,21 +1,21 @@
-## About
+## О методах {#about}
 
-Use one of the following backend authentication methods to send a static credential to your backend. The client may already send the credential that the backend expects. If it does not, agentgateway must supply one of its own.
+Используйте следующие методы аутентификации для отправки статических учётных данных бэкенду. Клиент уже может отправлять ожидаемые бэкендом учётные данные. В противном случае agentgateway должен предоставить собственные.
 
-* **Static key** (`key`) sends a value that you configure, either inline or from a file on disk.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}} You can also [compute the value from the request](#key-expression) with a CEL expression.{{< /version >}}
-* **Passthrough** (`passthrough`) sends the JWT that the client sent.
-* **Extra credentials** (`credentials`) adds one or more credentials, each to its own location, either on its own or alongside one of the other two methods.
+* **Статический ключ** (`key`) отправляет заданное вами значение непосредственно из конфигурации или из файла на диске.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}} Также можно [вычислить значение из запроса](#key-expression) выражением CEL.{{< /version >}}
+* **Сквозная передача** (`passthrough`) отправляет JWT, полученный от клиента.
+* **Дополнительные учётные данные** (`credentials`) добавляет один или несколько наборов учётных данных, каждый в своё место, самостоятельно или вместе с одним из двух других методов.
 
-All of them write the credential to the `Authorization` header with a `Bearer ` prefix by default. The `location` field changes where agentgateway writes it.
+По умолчанию все они записывают учётные данные в заголовок `Authorization` с префиксом `Bearer `. Поле `location` меняет место записи.
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-## Static keys
+## Статические ключи {#static-keys}
 
-To attach a static key as an `Authorization` value, use `key`:
+Чтобы добавить статический ключ в качестве значения `Authorization`, используйте `key`:
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -31,7 +31,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="Конфигурация с маршрутизацией" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -48,11 +48,11 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-The remaining examples on this page show only the `backendAuth` policy. Attach each one to a backend under `backends[].policies`, as shown in the complete example above.
+В остальных примерах на странице показана только политика `backendAuth`. Назначайте её бэкенду в `backends[].policies`, как в полном примере выше.
 
-## Read the key from a file
+## Чтение ключа из файла {#read-the-key-from-a-file}
 
-You can also add keys via a file path.
+Ключи также можно добавлять, указывая путь к файлу.
 
 ```yaml
 backendAuth:
@@ -62,9 +62,9 @@ backendAuth:
 ```
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-## Compute the key from the request {#key-expression}
+## Вычисление ключа из запроса {#key-expression}
 
-Instead of a fixed value, you can compute the credential for each request with a [CEL]({{< link-hextra path="/reference/cel/" >}}) expression. Set `expression` instead of `value`. For example, an {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[external authorization]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[external authorization]({{< link-hextra path="/documentation/configuration/security/external-authz/" >}}){{< /version >}} policy can return a token for the backend as metadata, and the expression reads the token from the `extauthz` variable.
+Вместо фиксированного значения можно вычислять учётные данные для каждого запроса выражением [CEL]({{< link-hextra path="/reference/cel/" >}}). Задайте `expression` вместо `value`. Например, политика {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[внешней авторизации]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[внешней авторизации]({{< link-hextra path="/documentation/configuration/security/external-authz/" >}}){{< /version >}} может вернуть токен бэкенда в метаданных, а выражение прочитает его из переменной `extauthz`.
 
 ```yaml
 backendAuth:
@@ -73,21 +73,21 @@ backendAuth:
     expression: extauthz.backend_token
 ```
 
-Review the following behavior before you use an expression:
+Перед использованием выражения учитывайте следующее:
 
-* Set exactly one of `value` or `expression`. Configuration validation fails if you set both or neither.
-* The expression must return a string. If the expression fails or returns another type, agentgateway sends no credential and removes any existing value from the target location. For example, with the default location, the `Authorization` header, agentgateway removes the `Authorization` header that the client sent. The client's header is not used as a fallback. To learn about the default location, see [Change the credential location](#change-the-credential-location).
-* The `location` field works the same way as it does for a static value.
-* A backend that agentgateway reaches through a tunnel does not support `expression`. Requests to that backend fail.
+* Задайте ровно одно из полей `value` или `expression`. При наличии обоих или отсутствии обоих проверка конфигурации завершается ошибкой.
+* Выражение должно возвращать строку. Если оно завершается ошибкой или возвращает другой тип, agentgateway не отправляет учётные данные и удаляет существующее значение из целевого места. Например, для места по умолчанию — заголовка `Authorization` — agentgateway удаляет заголовок `Authorization`, отправленный клиентом. Заголовок клиента не используется как запасной вариант. Подробнее см. [Изменение места записи учётных данных](#change-the-credential-location).
+* Поле `location` работает так же, как для статического значения.
+* Бэкенд, доступный agentgateway через туннель, не поддерживает `expression`. Запросы к такому бэкенду завершаются ошибкой.
 {{% /version %}}
 
-## Change the credential location
+## Изменение места записи учётных данных {#change-the-credential-location}
 
-By default, agentgateway writes the credential to the `Authorization` header with a `Bearer ` prefix. Set the `location` field to write it somewhere else.
+По умолчанию agentgateway записывает учётные данные в заголовок `Authorization` с префиксом `Bearer `. Чтобы записывать их в другое место, задайте поле `location`.
 
 {{< tabs >}}
-{{% tab name="Different header" %}}
-To use a different header name, use the `location` field as shown in the following example.
+{{% tab name="Другой заголовок" %}}
+Для другого имени заголовка используйте поле `location`, как показано в примере.
 
 ```yaml
 backendAuth:
@@ -100,7 +100,7 @@ backendAuth:
         prefix: "Bearer "
 ```
 {{% /tab %}}
-{{% tab name="Query parameter" %}}
+{{% tab name="Параметр запроса" %}}
 ```yaml
 backendAuth:
   key:
@@ -124,20 +124,20 @@ backendAuth:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Pass through client credentials
+## Сквозная передача учётных данных клиента {#pass-through-client-credentials}
 
-Any form of incoming authentication removes the original credential from the request by default, before agentgateway forwards it to the backend. That applies to {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}, {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[API key]({{< link-hextra path="/documentation/configuration/security/authentication/apikey-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[API key]({{< link-hextra path="/documentation/configuration/security/apikey-authn/" >}}){{< /version >}}, and {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[basic auth]({{< link-hextra path="/documentation/configuration/security/authentication/basic-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[basic auth]({{< link-hextra path="/documentation/configuration/security/basic-authn/" >}}){{< /version >}}. To send the original credential on to the backend, use the `passthrough` method.
+Любая входящая аутентификация по умолчанию удаляет исходные учётные данные из запроса перед передачей бэкенду. Это относится к {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}, {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[API-ключам]({{< link-hextra path="/documentation/configuration/security/authentication/apikey-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[API-ключам]({{< link-hextra path="/documentation/configuration/security/apikey-authn/" >}}){{< /version >}} и {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[базовой аутентификации]({{< link-hextra path="/documentation/configuration/security/authentication/basic-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[базовой аутентификации]({{< link-hextra path="/documentation/configuration/security/basic-authn/" >}}){{< /version >}}. Для передачи исходных учётных данных бэкенду используйте метод `passthrough`.
 
 ```yaml
 backendAuth:
   passthrough: {}
 ```
 
-The method forwards a JWT only. It re-sends the token that a {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT authentication]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT authentication]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}} policy validated on the route. An API key or basic auth credential is still stripped, and `passthrough` does not add it back.
+Метод передаёт только JWT. Он повторно отправляет токен, проверенный политикой {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[аутентификации JWT]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[аутентификации JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}} на маршруте. API-ключи и данные базовой аутентификации остаются удалёнными: `passthrough` не восстанавливает их.
 
-The `passthrough` method has no field for where to read the credential from, because agentgateway does not read it from the request at all. It re-sends the token that the `jwtAuth` policy already validated. The source is therefore wherever that policy's own `location` field reads from, which is the `Authorization` header by default.
+У метода `passthrough` нет поля для источника учётных данных, поскольку agentgateway вообще не читает их из запроса. Он повторно отправляет токен, уже проверенный политикой `jwtAuth`. Поэтому источник определяется полем `location` этой политики; по умолчанию это заголовок `Authorization`.
 
-The `location` field on `passthrough` controls only where agentgateway writes the token on the backend request. That location does not have to be where the client sent it.
+Поле `location` метода `passthrough` управляет только местом записи токена в запросе к бэкенду. Оно может отличаться от места, в котором клиент отправил токен.
 
 ```yaml
 backendAuth:
@@ -148,11 +148,11 @@ backendAuth:
 ```
 
 > [!NOTE]
-> Prefer `passthrough` over the `preserveToken` field of the `jwtAuth` policy. Both get the token to the backend. However, `preserveToken` leaves the token in its original location, where every policy that runs later can read it. The `passthrough` method re-adds the token only on the request that agentgateway forwards to the backend.
+> Предпочитайте `passthrough` полю `preserveToken` политики `jwtAuth`. Оба способа доставляют токен бэкенду. Однако `preserveToken` оставляет токен на исходном месте, где его могут читать все последующие политики. Метод `passthrough` добавляет токен повторно только в запрос, отправляемый бэкенду.
 
-## Send more than one credential
+## Отправка нескольких учётных данных {#send-more-than-one-credential}
 
-Some upstreams want two credentials on the same request, such as a bearer token and a subscription key. The `credentials` list covers that case. Each entry sets a `location` and a `key`, and the list is independent of the primary method, so you can set it on its own or together with one.
+Некоторые вышестоящие сервисы требуют два набора учётных данных в одном запросе, например bearer-токен и ключ подписки. Для этого предназначен список `credentials`. Каждая запись задаёт `location` и `key`. Список независим от основного метода, поэтому его можно использовать отдельно или вместе с ним.
 
 ```yaml
 backendAuth:
@@ -170,18 +170,18 @@ backendAuth:
       file: /etc/agentgateway/subscription-key
 ```
 
-The policy in the example sends three credentials on every request: the `Authorization` header from `key`, an `x-tenant-key` header, and a `subscription` query parameter.
+Политика в примере отправляет три набора учётных данных в каждом запросе: заголовок `Authorization` из `key`, заголовок `x-tenant-key` и параметр запроса `subscription`.
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Field | Description |
+| Поле | Описание |
 | -- | -- |
-| `credentials[].location` | Required location that agentgateway writes this credential to. Set exactly one of `header`, `queryParameter`, or `cookie`. Each entry carries its own location. |
-| `credentials[].key` | Credential value, either inline or as `{file: <path>}`.{{< version include-if="1.6.x" >}} Required.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}} Required unless you set `expression`. Do not set both.{{< /version >}} |{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
-| `credentials[].expression` | CEL expression that computes the credential value from the request. Required unless you set `key`. Do not set both. The expression follows the same rules as in [Compute the key from the request](#key-expression), so a failed expression clears the location of this entry. |{{< /version >}}
+| `credentials[].location` | Обязательное место записи учётных данных. Задайте ровно одно из `header`, `queryParameter` или `cookie`. Каждая запись содержит собственное место. |
+| `credentials[].key` | Значение учётных данных непосредственно в конфигурации или в виде `{file: <path>}`.{{< version include-if="1.6.x" >}} Обязательно.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}} Обязательно, если не задано `expression`. Не задавайте оба поля.{{< /version >}} |{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
+| `credentials[].expression` | Выражение CEL, вычисляющее значение учётных данных из запроса. Обязательно, если не задано `key`. Не задавайте оба поля. Действуют те же правила, что в разделе [Вычисление ключа из запроса](#key-expression), поэтому ошибка выражения очищает место записи этой записи. |{{< /version >}}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-For example, the following entry sends the `sub` claim of the validated JWT in an `x-user-id` header.
+Например, следующая запись отправляет утверждение `sub` проверенного JWT в заголовке `x-user-id`.
 
 ```yaml
 backendAuth:
@@ -194,4 +194,4 @@ backendAuth:
 {{% /version %}}
 
 > [!NOTE]
-> The `credentials` list is not supported on a backend that agentgateway reaches through a tunnel. A tunnel-bound backend supports the `key` method only.
+> Список `credentials` не поддерживается для бэкенда, доступного agentgateway через туннель. Такой бэкенд поддерживает только метод `key`.

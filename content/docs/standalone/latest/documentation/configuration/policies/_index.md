@@ -1,9 +1,9 @@
 ---
-title: Policies
+title: Политики
 weight: 40
-description: Apply policies to shape traffic that flows through agentgateway.
+description: "Применяйте политики для управления трафиком, проходящим через agentgateway."
 ---
 
-{{< gloss "Policy" >}}Policies{{< /gloss >}} are a powerful feature of agentgateway that allow you to manipulate traffic as it flows through your gateway.
-Policies can be used to manipulate traffic, configure observability, enforce rich security rules, and more.
+{{< gloss "Policy" >}}Политики{{< /gloss >}} — мощный механизм agentgateway для изменения трафика при прохождении через шлюз.
+Политики позволяют изменять трафик, настраивать наблюдаемость, применять подробные правила безопасности и выполнять другие задачи.
 

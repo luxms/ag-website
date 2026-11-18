@@ -1,60 +1,60 @@
-Agentgateway supports MCP servers and clients across MCP specification versions and translates between them automatically. In most cases, you do not need to change your existing MCP servers or clients immediately to adopt the newer specification.
+Agentgateway поддерживает MCP-серверы и клиентов разных версий спецификации и автоматически выполняет преобразование между ними. В большинстве случаев для перехода на новую спецификацию не требуется сразу изменять существующие MCP-серверы и клиентов.
 
-## Supported specification versions
+## Поддерживаемые версии спецификации {#supported-specification-versions}
 
-Agentgateway supports MCP protocol versions{{< conditional-text include-if="kubernetes" >}} as described in [Version support]({{< link-hextra path="/release-notes/versions/" >}}){{< /conditional-text >}}. Earlier versions are automatically negotiated as described later and typically work, but are not guaranteed.
+Agentgateway поддерживает версии протокола MCP{{< conditional-text include-if="kubernetes" >}} согласно разделу [Поддержка версий]({{< link-hextra path="/release-notes/versions/" >}}){{< /conditional-text >}}. Более ранние версии согласуются автоматически, как описано далее, и обычно работают, но это не гарантируется.
 
-### 2026-07-28 support
+### Поддержка 2026-07-28 {#2026-07-28-support}
 
-The `2026-07-28` revision changes how MCP works at its core. MCP becomes stateless and sessionless. Instead of a stateful `initialize` handshake and an `Mcp-Session-Id` for the lifetime of a session, a modern client discovers server capabilities with a `server/discover` request and carries the required context in each request's `_meta`.
+Редакция `2026-07-28` существенно меняет устройство MCP: протокол больше не сохраняет состояние и не использует сеансы. Вместо процедуры `initialize` с состоянием и `Mcp-Session-Id` на всё время сеанса современный клиент обнаруживает возможности сервера запросом `server/discover` и передаёт необходимый контекст в `_meta` каждого запроса.
 
-The sessionless protocol is the recommended direction for MCP going forward, and agentgateway supports it by default. Older, session-based clients and servers remain supported, so a mix of older and newer clients and servers can coexist behind the same gateway.
+Протокол без сеансов — рекомендуемое направление развития MCP, и agentgateway поддерживает его по умолчанию. Старые клиенты и серверы с сеансами также поддерживаются, поэтому старые и новые реализации могут одновременно работать за одним шлюзом.
 
-## Automatic version negotiation
+## Автоматическое согласование версии {#automatic-version-negotiation}
 
-Agentgateway sits between a downstream client and one or more upstream MCP servers, and negotiates the protocol version for you.
+Agentgateway находится между клиентом и одним или несколькими вышестоящими MCP-серверами и согласует версию протокола автоматически.
 
-- **Newer client to newer server**: The `server/discover` request is forwarded and answered directly. This is the optimal path, with no fallback requests.
-- **Newer client to older server**: The older server rejects the modern request, and the client falls back to the older `initialize` flow. Agentgateway handles the fallback transparently. Make sure that your client can handle the older flow gracefully.
-- **Older client to newer server**: The client uses the older `initialize` flow, which agentgateway continues to support.
+- **Новый клиент и новый сервер**: запрос `server/discover` передаётся напрямую и получает ответ. Это оптимальный путь без резервных запросов.
+- **Новый клиент и старый сервер**: сервер отклоняет современный запрос, и клиент переходит к старой процедуре `initialize`. Agentgateway обрабатывает переход прозрачно. Убедитесь, что клиент корректно поддерживает старую процедуру.
+- **Старый клиент и новый сервер**: клиент использует старую процедуру `initialize`, которую agentgateway продолжает поддерживать.
 
-When you federate multiple MCP servers into one endpoint, agentgateway takes the **intersection** of the protocol versions that the targets support, so the client only negotiates a version that every target can serve. For more information, see the {{< conditional-text include-if="standalone" >}}[Virtual MCP]({{< link-hextra path="/integrations/mcp/servers/virtual" >}}){{< /conditional-text >}}{{< conditional-text include-if="kubernetes" >}}[Virtual MCP]({{< link-hextra path="/documentation/mcp/virtual" >}}){{< /conditional-text >}} guide.
+При объединении нескольких MCP-серверов в одну конечную точку agentgateway берёт **пересечение** поддерживаемых целями версий протокола. Клиент согласует только версию, с которой может работать каждая цель. Подробнее см. в руководстве {{< conditional-text include-if="standalone" >}}[Виртуальный MCP]({{< link-hextra path="/integrations/mcp/servers/virtual" >}}){{< /conditional-text >}}{{< conditional-text include-if="kubernetes" >}}[Виртуальный MCP]({{< link-hextra path="/documentation/mcp/virtual" >}}){{< /conditional-text >}}.
 
 > [!NOTE]
-> Because most environments run a mix of MCP versions for the foreseeable future, this compatibility handling is on by default and requires no configuration. You do not need to upgrade all of your MCP servers to the newer specification at once.
+> Поскольку в большинстве сред в обозримом будущем будут сосуществовать разные версии MCP, эта обработка совместимости включена по умолчанию и не требует настройки. Не нужно одновременно обновлять все MCP-серверы до новой спецификации.
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}
-## List pagination
+## Постраничное получение списков {#list-pagination}
 
-When an MCP server returns tools, prompts, resources, or resource templates across multiple pages, the list response includes a `nextCursor` value. To get the next page, the client sends the cursor back in the next list request to the same endpoint.
+Когда MCP-сервер возвращает инструменты, промпты, ресурсы или шаблоны ресурсов на нескольких страницах, ответ со списком содержит `nextCursor`. Для получения следующей страницы клиент передаёт курсор в очередном запросе списка к той же конечной точке.
 
-With one upstream target, the client gets the upstream server's cursor unchanged. When an endpoint federates several targets, the client gets one combined cursor that tracks each target that still has pages left. The combined cursor is encrypted, so treat it as an opaque value and pass it back without parsing or changing it. On the next request, each saved cursor goes only to its original target, and targets that already returned their last page are skipped. If a combined cursor was changed, or names a target that the endpoint does not federate, the list request fails with a JSON-RPC error that includes the message `invalid list cursor`.
+Для одной вышестоящей цели клиент получает курсор сервера без изменений. При объединении нескольких целей клиент получает единый курсор, отслеживающий цели с оставшимися страницами. Курсор зашифрован: передавайте его обратно без разбора и изменений. В следующем запросе каждый сохранённый курсор отправляется только исходной цели; цели, уже вернувшие последнюю страницу, пропускаются. Если объединённый курсор изменён или указывает цель вне этой конечной точки, запрос списка завершается ошибкой JSON-RPC с сообщением `invalid list cursor`.
 {{< /version >}}
 
-## Response caching
+## Кэширование ответов {#response-caching}
 
-The `2026-07-28` revision adds caching controls to responses such as `server/discover` and `tools/list`. Because agentgateway can apply policies (such as authorization, external authentication, or external processing) that make a response specific to an individual request, it cannot safely tell clients that a proxied response is cacheable. To guarantee correct behavior, agentgateway disables caching on the responses that it proxies.
+Редакция `2026-07-28` добавляет управление кэшированием ответов, например `server/discover` и `tools/list`. Политики agentgateway, такие как авторизация, внешняя аутентификация и внешняя обработка, могут делать ответ зависимым от конкретного запроса. Поэтому шлюз не может безопасно сообщить клиенту, что проксированный ответ пригоден для кэширования. Для корректной работы agentgateway отключает кэширование проксируемых ответов.
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}
-## Tool-call error results
+## Ошибки вызовов инструментов {#tool-call-error-results}
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
-When a `tools/call` request is denied by an MCP guardrail (such as an ExtMCP server or a CEL expression processor) or by a local or global rate limit, the client gets an HTTP 200 JSON-RPC response with `result.isError: true`. The text content carries the denial reason or the rate-limit message, so that MCP clients can show the failure as a tool-execution error instead of treating the session as broken.
+Если запрос `tools/call` отклонён защитным правилом MCP (например, сервером ExtMCP или процессором выражений CEL) либо локальным или глобальным ограничением частоты, клиент получает ответ HTTP 200 JSON-RPC с `result.isError: true`. Текст содержит причину отказа или сообщение ограничения частоты. MCP-клиент может показать ошибку выполнения инструмента, не считая сеанс повреждённым.
 
-Clients that negotiate MCP protocol version `2026-07-28` or later also get `result.resultType: complete`. For older clients, `resultType` is left out for compatibility. Denials of other MCP methods, ExtMCP denials with the `UNKNOWN` code, CEL expressions that fail to evaluate, and internal ExtMCP failures such as an unreachable server still return JSON-RPC errors. A CEL evaluation error and an internal ExtMCP failure both return the code `-32603` with the message `guardrail check failed`.
+Клиенты, согласовавшие версию MCP `2026-07-28` или новее, также получают `result.resultType: complete`. Для старых клиентов `resultType` опускается ради совместимости. Отказы других методов MCP, отказы ExtMCP с кодом `UNKNOWN`, ошибки вычисления CEL и внутренние сбои ExtMCP, например недоступность сервера, по-прежнему возвращают ошибки JSON-RPC. Ошибка CEL и внутренний сбой ExtMCP возвращают код `-32603` с сообщением `guardrail check failed`.
 {{< /version >}}
 {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
-When a `tools/call` request is denied by an ExtMCP guardrail or by a local or global rate limit, the client gets an HTTP 200 JSON-RPC response with `result.isError: true`. The text content carries the denial reason or the rate-limit message, so that MCP clients can show the failure as a tool-execution error instead of treating the session as broken.
+Если запрос `tools/call` отклонён защитным правилом ExtMCP либо локальным или глобальным ограничением частоты, клиент получает ответ HTTP 200 JSON-RPC с `result.isError: true`. Текст содержит причину отказа или сообщение ограничения частоты. MCP-клиент может показать ошибку выполнения инструмента, не считая сеанс повреждённым.
 
-Clients that negotiate MCP protocol version `2026-07-28` or later also get `result.resultType: complete`. For older clients, `resultType` is left out for compatibility. Denials of other MCP methods, ExtMCP denials with the `UNKNOWN` code, and internal ExtMCP failures such as an unreachable server still return JSON-RPC errors.
+Клиенты, согласовавшие версию MCP `2026-07-28` или новее, также получают `result.resultType: complete`. Для старых клиентов `resultType` опускается ради совместимости. Отказы других методов MCP, отказы ExtMCP с кодом `UNKNOWN` и внутренние сбои ExtMCP, например недоступность сервера, по-прежнему возвращают ошибки JSON-RPC.
 {{< /version >}}
 {{< /version >}}
 
-## What you can still configure
+## Доступные настройки {#what-you-can-still-configure}
 
-Version negotiation, sessionless protocol support, and [MCP Apps]({{< link-hextra path="/documentation/mcp/apps" >}}) all work automatically. 
+Согласование версий, поддержка протокола без сеансов и [MCP Apps]({{< link-hextra path="/documentation/mcp/apps" >}}) работают автоматически.
 
-The MCP behavior that you can tune includes:
+Вы можете настроить следующие аспекты работы MCP:
 
-- {{< conditional-text include-if="standalone" >}}[Session handling]({{< link-hextra path="/integrations/mcp/servers/http#stateless-sessions" >}}) (`statefulMode`) for how agentgateway proxies session-based servers.{{< /conditional-text >}}{{< conditional-text include-if="kubernetes" >}}[Session routing]({{< link-hextra path="/documentation/mcp/session" >}}) (`sessionRouting`) for how agentgateway proxies session-based servers.{{< /conditional-text >}}
-- Tool name prefixing when federating multiple MCP servers: {{< conditional-text include-if="standalone" >}}[Virtual MCP]({{< link-hextra path="/integrations/mcp/servers/virtual" >}}).{{< /conditional-text >}}{{< conditional-text include-if="kubernetes" >}}[Virtual MCP]({{< link-hextra path="/documentation/mcp/virtual" >}}).{{< /conditional-text >}}
+- {{< conditional-text include-if="standalone" >}}[Обработка сеансов]({{< link-hextra path="/integrations/mcp/servers/http#stateless-sessions" >}}) (`statefulMode`) определяет проксирование серверов с сеансами в agentgateway.{{< /conditional-text >}}{{< conditional-text include-if="kubernetes" >}}[Маршрутизация сеансов]({{< link-hextra path="/documentation/mcp/session" >}}) (`sessionRouting`) определяет проксирование серверов с сеансами в agentgateway.{{< /conditional-text >}}
+- Префиксы имён инструментов при объединении нескольких MCP-серверов: {{< conditional-text include-if="standalone" >}}[Виртуальный MCP]({{< link-hextra path="/integrations/mcp/servers/virtual" >}}).{{< /conditional-text >}}{{< conditional-text include-if="kubernetes" >}}[Виртуальный MCP]({{< link-hextra path="/documentation/mcp/virtual" >}}).{{< /conditional-text >}}

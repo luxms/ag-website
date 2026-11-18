@@ -1,24 +1,24 @@
 ---
-title: Authentication & identity
+title: Аутентификация и идентичность
 weight: 10
-description: Integrate agentgateway with identity providers and authentication systems
+description: Интегрируйте agentgateway с провайдерами идентификации и системами аутентификации.
 ---
 
-Agentgateway supports multiple authentication methods and integrates with popular identity providers.
+Agentgateway поддерживает несколько способов аутентификации и интегрируется с популярными провайдерами идентификации.
 
-## Authentication methods
+## Способы аутентификации {#authentication-methods}
 
-Agentgateway supports several authentication approaches.
+Agentgateway поддерживает несколько подходов к аутентификации.
 
-| Method | Use Case | Reference |
+| Способ | Применение | Справка |
 |--------|----------|-----------|
-| JWT validation | API authentication | [JWT authentication]({{< link-hextra path="/documentation/configuration/security/jwt-authn" >}}) |
-| MCP authentication | OAuth protection for MCP servers | [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}) |
-| OIDC browser auth | Browser-based user authentication | [OIDC browser authentication]({{< link-hextra path="/documentation/configuration/security/oidc" >}}) |
-| OAuth2/OIDC (external) | User authentication via proxy | [OAuth2 Proxy]({{< link-hextra path="/integrations/auth/oauth2-proxy" >}}) |
-| External authz | Custom auth services | [External authorization]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}) |
-| Tailscale | Zero-trust networks | [Tailscale]({{< link-hextra path="/integrations/auth/tailscale" >}}) |
+| Проверка JWT | Аутентификация API | [Аутентификация JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn" >}}) |
+| Аутентификация MCP | Защита серверов MCP с помощью OAuth | [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}) |
+| Браузерная аутентификация OIDC | Аутентификация пользователей через браузер | [Браузерная аутентификация OIDC]({{< link-hextra path="/documentation/configuration/security/oidc" >}}) |
+| OAuth2/OIDC (внешняя) | Аутентификация пользователей через прокси | [OAuth2 Proxy]({{< link-hextra path="/integrations/auth/oauth2-proxy" >}}) |
+| Внешняя авторизация | Собственные сервисы аутентификации | [Внешняя авторизация]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}) |
+| Tailscale | Сети с нулевым доверием | [Tailscale]({{< link-hextra path="/integrations/auth/tailscale" >}}) |
 
-## Identity providers
+## Провайдеры идентификации {#identity-providers}
 
-Agentgateway includes native MCP authentication providers for the following identity providers. Each provider adapts agentgateway to the OAuth behaviors of that authorization server, such as where it publishes signing keys and whether it supports Dynamic Client Registration.
+Agentgateway содержит встроенные провайдеры аутентификации MCP для перечисленных ниже провайдеров идентификации. Каждый из них адаптирует agentgateway к особенностям OAuth соответствующего сервера авторизации: например, к месту публикации ключей подписи и поддержке динамической регистрации клиентов.

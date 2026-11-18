@@ -1,7 +1,7 @@
 ---
-title: Custom CEL functions
+title: Пользовательские функции CEL
 weight: 4
-description: Define reusable custom CEL functions for policies, transformations, and observability expressions.
+description: Создание повторно используемых функций CEL для политик, преобразований и выражений наблюдаемости.
 ---
 
 {{< reuse "agw-docs/pages/reference/cel/custom-functions.md" >}}

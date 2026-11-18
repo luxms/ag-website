@@ -1,0 +1,37 @@
+{
+  "branch": "dranik",
+  "detector_tests": {
+    "command": "python3 -m unittest discover -s scripts/tests -p 'test_check_upstream.py' -v",
+    "passed": 15
+  },
+  "baseline_guard": "Refused a changed source SHA without explicit acceptance; preserved old progress in isolated fixture.",
+  "live_check": {
+    "checked_at": "2026-11-18T08:30:40.889311+00:00",
+    "baseline": "33cf4cdf4b4c1d02119b7cef788fcf2eca953ac9",
+    "candidate": "a31380987f7737e3d9bf603c0843dc314b9e8325",
+    "new_commits": 196,
+    "translation_files": 30,
+    "affected_pages": 23,
+    "candidate_version": "1.7.x",
+    "version_gate": "eligible_for_review",
+    "new_product_releases": 0,
+    "local_report": "out/upstream/20261118T083035361489Z/report.md",
+    "accepted_baseline_changed": false
+  },
+  "site": {
+    "build": "make build passed",
+    "upstream_source_files": 514,
+    "rendered_html_files": 335,
+    "integrity_errors": 0,
+    "unclassified_english_candidates": 0,
+    "dranik_url": "http://localhost:8765/docs/standalone/latest/documentation/dranik/",
+    "dranik_http_status": 200,
+    "dranik_navigation_link": "verified in built homepage",
+    "content_provenance": "Three product differences supplied by user"
+  },
+  "workflow_yaml": "Both workflows parse",
+  "git_diff_check": "passed",
+  "remote_ci": "not run",
+  "schedule": "prepared locally; not activated",
+  "publication": "local preview only; no commit or push"
+}

@@ -1,6 +1,6 @@
-## Configure backend authentication
+## Настройка аутентификации в бэкенде {#configure-backend-authentication}
 
-In the standalone binary, backend authentication is the `backendAuth` policy. Attach it to one backend, or to a route so that it covers every backend on that route.
+В автономном исполняемом файле аутентификация в бэкенде задаётся политикой `backendAuth`. Назначьте её одному бэкенду или маршруту, чтобы она охватывала все бэкенды маршрута.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -16,30 +16,30 @@ routes:
           value: $MY_API_KEY
 ```
 
-| Where you set it | Field |
+| Место настройки | Поле |
 | -- | -- |
-| One backend | `routes[].backends[].policies.backendAuth` |
-| Every backend on a route | `routes[].policies.backendAuth` |
-| The simplified MCP style | `mcp.policies.backendAuth` |
-| One model in the simplified LLM style | `llm.models[].auth` |
+| Один бэкенд | `routes[].backends[].policies.backendAuth` |
+| Все бэкенды маршрута | `routes[].policies.backendAuth` |
+| Упрощённый стиль MCP | `mcp.policies.backendAuth` |
+| Одна модель в упрощённом стиле LLM | `llm.models[].auth` |
 
 > [!NOTE]
-> The simplified LLM style is the one exception to the field name. A model sets `auth`, not `backendAuth`, and it takes the same settings. There is no `llm.policies.backendAuth`: that policy list covers requests on the way in, before a model is selected, so agentgateway rejects a `backendAuth` entry in it.
+> Упрощённый стиль LLM — единственное исключение в названии поля. Модель задаёт `auth`, а не `backendAuth`, с теми же настройками. Поля `llm.policies.backendAuth` нет: этот список политик обрабатывает входящие запросы до выбора модели, поэтому agentgateway отклоняет в нём запись `backendAuth`.
 
-For how agentgateway resolves a policy that is set at more than one level, see [Attachment points]({{< link-hextra path="/documentation/configuration/policies/attachment/" >}}).
+О выборе политики, заданной на нескольких уровнях, см. [Точки применения]({{< link-hextra path="/documentation/configuration/policies/attachment/" >}}).
 
-## Next
+## Далее {#next}
 
-Each method has its own page.
+Каждому методу посвящена отдельная страница.
 
-| Method | Page |
+| Метод | Страница |
 | -- | -- |
-| Static keys, passthrough, and extra credentials | [Static keys and passthrough]({{< link-hextra path="/documentation/configuration/security/backend-authn/key/" >}}) |
-| AWS, Azure, Google Cloud, and GitHub Copilot | [Cloud provider credentials]({{< link-hextra path="/documentation/configuration/security/backend-authn/providers/" >}}) |
-| Signed JWT | [Signed JWT]({{< link-hextra path="/documentation/configuration/security/backend-authn/jwt-sign/" >}}) |
-| OAuth token exchange | [OAuth token exchange]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}) |
+| Статические ключи, сквозная передача и дополнительные учётные данные | [Статические ключи и сквозная передача]({{< link-hextra path="/documentation/configuration/security/backend-authn/key/" >}}) |
+| AWS, Azure, Google Cloud и GitHub Copilot | [Учётные данные облачных провайдеров]({{< link-hextra path="/documentation/configuration/security/backend-authn/providers/" >}}) |
+| Подписанный JWT | [Подписанный JWT]({{< link-hextra path="/documentation/configuration/security/backend-authn/jwt-sign/" >}}) |
+| Обмен токенами OAuth | [Обмен токенами OAuth]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}) |
 | Cross App Access | [Cross App Access]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/cross-app-access/" >}}) |
 
-For the client side of authentication, see {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT authentication]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT authentication]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}, {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[API Key authentication]({{< link-hextra path="/documentation/configuration/security/authentication/apikey-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[API Key authentication]({{< link-hextra path="/documentation/configuration/security/apikey-authn/" >}}){{< /version >}}, and {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Basic authentication]({{< link-hextra path="/documentation/configuration/security/authentication/basic-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Basic authentication]({{< link-hextra path="/documentation/configuration/security/basic-authn/" >}}){{< /version >}}. To control which callers are allowed through, see {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[HTTP authorization]({{< link-hextra path="/documentation/configuration/security/authorization/http-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[HTTP authorization]({{< link-hextra path="/documentation/configuration/security/http-authz/" >}}){{< /version >}} and {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[MCP authorization]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[MCP authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz/" >}}){{< /version >}}.
+Об аутентификации клиента см. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Аутентификация JWT]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Аутентификация JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}, {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Аутентификация по API-ключу]({{< link-hextra path="/documentation/configuration/security/authentication/apikey-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Аутентификация по API-ключу]({{< link-hextra path="/documentation/configuration/security/apikey-authn/" >}}){{< /version >}} и {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Базовая аутентификация]({{< link-hextra path="/documentation/configuration/security/authentication/basic-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Базовая аутентификация]({{< link-hextra path="/documentation/configuration/security/basic-authn/" >}}){{< /version >}}. Об управлении доступом вызывающих клиентов см. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Авторизация HTTP]({{< link-hextra path="/documentation/configuration/security/authorization/http-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Авторизация HTTP]({{< link-hextra path="/documentation/configuration/security/http-authz/" >}}){{< /version >}} и {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz/" >}}){{< /version >}}.
 
 {{< reuse "agw-docs/pages/security/backend-authn-mode-differences.md" >}}

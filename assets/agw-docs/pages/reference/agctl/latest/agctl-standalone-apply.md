@@ -1,10 +1,10 @@
-Apply resources from YAML or JSON
+Применение ресурсов из YAML или JSON
 
-### Synopsis
+### Описание {#synopsis}
 
-Apply resources from YAML or JSON.
+Применение ресурсов из YAML или JSON.
 
-Each resource has a kind and value, for example:
+У каждого ресурса есть тип kind и содержимое value, например:
 
   kind: llm.model
   value:
@@ -17,14 +17,14 @@ Each resource has a kind and value, for example:
 agctl standalone apply -f FILENAME [flags]
 ```
 
-### Options
+### Параметры {#options}
 
 ```
   -f, --filename string   YAML or JSON file (use - for stdin)
   -h, --help              help for apply
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
       --address string      Standalone agentgateway admin address
@@ -32,7 +32,7 @@ agctl standalone apply -f FILENAME [flags]
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl standalone](../agctl-standalone/)	 - Manage a standalone agentgateway
+* [agctl standalone](../agctl-standalone/)	 - Управление agentgateway в автономном режиме
 

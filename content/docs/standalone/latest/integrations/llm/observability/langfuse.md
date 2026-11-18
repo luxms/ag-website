@@ -1,25 +1,25 @@
 ---
 title: Langfuse
 weight: 10
-description: Integrate agentgateway with Langfuse for LLM analytics and prompt management
+description: Интеграция agentgateway с Langfuse для аналитики LLM и управления промптами
 ---
 
-[Langfuse](https://langfuse.com/) is an open-source LLM observability platform that provides prompt management, analytics, and evaluation.
+[Langfuse](https://langfuse.com/) — платформа наблюдаемости LLM с открытым исходным кодом, предоставляющая управление промптами, аналитику и оценку.
 
-## Features
+## Возможности {#features}
 
-- **Prompt tracing** - Log all prompts and responses
-- **Cost tracking** - Monitor token usage and costs
-- **Latency analytics** - Track response times
-- **Prompt management** - Version and deploy prompts
-- **Evaluation** - Score and evaluate outputs
-- **User tracking** - Attribute usage to users
+- **Трассировка промптов** — журналирование всех промптов и ответов
+- **Отслеживание стоимости** — мониторинг использования токенов и затрат
+- **Анализ задержек** — отслеживание времени ответа
+- **Управление промптами** — ведение версий и развёртывание промптов
+- **Оценка** — выставление оценок и анализ результатов
+- **Отслеживание пользователей** — отнесение использования к пользователям
 
-## Setup
+## Настройка {#setup}
 
-### Self-hosted Langfuse
+### Собственное размещение Langfuse {#self-hosted-langfuse}
 
-Run Langfuse locally with Docker:
+Запустите Langfuse локально с помощью Docker:
 
 ```bash
 git clone https://github.com/langfuse/langfuse.git
@@ -27,29 +27,29 @@ cd langfuse
 docker compose up -d
 ```
 
-Access Langfuse at [http://localhost:3000](http://localhost:3000).
+Откройте Langfuse по адресу [http://localhost:3000](http://localhost:3000).
 
-### Cloud Langfuse
+### Облачный Langfuse {#cloud-langfuse}
 
-Sign up at [langfuse.com](https://langfuse.com/) and get your API keys.
+Зарегистрируйтесь на [langfuse.com](https://langfuse.com/) и получите ключи API.
 
-## Configuration
+## Конфигурация {#configuration}
 
-Langfuse accepts OpenTelemetry traces directly. Configure agentgateway to export traces directly to your Langfuse deployment.
+Langfuse принимает трассировки OpenTelemetry напрямую. Настройте agentgateway для экспорта трассировок непосредственно в своё развёртывание Langfuse.
 
-Set the credentials that the tracing policy sends in its `Authorization` header. Export the variable in the environment that starts agentgateway. In `file` storage mode, the UI checks environment variable references when you save, so a save from the UI fails if agentgateway does not have the variable.
+Задайте учётные данные, отправляемые политикой трассировки в заголовке `Authorization`. Экспортируйте переменную в среде запуска agentgateway. В режиме хранения `file` веб-интерфейс проверяет ссылки на переменные среды при сохранении, поэтому сохранение завершится сбоем, если у agentgateway нет этой переменной.
 
 ```bash
 export LANGFUSE_AUTH_HEADER="$(printf '%s' '<your-public-key>:<your-secret-key>' | base64 | tr -d '\n')"
 ```
 
-You can configure tracing in the UI or in your configuration file.
+Трассировку можно настроить в веб-интерфейсе или файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+{{% tab name="Веб-интерфейс" %}}
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 
-1. Create a configuration that routes LLM traffic, and start agentgateway.
+1. Создайте конфигурацию для маршрутизации трафика LLM и запустите agentgateway.
    ```yaml
    cat <<'EOF' > config.yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -71,25 +71,25 @@ Whether the UI can save depends on your storage mode. For more information, see 
    ```sh
    agentgateway -f config.yaml
    ```
-2. Open the **Settings** > **Observability** page, such as [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), and click the **Tracing** card.
-3. In the **Tracing** drawer, configure the following fields.
-   1. **Host**: Enter `cloud.langfuse.com:443`. For a self-hosted instance, enter your Langfuse hostname and port.
-   2. **Backend policies**: Enter the following YAML to enable TLS and set the authentication header.
+2. Откройте страницу **Settings** > **Observability**, например [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), и нажмите карточку **Tracing**.
+3. На панели **Tracing** настройте следующие поля.
+   1. **Host**: Введите `cloud.langfuse.com:443`. Для собственного экземпляра введите имя хоста Langfuse и порт.
+   2. **Backend policies**: Введите следующий YAML для включения TLS и задания заголовка аутентификации.
       ```yaml
       backendTLS: {}
       requestHeaderModifier:
         set:
           Authorization: "Basic ${LANGFUSE_AUTH_HEADER}"
       ```
-      In `hybrid` storage mode, agentgateway stores the policies exactly as you enter them and does not expand environment variable references. If you enter the reference, agentgateway sends the literal text `Basic ${LANGFUSE_AUTH_HEADER}` to Langfuse. Enter the encoded credentials in place of the reference, such as the output of `echo "$LANGFUSE_AUTH_HEADER"`, or configure tracing in your configuration file as shown in the **Config file** tab.
-   3. **Protocol**: Select **HTTP**, and enter `/api/public/otel/v1/traces` for the **Path**.
-   4. **Random sampling**: Enter `true`.
+      В режиме хранения `hybrid` agentgateway сохраняет политики точно в том виде, в котором вы их вводите, и не подставляет значения переменных среды. Если ввести ссылку, agentgateway отправит в Langfuse буквальный текст `Basic ${LANGFUSE_AUTH_HEADER}`. Введите закодированные учётные данные вместо ссылки, например вывод `echo "$LANGFUSE_AUTH_HEADER"`, или настройте трассировку в файле конфигурации, как на вкладке **Файл конфигурации**.
+   3. **Protocol**: Выберите **HTTP** и введите `/api/public/otel/v1/traces` в **Path**.
+   4. **Random sampling**: Введите `true`.
 
-   {{< reuse-image src="img/ui-tracing-langfuse.png" srcDark="img/ui-tracing-langfuse-dark.png" alt="Tracing drawer with the host cloud.langfuse.com:443, backend policies that set backendTLS and an Authorization header, the HTTP protocol, and the Langfuse traces path" >}}
+   {{< reuse-image src="img/ui-tracing-langfuse.png" srcDark="img/ui-tracing-langfuse-dark.png" alt="Панель Tracing с хостом cloud.langfuse.com:443, политиками бэкенда backendTLS и заголовком Authorization, протоколом HTTP и путём трассировок Langfuse" >}}
 
-4. Click **Save policy**.
+4. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -120,15 +120,15 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Authentication
+### Аутентификация {#authentication}
 
-The tracing policy sends the `LANGFUSE_AUTH_HEADER` credentials in its `Authorization` header. The policy selects OTLP over HTTP, enables backend TLS, and uses the full trace ingestion path from the [Langfuse OpenTelemetry guide](https://langfuse.com/integrations/native/opentelemetry).
+Политика трассировки отправляет учётные данные `LANGFUSE_AUTH_HEADER` в заголовке `Authorization`. Она выбирает OTLP поверх HTTP, включает TLS бэкенда и использует полный путь приёма трассировок из [руководства Langfuse по OpenTelemetry](https://langfuse.com/integrations/native/opentelemetry).
 
-For a self-hosted instance, replace `host` with your Langfuse hostname and port, and keep the `/api/public/otel/v1/traces` path and authentication header. Remove `backendTLS` only if the destination serves plain HTTP.
+Для собственного экземпляра замените `host` именем хоста Langfuse и портом, сохранив путь `/api/public/otel/v1/traces` и заголовок аутентификации. Удаляйте `backendTLS` только если назначение обслуживает обычный HTTP.
 
-## Docker Compose example
+## Пример Docker Compose {#docker-compose-example}
 
-For **Langfuse Cloud**, agentgateway exports traces directly without needing an OTel Collector:
+Для **Langfuse Cloud** agentgateway экспортирует трассировки напрямую, без OTel Collector:
 
 ```yaml
 version: '3'
@@ -145,9 +145,9 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
 ```
 
-For self-hosted Langfuse, use your existing instance and ensure that the agentgateway container can reach its hostname.
+Для собственного размещения Langfuse используйте существующий экземпляр и убедитесь, что контейнер agentgateway может обращаться к его хосту.
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
-- [Langfuse Documentation](https://langfuse.com/docs)
-- [OpenTelemetry Integration]({{< link-hextra path="/documentation/observability/traces/setup/" >}})
+- [Документация Langfuse](https://langfuse.com/docs)
+- [Интеграция с OpenTelemetry]({{< link-hextra path="/documentation/observability/traces/setup/" >}})

@@ -1,44 +1,44 @@
 ---
-title: Routes
+title: Маршруты
 weight: 30
-description: Match HTTP and TCP traffic on a gateway and forward it to backends.
+description: "Сопоставляйте HTTP- и TCP-трафик на шлюзе и передавайте его бэкендам."
 next: /configuration/traffic-management
 ---
 
-{{< gloss "Route" >}}Routes{{< /gloss >}} are the entry points for traffic to your agentgateway. They attach to [gateways]({{< link-hextra path="/documentation/configuration/gateways/" >}}) and are used to route traffic to {{< gloss "Backend" >}}backends{{< /gloss >}}.
+{{< gloss "Route" >}}Маршруты{{< /gloss >}} — точки входа трафика в agentgateway. Они подключаются к [шлюзам]({{< link-hextra path="/documentation/configuration/gateways/" >}}) и направляют трафик к {{< gloss "Backend" >}}бэкендам{{< /gloss >}}.
 
-## Types of routes
+## Типы маршрутов {#types-of-routes}
 
-You can configure two types of routes: HTTP routes (`routes`) and TCP routes (`tcpRoutes`).
+Можно настроить два типа маршрутов: HTTP (`routes`) и TCP (`tcpRoutes`).
 
-### HTTP routes
+### HTTP-маршруты {#http-routes}
 
-[HTTP or HTTPS gateways](../listeners/) use `routes` to configure HTTP routes. HTTP routes support all HTTP features such as path, header, method, or query {{< gloss "Matching" >}}matching{{< /gloss >}}, and HTTP-specific filters and {{< gloss "Policy" >}}policies{{< /gloss >}}.
+[Шлюзы HTTP и HTTPS](../listeners/) используют `routes` для настройки HTTP-маршрутов. Эти маршруты поддерживают все возможности HTTP: {{< gloss "Matching" >}}сопоставление{{< /gloss >}} по пути, заголовкам, методу и параметрам запроса, а также фильтры и {{< gloss "Policy" >}}политики{{< /gloss >}} HTTP.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-To add an HTTP route in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same `http-backend` route as the **Config file** tab.
+Чтобы добавить HTTP-маршрут в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают тот же маршрут `http-backend`, что и пример на вкладке **Файл конфигурации**.
 
-1. Add the `http-proxy` gateway, if you do not have one yet. The gateway must exist before you can select it in a route. Open **Traffic** > **Gateways**, click **Add gateway**, enter `http-proxy` and `8080` for the **Name** and **Port**, keep **HTTP** as the **Protocol**, and click **Save gateway**.
-2. Open **Traffic** > **Routes**, and click **Add route**.
-3. Select the `http-proxy` **Gateway**.
-4. Enter `http-backend` for the **Name**, and `example.com` for the **Hostnames**.
-5. Select **Prefix** as the **Path match**, and enter `/` for the **Path**.
+1. Если шлюза `http-proxy` ещё нет, добавьте его. Шлюз должен существовать, чтобы его можно было выбрать в маршруте. Откройте **Traffic** > **Gateways**, нажмите **Add gateway**, задайте `http-proxy` в **Name** и `8080` в **Port**, оставьте **HTTP** в **Protocol** и нажмите **Save gateway**.
+2. Откройте **Traffic** > **Routes** и нажмите **Add route**.
+3. Выберите `http-proxy` в **Gateway**.
+4. Введите `http-backend` в **Name** и `example.com` в **Hostnames**.
+5. Выберите **Prefix** в **Path match** и введите `/` в **Path**.
 
-   {{< reuse-image src="img/ui-add-route.png" srcDark="img/ui-add-route-dark.png" alt="Add route drawer for the http-backend route on the http-proxy gateway, showing the match fields" >}}
+   {{< reuse-image src="img/ui-add-route.png" srcDark="img/ui-add-route-dark.png" alt="Панель добавления маршрута http-backend на шлюзе http-proxy с полями условий сопоставления" >}}
 
-6. In the **Backends** section, click **Add backend**, and enter `http.example.com:8080` for the **Host**. Keep the **Weight** of `1`.
+6. В разделе **Backends** нажмите **Add backend** и введите `http.example.com:8080` в **Host**. Оставьте **Weight** равным `1`.
 
-   {{< reuse-image src="img/ui-add-route-backend.png" srcDark="img/ui-add-route-backend-dark.png" alt="Add route drawer scrolled to the http.example.com:8080 host backend" >}}
+   {{< reuse-image src="img/ui-add-route-backend.png" srcDark="img/ui-add-route-backend-dark.png" alt="Панель добавления маршрута, прокрученная до бэкенда http.example.com:8080" >}}
 
-7. Click **Save route**.
+7. Нажмите **Save route**.
 
-The UI leaves out the default `protocol: HTTP` on the gateway and the default `weight: 1` on the backend. The UI also writes `gateways` as a single value instead of a list.
+Веб-интерфейс не записывает значения по умолчанию `protocol: HTTP` на шлюзе и `weight: 1` на бэкенде. Поле `gateways` он записывает одним значением вместо списка.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. в разделе [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
-The following configuration creates the `http-backend` route.
+{{% tab name="Файл конфигурации" %}}
+Следующая конфигурация создаёт маршрут `http-backend`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -61,32 +61,32 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-HTTP routes support various matching options for incoming requests. For more information, see the [Request matching]({{< link-hextra path="/documentation/configuration/traffic-management/matching/" >}}) guide.
+HTTP-маршруты поддерживают различные условия сопоставления входящих запросов. Подробнее см. в руководстве [Сопоставление запросов]({{< link-hextra path="/documentation/configuration/traffic-management/matching/" >}}).
 
-### TCP routes
+### TCP-маршруты {#tcp-routes}
 
-[TCP gateways](../listeners) use `tcpRoutes` instead of `routes`. TCP routes have a simpler structure than HTTP routes.
+[Шлюзы TCP](../listeners) используют `tcpRoutes` вместо `routes`. Структура TCP-маршрутов проще, чем HTTP-маршрутов.
 
-Keep in mind that TCP routes do not support HTTP features such as path, header, method, or query matching, and HTTP-specific filters and policies.
+TCP-маршруты не поддерживают возможности HTTP: сопоставление по пути, заголовкам, методу и параметрам запроса, а также фильтры и политики HTTP.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-To add a TCP route in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same `postgres-backend` route as the **Config file** tab.
+Чтобы добавить TCP-маршрут в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают тот же маршрут `postgres-backend`, что и пример на вкладке **Файл конфигурации**.
 
-1. Add a TCP gateway, if you do not have one yet. Open **Traffic** > **Gateways**, click **Add gateway**, enter `postgres-proxy` and `5432` for the **Name** and **Port**, select **TCP** as the **Protocol**, and click **Save gateway**.
-2. Open **Traffic** > **Routes**, and click **Add route**.
-3. Select **TCP** as the **Kind**. The path, method, header, and query fields disappear.
-4. Select the `postgres-proxy` **Gateway**, and enter `postgres-backend` for the **Name**.
-5. In the **Backends** section, click **Add backend**, and enter `postgres.example.com:5432` for the **Host**. Keep the **Weight** of `1`.
+1. Если TCP-шлюза ещё нет, добавьте его. Откройте **Traffic** > **Gateways**, нажмите **Add gateway**, введите `postgres-proxy` в **Name** и `5432` в **Port**, выберите **TCP** в **Protocol** и нажмите **Save gateway**.
+2. Откройте **Traffic** > **Routes** и нажмите **Add route**.
+3. Выберите **TCP** в **Kind**. Поля пути, метода, заголовков и параметров запроса исчезнут.
+4. Выберите `postgres-proxy` в **Gateway** и введите `postgres-backend` в **Name**.
+5. В разделе **Backends** нажмите **Add backend** и введите `postgres.example.com:5432` в **Host**. Оставьте **Weight** равным `1`.
 
-   {{< reuse-image src="img/ui-routes-tcp.png" srcDark="img/ui-routes-tcp-dark.png" alt="Add route drawer with the TCP kind, the postgres-proxy gateway, the postgres-backend route name, and the postgres.example.com:5432 backend with weight 1" >}}
+   {{< reuse-image src="img/ui-routes-tcp.png" srcDark="img/ui-routes-tcp-dark.png" alt="Панель добавления маршрута с типом TCP, шлюзом postgres-proxy, именем postgres-backend и бэкендом postgres.example.com:5432 с весом 1" >}}
 
-6. Click **Save route**.
+6. Нажмите **Save route**.
 
-The UI leaves out the default `weight: 1`, and writes `gateways` as a single value instead of a list.
+Веб-интерфейс не записывает значение по умолчанию `weight: 1` и задаёт `gateways` одним значением вместо списка.
 {{% /tab %}}
-{{% tab name="Config file" %}}
-Example configuration:
+{{% tab name="Файл конфигурации" %}}
+Пример конфигурации:
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -104,35 +104,35 @@ tcpRoutes:
 {{% /tab %}}
 {{< /tabs >}}
 
-For more information, see [TCP route matching]({{< link-hextra path="/documentation/configuration/traffic-management/matching#tcp-routes" >}}).
+Подробнее см. в разделе [Сопоставление TCP-маршрутов]({{< link-hextra path="/documentation/configuration/traffic-management/matching#tcp-routes" >}}).
 
-## Route configuration
+## Настройка маршрута {#route-configuration}
 
-Routes are configured in the top-level `routes` or `tcpRoutes` section. The following fields are available for route configuration:
+Маршруты задаются в разделах верхнего уровня `routes` и `tcpRoutes`. Для настройки доступны следующие поля:
 
-| Field | Description |
+| Поле | Описание |
 |-------|-------------|
-| `gateways` | The gateways that the route attaches to, in the form `<gateway-name>` or `<gateway-name>/<listener-name>`. When omitted, the route attaches to the gateway named `default`. |
-| `name` | An optional name for the route. |
-| `hostnames` | A list of hostnames that the route serves traffic on. |
-| `matches` | Defines the matching rules for the route, including path, headers, methods, and query parameters. For more options, see the [Request matching]({{< link-hextra path="/documentation/configuration/traffic-management/matching/" >}}) guide. |
-| `backends` | Specifies the {{< gloss "Backend" >}}backend{{< /gloss >}} services to route traffic to. |
-| `policies` | Optional {{< gloss "Policy" >}}policies{{< /gloss >}} to apply to the route. |
+| `gateways` | Шлюзы, к которым подключается маршрут, в формате `<gateway-name>` или `<gateway-name>/<listener-name>`. Если не задано, маршрут подключается к шлюзу `default`. |
+| `name` | Необязательное имя маршрута. |
+| `hostnames` | Список имён хостов, для которых маршрут обслуживает трафик. |
+| `matches` | Определяет правила сопоставления маршрута: путь, заголовки, методы и параметры запроса. Другие возможности см. в руководстве [Сопоставление запросов]({{< link-hextra path="/documentation/configuration/traffic-management/matching/" >}}). |
+| `backends` | Задаёт сервисы {{< gloss "Backend" >}}бэкендов{{< /gloss >}}, которым передаётся трафик. |
+| `policies` | Необязательные {{< gloss "Policy" >}}политики{{< /gloss >}} маршрута. |
 
-### Backend configuration
+### Настройка бэкенда {#backend-configuration}
 
-Routes send traffic to backends, which can be configured with the following fields:
+Маршруты передают трафик бэкендам, для настройки которых доступны следующие поля:
 
-| Field | Description |
+| Поле | Описание |
 |-------|-------------|
-| `host` | The hostname or IP address of the backend. |
-| `weight` | The weight for load balancing across multiple backends. |
+| `host` | Имя хоста или IP-адрес бэкенда. |
+| `weight` | Вес для распределения нагрузки между бэкендами. |
 
-For more advanced backend configurations, such as MCP servers and LLM providers, see the [Backends]({{< link-hextra path="/documentation/configuration/backends" >}}) documentation.
+Более сложные настройки бэкендов, например MCP-серверов и провайдеров LLM, см. в разделе [Бэкенды]({{< link-hextra path="/documentation/configuration/backends" >}}).
 
-### Example configuration with policies
+### Пример конфигурации с политиками {#example-configuration-with-policies}
 
-The following example shows a route with CORS policy configuration:
+Следующий пример показывает маршрут с политикой CORS:
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -159,14 +159,14 @@ routes:
           args: ["@modelcontextprotocol/server-everything"]
 ```
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-After you configure routes, you might want to apply policies to them or learn more about traffic management options.
+После настройки маршрутов примените к ним политики или изучите другие возможности управления трафиком.
 
 {{< cards >}}
-  {{< card path="/documentation/configuration/traffic-management/matching/" title="Request matching" >}}
-  {{< card path="/documentation/configuration/traffic-management/" title="Traffic management" >}}
-  {{< card path="/documentation/configuration/resiliency/" title="Resiliency" >}}
-  {{< card path="/documentation/configuration/security/" title="Security" >}}
-  {{< card path="/documentation/operations/config-resources/" title="Manage routes with agctl" >}}
+  {{< card path="/documentation/configuration/traffic-management/matching/" title="Сопоставление запросов" >}}
+  {{< card path="/documentation/configuration/traffic-management/" title="Управление трафиком" >}}
+  {{< card path="/documentation/configuration/resiliency/" title="Отказоустойчивость" >}}
+  {{< card path="/documentation/configuration/security/" title="Безопасность" >}}
+  {{< card path="/documentation/operations/config-resources/" title="Управление маршрутами с agctl" >}}
 {{< /cards >}}

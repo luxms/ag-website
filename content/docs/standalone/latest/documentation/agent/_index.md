@@ -1,8 +1,8 @@
 ---
-title: Agent connectivity
+title: Подключение агентов
 weight: 60
-description: Connect agentgateway proxies to AI agents via A2A and MCP protocols.
+description: "Подключайте прокси agentgateway к агентам ИИ по протоколам A2A и MCP."
 ---
 
-Connect agentgateway proxies to AI agents. 
+Подключите прокси agentgateway к агентам ИИ.
 

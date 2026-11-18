@@ -1,93 +1,93 @@
-{{< reuse "agw-docs/snippets/about-agw.md" >}} Read on to learn how agentgateway addresses the unique demands of agent traffic.
+{{< reuse "agw-docs/snippets/about-agw.md" >}} Далее описано, как agentgateway учитывает особые требования трафика агентов.
 
 > [!NOTE]
-> **New to agentgateway?** Get started in minutes with the [Quickstart guide]({{< link-hextra path="/documentation/quickstart/" >}})!
+> **Впервые используете agentgateway?** Начните за несколько минут с руководства [Быстрый старт]({{< link-hextra path="/documentation/quickstart/" >}})!
 
-{{< reuse-image src="img/architecture.svg" srcDark="img/architecture-dark.svg" caption="Figure: agentgateway works across compute environments to provide connectivity to various agentic tools, including MCP servers, agents, and OpenAPI endpoints." >}}
+{{< reuse-image src="img/architecture.svg" srcDark="img/architecture-dark.svg" caption="Схема: agentgateway работает в разных вычислительных средах и обеспечивает подключение к инструментам агентов, включая серверы MCP, агентов и конечные точки OpenAPI." >}}
 
-## Why agentgateway?
+## Зачем нужен agentgateway? {#why-agentgateway}
 
-Agentgateway is an open source, agentic-native full HTTP and gRPC proxy, not just an “AI sidecar.” You can put microservice APIs and agentic traffic behind one gateway with shared policies, security, and observability.
+Agentgateway — полноценный прокси HTTP и gRPC с открытым исходным кодом, изначально рассчитанный на работу с агентами, а не просто «sidecar для ИИ». Вы можете разместить API микросервисов и трафик агентов за одним шлюзом с общими политиками, средствами защиты и наблюдаемости.
 
-Traditional API gateways and reverse proxies route HTTP/gRPC well for many cases, but they are not purpose-built for MCP and A2A, and adapting them is not straightforward. These systems are often optimized for stateless, REST-style interactions—one request in, pick a backend, one response out—with no session context or ongoing connection state.
+Традиционные шлюзы API и обратные прокси хорошо маршрутизируют HTTP/gRPC во многих сценариях, но не предназначены специально для MCP и A2A, и адаптировать их непросто. Такие системы часто оптимизированы для взаимодействий в стиле REST без сохранения состояния: получить запрос, выбрать бэкенд и вернуть ответ — без контекста сеанса и состояния постоянного соединения.
 
-MCP and A2A are fundamentally different, as outlined in the following table.
+MCP и A2A принципиально отличаются, как показано в таблице.
 
-| Traditional API Gateway | Agentgateway |
+| Традиционный шлюз API | Agentgateway |
 |------------------------|--------------|
-| Stateless request/response | **Stateful JSON-RPC sessions** with long-lived connections |
-| One request → one backend | **Session fan-out** across multiple MCP servers |
-| Client-initiated only | **Bidirectional**: servers can push events (SSE) to clients |
-| Simple routing by path/header | **Protocol-aware routing** that understands JSON-RPC message bodies |
-| Static backend mapping | **Dynamic tool virtualization** on a per-client basis |
+| Запросы и ответы без сохранения состояния | **Сеансы JSON-RPC с сохранением состояния** и долгоживущими соединениями |
+| Один запрос → один бэкенд | **Распределение запросов сеанса** между несколькими серверами MCP |
+| Взаимодействие инициирует только клиент | **Двунаправленное взаимодействие**: серверы могут отправлять события (SSE) клиентам |
+| Простая маршрутизация по пути или заголовку | **Маршрутизация с учётом протокола**, которая учитывает содержимое сообщений JSON-RPC |
+| Статическое сопоставление бэкендов | **Динамическая виртуализация инструментов** для каждого клиента |
 
-### Challenges traditional gateways can't solve
+### Задачи, которые не решают традиционные шлюзы {#challenges-traditional-gateways-cant-solve}
 
-- **Multiplexing & fan-out**: A single client request like "list available tools" needs to fan out across multiple backend MCP servers, aggregate responses, and return a unified result.
-- **Server-initiated events**: MCP servers can push real-time updates via Server-Sent Events (SSE) that must be properly routed back through the client session.
-- **Protocol negotiation**: Graceful handling of protocol upgrades and fallbacks as MCP/A2A specs evolve.
-- **Per-session authorization**: Different clients may have access to different tools, requiring dynamic adjustment of what gets exposed.
-- **Tool poisoning protection**: Defense against direct tampering, shadowing, and rug-pull attacks on tools.
+- **Мультиплексирование и распределение запросов**: один запрос клиента, например «список доступных инструментов», нужно направить нескольким серверам MCP, объединить ответы и вернуть общий результат.
+- **События, инициированные сервером**: серверы MCP могут отправлять обновления в реальном времени через Server-Sent Events (SSE), которые необходимо корректно направлять в сеанс клиента.
+- **Согласование протокола**: корректная обработка перехода на новые версии протокола и возврата к предыдущим по мере развития спецификаций MCP/A2A.
+- **Авторизация на уровне сеанса**: разным клиентам могут быть доступны разные инструменты, поэтому набор предоставляемых инструментов нужно менять динамически.
+- **Защита от отравления инструментов (tool poisoning)**: защита от прямого вмешательства, подмены инструментов (shadowing) и изменения их поведения после установления доверия (rug-pull).
 
-### Built for performance
+### Высокая производительность {#built-for-performance}
 
-Agentgateway is built in **Rust** because performance and memory safety are non-negotiable for stateful, long-lived connections and fan-out patterns. Every millisecond and megabyte counts when managing concurrent sessions across multiple backend servers.
+Agentgateway написан на **Rust**, поскольку для долгоживущих соединений с сохранением состояния и распределения запросов критичны производительность и безопасность работы с памятью. При управлении одновременными сеансами на нескольких бэкендах важны каждая миллисекунда и каждый мегабайт.
 
-## Features
+## Возможности {#features}
 
-Agentgateway is a unified data plane built in Rust for high performance and reliability. It handles HTTP and gRPC routing and policies for everyday APIs, adds first-class support for agent protocols including MCP and A2A, and provides a unified interface for LLM consumption—all in one deployment.
+Agentgateway — единая плоскость данных, написанная на Rust для высокой производительности и надёжности. Она обеспечивает маршрутизацию HTTP и gRPC и применение политик для обычных API, полноценную поддержку протоколов агентов, включая MCP и A2A, и единый интерфейс для работы с LLM — в одном развёртывании.
 
-### LLM Gateway
+### Шлюз LLM {#llm-gateway}
 
-Route traffic to major LLM providers through a **unified OpenAI-compatible API**. Seamlessly switch between providers without changing your application code.
+Направляйте трафик к основным провайдерам LLM через **единый API, совместимый с OpenAI**. Переключайтесь между провайдерами без изменения кода приложения.
 
 {{< reuse "agw-docs/snippets/llm-comparison.md" >}}
 
-#### OpenAI-compatible providers
+#### Провайдеры, совместимые с OpenAI {#openai-compatible-providers}
 
-Don't see your provider? Many LLMs expose OpenAI-compatible APIs. Agentgateway can route to **any provider** that supports the OpenAI API format, including:
+Не нашли своего провайдера? Многие LLM предоставляют API, совместимые с OpenAI. Agentgateway может направлять запросы к **любому провайдеру**, который поддерживает формат API OpenAI, включая:
 
 - **Cohere**, **Fireworks**, **Groq**{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}, **Meta**{{< /version >}}, **Mistral**{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}, **Nebius Token Factory**{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}, **Perplexity**{{< /version >}}, **Together AI**
-- **Ollama**, **LM Studio**, **vLLM**, **llama.cpp** (local models)
-- Any custom or self-hosted endpoint with OpenAI-compatible `/v1/chat/completions`
+- **Ollama**, **LM Studio**, **vLLM**, **llama.cpp** (локальные модели)
+- Любую пользовательскую или самостоятельно размещённую конечную точку с `/v1/chat/completions`, совместимой с OpenAI
 
-For more information, see the {{< conditional-text include-if="kubernetes" >}}[OpenAI compatible]({{< link-hextra path="/integrations/llm/providers/openai-compatible/" >}}){{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}[OpenAI compatible]({{< link-hextra path="/integrations/llm/providers/custom/" >}}){{< /conditional-text >}} docs.
+Подробнее см. в документации {{< conditional-text include-if="kubernetes" >}}[Совместимость с OpenAI]({{< link-hextra path="/integrations/llm/providers/openai-compatible/" >}}){{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}[Совместимость с OpenAI]({{< link-hextra path="/integrations/llm/providers/custom/" >}}){{< /conditional-text >}}.
 
-#### Self-hosted models & Inference routing
+#### Собственные модели и маршрутизация запросов инференса {#self-hosted-models--inference-routing}
 
-Running your own models on GPU infrastructure? Agentgateway implements the [Kubernetes Inference Gateway](https://gateway-api-inference-extension.sigs.k8s.io/) extensions for intelligent routing to local LLM workloads. Route based on:
+Запускаете собственные модели на инфраструктуре с GPU? Agentgateway реализует расширения [Kubernetes Inference Gateway](https://gateway-api-inference-extension.sigs.k8s.io/) для интеллектуальной маршрутизации к локальным LLM. Маршрутизация учитывает:
 
-- **GPU & KV cache utilization** — Send requests to the least-loaded model
-- **Prompt criticality** — Prioritize high-priority requests
-- **LoRA adapters** — Route to models with specific fine-tuned adapters
-- **Work queue depth** — Avoid overloaded inference servers
+- **Загрузку GPU и KV-кеша** — направляйте запросы к наименее загруженной модели
+- **Важность промпта** — отдавайте предпочтение запросам с высоким приоритетом
+- **Адаптеры LoRA** — направляйте запросы к моделям с определёнными дообученными адаптерами
+- **Длину очереди задач** — обходите перегруженные серверы инференса
 
-### MCP Gateway
+### Шлюз MCP {#mcp-gateway}
 
-Connect LLMs to tools and external data sources using the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/getting-started/intro). Agentgateway provides:
+Подключайте LLM к инструментам и внешним источникам данных с помощью [Model Context Protocol (MCP)](https://modelcontextprotocol.io/docs/getting-started/intro). Agentgateway предоставляет:
 
-- **Tool federation**: Aggregate multiple MCP servers behind a single endpoint
-- **Protocol support**: stdio, HTTP/SSE, and Streamable HTTP transports
-- **OpenAPI integration**: Expose existing REST APIs as MCP-native tools
-- **Authentication & authorization**: Built-in MCP auth spec compliance with OAuth providers (Auth0, Keycloak)
+- **Объединение инструментов**: несколько серверов MCP за одной конечной точкой
+- **Поддержку протоколов**: транспорты stdio, HTTP/SSE и Streamable HTTP
+- **Интеграцию с OpenAPI**: предоставление существующих REST API в виде инструментов MCP
+- **Аутентификацию и авторизацию**: встроенную поддержку спецификации авторизации MCP с провайдерами OAuth (Auth0, Keycloak)
 
-### A2A Gateway
+### Шлюз A2A {#a2a-gateway}
 
-Enable secure communication between AI agents using the [Agent-to-Agent (A2A)](https://github.com/a2aproject/A2A) protocol. Agents can:
+Обеспечьте защищённое взаимодействие ИИ-агентов с помощью протокола [Agent-to-Agent (A2A)](https://github.com/a2aproject/A2A). Агенты могут:
 
-- Discover each other's capabilities
-- Negotiate interaction modalities (text, forms, media)
-- Collaborate on long-running tasks
-- Operate without exposing internal state or tools
+- Обнаруживать возможности друг друга
+- Согласовывать формы взаимодействия (текст, формы, медиа)
+- Совместно выполнять длительные задачи
+- Работать без раскрытия внутреннего состояния или инструментов
 
-### Security & Observability
+### Безопасность и наблюдаемость {#security--observability}
 
-- **Authentication**: JWT, API keys, basic auth, MCP auth spec
-- **Authorization**: Fine-grained RBAC with [CEL policy engine](https://cel.dev)
-- **Traffic policies**: Rate limiting, CORS, TLS, external authz
-- **Observability**: Built-in [OpenTelemetry](https://opentelemetry.io) metrics, logs, and distributed tracing
+- **Аутентификация**: JWT, API-ключи, базовая аутентификация, спецификация авторизации MCP
+- **Авторизация**: детальный контроль доступа RBAC с [механизмом политик CEL](https://cel.dev)
+- **Политики трафика**: ограничение частоты запросов, CORS, TLS, внешняя авторизация
+- **Наблюдаемость**: встроенные метрики, журналы и распределённая трассировка [OpenTelemetry](https://opentelemetry.io)
 
-### Platform Agnostic
+### Независимость от платформы {#platform-agnostic}
 
-Run agentgateway anywhere—bare metal, VMs, containers, or Kubernetes. Conformant to the [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) with support for HTTPRoute, GRPCRoute, TCPRoute, and TLSRoute.
+Запускайте agentgateway на физических серверах, виртуальных машинах, в контейнерах или Kubernetes. Он соответствует [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) и поддерживает HTTPRoute, GRPCRoute, TCPRoute и TLSRoute.
 

@@ -2,41 +2,41 @@
 title: OpenAI
 weight: 10
 icon: /integrations/providers/bw/openai.svg
-description: Route agentgateway LLM traffic to OpenAI's GPT models.
+description: Направляйте трафик LLM из agentgateway к моделям GPT от OpenAI.
 ---
 
-Configure OpenAI as an LLM provider in agentgateway.
+Настройте OpenAI как провайдера LLM в agentgateway.
 
-## Configuration
+## Конфигурация {#configuration}
 
-You can add the model in the UI or in your configuration file.
+Добавьте модель через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To add the model in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same model as the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы добавить модель в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают ту же модель, что и вкладка **Файл конфигурации**.
 
-1. Set your API key in the `OPENAI_API_KEY` environment variable. The UI checks that the variable exists when you save the model.
+1. Задайте ключ API в переменной окружения `OPENAI_API_KEY`. При сохранении модели веб-интерфейс проверяет наличие этой переменной.
 
    ```sh
    export OPENAI_API_KEY='<your-api-key>'
    ```
 
 2. {{< reuse "agw-docs/standalone/llm/providers/ui-start-empty-llm.md" >}}
-3. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-4. From the **Provider** dropdown, select **OpenAI**.
-5. Keep the default `openai/*` in the **Incoming model match** field.
-6. For the **Provider API key**, select **Env var**, and enter `OPENAI_API_KEY`.
-7. For **Outgoing model**, keep **Strip openai/**. This option removes the `openai/` prefix before the request is forwarded. To send every request to one model instead, select **Explicit**, and enter the model name. This option sets `params.model`.
+3. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+4. В списке **Provider** выберите **OpenAI**.
+5. Оставьте значение по умолчанию `openai/*` в поле **Incoming model match**.
+6. В поле **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`.
+7. В поле **Outgoing model** оставьте **Strip openai/**. Этот вариант удаляет префикс `openai/` перед отправкой запроса. Чтобы направлять все запросы к одной модели, выберите **Explicit** и введите имя модели. Этот вариант задаёт `params.model`.
 
-   {{< reuse-image src="img/ui-llm-add-model-openai-prefix.png" srcDark="img/ui-llm-add-model-openai-prefix-dark.png" alt="Add model drawer with OpenAI selected as the provider, openai/* as the incoming model match, and OPENAI_API_KEY as the environment variable for the provider API key" >}}
+   {{< reuse-image src="img/ui-llm-add-model-openai-prefix.png" srcDark="img/ui-llm-add-model-openai-prefix-dark.png" alt="Панель добавления модели с провайдером OpenAI, шаблоном openai/* для входящих запросов и ключом API из переменной окружения OPENAI_API_KEY" >}}
 
-8. Click **Save model**.
+8. Нажмите **Save model**.
 
-The UI writes the provider as `openai` instead of `openAI`. Agentgateway accepts both values.
+Веб-интерфейс записывает провайдера как `openai`, а не `openAI`. Agentgateway принимает оба значения.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 ```yaml
@@ -53,22 +53,22 @@ llm:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | The model name to match in incoming requests. When a client sends `"model": "<name>"`, the request is routed to this provider. The `openai/*` pattern matches any model name that starts with `openai/`. |
-| `provider` | The LLM provider, set to `openAI` for OpenAI models. |
-| `params.model` | The specific OpenAI model to use. If set, this model is used for all requests. If not set, the request must include the model to use. |
-| `params.apiKey` | The OpenAI API key for authentication. You can reference environment variables using the `$VAR_NAME` syntax. |
-| `transformation.model` | Removes the `openai/` prefix from the model name before the request is forwarded, so the provider receives its own model name. |
+| `name` | Имя модели для сопоставления с входящими запросами. Когда клиент отправляет `"model": "<name>"`, запрос направляется этому провайдеру. Шаблон `openai/*` соответствует любому имени с префиксом `openai/`. |
+| `provider` | Провайдер LLM. Для моделей OpenAI укажите `openAI`. |
+| `params.model` | Конкретная модель OpenAI. Если поле задано, эта модель используется для всех запросов. Иначе модель должна быть указана в запросе. |
+| `params.apiKey` | Ключ API OpenAI для аутентификации. Для ссылки на переменные окружения используйте синтаксис `$VAR_NAME`. |
+| `transformation.model` | Удаляет префикс `openai/` из имени модели перед отправкой запроса, чтобы провайдер получил собственное имя модели. |
 {{% /tab %}}
 {{< /tabs >}}
 
-Send Decisions API requests to `/v1/decisions`. When responses include OpenAI usage fields, LLM telemetry records the model and token usage. Guardrails do not apply to these requests.
+Отправляйте запросы Decisions API к `/v1/decisions`. Если ответы содержат поля использования OpenAI, телеметрия LLM фиксирует модель и использование токенов. Защитные проверки к этим запросам не применяются.
 
-For supported providers, configuration, and examples, see [Decisions]({{< link-hextra path="/documentation/llm/api-types/decisions/" >}}).
-
-> [!NOTE]
-> For advanced routing scenarios that require path-based routing or custom endpoints, use the `gateways` and `routes` configuration format. See the [Routing-based configuration guide]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}) for more information.
+Поддерживаемые провайдеры, конфигурация и примеры описаны в разделе [Decisions]({{< link-hextra path="/documentation/llm/api-types/decisions/" >}}).
 
 > [!NOTE]
-> To connect Codex to agentgateway, see the [Codex integration page]({{< link-hextra path="/integrations/llm/clients/codex" >}}).
+> Для расширенных сценариев маршрутизации по пути или с собственными конечными точками используйте формат конфигурации `gateways` и `routes`. Подробнее см. [Руководство по конфигурации на основе маршрутов]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
+
+> [!NOTE]
+> О подключении Codex к agentgateway см. [Интеграция Codex]({{< link-hextra path="/integrations/llm/clients/codex" >}}).

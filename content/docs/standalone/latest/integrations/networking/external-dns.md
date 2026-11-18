@@ -1,21 +1,21 @@
 ---
 title: External DNS
 weight: 20
-description: Automatic DNS management for agentgateway
+description: Автоматическое управление DNS для agentgateway
 ---
 
-[External DNS](https://github.com/kubernetes-sigs/external-dns) automatically manages DNS records for Kubernetes resources. Use it to automatically create DNS records for agentgateway endpoints.
+[External DNS](https://github.com/kubernetes-sigs/external-dns) автоматически управляет записями DNS для ресурсов Kubernetes. Используйте его для автоматического создания записей DNS конечных точек agentgateway.
 
-## Why use External DNS with agentgateway?
+## Зачем использовать External DNS с agentgateway? {#why-use-external-dns-with-agentgateway}
 
-- **Automatic DNS** - DNS records created automatically from Gateway/Service resources
-- **Multiple providers** - AWS Route53, Google Cloud DNS, Cloudflare, Azure DNS, and more
-- **Sync on change** - Records updated when resources change
-- **TTL management** - Configurable DNS TTL
+- **Автоматический DNS** — записи DNS создаются автоматически из ресурсов Gateway/Service
+- **Несколько провайдеров** — AWS Route53, Google Cloud DNS, Cloudflare, Azure DNS и другие
+- **Синхронизация при изменениях** — записи обновляются при изменении ресурсов
+- **Управление TTL** — настраиваемый TTL DNS
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-Install External DNS for your cloud provider. Example for AWS Route53:
+Установите External DNS для своего облачного провайдера. Пример для AWS Route53:
 
 ```yaml
 apiVersion: apps/v1
@@ -43,9 +43,9 @@ spec:
         - --txt-owner-id=my-cluster
 ```
 
-## Gateway API integration
+## Интеграция с Gateway API {#gateway-api-integration}
 
-External DNS can read hostnames from Gateway resources:
+External DNS может читать имена хостов из ресурсов Gateway:
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -65,16 +65,16 @@ spec:
       - name: ai-example-com-tls  # A TLS Secret for ai.example.com
 ```
 
-An HTTPS listener needs a `tls` block with a certificate. To issue and renew the certificate automatically, see the [cert-manager integration](../../networking/cert-manager).
+Слушателю HTTPS нужен блок `tls` с сертификатом. Для автоматической выдачи и продления сертификата см. [интеграцию с cert-manager](../../networking/cert-manager).
 
-External DNS automatically:
-1. Watches for Gateway resources
-2. Extracts the hostname
-3. Creates/updates DNS records pointing to the Gateway's external IP
+External DNS автоматически:
+1. Отслеживает ресурсы Gateway
+2. Извлекает имя хоста
+3. Создаёт или обновляет записи DNS, указывающие на внешний IP-адрес Gateway
 
-## HTTPRoute hostnames
+## Имена хостов HTTPRoute {#httproute-hostnames}
 
-External DNS also reads hostnames from HTTPRoute:
+External DNS также читает имена хостов из HTTPRoute:
 
 ```yaml
 apiVersion: gateway.networking.k8s.io/v1
@@ -94,9 +94,9 @@ spec:
       port: 3000
 ```
 
-## Annotations
+## Аннотации {#annotations}
 
-Control External DNS behavior with annotations:
+Управляйте поведением External DNS с помощью аннотаций:
 
 ```yaml
 metadata:
@@ -109,9 +109,9 @@ metadata:
     external-dns.alpha.kubernetes.io/target: 1.2.3.4
 ```
 
-## Provider examples
+## Примеры провайдеров {#provider-examples}
 
-### Cloudflare
+### Cloudflare {#cloudflare}
 
 ```yaml
 args:
@@ -126,7 +126,7 @@ env:
       key: api-token
 ```
 
-### Google Cloud DNS
+### Google Cloud DNS {#google-cloud-dns}
 
 ```yaml
 args:
@@ -135,7 +135,7 @@ args:
 - --google-project=my-project
 ```
 
-### Azure DNS
+### Azure DNS {#azure-dns}
 
 ```yaml
 args:
@@ -145,8 +145,8 @@ args:
 - --azure-subscription-id=my-sub-id
 ```
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
-- [External DNS Documentation](https://github.com/kubernetes-sigs/external-dns)
-- [cert-manager Integration](../../networking/cert-manager)
-- [Kubernetes control plane]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}})
+- [Документация External DNS](https://github.com/kubernetes-sigs/external-dns)
+- [Интеграция с cert-manager](../../networking/cert-manager)
+- [Управляющий компонент Kubernetes]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}})

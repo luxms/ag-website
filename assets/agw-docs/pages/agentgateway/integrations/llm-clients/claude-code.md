@@ -1,33 +1,33 @@
-Configure [Claude Code](https://code.claude.com/docs), the AI coding CLI by Anthropic, to route LLM requests through your agentgateway proxy.
+Настройте [Claude Code](https://code.claude.com/docs), CLI программирования с ИИ от Anthropic, для маршрутизации запросов LLM через прокси agentgateway.
 
-The primary use case is routing Claude Code to non-Anthropic LLM backends (such as vLLM, Ollama, or any OpenAI-compatible provider) for cost optimization and flexibility. You can also configure direct routing to Anthropic or use a Claude Teams account as alternative options.
+Основной сценарий — направлять Claude Code к бэкендам LLM сторонних провайдеров, например vLLM, Ollama или любому провайдеру, совместимому с OpenAI, для оптимизации расходов и гибкости. Также можно настроить прямую маршрутизацию в Anthropic или использовать учётную запись Claude Teams.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Install the [Claude Code CLI](https://code.claude.com/docs) (`npm install -g @anthropic-ai/claude-code`).
+2. Установите [Claude Code CLI](https://code.claude.com/docs) (`npm install -g @anthropic-ai/claude-code`).
 
 {{< reuse "agw-docs/snippets/llm-client-setup-callout.md" >}}
 
 > [!NOTE]
-> The `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` environment variable disables Claude Code's experimental beta features. You typically **do not need** this variable when proxying to non-Anthropic backends or standard Anthropic routing.
+> Переменная окружения `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS` отключает экспериментальные бета-возможности Claude Code. Обычно она **не нужна** при проксировании к сторонним бэкендам или обычной маршрутизации в Anthropic.
 >
-> Only set this variable if you encounter errors like `Extra inputs are not permitted` when using advanced Anthropic features (such as experimental translation or extended thinking). If you use a non-Anthropic backend, this variable can be safely omitted.
+> Задавайте эту переменную только при ошибках вроде `Extra inputs are not permitted` при использовании расширенных возможностей Anthropic, например экспериментального перевода или расширенных рассуждений. Для стороннего бэкенда переменную можно не задавать.
 
-## Configure agentgateway with OpenAI-compatible backend
+## Настройка agentgateway с бэкендом, совместимым с OpenAI {#configure-agentgateway-with-openai-compatible-backend}
 
-Route Claude Code to any OpenAI-compatible LLM provider (such as vLLM, Ollama, or local language models). This is the recommended approach for cost-effective and flexible deployment.
+Направьте Claude Code к любому провайдеру LLM, совместимому с OpenAI, например vLLM, Ollama или локальным языковым моделям. Это рекомендуемый подход для экономичного и гибкого развёртывания.
 
-### Set up agentgateway {#openai-setup}
+### Настройка agentgateway {#openai-setup}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-You can configure agentgateway in the UI or in your configuration file.
+Настройте agentgateway через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To create the same configuration in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы создать такую же конфигурацию в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия.
 
-1. Create a configuration file with an empty `llm` section, and start agentgateway.
+1. Создайте файл конфигурации с пустым разделом `llm` и запустите agentgateway.
 
    ```sh
    cat > config.yaml <<'EOF'
@@ -37,19 +37,19 @@ To create the same configuration in the [UI]({{< link-hextra path="/documentatio
    agentgateway -f config.yaml
    ```
 
-2. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-3. From the **Provider** dropdown, select **OpenAI**.
-4. In the **Incoming model match** field, replace the default `openai/*` with `*`.
-5. For the **Provider API key**, select **API key**, and enter `mock-key`.
-6. For the **Outgoing model**, select **Explicit**. In the **Explicit outgoing model** field, enter `Qwen/Qwen3-32B`. Replace the model with the model that your backend serves.
-7. The form has no field for `params.baseUrl`. Click the **Raw** icon (`<>`) in the drawer header, and add `baseUrl: "http://localhost:8000/v1"` under `params`. Replace the URL with your OpenAI-compatible provider's endpoint.
-8. Click **Save model**.
+2. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+3. В списке **Provider** выберите **OpenAI**.
+4. В поле **Incoming model match** замените значение по умолчанию `openai/*` на `*`.
+5. В поле **Provider API key** выберите **API key** и введите `mock-key`.
+6. В поле **Outgoing model** выберите **Explicit**. В поле **Explicit outgoing model** введите `Qwen/Qwen3-32B`. Замените её моделью, которую обслуживает ваш бэкенд.
+7. В форме нет поля `params.baseUrl`. Нажмите значок **Raw** (`<>`) в заголовке панели и добавьте `baseUrl: "http://localhost:8000/v1"` в `params`. Замените URL конечной точкой вашего провайдера, совместимого с OpenAI.
+8. Нажмите **Save model**.
 
-The UI writes the provider as `openai` instead of `openAI`. Agentgateway accepts both values. If you prefer a form field for the base URL, select the **Custom** provider instead. That provider has a **Base URL** field, and writes a `custom` provider block instead of `openAI`.
+Веб-интерфейс записывает провайдера как `openai`, а не `openAI`. Agentgateway принимает оба значения. Если удобнее задать базовый URL через поле формы, выберите провайдера **Custom**. У него есть поле **Base URL**, и он записывает блок провайдера `custom` вместо `openAI`.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/claude-code-openai-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -58,44 +58,44 @@ Whether the UI can save depends on your storage mode. For more information, see 
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/claude-code-openai-config.md" >}}
 {{% /version %}}
 
-### Connect Claude Code {#openai-connect}
+### Подключение Claude Code {#openai-connect}
 
-1. Configure Claude Code to point to your agentgateway instance.
+1. Настройте Claude Code на ваш экземпляр agentgateway.
 
    ```bash
    export ANTHROPIC_BASE_URL="http://localhost:4000"
    ```
 
-2. Verify the connection.
+2. Проверьте соединение.
 
    ```bash
    claude -p "Hello"
    ```
 
-## Configure agentgateway with Anthropic backend
+## Настройка agentgateway с бэкендом Anthropic {#configure-agentgateway-with-anthropic-backend}
 
-Alternatively, route Claude Code directly to Anthropic's API through agentgateway. This is useful if you want to leverage Anthropic's latest models or features directly.
+Также можно направить Claude Code непосредственно в Anthropic API через agentgateway. Это удобно для прямого доступа к новым моделям или возможностям Anthropic.
 
-### Get an Anthropic API key {#anthropic-api-key}
+### Получение ключа API Anthropic {#anthropic-api-key}
 
-1. Get an Anthropic API key from the [Anthropic Console](https://platform.claude.com).
+1. Получите ключ API Anthropic в [Anthropic Console](https://platform.claude.com).
 
-2. Export your Anthropic API key.
+2. Экспортируйте ключ API Anthropic.
 
    ```bash
    export ANTHROPIC_API_KEY="sk-ant-your-key-here"
    ```
 
-### Set up agentgateway {#anthropic-setup}
+### Настройка agentgateway {#anthropic-setup}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-You can configure agentgateway in the UI or in your configuration file.
+Настройте agentgateway через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To create the same configuration in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps in the terminal where you exported the key.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы создать такую же конфигурацию в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия в терминале, где вы экспортировали ключ.
 
-1. Create a configuration file with an empty `llm` section, and start agentgateway. The UI checks that the `ANTHROPIC_API_KEY` environment variable exists when you save the model.
+1. Создайте файл конфигурации с пустым разделом `llm` и запустите agentgateway. При сохранении модели веб-интерфейс проверяет наличие переменной окружения `ANTHROPIC_API_KEY`.
 
    ```sh
    cat > config.yaml <<'EOF'
@@ -105,18 +105,18 @@ To create the same configuration in the [UI]({{< link-hextra path="/documentatio
    agentgateway -f config.yaml
    ```
 
-2. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-3. From the **Provider** dropdown, select **Anthropic**.
-4. In the **Incoming model match** field, replace the default `anthropic/*` with `*`.
-5. For the **Provider API key**, select **Env var**, and enter `ANTHROPIC_API_KEY`.
+2. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+3. В списке **Provider** выберите **Anthropic**.
+4. В поле **Incoming model match** замените значение по умолчанию `anthropic/*` на `*`.
+5. В поле **Provider API key** выберите **Env var** и введите `ANTHROPIC_API_KEY`.
 
-   {{< reuse-image src="img/ui-llm-add-model-anthropic-wildcard.png" srcDark="img/ui-llm-add-model-anthropic-wildcard-dark.png" alt="Add model drawer with the Anthropic provider selected, * as the incoming model match, and the provider API key read from the ANTHROPIC_API_KEY environment variable" >}}
+   {{< reuse-image src="img/ui-llm-add-model-anthropic-wildcard.png" srcDark="img/ui-llm-add-model-anthropic-wildcard-dark.png" alt="Панель добавления модели с выбранным Anthropic, шаблоном * для входящих запросов и ключом API из переменной окружения ANTHROPIC_API_KEY" >}}
 
-6. Click **Save model**.
+6. Нажмите **Save model**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/claude-code-anthropic-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -125,27 +125,27 @@ Whether the UI can save depends on your storage mode. For more information, see 
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/claude-code-anthropic-config.md" >}}
 {{% /version %}}
 
-### Connect Claude Code {#anthropic-connect}
+### Подключение Claude Code {#anthropic-connect}
 
-1. Configure Claude Code.
+1. Настройте Claude Code.
 
    ```bash
    export ANTHROPIC_BASE_URL="http://localhost:4000"
    ```
 
-2. Verify the connection.
+2. Проверьте соединение.
 
    ```bash
    claude -p "Hello"
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    Hello! How can I help you today?
    ```
 
-   If you see an error like `API Error: 400 context_management: Extra inputs are not permitted`, Claude Code is sending experimental beta parameters that agentgateway does not yet support. Disable experimental betas and retry the request.
+   Если появилась ошибка вроде `API Error: 400 context_management: Extra inputs are not permitted`, Claude Code отправляет экспериментальные бета-параметры, пока не поддерживаемые agentgateway. Отключите экспериментальные бета-возможности и повторите запрос.
 
    ```bash
    export CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1
@@ -153,13 +153,13 @@ Whether the UI can save depends on your storage mode. For more information, see 
    ```
 
 > [!NOTE]
-> For pinned model configuration, extended thinking, and other options, see the [Anthropic provider page]({{< link-hextra path="/integrations/llm/providers/anthropic" >}}).
+> О закреплении модели, расширенных рассуждениях и других настройках см. [Провайдер Anthropic]({{< link-hextra path="/integrations/llm/providers/anthropic" >}}).
 
-## Claude Teams or Pro account
+## Учётная запись Claude Teams или Pro {#claude-teams-or-pro-account}
 
-If you have a Claude Teams or Pro account, you can use agentgateway for request routing without an API key. Authentication is handled by your Claude subscription via OAuth.
+С учётной записью Claude Teams или Pro можно использовать agentgateway для маршрутизации запросов без ключа API. Аутентификация выполняется через OAuth по вашей подписке Claude.
 
-1. Create a configuration file. Agentgateway listens on port `4001` and routes requests to Anthropic.
+1. Создайте файл конфигурации. Agentgateway слушает порт `4001` и направляет запросы в Anthropic.
 
    ```bash
    cat > config.yaml << 'EOF'
@@ -174,27 +174,27 @@ If you have a Claude Teams or Pro account, you can use agentgateway for request 
    EOF
    ```
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```bash
    agentgateway -f config.yaml
    ```
 
-3. Set the `ANTHROPIC_BASE_URL` environment variable to point Claude Code at the gateway.
+3. Задайте переменную окружения `ANTHROPIC_BASE_URL`, чтобы направить Claude Code к шлюзу.
 
    ```bash
    export ANTHROPIC_BASE_URL="http://localhost:4001/"
    ```
 
-4. Verify the connection.
+4. Проверьте соединение.
 
    ```bash
    claude -p "Hello"
    ```
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
 {{< cards >}}
-  {{< card path="/integrations/llm/providers/anthropic" title="Anthropic provider" subtitle="Complete Anthropic provider configuration" >}}
-  {{< card path="/documentation/llm/prompt-guards/" title="Prompt guards" subtitle="Set up guardrails for LLM requests and responses" >}}
+  {{< card path="/integrations/llm/providers/anthropic" title="Провайдер Anthropic" subtitle="Полная конфигурация провайдера Anthropic" >}}
+  {{< card path="/documentation/llm/prompt-guards/" title="Защита промптов" subtitle="Настройка защитных проверок запросов и ответов LLM" >}}
 {{< /cards >}}

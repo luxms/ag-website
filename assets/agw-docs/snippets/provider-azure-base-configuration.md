@@ -1,7 +1,7 @@
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `ai.name` | The name of the LLM provider for this AI backend. |
-| `ai.provider.azure.resourceName` | The Azure resource name used to construct the endpoint hostname. |
-| `ai.provider.azure.resourceType` | The endpoint type: `foundry` for Azure AI Foundry, or `openAI` for Azure OpenAI Service. |
-| `ai.provider.azure.projectName` | The Foundry project name. Required for `foundry` type. |
-| `ai.provider.azure.model` | Optionally set the model to use for requests. If set, any models in the request are overwritten. If not set, the request must include the model to use. |
+| `ai.name` | Имя провайдера LLM для этого AI-бэкенда. |
+| `ai.provider.azure.resourceName` | Имя ресурса Azure, используемое для построения имени хоста конечной точки. |
+| `ai.provider.azure.resourceType` | Тип конечной точки: `foundry` для Azure AI Foundry или `openAI` для Azure OpenAI Service. |
+| `ai.provider.azure.projectName` | Имя проекта Foundry. Обязательно для типа `foundry`. |
+| `ai.provider.azure.model` | Необязательное указание модели для запросов. Если задано, любые модели в запросе заменяются. Если не задано, запрос должен содержать модель для использования. |

@@ -1,9 +1,9 @@
 ---
-title: Reference
+title: Справочник
 weight: 111
-description: Reference documentation for operating and configuring agentgateway
-prev: /docs/observability
+description: Справочная документация по эксплуатации и настройке agentgateway
+prev: /docs/standalone/latest/documentation/observability
 ---
 
-Operate and run agentgateway.
+Справочные материалы для запуска и эксплуатации agentgateway.
 

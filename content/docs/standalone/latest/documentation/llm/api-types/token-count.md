@@ -1,18 +1,18 @@
 ---
-title: Token count
+title: Подсчёт токенов
 weight: 60
-description: Count tokens through agentgateway using the Anthropic Messages token-count API.
+description: Подсчитывайте токены через agentgateway с помощью API подсчёта токенов Anthropic Messages.
 ---
 
-The Anthropic token-count API (`/v1/messages/count_tokens`) estimates the number of input tokens in an Anthropic Messages request before sending it to a model.
+API подсчёта токенов Anthropic (`/v1/messages/count_tokens`) оценивает число входных токенов запроса Anthropic Messages до отправки модели.
 
-## About
+## Об API {#about}
 
-Agentgateway supports the Anthropic Messages token-count endpoint with the `anthropicTokenCount` route type. Use this endpoint when clients need to estimate request size before calling `/v1/messages`, such as to enforce budgets, avoid context-window limits, or show usage estimates.
+Agentgateway поддерживает конечную точку подсчёта токенов Anthropic Messages с типом маршрута `anthropicTokenCount`. Используйте её, когда клиенту нужно оценить размер запроса до вызова `/v1/messages`: например, для соблюдения бюджета, предотвращения превышения контекстного окна или отображения оценки использования.
 
-## Route type configuration
+## Настройка типа маршрута {#route-type-configuration}
 
-In the simplified `llm` configuration, agentgateway automatically maps `/v1/messages/count_tokens` requests to the `anthropicTokenCount` route type, so no explicit route configuration is required.
+В упрощённой конфигурации `llm` agentgateway автоматически назначает запросам `/v1/messages/count_tokens` тип маршрута `anthropicTokenCount`, поэтому явно настраивать маршрут не требуется.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -24,7 +24,7 @@ llm:
       apiKey: "$ANTHROPIC_API_KEY"
 ```
 
-To configure the route type explicitly, use the `gateways` and `routes` format and set the `anthropicTokenCount` route type in the `policies.ai.routes` map. Most configurations also map `/v1/messages` to the `messages` route type for the actual model request.
+Для явной настройки типа маршрута используйте формат `gateways` и `routes` и задайте тип `anthropicTokenCount` в отображении `policies.ai.routes`. В большинстве конфигураций путь `/v1/messages` также сопоставляется с типом `messages` для непосредственного запроса к модели.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -47,11 +47,11 @@ routes:
 ```
 
 > [!NOTE]
-> For detailed information about model routing and configuration modes, see [Model routing and aliases]({{< link-hextra path="/documentation/llm/about/" >}}).
+> Подробнее о маршрутизации моделей и режимах конфигурации см. [Маршрутизация моделей и псевдонимы]({{< link-hextra path="/documentation/llm/about/" >}}).
 
-## Using the API
+## Использование API {#using-the-api}
 
-Send a request to the `/v1/messages/count_tokens` endpoint with the same message shape that you would send to `/v1/messages`.
+Отправьте запрос к `/v1/messages/count_tokens` с тем же форматом сообщения, который используется для `/v1/messages`.
 
 {{< tabs >}}
 {{% tab name="Curl" %}}
@@ -71,11 +71,11 @@ curl 'http://localhost:4000/v1/messages/count_tokens' \
 ```
 
 {{% /tab %}}
-{{% tab name="Other" %}}
+{{% tab name="Другие" %}}
 
-[View other LLM client integrations]({{< link-hextra path="/integrations/llm/clients/" >}}).
+[Другие интеграции с клиентами LLM]({{< link-hextra path="/integrations/llm/clients/" >}}).
 
 {{% /tab %}}
 {{< /tabs >}}
 
-For Anthropic-specific features such as Messages, token counting, extended thinking, and structured outputs, see the [Anthropic provider]({{< link-hextra path="/integrations/llm/providers/anthropic/" >}}) guide.
+Возможности Anthropic, такие как Messages, подсчёт токенов, расширенные рассуждения и структурированный вывод, описаны в руководстве [Провайдер Anthropic]({{< link-hextra path="/integrations/llm/providers/anthropic/" >}}) guide.

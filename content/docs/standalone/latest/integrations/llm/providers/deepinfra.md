@@ -2,39 +2,39 @@
 title: DeepInfra
 weight: 20
 icon: /integrations/providers/bw/deepinfra.svg
-description: Route agentgateway LLM traffic to models hosted on DeepInfra.
+description: Направляйте трафик LLM из agentgateway к моделям DeepInfra.
 ---
 
-Configure DeepInfra as an LLM provider in agentgateway.
+Настройте DeepInfra как провайдера LLM в agentgateway.
 
-## Configuration
+## Конфигурация {#configuration}
 
-You can add the model in the UI or in your configuration file.
+Добавьте модель через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To add the model in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same model as the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы добавить модель в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают ту же модель, что и вкладка **Файл конфигурации**.
 
-1. Set your API key in the `DEEPINFRA_API_KEY` environment variable. The UI checks that the variable exists when you save the model.
+1. Задайте ключ API в переменной окружения `DEEPINFRA_API_KEY`. При сохранении модели веб-интерфейс проверяет наличие этой переменной.
 
    ```sh
    export DEEPINFRA_API_KEY='<your-api-key>'
    ```
 
 2. {{< reuse "agw-docs/standalone/llm/providers/ui-start-empty-llm.md" >}}
-3. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-4. From the **Provider** dropdown, select **DeepInfra**.
-5. Keep the default `deepinfra/*` in the **Incoming model match** field.
-6. For the **Provider API key**, select **Env var**, and enter `DEEPINFRA_API_KEY`.
-7. For **Outgoing model**, keep **Strip deepinfra/**. This option removes the `deepinfra/` prefix before the request is forwarded. To send every request to one model instead, select **Explicit**, and enter the model name. This option sets `params.model`.
+3. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+4. В списке **Provider** выберите **DeepInfra**.
+5. Оставьте значение по умолчанию `deepinfra/*` в поле **Incoming model match**.
+6. В поле **Provider API key** выберите **Env var** и введите `DEEPINFRA_API_KEY`.
+7. В поле **Outgoing model** оставьте **Strip deepinfra/**. Этот вариант удаляет префикс `deepinfra/` перед отправкой запроса. Чтобы направлять все запросы к одной модели, выберите **Explicit** и введите имя модели. Этот вариант задаёт `params.model`.
 
-   {{< reuse-image src="img/ui-llm-add-model-deepinfra-prefix.png" srcDark="img/ui-llm-add-model-deepinfra-prefix-dark.png" alt="Add model drawer with DeepInfra selected as the provider, deepinfra/* as the incoming model match, and DEEPINFRA_API_KEY as the environment variable for the provider API key" >}}
+   {{< reuse-image src="img/ui-llm-add-model-deepinfra-prefix.png" srcDark="img/ui-llm-add-model-deepinfra-prefix-dark.png" alt="Панель добавления модели с провайдером DeepInfra, шаблоном deepinfra/* для входящих запросов и ключом API из переменной окружения DEEPINFRA_API_KEY" >}}
 
-8. Click **Save model**.
+8. Нажмите **Save model**.
 
 {{< reuse "agw-docs/standalone/llm/providers/ui-add-model-notes.md" >}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 ```yaml
@@ -51,20 +51,20 @@ llm:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | The model name to match in incoming requests. When a client sends `"model": "<name>"`, the request is routed to this provider. The `deepinfra/*` pattern matches any model name that starts with `deepinfra/`. |
-| `provider` | The LLM provider, set to `deepinfra`. |
-| `params.model` | Optional. If set, this model is used for all requests. If not set, the request must include the model to use. |
-| `params.apiKey` | Your DeepInfra API key. You can reference environment variables using the `$VAR_NAME` syntax. |
-| `params.baseUrl` | Optional. Overrides the provider base URL. Default: `https://api.deepinfra.com/v1/openai`. |
-| `transformation.model` | Removes the `deepinfra/` prefix from the model name before the request is forwarded, so the provider receives its own model name. |
+| `name` | Имя модели для сопоставления с входящими запросами. Когда клиент отправляет `"model": "<name>"`, запрос направляется этому провайдеру. Шаблон `deepinfra/*` соответствует любому имени с префиксом `deepinfra/`. |
+| `provider` | Провайдер LLM. Укажите `deepinfra`. |
+| `params.model` | Необязательно. Если поле задано, эта модель используется для всех запросов. Иначе модель должна быть указана в запросе. |
+| `params.apiKey` | Ваш ключ API DeepInfra. Для ссылки на переменные окружения используйте синтаксис `$VAR_NAME`. |
+| `params.baseUrl` | Необязательно. Переопределяет базовый URL провайдера. По умолчанию: `https://api.deepinfra.com/v1/openai`. |
+| `transformation.model` | Удаляет префикс `deepinfra/` из имени модели перед отправкой запроса, чтобы провайдер получил собственное имя модели. |
 {{% /tab %}}
 {{< /tabs >}}
 
-## Example request
+## Пример запроса {#example-request}
 
-After running agentgateway with the configuration from the previous section, you can send an OpenAI-compatible request to the `v1/chat/completions` endpoint:
+После запуска agentgateway с конфигурацией из предыдущего раздела отправьте совместимый с OpenAI запрос к конечной точке `v1/chat/completions`:
 
 ```bash
 curl -X POST http://localhost:4000/v1/chat/completions \

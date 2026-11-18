@@ -1,24 +1,24 @@
 ---
 title: Azure
 weight: 30
-description: Run agentgateway on Azure and reach Azure OpenAI with a managed identity instead of an API key.
+description: Запустите agentgateway в Azure и обращайтесь к Azure OpenAI с управляемым удостоверением вместо ключа API.
 aliases:
   - ../platforms/azure/
 ---
 
-Run agentgateway on Azure Container Apps or AKS, and reach [Azure OpenAI]({{< link-hextra path="/integrations/llm/providers/azure/" >}}) with the managed identity that Azure already attaches to the workload. No API key goes into your configuration file.
+Запустите agentgateway в Azure Container Apps или AKS и обращайтесь к [Azure OpenAI]({{< link-hextra path="/integrations/llm/providers/azure/" >}}) с управляемым удостоверением, которое Azure уже прикрепляет к рабочей нагрузке. Ключ API не попадает в файл конфигурации.
 
-## Authenticate with a managed identity
+## Аутентификация с управляемым удостоверением {#authenticate-with-a-managed-identity}
 
-Azure supplies credentials to the container through a managed identity on Container Apps and through workload identity on AKS. Agentgateway obtains an Entra ID token from whichever one is present.
+Azure предоставляет контейнеру учётные данные через управляемое удостоверение в Container Apps и через удостоверение рабочей нагрузки в AKS. Agentgateway получает токен Entra ID с помощью доступного механизма.
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 {{< tabs >}}
 
-{{% tab name="Auto-detect" %}}
+{{% tab name="Автоматическое определение" %}}
 
-Use `auth.azure.implicit` to detect the method from the environment. Agentgateway uses workload identity on Kubernetes, managed identity on Azure compute, and local developer tools on a workstation.
+Используйте `auth.azure.implicit` для определения метода по среде. Agentgateway использует удостоверение рабочей нагрузки в Kubernetes, управляемое удостоверение в вычислительных сервисах Azure и локальные инструменты разработчика на рабочей станции.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -38,9 +38,9 @@ llm:
 
 {{% /tab %}}
 
-{{% tab name="User-assigned identity" %}}
+{{% tab name="Назначенное пользователем удостоверение" %}}
 
-When more than one identity is attached to the container, name the one to use by its client ID. `objectId` and `resourceId` are accepted in place of `clientId`.
+Если к контейнеру прикреплено несколько удостоверений, укажите нужное по идентификатору клиента. Вместо `clientId` допускаются `objectId` и `resourceId`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -65,25 +65,25 @@ llm:
 
 {{< /tabs >}}
 
-Review the following table to understand this configuration.
+Изучите следующую таблицу, чтобы понять эту конфигурацию.
 
-| Setting | Description |
+| Настройка | Описание |
 |---------|-------------|
-| `name` | The model name to match in incoming requests. Use `*` to match any model name. |
-| `provider` | The LLM provider, set to `azure` for Azure AI. |
-| `params.model` | The deployment name to send upstream. |
-| `params.azureResourceName` | The Azure resource name. |
-| `params.azureResourceType` | The endpoint type, either `openAI` for Azure OpenAI Service or `foundry` for an Azure AI Foundry project. |
-| `auth.azure` | Entra ID authentication. Use `implicit` to detect the method from the environment, or `explicitConfig` to name a client secret, a managed identity, or workload identity. |
+| `name` | Имя модели для сопоставления во входящих запросах. Используйте `*` для сопоставления с любым именем модели. |
+| `provider` | Провайдер LLM; для Azure AI задайте `azure`. |
+| `params.model` | Имя развёртывания, передаваемое вышестоящему сервису. |
+| `params.azureResourceName` | Имя ресурса Azure. |
+| `params.azureResourceType` | Тип конечной точки: `openAI` для Azure OpenAI Service или `foundry` для проекта Azure AI Foundry. |
+| `auth.azure` | Аутентификация Entra ID. Используйте `implicit` для определения метода по среде или `explicitConfig` для указания секрета клиента, управляемого удостоверения или удостоверения рабочей нагрузки. |
 
-For client secret and workload identity configurations, and for the Azure AI Foundry endpoint type, see [Azure]({{< link-hextra path="/integrations/llm/providers/azure/" >}}).
+Конфигурации с секретом клиента и удостоверением рабочей нагрузки, а также тип конечной точки Azure AI Foundry описаны в разделе [Azure]({{< link-hextra path="/integrations/llm/providers/azure/" >}}).
 
 > [!IMPORTANT]
-> Azure CLI authentication is a developer convenience, not a deployment method. Agentgateway calls `az` or `azd` when it needs a token, and neither command is in the container image. In a container, use a managed identity, workload identity, or a client secret.
+> Аутентификация Azure CLI удобна при разработке, но не предназначена для развёртывания. Когда agentgateway нужен токен, он вызывает `az` или `azd`, а ни одной из этих команд в образе контейнера нет. В контейнере используйте управляемое удостоверение, удостоверение рабочей нагрузки или секрет клиента.
 
-## Run on Azure Container Apps
+## Запуск в Azure Container Apps {#run-on-azure-container-apps}
 
-Run agentgateway as a serverless container with a user-assigned identity.
+Запустите agentgateway как бессерверный контейнер с назначенным пользователем удостоверением.
 
 ```bash
 az containerapp create \
@@ -96,27 +96,27 @@ az containerapp create \
   --user-assigned /subscriptions/<sub-id>/resourceGroups/my-rg/providers/Microsoft.ManagedIdentity/userAssignedIdentities/agentgateway-identity
 ```
 
-Note the following details.
+Обратите внимание на следующие сведения.
 
-* **Port 4000 carries LLM traffic.** When your configuration file defines no gateway, the implied `default` gateway serves LLM traffic on port `4000` and MCP traffic on port `3000`. Set `--target-port` to the port that carries the traffic you route. For more information, see [Configuration modes]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
-* **The identity is the credential.** Because `auth.azure` uses the identity attached to the container, `--user-assigned` is what lets agentgateway call Azure OpenAI. No API key is needed in the create command or in the configuration file.
-* **The container still needs a configuration file.** The command above starts the image with no `-f` flag, so agentgateway generates a default configuration that does not route to Azure. Mount your file with an Azure Files volume, or bake it into your own image, and pass it with `-f`. For more information, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).
-* **`--ingress internal` keeps the gateway inside the environment.** A gateway that holds Azure OpenAI access is a credential of its own, so anyone who can reach it can spend against your resource. Before you switch to `--ingress external`, put an authentication policy in front of it. For more information, see [Authentication and identity]({{< link-hextra path="/integrations/auth/" >}}).
+* **Порт 4000 обслуживает трафик LLM.** Если файл конфигурации не определяет шлюз, неявный шлюз `default` обслуживает трафик LLM на порту `4000`, а трафик MCP — на порту `3000`. Задайте `--target-port` равным порту для того трафика, который вы маршрутизируете. Подробнее см. [Режимы конфигурации]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
+* **Удостоверение служит учётными данными.** Поскольку `auth.azure` использует удостоверение, прикреплённое к контейнеру, именно `--user-assigned` позволяет agentgateway вызывать Azure OpenAI. Ключ API не нужен ни в команде создания, ни в файле конфигурации.
+* **Контейнеру по-прежнему нужен файл конфигурации.** Команда выше запускает образ без флага `-f`, поэтому agentgateway генерирует стандартную конфигурацию, которая не маршрутизирует запросы в Azure. Смонтируйте свой файл с помощью тома Azure Files или встроите его в свой образ и передайте через `-f`. Подробнее см. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
+* **`--ingress internal` оставляет шлюз внутри среды.** Шлюз с доступом к Azure OpenAI сам по себе даёт возможность использовать ресурс, поэтому любой, кто может обратиться к нему, может расходовать средства вашего ресурса. Перед переходом на `--ingress external` установите перед ним политику аутентификации. Подробнее см. [Аутентификация и идентификация]({{< link-hextra path="/integrations/auth/" >}}).
 
-## Run on AKS
+## Запуск в AKS {#run-on-aks}
 
-AKS is an ordinary Kubernetes distribution as far as agentgateway is concerned. Two options are available.
+С точки зрения agentgateway AKS — обычный дистрибутив Kubernetes. Доступны два варианта.
 
-* Run standalone agentgateway as a Deployment with the [Helm chart]({{< link-hextra path="/documentation/setup/install/helm/" >}}). Enable the workload identity add-on and annotate the pod's service account, and `auth.azure.implicit` picks up workload identity automatically.
-* Run the [Kubernetes control plane]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}}), which manages agentgateway proxies from Kubernetes custom resources and the Kubernetes Gateway API.
+* Запустите автономный agentgateway как Deployment с помощью [Helm-чарта]({{< link-hextra path="/documentation/setup/install/helm/" >}}). Включите дополнение удостоверений рабочих нагрузок и добавьте аннотацию сервисной учётной записи пода; `auth.azure.implicit` автоматически подхватит удостоверение рабочей нагрузки.
+* Запустите [управляющий компонент Kubernetes]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}}), который управляет прокси agentgateway с помощью пользовательских ресурсов Kubernetes и Kubernetes Gateway API.
 
 {{< cards >}}
-  {{< card link="https://agentgateway.dev/docs/kubernetes/" title="Kubernetes mode docs" icon="external-link" >}}
+  {{< card link="https://agentgateway.dev/docs/kubernetes/" title="Документация по режиму Kubernetes" icon="external-link" >}}
 {{< /cards >}}
 
-## Role assignments
+## Назначение ролей {#role-assignments}
 
-Assign the roles that agentgateway needs to the managed identity.
+Назначьте управляемому удостоверению роли, необходимые agentgateway.
 
 ```bash
 # Get the managed identity principal ID
@@ -136,19 +136,19 @@ az role assignment create \
   --scope /subscriptions/<sub-id>/resourceGroups/my-rg/providers/Microsoft.KeyVault/vaults/my-vault
 ```
 
-## Azure services
+## Сервисы Azure {#azure-services}
 
-| Service | How it is used |
+| Сервис | Применение |
 |-------------|---------|
-| [Azure OpenAI]({{< link-hextra path="/integrations/llm/providers/azure/" >}}) | GPT and other models, reached with the managed identity |
-| [Azure Content Safety]({{< link-hextra path="/documentation/llm/prompt-guards/azure-content-safety/" >}}) | Prompt and response moderation |
-| [Azure Key Vault](https://azure.microsoft.com/en-us/products/key-vault/) | Storage for the API keys of non-Azure providers |
-| Azure Application Gateway | Load balancing, TLS termination, and WAF in front of the gateway port |
-| Azure Monitor | Metrics and log collection |
-| Application Insights | Trace collection, through an [OpenTelemetry]({{< link-hextra path="/documentation/observability/traces/configs/otel/" >}}) collector |
+| [Azure OpenAI]({{< link-hextra path="/integrations/llm/providers/azure/" >}}) | GPT и другие модели, доступные через управляемое удостоверение |
+| [Azure Content Safety]({{< link-hextra path="/documentation/llm/prompt-guards/azure-content-safety/" >}}) | Модерация промптов и ответов |
+| [Azure Key Vault](https://azure.microsoft.com/en-us/products/key-vault/) | Хранение ключей API провайдеров вне Azure |
+| Azure Application Gateway | Балансировка нагрузки, завершение TLS и WAF перед портом шлюза |
+| Azure Monitor | Сбор метрик и журналов |
+| Application Insights | Сбор трассировок через коллектор [OpenTelemetry]({{< link-hextra path="/documentation/observability/traces/configs/otel/" >}}) |
 
-## Next steps
+## Следующие шаги {#next-steps}
 
-* [Azure]({{< link-hextra path="/integrations/llm/providers/azure/" >}}) for the full provider reference, including Azure AI Foundry.
-* [Set up the UI]({{< link-hextra path="/documentation/setup/ui/" >}}) to serve the web interface on a gateway.
-* [Choose where configuration is stored]({{< link-hextra path="/documentation/setup/storage/" >}}) before you mount a read-only file.
+* [Azure]({{< link-hextra path="/integrations/llm/providers/azure/" >}}) — полный справочник провайдера, включая Azure AI Foundry.
+* [Настройте веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/" >}}), чтобы обслуживать его на шлюзе.
+* [Выберите место хранения конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}) перед монтированием файла только для чтения.

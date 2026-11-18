@@ -1,52 +1,52 @@
 ---
 title: Decisions
 weight: 34
-description: Route OpenAI Decisions and TypeSafe SystemOne requests through agentgateway and track token usage.
+description: Направляйте запросы OpenAI Decisions и TypeSafe SystemOne через agentgateway и учитывайте токены.
 ---
 
-Route OpenAI Decisions and TypeSafe SystemOne API requests through {{< reuse "agw-docs/snippets/agentgateway.md" >}} to get token usage tracking and observability.
+Направляйте запросы OpenAI Decisions и TypeSafe SystemOne API через {{< reuse "agw-docs/snippets/agentgateway.md" >}} для учёта токенов и наблюдаемости.
 
-## About
+## Об API {#about}
 
-The OpenAI Decisions API (`/v1/decisions`) answers a list of questions about an input. Each question is a predicate, a choice, or a score. The response returns one answer per question.
+OpenAI Decisions API (`/v1/decisions`) отвечает на список вопросов о входных данных. Каждый вопрос представляет собой предикат, выбор или оценку. Ответ содержит по одному результату на вопрос.
 
-The TypeSafe SystemOne API (`/v1/systemone`) uses a different format for the same question types. {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} translates requests and replies between the two formats to match the client and provider.
+TypeSafe SystemOne API (`/v1/systemone`) использует другой формат для тех же типов вопросов. {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} преобразует запросы и ответы между этими форматами с учётом клиента и провайдера.
 
-Review the following behavior of Decisions and SystemOne requests.
+Учитывайте следующие особенности запросов Decisions и SystemOne.
 
-| Behavior | Detail |
+| Особенность | Описание |
 | -- | -- |
-| Model | The request must name a model, unless the provider sets a default model. |
-| Telemetry | Both formats use the telemetry operation name `decisions`. When a response includes usage fields, telemetry records the model and token usage. |
-| Policies | Request and response guardrails and the `prompts` policy do not apply to Decisions or SystemOne requests. |
+| Модель | В запросе необходимо указать модель, если провайдер не задаёт модель по умолчанию. |
+| Телеметрия | Оба формата используют имя операции `decisions`. Если ответ содержит поля использования, телеметрия фиксирует модель и использование токенов. |
+| Политики | Защитные проверки запросов и ответов и политика `prompts` не применяются к запросам Decisions или SystemOne. |
 
-### Supported providers {#supported-providers}
+### Поддерживаемые провайдеры {#supported-providers}
 
-These providers accept Decisions and SystemOne requests. Other providers reject them.
+Следующие провайдеры принимают запросы Decisions и SystemOne. Остальные отклоняют их.
 
-| Provider | Decisions requests (`/v1/decisions`) | SystemOne requests (`/v1/systemone`) |
+| Провайдер | Запросы Decisions (`/v1/decisions`) | Запросы SystemOne (`/v1/systemone`) |
 |----------|--------------------------------------|--------------------------------------|
-| [`openAI`]({{< link-hextra path="/integrations/llm/providers/openai/" >}}) | Sent natively. | Translated to the Decisions format. |
-| [`typesafe`]({{< link-hextra path="/integrations/llm/providers/typesafe/" >}}) | Translated to the SystemOne format. | Sent natively. |
-| [`azure`]({{< link-hextra path="/integrations/llm/providers/azure/" >}}) with the `foundry` resource type | Translated to the SystemOne format. | Sent natively. |
-| [`custom`]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) with `decisions`, without `systemOne` | Sent natively. | Translated to the Decisions format. |
-| [`custom`]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) with `systemOne`, without `decisions` | Translated to the SystemOne format. | Sent natively. |
+| [`openAI`]({{< link-hextra path="/integrations/llm/providers/openai/" >}}) | Отправляются в исходном формате. | Преобразуются в формат Decisions. |
+| [`typesafe`]({{< link-hextra path="/integrations/llm/providers/typesafe/" >}}) | Преобразуются в формат SystemOne. | Отправляются в исходном формате. |
+| [`azure`]({{< link-hextra path="/integrations/llm/providers/azure/" >}}) с типом ресурса `foundry` | Преобразуются в формат SystemOne. | Отправляются в исходном формате. |
+| [`custom`]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) с `decisions`, без `systemOne` | Отправляются в исходном формате. | Преобразуются в формат Decisions. |
+| [`custom`]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) с `systemOne`, без `decisions` | Преобразуются в формат SystemOne. | Отправляются в исходном формате. |
 
-If a custom provider declares both formats, each request uses its original format.
+Если собственный провайдер объявляет оба формата, каждый запрос использует исходный формат.
 
-### Custom provider requirements {#custom-provider-requirements}
+### Требования к собственным провайдерам {#custom-provider-requirements}
 
-A `custom` provider must declare `decisions` or `systemOne` in `formats`. If `formats` is omitted or contains only other formats, both endpoints return `400`. The error names the request format and provider:
+Провайдер `custom` должен объявить `decisions` или `systemOne` в `formats`. Если `formats` не задан или содержит только другие форматы, обе конечные точки возвращают `400`. Ошибка содержит формат запроса и провайдера:
 
 ```console
 failed to process LLM request: unsupported conversion: from Decisions to provider custom
 ```
 
-Version 1.6 had no Decisions or SystemOne route type. With the `llm` configuration, it passed both paths through to the provider unchanged. After upgrading, add the format your upstream server supports to `formats` to keep serving these requests.
+В версии 1.6 не было типов маршрутов Decisions и SystemOne. Конфигурация `llm` передавала оба пути провайдеру без изменений. После обновления добавьте поддерживаемый сервером формат в `formats`, чтобы продолжить обслуживать эти запросы.
 
-## Map the Decisions route type
+## Настройка типа маршрута Decisions {#map-the-decisions-route-type}
 
-With the simplified `llm` configuration, no route setup is needed. Agentgateway maps `/v1/decisions` to `decisions` and `/v1/systemone` to `systemOne`.
+В упрощённой конфигурации `llm` настройка маршрутов не требуется. Agentgateway сопоставляет `/v1/decisions` с `decisions`, а `/v1/systemone` — с `systemOne`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -58,7 +58,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 
-For a `custom` provider, declare the upstream format as `decisions` or `systemOne`. Agentgateway appends `/decisions` or `/systemone` to `baseUrl`. This example uses `decisions`.
+Для провайдера `custom` объявите формат бэкенда `decisions` или `systemOne`. Agentgateway добавляет `/decisions` или `/systemone` к `baseUrl`. В этом примере используется `decisions`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -74,9 +74,9 @@ llm:
       baseUrl: "https://api.example.com/v1"
 ```
 
-For explicit routing, use the `gateways` and `routes` configuration. Map `/v1/decisions` to `decisions` and `/v1/systemone` to `systemOne` in `policies.ai.routes`.
+Для явной маршрутизации используйте конфигурацию `gateways` и `routes`. В `policies.ai.routes` сопоставьте `/v1/decisions` с `decisions`, а `/v1/systemone` — с `systemOne`.
 
-Without this map, requests default to `completions`. A Decisions request then fails with `failed to parse Completions request`.
+Без этого отображения запросы получают тип `completions` по умолчанию. Запрос Decisions завершается ошибкой `failed to parse Completions request`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -102,18 +102,18 @@ routes:
 
 {{% reuse "agw-docs/snippets/review-table.md" %}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `policies.ai.routes."/v1/decisions"` | Processes requests on this path as Decisions requests. |
-| `policies.ai.routes."/v1/systemone"` | Processes requests on this path as SystemOne requests. The OpenAI provider receives them translated to the Decisions format. |
-| `policies.ai.routes."*"` | Passes requests on all other paths through unchanged. |
+| `policies.ai.routes."/v1/decisions"` | Обрабатывает запросы по этому пути как запросы Decisions. |
+| `policies.ai.routes."/v1/systemone"` | Обрабатывает запросы по этому пути как запросы SystemOne. Провайдер OpenAI получает их после преобразования в формат Decisions. |
+| `policies.ai.routes."*"` | Передаёт запросы по всем другим путям без изменений. |
 
 > [!TIP]
-> For detailed information about model routing and configuration modes, see [Model routing and aliases]({{< link-hextra path="/documentation/llm/about/" >}}).
+> Подробнее о маршрутизации моделей и режимах конфигурации см. [Маршрутизация моделей и псевдонимы]({{< link-hextra path="/documentation/llm/about/" >}}).
 
-## Send a Decisions request
+## Отправка запроса Decisions {#send-a-decisions-request}
 
-Send a request with an input and a list of questions to the `/v1/decisions` endpoint. Replace `<decisions-model>` with an OpenAI model that supports the Decisions API.
+Отправьте запрос с входными данными и списком вопросов к конечной точке `/v1/decisions`. Замените `<decisions-model>` моделью OpenAI с поддержкой Decisions API.
 
 ```sh
 curl http://localhost:4000/v1/decisions \
@@ -125,7 +125,7 @@ curl http://localhost:4000/v1/decisions \
   }'
 ```
 
-Example output:
+Пример вывода:
 
 ```json
 {
@@ -137,9 +137,9 @@ Example output:
 }
 ```
 
-To ask the same question in SystemOne, use `state` for the input and a map keyed by name for the questions.
+Чтобы задать тот же вопрос в SystemOne, передайте входные данные в `state`, а вопросы — в отображении с именами в качестве ключей.
 
-The SystemOne `noul` question type matches the Decisions `predicate` type. Both return the probability that a statement is true.
+Тип вопроса `noul` в SystemOne соответствует `predicate` в Decisions. Оба возвращают вероятность истинности утверждения.
 
 ```sh
 curl http://localhost:4000/v1/systemone \
@@ -151,7 +151,7 @@ curl http://localhost:4000/v1/systemone \
   }'
 ```
 
-Example output:
+Пример вывода:
 
 ```json
 {
@@ -161,19 +161,19 @@ Example output:
 }
 ```
 
-## Verify token tracking
+## Проверка учёта токенов {#verify-token-tracking}
 
-After the request completes, check that {{< reuse "agw-docs/snippets/agentgateway.md" >}} recorded the token usage in its metrics.
+После завершения запроса убедитесь, что {{< reuse "agw-docs/snippets/agentgateway.md" >}} записал использование токенов в метрики.
 
 ```sh
 curl -s http://localhost:15020/metrics | grep 'agentgateway_gen_ai_client_token_usage_sum.*gen_ai_operation_name="decisions"'
 ```
 
-Example output:
+Пример вывода:
 
 ```console
 agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input",gen_ai_operation_name="decisions",gen_ai_system="openai",gen_ai_request_model="<decisions-model>",...} 156.0
 agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="output",gen_ai_operation_name="decisions",gen_ai_system="openai",gen_ai_request_model="<decisions-model>",...} 0.0
 ```
 
-For more information about LLM metrics, see [Observe traffic]({{< link-hextra path="/documentation/llm/observability/#view-llm-metrics" >}}).
+Подробнее о метриках LLM см. [Наблюдение за трафиком]({{< link-hextra path="/documentation/llm/observability/#view-llm-metrics" >}}).

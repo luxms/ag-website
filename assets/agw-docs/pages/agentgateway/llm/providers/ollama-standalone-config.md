@@ -1,4 +1,4 @@
-Create a configuration file that routes requests to your local Ollama instance.
+Создайте файл конфигурации для маршрутизации запросов к локальному экземпляру Ollama.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -13,14 +13,14 @@ llm:
 
 {{% reuse "agw-docs/snippets/review-table.md" %}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `provider: ollama` | Uses the built-in Ollama provider shortcut instead of the older `openAI` compatibility path. |
-| `params.model` | Sets the default Ollama model. The model must already exist in your local Ollama instance. |
-| `params.baseUrl` | Optional override for non-default Ollama endpoints. If omitted, agentgateway uses `http://localhost:11434/v1`. |
-| `name: "ollama/*"` | Matches any requested model name that starts with `ollama/`, such as `ollama/llama3.2`. |
+| `provider: ollama` | Использует встроенный провайдер Ollama вместо прежнего способа подключения через совместимость с `openAI`. |
+| `params.model` | Задаёт модель Ollama по умолчанию. Эта модель уже должна быть доступна в локальном экземпляре Ollama. |
+| `params.baseUrl` | Необязательное переопределение нестандартной конечной точки Ollama. Если поле не задано, agentgateway использует `http://localhost:11434/v1`. |
+| `name: "ollama/*"` | Соответствует любому запрошенному имени модели с префиксом `ollama/`, например `ollama/llama3.2`. |
 
-If Ollama is running somewhere other than `http://localhost:11434/v1`, override the base URL instead of using host overrides.
+Если Ollama доступен не по адресу `http://localhost:11434/v1`, переопределите базовый URL, а не хост.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -34,7 +34,7 @@ llm:
       baseUrl: http://192.168.1.20:11434/v1
 ```
 
-Start agentgateway:
+Запустите agentgateway:
 
 ```sh
 agentgateway -f config.yaml

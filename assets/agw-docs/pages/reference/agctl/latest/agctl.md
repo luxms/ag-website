@@ -1,19 +1,19 @@
-agctl controls and inspects Agentgateway resources
+agctl управляет ресурсами agentgateway и позволяет их просматривать
 
-### Options
+### Параметры {#options}
 
 ```
   -h, --help                help for agctl
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-{{% conditional-text include-if="kubernetes" %}}* [agctl bug-report](../agctl-bug-report/)	 - Collect agentgateway resources, logs, and metrics into an archive
-{{% /conditional-text %}}* [agctl catalog](../agctl-catalog/)	 - Manage model catalogs
-{{% conditional-text include-if="kubernetes" %}}* [agctl controller](../agctl-controller/)	 - Inspect and manage the agentgateway controller
-{{% /conditional-text %}}{{% conditional-text include-if="kubernetes" %}}* [agctl migrate](../agctl-migrate/)	 - Migrate agentgateway resources to newer configurations
-{{% /conditional-text %}}* [agctl proxy](../agctl-proxy/)	 - Inspect and manage the agentgateway proxy
-{{% conditional-text include-if="standalone" %}}* [agctl standalone](../agctl-standalone/)	 - Manage a standalone agentgateway
-{{% /conditional-text %}}* [agctl version](../agctl-version/)	 - Print agctl version information
+{{% conditional-text include-if="kubernetes" %}}* [agctl bug-report](../agctl-bug-report/)	 - Сбор ресурсов agentgateway, журналов и метрик в архив
+{{% /conditional-text %}}* [agctl catalog](../agctl-catalog/)	 - Управление каталогами моделей
+{{% conditional-text include-if="kubernetes" %}}* [agctl controller](../agctl-controller/)	 - Просмотр состояния и управление контроллером agentgateway
+{{% /conditional-text %}}{{% conditional-text include-if="kubernetes" %}}* [agctl migrate](../agctl-migrate/)	 - Перенос ресурсов agentgateway на новые форматы конфигурации
+{{% /conditional-text %}}* [agctl proxy](../agctl-proxy/)	 - Просмотр состояния и управление прокси agentgateway
+{{% conditional-text include-if="standalone" %}}* [agctl standalone](../agctl-standalone/)	 - Управление agentgateway в автономном режиме
+{{% /conditional-text %}}* [agctl version](../agctl-version/)	 - Вывод информации о версии agctl
 

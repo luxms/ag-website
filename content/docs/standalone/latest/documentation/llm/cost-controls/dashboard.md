@@ -1,23 +1,23 @@
 ---
-title: Cost dashboard
+title: Панель стоимости
 weight: 30
-description: View LLM spend, tokens, and traffic in the built-in UI, grouped by model, provider, and user.
+description: "Просмотр расходов LLM, токенов и трафика во встроенном интерфейсе с группировкой по модели, провайдеру и пользователю."
 ---
 
-The [Model costs]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}) guide prices every request and exposes the result to logs, metrics, and CEL. The built-in **UI** turns that data into a visual dashboard: spend, tokens, and calls over time, broken down by model, provider, user, group, or user agent. No external Prometheus or Grafana is required.
+Руководство [Стоимость моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}) описывает расчёт стоимости каждого запроса и передачу результата в журналы, метрики и CEL. Встроенный **интерфейс** превращает эти данные в визуальную панель: расходы, токены и вызовы во времени с разбивкой по модели, провайдеру, пользователю, группе или клиентскому приложению. Внешние Prometheus или Grafana не нужны.
 
-The dashboard is populated from a local database that agentgateway writes for every request that flows through the proxy. Because the accounting happens in the gateway, your applications need no changes. They point at the proxy, and spend shows up next to tokens automatically.
+Панель заполняется из локальной базы данных, куда agentgateway записывает каждый проходящий через прокси запрос. Учёт выполняется на шлюзе, поэтому приложения не требуют изменений: они обращаются к прокси, и расходы автоматически появляются рядом с токенами.
 
-## Requirements
+## Требования {#requirements}
 
-Two pieces of configuration power the dashboard:
+Панель использует два параметра конфигурации:
 
-- `config.database`: the database where agentgateway records an entry for each request. It is the store behind the dashboard's time series and breakdowns.
-- `config.modelCatalog`: the [model cost catalog]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}) that turns token counts into dollars. The built-in catalog prices common public models without any configuration, so set this field to price other models or to override rates. Requests to models that no catalog prices still count toward token and call volume, but add no cost.
+- `config.database`: база данных, в которой agentgateway создаёт запись для каждого запроса. Она служит хранилищем временных рядов и детализации панели.
+- `config.modelCatalog`: [каталог стоимости моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}), переводящий число токенов в доллары. Встроенный каталог задаёт цены распространённых публичных моделей без настройки; задайте поле для других моделей или переопределения тарифов. Запросы к моделям без цены во всех каталогах учитываются в объёме токенов и вызовов, но не добавляют стоимости.
 
-## Enable the dashboard
+## Включение панели {#enable-the-dashboard}
 
-1. Add `database` and `modelCatalog` to the `config` section of your config file. The `adminAddr` field controls where the UI is served (default `localhost:15000`).
+1. Добавьте `database` и `modelCatalog` в раздел `config` файла конфигурации. Поле `adminAddr` определяет место размещения интерфейса (по умолчанию `localhost:15000`).
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -36,53 +36,53 @@ Two pieces of configuration power the dashboard:
          apiKey: "$OPENAI_API_KEY"
    ```
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    INFO app  serving UI at http://localhost:15000/ui
    ```
 
-## Open the dashboard
+## Открытие панели {#open-the-dashboard}
 
-Review the dashboard in the **LLM > Analytics** page. Open [http://localhost:15000/ui/llm/analytics](http://localhost:15000/ui/llm/analytics). It shows traffic over time with a running tally of cost, tokens, and calls, plus a breakdown below the chart.
+Панель находится на странице **LLM > Analytics**. Откройте [http://localhost:15000/ui/llm/analytics](http://localhost:15000/ui/llm/analytics). Она показывает трафик во времени с текущими итогами стоимости, токенов и вызовов, а под диаграммой — детализацию.
 
-{{< reuse-image-light src="img/ui-cost-dashboard-tokens.png" alt="agentgateway Analytics dashboard showing token traffic over time, with group-by and measure controls" >}}
-{{< reuse-image-dark srcDark="img/ui-cost-dashboard-tokens-dark.png" alt="agentgateway Analytics dashboard showing token traffic over time, with group-by and measure controls" >}}
+{{< reuse-image-light src="img/ui-cost-dashboard-tokens.png" alt="Панель Analytics agentgateway с трафиком токенов во времени и элементами выбора группировки и показателя" >}}
+{{< reuse-image-dark srcDark="img/ui-cost-dashboard-tokens-dark.png" alt="Панель Analytics agentgateway с трафиком токенов во времени и элементами выбора группировки и показателя" >}}
 
 > [!NOTE]
-> The separate **LLM > Costs** page ([http://localhost:15000/ui/llm/costs](http://localhost:15000/ui/llm/costs)) is where you *manage the cost catalog* (import or override pricing), not where you view spend. See [Model costs]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}) for catalog setup.
+> Отдельная страница **LLM > Costs** ([http://localhost:15000/ui/llm/costs](http://localhost:15000/ui/llm/costs)) предназначена для *управления каталогом стоимости* (импорта и переопределения цен), а не просмотра расходов. О настройке каталога см. [Стоимость моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}).
 
-### Group by and measure
+### Группировка и показатель {#group-by-and-measure}
 
-Use the **Group by** control to break the same traffic down by:
+Элемент **Group by** позволяет разбить один и тот же трафик по следующим измерениям:
 
-- **Model**: which models drive spend (`gen_ai_request_model` / `gen_ai_response_model`).
-- **Provider**: spend per backend, such as OpenAI, Anthropic, Google, or Bedrock (`gen_ai_provider_name`).
-- **User**: per-person accounting, ideal for finding who drives spend (`agentgateway_user`).
-- **Group**: spend per team or group (`agentgateway_group`).
-- **User agent**: spend per client, such as Cursor, Claude Code, or `openai-python` (`user_agent_name`).
+- **Model**: какие модели формируют расходы (`gen_ai_request_model` / `gen_ai_response_model`).
+- **Provider**: расходы по бэкендам, например OpenAI, Anthropic, Google или Bedrock (`gen_ai_provider_name`).
+- **User**: учёт по пользователям для определения источников расходов (`agentgateway_user`).
+- **Group**: расходы по командам или группам (`agentgateway_group`).
+- **User agent**: расходы по клиентам, например Cursor, Claude Code или `openai-python` (`user_agent_name`).
 
-Toggle **Measure** between tokens, cost, and requests to view the same breakdown either way. Set it to **Cost** to see realized spend in dollars.
+Переключайте **Measure** между токенами, стоимостью и запросами для просмотра той же детализации по разным показателям. Выберите **Cost**, чтобы увидеть рассчитанные расходы в долларах.
 
-{{< reuse-image-light src="img/ui-cost-dashboard-cost.png" alt="agentgateway Analytics dashboard measured in dollars, showing realized spend over time" >}}
-{{< reuse-image-dark srcDark="img/ui-cost-dashboard-cost-dark.png" alt="agentgateway Analytics dashboard measured in dollars, showing realized spend over time" >}}
+{{< reuse-image-light src="img/ui-cost-dashboard-cost.png" alt="Панель Analytics agentgateway с рассчитанными расходами в долларах во времени" >}}
+{{< reuse-image-dark srcDark="img/ui-cost-dashboard-cost-dark.png" alt="Панель Analytics agentgateway с рассчитанными расходами в долларах во времени" >}}
 
-Use **Export** to pull the underlying numbers out for reporting.
+Используйте **Export** для выгрузки исходных чисел в отчётность.
 
-To narrow the dashboard to certain models, users, groups, providers, or user agents, use the filter dropdowns. Each filter lists the values from recorded traffic. To find a value in a long list, type part of it in the search box at the top of the filter, and then select the value. Typing alone does not change the dashboard.
+Чтобы ограничить панель определёнными моделями, пользователями, группами, провайдерами или клиентскими приложениями, используйте раскрывающиеся фильтры. Они перечисляют значения из сохранённого трафика. Для поиска в длинном списке введите часть значения в поле поиска вверху фильтра, затем выберите значение. Сам ввод текста не меняет панель.
 
-{{< reuse-image-light src="img/ui-cost-dashboard-filter-search.png" alt="Analytics filters with the Models dropdown open and claude typed in its search box, which narrows the list to two Claude models" >}}
-{{< reuse-image-dark srcDark="img/ui-cost-dashboard-filter-search-dark.png" alt="Analytics filters with the Models dropdown open and claude typed in its search box, which narrows the list to two Claude models" >}}
+{{< reuse-image-light src="img/ui-cost-dashboard-filter-search.png" alt="Фильтры Analytics с раскрытым списком Models и поиском claude, ограничивающим список двумя моделями Claude" >}}
+{{< reuse-image-dark srcDark="img/ui-cost-dashboard-filter-search-dark.png" alt="Фильтры Analytics с раскрытым списком Models и поиском claude, ограничивающим список двумя моделями Claude" >}}
 
-## Send traffic and watch it get priced
+## Отправка трафика и проверка расчёта стоимости {#send-traffic-and-watch-it-get-priced}
 
-With the gateway running, send a request that matches a model in your catalog:
+При работающем шлюзе отправьте запрос к модели из каталога:
 
 ```sh
 curl -s http://localhost:4000/v1/chat/completions \
@@ -90,34 +90,34 @@ curl -s http://localhost:4000/v1/chat/completions \
   -d '{"model":"gpt-4o-mini","messages":[{"role":"user","content":"Hello from agentgateway!"}]}'
 ```
 
-Refresh the **Analytics** page and the request appears: tokens counted, cost calculated against the catalog, and attributed to the model, provider, and (if present) user. The realized `cost` is recorded alongside token counts, which is why the same fields you see in [logs and metrics]({{< link-hextra path="/documentation/llm/observability/" >}}) also drive the dashboard.
+Обновите страницу **Analytics**: появится запрос с подсчитанными токенами и стоимостью по каталогу, отнесённый к модели, провайдеру и пользователю, если он указан. Рассчитанная `cost` записывается рядом с числом токенов, поэтому те же поля из [журналов и метрик]({{< link-hextra path="/documentation/llm/observability/" >}}) используются в панели.
 
-## Query analytics with agctl {#cli}
+## Запрос аналитики через agctl {#cli}
 
-Use `agctl standalone analytics` to query the same request-log database as the dashboard. Before you run these commands, [install agctl and connect it to your gateway]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}). The database must contain LLM requests. A configured model without traffic has no analytics to report.
+Используйте `agctl standalone analytics` для запросов к той же базе журналов, которую использует панель. Перед запуском команд [установите agctl и подключите его к шлюзу]({{< link-hextra path="/documentation/operations/config-resources/#connect" >}}). База должна содержать запросы LLM: настроенная модель без трафика не имеет данных для аналитики.
 
-1. Summarize the past 24 hours. The table reports requests, errors, tokens, realized cost, average time to first token (TTFT), generated tokens per second, and the share of input tokens that the provider read from its prompt cache.
+1. Получите сводку за последние 24 часа. Таблица показывает запросы, ошибки, токены, рассчитанную стоимость, среднее время до первого токена (TTFT), генерируемые токены в секунду и долю входных токенов, прочитанных провайдером из кеша промптов.
 
    ```sh
    agctl standalone analytics
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    REQUESTS  ERRORS  TOKENS  COST       AVG TTFT  TOK/S  CACHE HIT
    5         0       905     $0.004775  -         -      0.0%
    ```
 
-   The TTFT and tokens-per-second columns are empty for requests that do not stream the response.
+   Для запросов без потокового ответа столбцы TTFT и токенов в секунду пусты.
 
-2. Group the results by provider and requested model. The `--since` flag takes durations such as `30m` and `24h`, not days. For seven days, use `168h`.
+2. Сгруппируйте результаты по провайдеру и запрошенной модели. Флаг `--since` принимает длительности вида `30m` и `24h`, но не дни. Для семи дней используйте `168h`.
 
    ```sh
    agctl standalone analytics --by provider,model --since 168h
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    PROVIDER  MODEL        REQUESTS  ERRORS  TOKENS  COST       AVG TTFT  TOK/S  CACHE HIT
@@ -126,14 +126,14 @@ Use `agctl standalone analytics` to query the same request-log database as the d
    TOTAL                  5         0       905     $0.004775  -         -      0.0%
    ```
 
-3. Compare the spending of users or groups. These groupings use the stored attributes, including the standard identity mappings of the gateway.
+3. Сравните расходы пользователей или групп. Группировки используют сохранённые атрибуты, включая стандартные сопоставления удостоверений шлюза.
 
    ```sh
    agctl standalone analytics --by agentgateway.user --since 24h
    agctl standalone analytics --by agentgateway.group --since 24h
    ```
 
-   Example output of the first command:
+   Пример вывода первой команды:
 
    ```text
    AGENTGATEWAY.USER  REQUESTS  ERRORS  TOKENS  COST       AVG TTFT  TOK/S  CACHE HIT
@@ -142,13 +142,13 @@ Use `agctl standalone analytics` to query the same request-log database as the d
    TOTAL              5         0       905     $0.004775  -         -      0.0%
    ```
 
-4. Split the results into hourly buckets, and filter by provider.
+4. Разбейте результаты по часам и отфильтруйте провайдера.
 
    ```sh
    agctl standalone analytics --by model --provider openai --since 6h --interval 1h
    ```
 
-   Example output:
+   Пример вывода:
 
    ```text
    TIME              MODEL        REQUESTS  ERRORS  TOKENS  COST       AVG TTFT  TOK/S  CACHE HIT
@@ -157,16 +157,16 @@ Use `agctl standalone analytics` to query the same request-log database as the d
    TOTAL                          5         0       905     $0.004775  -         -      0.0%
    ```
 
-5. Export the summary as JSON for further processing.
+5. Экспортируйте сводку в JSON для дальнейшей обработки.
 
    ```sh
    agctl standalone analytics --by provider,model --since 24h -o json > analytics.json
    ```
 
-To group by the model in the provider response, use `--by response-model`. For TTFT histogram buckets per requested model, use `--by model,ttft`. You can also group by a custom attribute, such as `--by team`, when you [store that attribute in the database logs]({{< link-hextra path="/documentation/observability/access-logs/database/#add-custom-fields-to-database-logs" >}}).
+Для группировки по модели из ответа провайдера используйте `--by response-model`. Для интервалов гистограммы TTFT по запрошенной модели используйте `--by model,ttft`. Можно также группировать по собственному атрибуту, например `--by team`, если он [сохраняется в журналах базы данных]({{< link-hextra path="/documentation/observability/access-logs/database/#add-custom-fields-to-database-logs" >}}).
 
-Analytics describes recorded traffic. It does not show budget enforcement or the invoice of a provider. Requests that a log filter excludes do not count, and requests without a price add no cost. For the budget usage of each key, use [`agctl standalone budgets`]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/#step-6-check-budget-usage" >}}). For all filters and formats, see the [`analytics` reference]({{< link-hextra path="/reference/agctl/agctl-standalone-analytics/" >}}).
+Аналитика описывает сохранённый трафик. Она не показывает применение бюджетных ограничений или счёт провайдера. Запросы, исключённые фильтром журналирования, не учитываются, а запросы без цены не добавляют стоимости. Использование бюджета каждого ключа показывает [`agctl standalone budgets`]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/#step-6-check-budget-usage" >}}). Все фильтры и форматы описаны в [справочнике `analytics`]({{< link-hextra path="/reference/agctl/agctl-standalone-analytics/" >}}).
 
-## Persistence and scaling
+## Сохранность данных и масштабирование {#persistence-and-scaling}
 
-The dashboard reads from the database at `config.database.url`. Agentgateway supports SQLite (default, single instance) and PostgreSQL. See [Request Log]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}) for full configuration details, including connection string format, credentials, and schema reference.
+Панель читает базу данных по адресу `config.database.url`. Agentgateway поддерживает SQLite (по умолчанию, для одного экземпляра) и PostgreSQL. Полная настройка, включая формат строки подключения, учётные данные и справочник схемы, описана в разделе [Журнал запросов]({{< link-hextra path="/documentation/observability/access-logs/database/" >}}).

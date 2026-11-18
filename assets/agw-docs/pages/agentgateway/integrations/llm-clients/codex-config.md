@@ -1,4 +1,4 @@
-1. Create a configuration file.
+1. Создайте файл конфигурации.
 
    ```yaml
    cat > config.yaml << 'EOF'
@@ -12,7 +12,7 @@
    EOF
    ```
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```bash
    agentgateway -f config.yaml

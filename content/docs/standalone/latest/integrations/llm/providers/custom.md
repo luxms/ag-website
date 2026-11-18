@@ -1,73 +1,71 @@
 ---
-title: Custom
+title: Собственные провайдеры
 weight: 99
-description: Configure agentgateway for providers without built-in support that use an LLM API format.
+description: Настройте agentgateway для провайдеров без встроенной поддержки, использующих формат API LLM.
 aliases:
   - ../../../llm/providers/openai-compatible
   - ../../../documentation/llm/providers/openai-compatible
 ---
 
-Use this page for providers that use an LLM API format but do not have first-class `provider:` support. For built-in providers such as [Baseten]({{< link-hextra path="/integrations/llm/providers/baseten/" >}}), [Cerebras]({{< link-hextra path="/integrations/llm/providers/cerebras/" >}}), [Cohere]({{< link-hextra path="/integrations/llm/providers/cohere/" >}}), [DeepInfra]({{< link-hextra path="/integrations/llm/providers/deepinfra/" >}}), [DeepSeek]({{< link-hextra path="/integrations/llm/providers/deepseek/" >}}), [Fireworks AI]({{< link-hextra path="/integrations/llm/providers/fireworks/" >}}), [GitHub Copilot]({{< link-hextra path="/integrations/llm/providers/copilot/" >}}), [Groq]({{< link-hextra path="/integrations/llm/providers/groq/" >}}), [Hugging Face]({{< link-hextra path="/integrations/llm/providers/huggingface/" >}}), [Meta]({{< link-hextra path="/integrations/llm/providers/meta/" >}}), [Mistral]({{< link-hextra path="/integrations/llm/providers/mistral/" >}}), [OpenRouter]({{< link-hextra path="/integrations/llm/providers/openrouter/" >}}), [Perplexity]({{< link-hextra path="/integrations/llm/providers/perplexity/" >}}), [Together AI]({{< link-hextra path="/integrations/llm/providers/togetherai/" >}}), [TypeSafe]({{< link-hextra path="/integrations/llm/providers/typesafe/" >}}), [xAI]({{< link-hextra path="/integrations/llm/providers/xai/" >}}), and [Ollama]({{< link-hextra path="/integrations/llm/providers/ollama/" >}}), use the dedicated provider pages instead.
+Эта страница предназначена для провайдеров, использующих формат API LLM, но не имеющих встроенной поддержки `provider:`. Для встроенных провайдеров, таких как [Baseten]({{< link-hextra path="/integrations/llm/providers/baseten/" >}}), [Cerebras]({{< link-hextra path="/integrations/llm/providers/cerebras/" >}}), [Cohere]({{< link-hextra path="/integrations/llm/providers/cohere/" >}}), [DeepInfra]({{< link-hextra path="/integrations/llm/providers/deepinfra/" >}}), [DeepSeek]({{< link-hextra path="/integrations/llm/providers/deepseek/" >}}), [Fireworks AI]({{< link-hextra path="/integrations/llm/providers/fireworks/" >}}), [GitHub Copilot]({{< link-hextra path="/integrations/llm/providers/copilot/" >}}), [Groq]({{< link-hextra path="/integrations/llm/providers/groq/" >}}), [Hugging Face]({{< link-hextra path="/integrations/llm/providers/huggingface/" >}}), [Meta]({{< link-hextra path="/integrations/llm/providers/meta/" >}}), [Mistral]({{< link-hextra path="/integrations/llm/providers/mistral/" >}}), [OpenRouter]({{< link-hextra path="/integrations/llm/providers/openrouter/" >}}), [Perplexity]({{< link-hextra path="/integrations/llm/providers/perplexity/" >}}), [Together AI]({{< link-hextra path="/integrations/llm/providers/togetherai/" >}}), [TypeSafe]({{< link-hextra path="/integrations/llm/providers/typesafe/" >}}), [xAI]({{< link-hextra path="/integrations/llm/providers/xai/" >}}), и [Ollama]({{< link-hextra path="/integrations/llm/providers/ollama/" >}}), используйте отдельные страницы провайдеров.
 
 > [!NOTE]
-> Many providers provide "OpenAI compatible" or "Anthropic compatible" endpoints.
-> While these _can_ be used with `provider: openai`/`provider: anthropic` and a customized `baseUrl`, prefer to use `provider: custom`.
+> Многие провайдеры предоставляют конечные точки, совместимые с OpenAI или Anthropic. Их _можно_ использовать с `provider: openai`/`provider: anthropic` и собственным `baseUrl`, но предпочтителен `provider: custom`.
 >
-> Using a specific vendor's provider may introduce semantics specific to that provider.
+> Выбор провайдера конкретного поставщика может добавить специфичное для него поведение.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-You also need the following prerequisites.
+Также подготовьте следующее.
 
-- An API key for your chosen provider, unless you are pointing to a local endpoint such as vLLM or LM Studio.
+- Ключ API выбранного провайдера, если вы не подключаетесь к локальной конечной точке, например vLLM или LM Studio.
 
-## Configuring a custom provider
+## Настройка собственного провайдера {#configuring-a-custom-provider}
 
-With a custom provider, you provide the API endpoint and a list of formats it supports.
-Agentgateway will automatically handle mapping between the incoming format and the supported formats.
+Для собственного провайдера укажите конечную точку API и список поддерживаемых форматов. Agentgateway автоматически сопоставляет входной формат с поддерживаемыми.
 
-The `formats` list controls request conversion. The Responses conversion drops extended-thinking history without an error. To preserve it across turns, declare `completions` and omit `responses`.
+Список `formats` управляет преобразованием запросов. Преобразование Responses удаляет историю расширенных рассуждений без ошибки. Чтобы сохранять её между ходами, объявите `completions` без `responses`.
 
-Declare only the formats that the upstream server supports. For example, include `responses` only if the server supports `/v1/responses`. Include `decisions` only if the server supports `/v1/decisions`. For the conversion that each `formats` combination uses, see [Provider format conversion]({{< link-hextra path="/documentation/llm/api-types/messages/#provider-format-conversion" >}}).
+Объявляйте только форматы, поддерживаемые сервером бэкенда. Например, включайте `responses` только при поддержке `/v1/responses`, а `decisions` — только при поддержке `/v1/decisions`. Преобразования для каждой комбинации `formats` описаны в разделе [Преобразование форматов провайдеров]({{< link-hextra path="/documentation/llm/api-types/messages/#provider-format-conversion" >}}).
 
-Use `systemOne` for a TypeSafe SystemOne upstream that serves `/v1/systemone`. With `systemOne`, OpenAI Decisions requests from `/v1/decisions` go to `/v1/systemone` on the upstream. The conversion returns the upstream response in the Decisions format. The conversion also works in the other direction: SystemOne requests from `/v1/systemone` can go to a `decisions` upstream. When a provider declares both formats, agentgateway prefers `systemOne` for SystemOne requests and `decisions` for Decisions requests.
+Используйте `systemOne` для бэкенда TypeSafe SystemOne с `/v1/systemone`. При `systemOne` запросы OpenAI Decisions с `/v1/decisions` направляются в `/v1/systemone` бэкенда, а его ответ преобразуется в Decisions. Преобразование работает и в обратном направлении: запросы SystemOne с `/v1/systemone` могут направляться бэкенду `decisions`. Если объявлены оба формата, agentgateway предпочитает `systemOne` для запросов SystemOne и `decisions` для Decisions.
 
-An error such as `failed to parse Messages request` names the route type that parsed the client request before provider conversion. Check that the request path maps to the expected route type and that the body matches that format.
+Ошибка вроде `failed to parse Messages request` указывает тип маршрута, разбиравший клиентский запрос до преобразования для провайдера. Проверьте, что путь сопоставлен с ожидаемым типом маршрута, а тело соответствует его формату.
 
-Converted response usage follows the API format that the client called. Messages responses use Anthropic usage conventions. In that format, `usage.input_tokens` excludes prompt-cache tokens. Chat Completions and Responses replies use OpenAI usage conventions. In those formats, the main input count includes prompt-cache tokens. When a Gemini OpenAI-compatible response reports reasoning tokens separately from `usage.completion_tokens`, converted Messages and Responses replies include visible output and reasoning tokens in `usage.output_tokens`.
+Учёт использования в преобразованном ответе следует формату API, вызванного клиентом. Ответы Messages используют соглашения Anthropic: `usage.input_tokens` исключает токены кэша промптов. Chat Completions и Responses используют соглашения OpenAI: основной входной счётчик включает токены кэша. Если совместимый с OpenAI ответ Gemini сообщает токены рассуждений отдельно от `usage.completion_tokens`, преобразованные ответы Messages и Responses включают в `usage.output_tokens` видимый вывод и токены рассуждений.
 
-The `formats` list is optional. A model without it accepts only requests on paths that are forwarded to the provider without format conversion, such as `/v1/ocr`, `/v1/images/generations`, and `/v1/responses/compact`. A request in an LLM API format has no format to convert to and is rejected. Examples include chat completions, messages, and SystemOne requests.
+Список `formats` необязателен. Без него модель принимает только запросы по путям, передаваемым провайдеру без преобразования, например `/v1/ocr`, `/v1/images/generations` и `/v1/responses/compact`. Запрос API LLM отклоняется, поскольку для него нет целевого формата преобразования. Это относится, например, к запросам Chat Completions, Messages и SystemOne.
 
-The following example configures a provider that exposes a Chat Completions API at the standard path.
+Следующий пример настраивает провайдера, предоставляющего Chat Completions API по стандартному пути.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To add the model in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same model as the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы добавить модель в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают ту же модель, что и вкладка **Файл конфигурации**.
 
-1. Set your API key in the `PERPLEXITY_API_KEY` environment variable. The UI checks that the variable exists when you save the model.
+1. Задайте ключ API в переменной окружения `PERPLEXITY_API_KEY`. При сохранении модели веб-интерфейс проверяет её наличие.
 
    ```sh
    export PERPLEXITY_API_KEY='<your-api-key>'
    ```
 
 2. {{< reuse "agw-docs/standalone/llm/providers/ui-start-empty-llm.md" >}}
-3. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-4. From the **Provider** dropdown, select **Custom**.
-5. Keep the default `custom/*` in the **Incoming model match** field.
-6. For the **Provider API key**, select **Env var**, and enter `PERPLEXITY_API_KEY`.
-7. In the **Custom provider** section, enter `https://api.perplexity.ai` for the **Base URL**.
-8. In the **Route formats** list, keep **Chat completions (/chat/completions)** selected. Select any other format that the upstream supports, and optionally enter a path override for it.
-9. For the **Outgoing model**, select **Explicit**, and enter `llama-3.1-sonar-large-128k-online`.
+3. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+4. В списке **Provider** выберите **Custom**.
+5. Оставьте значение по умолчанию `custom/*` в поле **Incoming model match**.
+6. В поле **Provider API key** выберите **Env var** и введите `PERPLEXITY_API_KEY`.
+7. В разделе **Custom provider** введите `https://api.perplexity.ai` в поле **Base URL**.
+8. В списке **Route formats** оставьте выбранным **Chat completions (/chat/completions)**. Выберите другие поддерживаемые бэкендом форматы и при необходимости переопределите для них путь.
+9. В поле **Outgoing model** выберите **Explicit** и введите `llama-3.1-sonar-large-128k-online`.
 
-   {{< reuse-image src="img/ui-llm-add-model-custom-perplexity.png" srcDark="img/ui-llm-add-model-custom-perplexity-dark.png" alt="Add model drawer with Custom selected as the provider, custom/* as the incoming model match, PERPLEXITY_API_KEY as the environment variable for the provider API key, and https://api.perplexity.ai as the base URL" >}}
+   {{< reuse-image src="img/ui-llm-add-model-custom-perplexity.png" srcDark="img/ui-llm-add-model-custom-perplexity-dark.png" alt="Панель добавления модели с провайдером Custom, шаблоном custom/* для входящих запросов, ключом API из переменной PERPLEXITY_API_KEY и базовым URL https://api.perplexity.ai" >}}
 
-10. Click **Save model**.
+10. Нажмите **Save model**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 cat > /tmp/test-custom-provider.yaml << 'EOF'
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}

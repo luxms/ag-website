@@ -2,44 +2,44 @@
 title: Vertex AI
 weight: 15
 icon: /integrations/providers/bw/vertex.svg
-description: Route agentgateway LLM traffic to models on Google Cloud Vertex AI.
+description: Направляйте трафик LLM из agentgateway к моделям Google Cloud Vertex AI.
 ---
 
-Configure Google Cloud Vertex AI as an LLM provider in agentgateway.
+Настройте Google Cloud Vertex AI как провайдера LLM в agentgateway.
 
-## Authentication
+## Аутентификация {#authentication}
 
-Before you can use Vertex AI as an LLM provider, you must authenticate by using Google Cloud's [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials). Choose from one of the three methods:
+Перед использованием Vertex AI как провайдера LLM пройдите аутентификацию через [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials) Google Cloud. Выберите один из трёх способов:
 
 - `GOOGLE_APPLICATION_CREDENTIALS`
 - `application_default_credentials.json`
-- metadata server
+- Сервер метаданных
 
-## Configuration
+## Конфигурация {#configuration}
 
-You can add the model in the UI or in your configuration file.
+Добавьте модель через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To add the model in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same model as the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы добавить модель в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают ту же модель, что и вкладка **Файл конфигурации**.
 
-1. Set up GCP Application Default Credentials (ADC) in the terminal where you run agentgateway.
+1. Настройте GCP Application Default Credentials (ADC) в терминале, где запускаете agentgateway.
 2. {{< reuse "agw-docs/standalone/llm/providers/ui-start-empty-llm.md" >}}
-3. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-4. From the **Provider** dropdown, select **Gemini Enterprise (GCP Vertex)**.
-5. In the **Incoming model match** field, replace the default `vertex/*` with `gemini-2.5-flash`.
-6. Keep **ADC** for the **Google credentials**. To use a service account key file instead, select **File**, and enter the path to the file.
-7. Enter `my-project-id` for the **Vertex project**.
-8. For the **Vertex region**, enter or select `us-west2`. If you leave the field empty, Vertex uses `global`.
-9. For the **Outgoing model**, select **Explicit**, and enter `google/gemini-2.5-flash-lite-preview-06-17`.
+3. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+4. В списке **Provider** выберите **Gemini Enterprise (GCP Vertex)**.
+5. В поле **Incoming model match** замените значение по умолчанию `vertex/*` на `gemini-2.5-flash`.
+6. Оставьте **ADC** в поле **Google credentials**. Для использования файла ключа сервисной учётной записи выберите **File** и введите путь к нему.
+7. Введите `my-project-id` в поле **Vertex project**.
+8. В поле **Vertex region** введите или выберите `us-west2`. Если оставить поле пустым, Vertex использует `global`.
+9. В поле **Outgoing model** выберите **Explicit** и введите `google/gemini-2.5-flash-lite-preview-06-17`.
 
-   {{< reuse-image src="img/ui-llm-add-model-vertex-explicit.png" srcDark="img/ui-llm-add-model-vertex-explicit-dark.png" alt="Add model drawer with Gemini Enterprise (GCP Vertex) selected as the provider, gemini-2.5-flash as the incoming model match, ADC as the Google credentials, my-project-id as the Vertex project, us-west2 as the Vertex region, and google/gemini-2.5-flash-lite-preview-06-17 as the explicit outgoing model" >}}
+   {{< reuse-image src="img/ui-llm-add-model-vertex-explicit.png" srcDark="img/ui-llm-add-model-vertex-explicit-dark.png" alt="Панель добавления модели с провайдером Gemini Enterprise (GCP Vertex), входным именем gemini-2.5-flash, учётными данными ADC, проектом my-project-id, регионом us-west2 и явно заданной исходящей моделью google/gemini-2.5-flash-lite-preview-06-17" >}}
 
-10. Click **Save model**.
+10. Нажмите **Save model**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 ```yaml
@@ -56,22 +56,22 @@ llm:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | The model name to match in incoming requests. When a client sends `"model": "<name>"`, the request is routed to this provider. Use `*` to match any model name. |
-| `provider` | The LLM provider, set to `vertex` for Google Cloud Vertex AI. |
-| `params.model` | The specific Vertex AI model to use. If set, this model is used for all requests. If not set, the request must include the model to use. |
-| `params.vertexProject` | The Google Cloud project ID. |
-| `params.vertexRegion` | The Google Cloud region. Defaults to `global` if not specified. |
-| `auth.gcp` | Google Cloud authentication configuration. Uses Application Default Credentials (ADC) by default. |
+| `name` | Имя модели для сопоставления с входящими запросами. Когда клиент отправляет `"model": "<name>"`, запрос направляется этому провайдеру. Используйте `*` для любого имени модели. |
+| `provider` | Провайдер LLM. Для Google Cloud Vertex AI укажите `vertex`. |
+| `params.model` | Конкретная модель Vertex AI. Если поле задано, эта модель используется для всех запросов. Иначе модель должна быть указана в запросе. |
+| `params.vertexProject` | Идентификатор проекта Google Cloud. |
+| `params.vertexRegion` | Регион Google Cloud. Если не задан, используется `global`. |
+| `auth.gcp` | Конфигурация аутентификации Google Cloud. По умолчанию используются Application Default Credentials (ADC). |
 {{% /tab %}}
 {{< /tabs >}}
 
-## Send file content by URI {#send-file-content-by-uri}
+## Передача содержимого файла по URI {#send-file-content-by-uri}
 
-In an OpenAI-compatible Chat Completions request, you can put a `gs://`, `http://`, or `https://` URI in a `file` content part's `file_data` or `file_id`. The request to Vertex AI uses `fileData`.
+В запросе Chat Completions, совместимом с OpenAI, можно указать URI `gs://`, `http://` или `https://` в `file_data` или `file_id` элемента содержимого `file`. Запрос к Vertex AI использует `fileData`.
 
-For HTTP(S) signed URLs, MIME type detection uses the extension before the query string or fragment. If the URI does not have a recognized extension, set `filename`, `mime_type`, or `content_type` on the file object.
+Для подписанных URL HTTP(S) MIME-тип определяется по расширению перед строкой параметров или фрагментом. Если у URI нет распознаваемого расширения, задайте `filename`, `mime_type` или `content_type` в объекте файла.
 
 ```json
 {

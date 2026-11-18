@@ -1,28 +1,20 @@
 ---
-title: Static configuration
+title: Статическая конфигурация
 weight: 10
-description: Configure static settings that are applied at startup time.
+description: "Настройте статические параметры, которые применяются при запуске."
 ---
 
-Most agentgateway configurations dynamically update as you make changes to the gateways, routes, policies, backends, and so on. 
+Большинство настроек agentgateway обновляется динамически при изменении шлюзов, маршрутов, политик, бэкендов и других объектов.
 
-However, a few configurations are statically configured at startup. These static configurations are under the `config` section.
+Некоторые параметры задаются статически при запуске. Они находятся в разделе `config`.
 
-For example, use `config.customFunctions` to define reusable CEL expressions.
-Agentgateway registers these functions at startup, so you must restart the
-process after changing them. For syntax and examples, see
-[Custom CEL functions]({{< link-hextra path="/reference/cel/custom-functions/" >}}).
+Например, `config.customFunctions` позволяет определить многократно используемые выражения CEL.
+Agentgateway регистрирует эти функции при запуске, поэтому после их изменения необходимо перезапустить процесс. Синтаксис и примеры см. в разделе
+[Пользовательские функции CEL]({{< link-hextra path="/reference/cel/custom-functions/" >}}).
 
-## Shutdown timing {#shutdown-drain}
+## Время завершения работы {#shutdown-drain}
 
-Use `config.connectionMinTerminationDeadline` and
-`config.connectionTerminationDeadline` to control graceful shutdown when the
-process receives SIGTERM. During the minimum deadline, the gateway keeps
-accepting new connections and asks clients on existing connections to close them
-after the current request. After the minimum
-deadline, the gateway closes the listener, refuses new connections, and lets
-existing connections finish until all tracked connections close or the maximum
-deadline passes.
+Управляйте корректным завершением работы при получении SIGTERM с помощью `config.connectionMinTerminationDeadline` и `config.connectionTerminationDeadline`. До истечения минимального срока шлюз продолжает принимать новые соединения и просит клиентов закрыть существующие после текущего запроса. Затем шлюз закрывает слушатель и перестаёт принимать новые соединения. Существующие соединения могут завершиться до закрытия всех отслеживаемых соединений или истечения максимального срока.
 
 ```yaml
 config:
@@ -30,18 +22,16 @@ config:
   connectionTerminationDeadline: 55s
 ```
 
-| Field | Description |
+| Поле | Описание |
 | ----- | ----------- |
-| `config.connectionMinTerminationDeadline` | Minimum time to keep accepting new connections after SIGTERM. Defaults to `0s`, so the gateway refuses new connections as soon as it receives SIGTERM. If this value is greater than the maximum deadline, the gateway uses the maximum deadline for both values. |
-| `config.connectionTerminationDeadline` | Maximum total time to wait for connections to close gracefully. If omitted, the gateway uses the value of the `TERMINATION_GRACE_PERIOD_SECONDS` environment variable minus 5 seconds, or minus 1 second when the variable is `10` or less. If neither value is set, the gateway uses `5s`. |
+| `config.connectionMinTerminationDeadline` | Минимальное время приёма новых соединений после SIGTERM. По умолчанию `0s`: шлюз прекращает принимать новые соединения сразу после SIGTERM. Если значение превышает максимальный срок, шлюз использует максимальный срок для обоих параметров. |
+| `config.connectionTerminationDeadline` | Максимальное общее время ожидания корректного закрытия соединений. Если не задано, шлюз использует значение переменной среды `TERMINATION_GRACE_PERIOD_SECONDS` за вычетом 5 секунд или 1 секунды, если значение переменной не превышает `10`. Если не задан ни один параметр, используется `5s`. |
 
-The `CONNECTION_MIN_TERMINATION_DEADLINE` and `CONNECTION_TERMINATION_DEADLINE`
-environment variables take precedence over these fields. Set them as durations,
-such as `10s`.
+Переменные среды `CONNECTION_MIN_TERMINATION_DEADLINE` и `CONNECTION_TERMINATION_DEADLINE` имеют приоритет над этими полями. Задавайте их как длительности, например `10s`.
 
-## Static configuration file schema
+## Схема файла статической конфигурации {#static-configuration-file-schema}
 
-The following table shows the `config` file schema for static configurations at startup. For the full agentgateway schema of dynamic and static configuration, see the [reference docs]({{< link-hextra path="/reference/configuration/schema/" >}}).
+В следующей таблице приведена схема раздела `config` для статических параметров запуска. Полную схему динамической и статической конфигурации agentgateway см. в [справочной документации]({{< link-hextra path="/reference/configuration/schema/" >}}).
 
 {{% github-table url="https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.7.0/schema/config.md" 
    section="Configuration File Schema"

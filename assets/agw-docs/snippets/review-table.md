@@ -1,1 +1,1 @@
-Review the following table to understand this configuration.
+Изучите таблицу, чтобы разобраться в этой конфигурации.

@@ -1,26 +1,26 @@
 ---
-title: Custom webhooks
+title: Собственные вебхуки
 weight: 50
-description: Integrate custom webhook servers to configure advanced content safety requirements.  
+description: Подключайте собственные серверы вебхуков для расширенных требований безопасности контента.
 ---
 
-For advanced content safety requirements beyond regex and cloud provider services, you can integrate custom webhook servers. This allows you to use specialized ML models, proprietary detection logic, or integrate with existing security tools.
+Для требований безопасности контента, выходящих за возможности регулярных выражений и облачных сервисов, подключите собственные серверы вебхуков. Это позволяет применять специализированные ML-модели, собственную логику обнаружения или существующие средства безопасности.
 
-### Use cases for custom webhooks
+### Сценарии собственных вебхуков {#use-cases-for-custom-webhooks}
 
-- Named Entity Recognition (NER) for detecting person names, organizations, locations
-- Industry-specific compliance rules (HIPAA, PCI-DSS, GDPR)
-- Integration with existing DLP or security tools
-- Custom ML models for domain-specific content detection
-- Multi-step validation workflows
-- Advanced contextual analysis
+- Распознавание именованных сущностей (NER): имён людей, организаций и местоположений.
+- Отраслевые требования соответствия (HIPAA, PCI-DSS, GDPR).
+- Интеграция с существующими системами DLP или средствами безопасности.
+- Собственные ML-модели для выявления контента определённой предметной области.
+- Многошаговые процессы проверки.
+- Расширенный контекстный анализ.
 
-## Configuration
+## Конфигурация {#configuration}
 
-Configure a prompt guard to call your webhook service. You can use the [guardrail API](https://agentgateway.dev/docs/kubernetes/latest/documentation/llm/guardrails/) guide to create your own guardrail webhook in Kubernetes.  
+Настройте проверку промптов на вызов своего сервиса вебхуков. Для создания собственного вебхука в Kubernetes используйте руководство [API защитных проверок](https://agentgateway.dev/docs/kubernetes/latest/documentation/llm/guardrails/).
 
 > [!NOTE]
-> To run this guard without blocking traffic, set `webhook.action: audit`. The guard records what it detects and forwards the content unchanged. For more information, see [Audit mode](../overview/#audit).
+> Для работы без блокировки трафика задайте `webhook.action: audit`. Проверка записывает обнаруженное и передаёт контент без изменений. Подробнее см. [Режим аудита](../overview/#audit).
 
 ```yaml
 cat <<EOF > config.yaml
@@ -44,38 +44,38 @@ llm:
 EOF
 ```
 
-By default, agentgateway calls `POST /request` and `POST /response` on the webhook target.
+По умолчанию agentgateway вызывает `POST /request` и `POST /response` у назначения вебхука.
 
-## Webhook response actions {#actions}
+## Действия ответа вебхука {#actions}
 
-The webhook returns an `action` object whose fields determine how agentgateway handles the content.
+Вебхук возвращает объект `action`, поля которого определяют обработку контента в agentgateway.
 
-| Action | Fields in the `action` object | Result |
+| Действие | Поля объекта `action` | Результат |
 | -- | -- | -- |
-| Pass | Empty object or `reason` only. | The content continues unchanged. |
-| Mask | `body` and an optional `reason`. `body` contains masked request `messages` or response `choices`. | Agentgateway replaces the content with the masked version. |
-| Reject | `status_code`, `body`, and an optional `reason`. | Agentgateway returns the status code and body to the client. |
+| Пропустить | Пустой объект или только `reason`. | Контент передаётся без изменений. |
+| Замаскировать | `body` и необязательный `reason`. В `body` находятся замаскированные `messages` запроса или `choices` ответа. | Agentgateway заменяет контент замаскированным. |
+| Отклонить | `status_code`, `body` и необязательный `reason`. | Agentgateway возвращает клиенту статус и тело. |
 
-Extra fields in a pass action, such as a score, cause a webhook error. For mask actions, message fields other than `role` and `content` also cause an error.
+Дополнительные поля действия пропуска, например оценка, вызывают ошибку вебхука. Для маскирования поля сообщений, отличные от `role` и `content`, также вызывают ошибку.
 
-Return extra metadata outside the `action` object, where agentgateway ignores it.
+Возвращайте дополнительные метаданные вне объекта `action`: там agentgateway игнорирует их.
 
-The guard's `failureMode` determines how agentgateway handles webhook errors:
+Поле проверки `failureMode` определяет обработку ошибок вебхука:
 
-* With the default, `failClosed`, agentgateway rejects the request with a `503` status code and the body `failed to process LLM request`. For a response guard, the body is `failed to process LLM response`.
-* With `failureMode: failOpen`, agentgateway forwards the content unchanged.
+* При стандартном `failClosed` agentgateway отклоняет запрос со статусом `503` и телом `failed to process LLM request`. Для проверки ответа тело равно `failed to process LLM response`.
+* При `failureMode: failOpen` agentgateway передаёт контент без изменений.
 
-For a streamed response, `failClosed` ends the stream with an error event that contains `Content blocked by guardrail policy` instead of returning a `503` status code. `failOpen` lets the stream continue.
+Для потокового ответа `failClosed` завершает поток событием ошибки с `Content blocked by guardrail policy`, а не статусом `503`. Режим `failOpen` позволяет потоку продолжиться.
 
-The agentgateway log explains the error. For example:
+Журнал agentgateway поясняет ошибку. Например:
 
 ```console
 warn	llm	failed to call prompt guard webhook: data did not match any variant of untagged enum RequestAction at line 1 column 51
 ```
 
-### Pass content from a webhook {#pass}
+### Пропуск контента вебхуком {#pass}
 
-To pass content unchanged, return an empty `action` object (`{"action": {}}`) or include only a `reason` field:
+Для передачи контента без изменений верните пустой объект `action` (`{"action": {}}`) или включите только поле `reason`:
 
 ```json
 {
@@ -85,11 +85,11 @@ To pass content unchanged, return an empty `action` object (`{"action": {}}`) or
 }
 ```
 
-### Reject content from a webhook {#reject}
+### Отклонение контента вебхуком {#reject}
 
-To reject a request or a response, the webhook replies with an `action` object that sets `status_code` and `body`. Agentgateway returns that status code and body to the client instead of the request or response. The guard's `rejection` setting does not apply to a webhook guard.
+Для отклонения запроса или ответа вебхук возвращает объект `action` с `status_code` и `body`. Agentgateway возвращает клиенту этот статус и тело вместо исходного запроса или ответа. Настройка `rejection` не применяется к проверке вебхуком.
 
-For example, the following webhook reply rejects the content with a `451` status code.
+Например, следующий ответ вебхука отклоняет контент со статусом `451`.
 
 ```json
 {
@@ -101,17 +101,17 @@ For example, the following webhook reply rejects the content with a `451` status
 }
 ```
 
-| Field | Description |
+| Поле | Описание |
 | -- | -- |
-| `action.status_code` | The HTTP status code that agentgateway returns to the client. |
-| `action.body` | The response body that agentgateway returns to the client, as a string. Agentgateway does not set a `content-type` header on the rejection response. |
-| `action.reason` | Optional. A human-readable explanation of the decision. Agentgateway does not return it to the client, but you can add it to the access logs. |
+| `action.status_code` | Код статуса HTTP, возвращаемый клиенту. |
+| `action.body` | Тело ответа клиенту в виде строки. Agentgateway не задаёт `content-type` в ответе об отклонении. |
+| `action.reason` | Необязательно. Понятное человеку объяснение решения. Agentgateway не возвращает его клиенту, но его можно добавить в журналы доступа. |
 
-## Configure webhook backend policies
+## Настройка политик бэкенда вебхука {#configure-webhook-backend-policies}
 
-Connect to a webhook target over TLS by authenticating or by tuning the connection with backend policies in the `target.policies` field. The following policies are supported: `backendTLS`, `backendAuth`, `backendTunnel`, `http` (such as `requestTimeout`), `tcp` (such as `connectTimeout`), `requestHeaderModifier`, and `transformations`. For every field, see the [configuration schema]({{< link-hextra path="/reference/configuration/schema/" >}}).
+Настройте TLS, аутентификацию и параметры подключения к вебхуку политиками бэкенда в `target.policies`. Поддерживаются `backendTLS`, `backendAuth`, `backendTunnel`, `http` (например `requestTimeout`), `tcp` (например `connectTimeout`), `requestHeaderModifier` и `transformations`. Все поля описаны в [схеме конфигурации]({{< link-hextra path="/reference/configuration/schema/" >}}).
 
-A `host` value that starts with `https://` enables backend TLS with the system trust bundle on port 443, unless the URL sets another port. Set `target.policies.backendTLS` when the webhook target needs a custom trust bundle, mutual TLS, a server name override, or relaxed certificate checks.
+Значение `host` с `https://` включает TLS бэкенда с системным набором доверенных сертификатов на порту 443, если URL не задаёт другой порт. Настройте `target.policies.backendTLS`, если вебхуку нужен собственный набор доверия, взаимный TLS, переопределение имени сервера или ослабленные проверки сертификатов.
 
 ```yaml
 cat <<EOF > config.yaml
@@ -141,15 +141,15 @@ llm:
 EOF
 ```
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `target.host` | The webhook target as `host:port`, or as a URL with an `http://` or `https://` scheme and no path. |
-| `target.policies` | Backend policies for the connection to the webhook target. |
-| `target.policies.backendTLS` | TLS settings for the webhook connection. With an `https://` host, omit the field to use the system trust bundle. |
+| `target.host` | Назначение вебхука в виде `host:port` или URL со схемой `http://` либо `https://` без пути. |
+| `target.policies` | Политики бэкенда для соединения с вебхуком. |
+| `target.policies.backendTLS` | Настройки TLS соединения с вебхуком. Для хоста `https://` не задавайте поле, чтобы использовать системный набор доверия. |
 
-## Configure a webhook timeout
+## Настройка тайм-аута вебхука {#configure-a-webhook-timeout}
 
-Webhook calls use a 10-second timeout by default. To change the timeout for an inline webhook target, set `target.policies.http.requestTimeout`.
+По умолчанию тайм-аут вызова вебхука равен 10 секундам. Для изменения у непосредственно заданного назначения установите `target.policies.http.requestTimeout`.
 
 ```yaml
 cat <<EOF > config.yaml
@@ -181,7 +181,7 @@ llm:
 EOF
 ```
 
-To share one timeout across several guards, you can instead define a named backend that sets `requestTimeout`, then reference that backend from the request and response guards.
+Для общего тайм-аута нескольких проверок определите именованный бэкенд с `requestTimeout` и ссылайтесь на него из проверок запросов и ответов.
 
 ```yaml
 cat <<EOF > config.yaml
@@ -213,24 +213,24 @@ llm:
 EOF
 ```
 
-Backends are referenced as `<namespace>/<name>`. Backends defined in local configuration have no namespace, so the reference starts with `/`.
+Ссылка на бэкенд имеет вид `<namespace>/<name>`. У локально определённых бэкендов нет пространства имён, поэтому ссылка начинается с `/`.
 
-The timeout applies separately to each webhook call, so request and response guards each receive their own timeout. A timeout is treated as a webhook failure. By default, `failureMode` is `failClosed`, which rejects the request, even when `action: audit` is set. Change `failureMode` to `failOpen` to allow the request when the webhook times out or otherwise fails.
+Тайм-аут применяется отдельно к каждому вызову вебхука, поэтому у проверок запроса и ответа он свой. Превышение тайм-аута считается ошибкой. По умолчанию `failureMode: failClosed` отклоняет запрос даже при `action: audit`. Задайте `failureMode: failOpen`, чтобы пропускать запрос при тайм-ауте или другой ошибке вебхука.
 
 > [!NOTE]
-> A webhook `host` without an `http://` or `https://` scheme must include a port. With a scheme, the port defaults to 80 for `http://` and 443 for `https://`. The host must also be reachable from the proxy, such as `localhost:8000` for a webhook that runs alongside the proxy.
+> Поле `host` вебхука без схемы `http://` или `https://` должно содержать порт. Со схемой по умолчанию используется 80 для `http://` и 443 для `https://`. Хост должен быть доступен прокси, например `localhost:8000` для вебхука рядом с прокси.
 
 ## DeepKeep
 
-[DeepKeep](https://www.deepkeep.ai/) publishes a webhook adapter that connects agentgateway to its AI Firewall. For the setup steps, see [DeepKeep]({{< link-hextra path="/integrations/llm/guardrails/deepkeep/" >}}).
+[DeepKeep](https://www.deepkeep.ai/) публикует адаптер вебхуков для подключения agentgateway к своему AI Firewall. Настройку см. в разделе [DeepKeep]({{< link-hextra path="/integrations/llm/guardrails/deepkeep/" >}}).
 
-## Customize the request path and headers
+## Настройка пути и заголовков запроса {#customize-the-request-path-and-headers}
 
-Use the `headers` field to set headers on the outgoing webhook request from [CEL expressions]({{< link-hextra path="/reference/cel/" >}}). Set this field when your webhook service hosts other endpoints and cannot dedicate its root path to the guardrail API, or when you want to forward context such as JWT claims to the webhook.
+Используйте поле `headers`, чтобы задавать заголовки исходящего запроса вебхука через [выражения CEL]({{< link-hextra path="/reference/cel/" >}}). Задайте его, если сервис вебхуков содержит другие конечные точки и не может отдать корневой путь API защитных проверок, либо для передачи контекста, например утверждений JWT.
 
-Keys are either regular header names or the `:path`, `:method`, and `:authority` pseudo-headers. Setting `:path` overrides the default `/request` or `/response` path.
+Ключи — обычные имена заголовков или псевдозаголовки `:path`, `:method` и `:authority`. Поле `:path` переопределяет стандартный путь `/request` или `/response`.
 
-Expressions are evaluated against the original client request, not against the webhook request, so `request.*`, `jwt.*`, and `llmRequest.*` all refer to the request that the client sent to the gateway.
+Выражения вычисляются относительно исходного клиентского запроса, а не запроса вебхука. Поэтому `request.*`, `jwt.*` и `llmRequest.*` относятся к запросу клиента шлюзу.
 
 ```yaml
 cat <<EOF > config.yaml
@@ -255,10 +255,10 @@ llm:
 EOF
 ```
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `headers` | A map of header names, or the `:path`, `:method`, and `:authority` pseudo-headers, to CEL expressions. Each expression is evaluated against the original client request. |
-| `:path` | Replaces the default `/request` or `/response` path that agentgateway sends to the webhook target. Your webhook service must serve the path that you set. The value is a CEL expression, so a literal path is a quoted string within single quotes, such as `'"/api/guardrails/request"'`. |
+| `headers` | Отображение имён заголовков или псевдозаголовков `:path`, `:method` и `:authority` в выражения CEL. Каждое вычисляется относительно исходного запроса клиента. |
+| `:path` | Заменяет стандартный путь `/request` или `/response`, отправляемый вебхуку. Сервис должен обслуживать заданный путь. Значение — выражение CEL, поэтому литерал пути задаётся строкой в кавычках внутри одинарных кавычек, например `'"/api/guardrails/request"'`. |
 
 > [!NOTE]
-> An expression that cannot be evaluated, such as `jwt.sub` on a request with no JWT, omits that header instead of failing the request. A `:path` expression that cannot be evaluated leaves the default `/request` or `/response` path in place. The `llmRequest.*` variables are available on request-phase webhooks only.
+> Если выражение нельзя вычислить, например `jwt.sub` без JWT, заголовок опускается, а запрос не завершается ошибкой. Неудачное вычисление `:path` сохраняет стандартный путь `/request` или `/response`. Переменные `llmRequest.*` доступны только вебхукам этапа запроса.

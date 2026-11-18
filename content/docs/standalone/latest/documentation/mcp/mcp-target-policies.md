@@ -1,61 +1,61 @@
 ---
-title: MCP target policies
+title: Политики целей MCP
 weight: 50
-description: Scope policies to a single MCP server inside a multiplexed (virtual) MCP backend.
+description: "Применяйте политики к отдельному MCP-серверу внутри мультиплексированного (виртуального) MCP-бэкенда."
 ---
 
-Apply policies at the MCP target level to control behavior for individual MCP servers within a multiplexed backend.
+Применяйте политики на уровне цели MCP, чтобы управлять отдельными MCP-серверами внутри мультиплексированного бэкенда.
 
 
-## Overview
+## Обзор {#overview}
 
-MCP target policies allow you to configure policies for specific MCP backend targets, rather than applying them globally to all targets in a backend. This is useful when you have multiple MCP servers with different authentication or routing requirements.
+Политики целей MCP позволяют настраивать отдельные цели MCP-бэкенда вместо применения общих политик ко всем его целям. Это удобно при подключении нескольких MCP-серверов с разными требованиями к аутентификации или маршрутизации.
 
-Policies are merged from the backend group level down to the target level, with more specific policies taking precedence.
+Политики объединяются от уровня группы бэкендов к уровню цели. Более конкретные политики имеют приоритет.
 
-### Best practices
+### Рекомендации {#best-practices}
 
-- **Use backend-level policies for common settings**: Apply shared policies at the backend level to reduce duplication.
-- **Use target-level policies for exceptions**: Override specific targets that need different behavior.
-- **Be explicit about authorization**: Always configure authorization policies at the backend level, even if permissive.
-- **Test policy inheritance**: Verify that policies merge correctly by checking logs and testing access.
+- **Задавайте общие настройки на уровне бэкенда**: применяйте общие политики к бэкенду, чтобы уменьшить дублирование.
+- **Используйте политики целей для исключений**: переопределяйте настройки целей, которым нужно другое поведение.
+- **Задавайте авторизацию явно**: всегда настраивайте политики авторизации на уровне бэкенда, даже если они всё разрешают.
+- **Проверяйте наследование политик**: убедитесь в корректности объединения политик по журналам и проверкам доступа.
 
-### Supported policy types
+### Поддерживаемые типы политик {#supported-policy-types}
 
-The following policies can be configured at the MCP target level.
+На уровне цели MCP можно настроить следующие политики.
 
-| Policy | Description |
+| Политика | Описание |
 |--------|-------------|
-| `backendAuth` | Backend authentication (API key, passthrough, AWS, GCP, Azure) |
-| `backendTLS` | TLS configuration for backend connections |
-| `requestHeaderModifier` | Modify request headers |
+| `backendAuth` | Аутентификация в бэкенде (API-ключ, сквозная передача, AWS, GCP, Azure) |
+| `backendTLS` | Настройка TLS для подключений к бэкенду |
+| `requestHeaderModifier` | Изменение заголовков запроса |
 
-> **Note:** The following policies are **not supported** at the MCP target level. They must be configured at the backend level instead:
-> - `mcpAuthorization`: Fine-grained authorization rules for tools, prompts, and resources.
-> - `ai`: LLM processing policies such as prompt guards, overrides, defaults, and model aliases.
-> - `a2a`: Mark traffic as agent-to-agent.
-> - `responseHeaderModifier`: Modify response headers. Target-level policies apply to the connection that agentgateway opens to the target, so configure response header changes on the route or the backend instead.
+> **Примечание:** следующие политики **не поддерживаются** на уровне цели MCP. Задавайте их на уровне бэкенда:
+> - `mcpAuthorization`: Подробные правила авторизации инструментов, промптов и ресурсов.
+> - `ai`: Политики обработки LLM: проверки промптов, переопределения, значения по умолчанию и псевдонимы моделей.
+> - `a2a`: Обозначение трафика как взаимодействия между агентами.
+> - `responseHeaderModifier`: Изменение заголовков ответа. Политики цели применяются к соединению, которое agentgateway открывает к этой цели, поэтому изменения заголовков ответа задавайте в маршруте или бэкенде.
 
-### Policy inheritance
+### Наследование политик {#policy-inheritance}
 
-Policies are merged hierarchically:
+Политики объединяются иерархически:
 
-1. **Backend group level**: Policies defined at `backends[].policies`
-2. **Target level**: Policies defined at `backends[].mcp.targets[].policies`
+1. **Уровень группы бэкендов**: политики в `backends[].policies`
+2. **Уровень цели**: политики в `backends[].mcp.targets[].policies`
 
-Target-level policies override backend-level policies for the same policy type.
+Политики цели переопределяют политики бэкенда того же типа.
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
-[Set up MCP multiplexed backends]({{< link-hextra path="/integrations/mcp/servers/virtual" >}}).
+[Настройте мультиплексированные MCP-бэкенды]({{< link-hextra path="/integrations/mcp/servers/virtual" >}}).
 
-## Configuration examples
+## Примеры конфигурации {#configuration-examples}
 
-Target-level policies are configured under `mcp.targets[].policies`.
+Политики целей задаются в `mcp.targets[].policies`.
 
-### Authentication per target
+### Аутентификация для каждой цели {#authentication-per-target}
 
-Use different authentication methods for different targets.
+Используйте разные способы аутентификации для разных целей.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -81,8 +81,8 @@ mcp:
         hostname: service-b.example.com
 ```
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
-- [MCP Authorization]({{< link-hextra path="/documentation/mcp/mcp-authz" >}})
-- [Backend Authentication]({{< link-hextra path="/documentation/configuration/security/backend-authn" >}})
-- [Configuration Reference]({{< link-hextra path="/reference/configuration/schema/" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/mcp/mcp-authz" >}})
+- [Аутентификация в бэкендах]({{< link-hextra path="/documentation/configuration/security/backend-authn" >}})
+- [Справочник конфигурации]({{< link-hextra path="/reference/configuration/schema/" >}})

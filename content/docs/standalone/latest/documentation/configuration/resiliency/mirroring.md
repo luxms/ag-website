@@ -1,19 +1,19 @@
 ---
-title: Mirroring
+title: Зеркалирование
 weight: 10
-description: Send copies of requests to alternative backends for shadow testing.
+description: "Отправляйте копии запросов в дополнительные бэкенды для теневого тестирования."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}} {{< badge content="Backend" path="/documentation/configuration/backends/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}} {{< badge content="Бэкенд" path="/documentation/configuration/backends/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-Request {{< gloss "Mirroring" >}}mirroring{{< /gloss >}} allows sending a copy of each request to an alternative backend.
-These requests will not be retried if they fail.
-Set `percentage` to a value from `0.0` to `1.0`. For example, `0.5` mirrors half of the requests. Agentgateway rejects a configuration with a value outside that range, such as `percentage: 50`.
+{{< gloss "Mirroring" >}}Зеркалирование{{< /gloss >}} позволяет отправлять копию каждого запроса в дополнительный бэкенд.
+При неудаче такие запросы не повторяются.
+Задайте `percentage` в диапазоне от `0.0` до `1.0`. Например, `0.5` зеркалирует половину запросов. Agentgateway отклоняет конфигурацию со значением вне этого диапазона, например `percentage: 50`.
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -31,7 +31,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:

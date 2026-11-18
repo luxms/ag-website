@@ -1,48 +1,48 @@
-Exchange the user's Okta access token that a client sends to the gateway for a new access token at an Okta custom authorization server, so that the backend receives a token that is issued for its own audience and scopes.
+Обменяйте токен доступа пользователя Okta, отправленный клиентом шлюзу, на новый токен доступа на пользовательском сервере авторизации Okta, чтобы бэкенд получил токен для собственной аудитории и областей доступа.
 
-## About
+## Обзор {#about}
 
 {{< reuse "agw-docs/snippets/te-okta-about.md" >}}
 
-### Okta settings {#settings}
+### Параметры Okta {#settings}
 
-Okta uses the standard RFC 8693 grant, so you configure it with the generic `oauthTokenExchange` method. The following settings are specific to Okta.
+Okta использует стандартный тип предоставления RFC 8693, поэтому настраивается через универсальный метод `oauthTokenExchange`. Следующие параметры относятся к Okta.
 
-| Field | Value for Okta |
+| Поле | Значение для Okta |
 | -- | -- |
-| `host`, `path` | `OKTA_DOMAIN:443` and `/oauth2/AUTH_SERVER_ID/v1/token`, the token endpoint of a custom authorization server. Okta supports on-behalf-of token exchange on custom authorization servers only. The org authorization server, at `/oauth2/v1/token`, does not accept this exchange. |
-| `policies.backendTLS` | `{}`. A `host` port of `443` does not enable TLS by itself, so set `backendTLS` to originate TLS to Okta. |
-| `grantType` | `tokenExchange`, the default. |
-| `subjectToken.tokenType` | `urn:ietf:params:oauth:token-type:access_token`, the default. The subject token is a user's access token from the same custom authorization server, or from another custom authorization server in the same org that this server lists as a trusted server. |
-| `requestedTokenType` | Omit. Okta returns an access token. |
-| `audiences` | Required by Okta. The audience of the custom authorization server, such as `api://agentgateway-backend`. |
-| `scopes` | Scopes that exist on the custom authorization server, and that its access policy allows for the gateway's app. OIDC scopes such as `openid` and `offline_access` are not allowed. |
-| `clientAuth` | Required. The client ID and client secret of an API Services app with the Token Exchange grant. Set `method` to `clientSecretBasic`, the default, or `clientSecretPost`. |
+| `host`, `path` | `OKTA_DOMAIN:443` и `/oauth2/AUTH_SERVER_ID/v1/token` — конечная точка токенов пользовательского сервера авторизации. Okta поддерживает обмен токенами от имени пользователя только на пользовательских серверах авторизации. Сервер авторизации организации по адресу `/oauth2/v1/token` не принимает такой обмен. |
+| `policies.backendTLS` | `{}`. Порт `host` со значением `443` сам по себе не включает TLS: задайте `backendTLS`, чтобы шлюз устанавливал TLS-соединение с Okta. |
+| `grantType` | `tokenExchange` — значение по умолчанию. |
+| `subjectToken.tokenType` | `urn:ietf:params:oauth:token-type:access_token` — значение по умолчанию. Исходный токен является токеном доступа пользователя от того же пользовательского сервера авторизации либо от другого пользовательского сервера авторизации в той же организации, указанного этим сервером как доверенный. |
+| `requestedTokenType` | Не задавайте. Okta возвращает токен доступа. |
+| `audiences` | Обязателен для Okta. Аудитория пользовательского сервера авторизации, например `api://agentgateway-backend`. |
+| `scopes` | Области доступа, существующие на пользовательском сервере авторизации и разрешённые его политикой доступа для приложения шлюза. Области OIDC, например `openid` и `offline_access`, недопустимы. |
+| `clientAuth` | Обязателен. Идентификатор и секрет клиента приложения API Services с типом предоставления Token Exchange. Задайте `method` как `clientSecretBasic` (значение по умолчанию) или `clientSecretPost`. |
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-1. [Install the agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Install [Docker](https://docs.docker.com/get-started/get-docker/) to run a sample backend.
-3. Get administrator access to an Okta org that has the NHI Authentication Tokens SKU, which is required for on-behalf-of token exchange. Note that the free Okta Integrator plan does not include access to this feature. 
-4. Install [`jq`](https://jqlang.org/download/).
+1. [Установите бинарный файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
+2. Установите [Docker](https://docs.docker.com/get-started/get-docker/) для запуска демонстрационного бэкенда.
+3. Получите доступ администратора к организации Okta с SKU NHI Authentication Tokens, необходимым для обмена токенами от имени пользователя. Бесплатный план Okta Integrator не предоставляет эту возможность.
+4. Установите [`jq`](https://jqlang.org/download/).
 
-## Step 1: Set up Okta {#okta}
+## Шаг 1. Настройте Okta {#okta}
 
 {{< reuse "agw-docs/snippets/te-okta-setup.md" >}}
 
-## Step 2: Get a user token {#user-token}
+## Шаг 2. Получите токен пользователя {#user-token}
 
 {{< reuse "agw-docs/snippets/te-okta-user-token.md" >}}
 
-## Step 3: Configure token exchange {#token-exchange}
+## Шаг 3. Настройте обмен токенами {#token-exchange}
 
-1. Run the httpbin sample app on port `8000`. The app returns the headers of each request, so you can see the token that the gateway forwards.
+1. Запустите демонстрационное приложение httpbin на порту `8000`. Оно возвращает заголовки каждого запроса, позволяя увидеть токен, пересылаемый шлюзом.
 
    ```sh
    docker run -d --name httpbin -p 8000:8080 mccutchen/go-httpbin
    ```
 
-2. Create a configuration file. The route forwards requests to httpbin, and the `oauthTokenExchange` policy on the backend exchanges the incoming token at your Okta authorization server first. The shell fills in your Okta domain, authorization server ID, client ID, and client secret.
+2. Создайте файл конфигурации. Маршрут пересылает запросы в httpbin, а политика `oauthTokenExchange` на бэкенде сначала обменивает входящий токен на сервере авторизации Okta. Оболочка подставляет домен Okta, идентификатор сервера авторизации, идентификатор и секрет клиента.
 
    ```sh
    cat > config.yaml <<EOF
@@ -72,26 +72,26 @@ Okta uses the standard RFC 8693 grant, so you configure it with the generic `oau
    EOF
    ```
 
-   For a description of each setting, see [Okta settings](#settings). The file has the client secret in plain text. To keep the secret out of the file, set `clientSecret` to `{file: <path>}` instead.
+   Описание каждого параметра приведено в разделе [Параметры Okta](#settings). Файл содержит секрет клиента в открытом виде. Чтобы не хранить секрет в файле, задайте `clientSecret` как `{file: <path>}`.
 
-3. In a second terminal, change to the directory that has the `config.yaml` file, and run agentgateway with the configuration. Keep the first terminal for the `curl` commands, so that the `INBOUND_TOKEN` variable stays available there.
+3. Во втором терминале перейдите в каталог с файлом `config.yaml` и запустите agentgateway с этой конфигурацией. Первый терминал оставьте для команд `curl`, чтобы переменная `INBOUND_TOKEN` оставалась в нём доступной.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-## Step 4: Verify the exchange {#verify}
+## Шаг 4. Проверьте обмен {#verify}
 
-1. In the first terminal, send a request to the httpbin `/headers` endpoint through the gateway, with the user's token. The gateway exchanges the token at Okta, and forwards the request to httpbin with the exchanged token. If more than an hour passed since Step 2, get a new user token first.
+1. В первом терминале отправьте запрос с токеном пользователя к конечной точке `/headers` httpbin через шлюз. Шлюз обменивает токен в Okta и пересылает запрос в httpbin с обменённым токеном. Если после шага 2 прошло больше часа, сначала получите новый токен пользователя.
 
    ```sh
    curl -s http://localhost:3000/headers \
      -H "authorization: Bearer $INBOUND_TOKEN"
    ```
 
-   If the response is `invalid request` instead of the request headers, Okta rejected the exchange. In an org without the NHI Authentication Tokens SKU, Okta always rejects it. For other causes, see [Troubleshooting](#troubleshooting).
+   Если вместо заголовков запроса возвращается `invalid request`, Okta отклонила обмен. В организации без SKU NHI Authentication Tokens Okta всегда отклоняет его. Другие причины описаны в разделе [Устранение неполадок](#troubleshooting).
 
-2. Decode the payload of the exchanged token.
+2. Декодируйте полезную нагрузку обменённого токена.
 
    ```sh
    curl -s http://localhost:3000/headers \
@@ -101,7 +101,7 @@ Okta uses the standard RFC 8693 grant, so you configure it with the generic `oau
      | jq -R 'gsub("-";"+") | gsub("_";"/") | . + ("=" * ((4 - (length % 4)) % 4)) | @base64d | fromjson | {iss, aud, sub, cid, scp, act}'
    ```
 
-   Compared to the token that you sent, the `sub` claim still identifies the test user, so the backend sees the same end user. The `cid` claim is now the client ID of the `agentgateway` app, the `scp` claim has the `backend.read` scope that the gateway requested, and the `act` claim names the `agentgateway` app as the actor.
+   По сравнению с отправленным токеном утверждение `sub` по-прежнему указывает тестового пользователя, поэтому бэкенд видит того же конечного пользователя. Теперь утверждение `cid` содержит идентификатор клиента приложения `agentgateway`, утверждение `scp` включает запрошенную шлюзом область доступа `backend.read`, а утверждение `act` указывает приложение `agentgateway` как действующую сторону.
 
    ```json
    {
@@ -119,43 +119,43 @@ Okta uses the standard RFC 8693 grant, so you configure it with the generic `oau
    }
    ```
 
-3. Send a request without a token. The gateway has no subject token to exchange, so it rejects the request with a `400` response and does not call Okta.
+3. Отправьте запрос без токена. У шлюза нет исходного токена для обмена, поэтому он отклоняет запрос с ответом `400`, не обращаясь к Okta.
 
    ```sh
    curl -s -w " %{http_code}\n" http://localhost:3000/headers
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    invalid request 400
    ```
 
-The exchange does not validate the incoming token itself; Okta does. To reject an invalid or expired token at the gateway before it calls Okta, add a [JWT authentication]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}) policy to the route. Set `preserveToken: true` on that policy, so that the token is still in the request when the exchange runs.
+Сам механизм обмена не проверяет входящий токен: это делает Okta. Чтобы шлюз отклонял недействительный или просроченный токен до обращения к Okta, добавьте к маршруту политику [JWT-аутентификации]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}). Задайте в ней `preserveToken: true`, чтобы токен оставался в запросе при выполнении обмена.
 
-## Troubleshooting {#troubleshooting}
+## Устранение неполадок {#troubleshooting}
 
-When Okta rejects the exchange, the gateway returns `400` with the body `invalid request`. When Okta rejects the gateway's client credentials, the gateway returns `500` with the body `backend authentication failed`. The response from Okta is logged at debug level. To see it, run agentgateway with the `RUST_LOG=info,agentgateway::http::auth::oauth=debug` environment variable, and look for `oauth token exchange rejected by authorization server` or `oauth token exchange rejected gateway credentials` in the output.
+Когда Okta отклоняет обмен, шлюз возвращает `400` с телом `invalid request`. Когда Okta отклоняет учётные данные клиента шлюза, шлюз возвращает `500` с телом `backend authentication failed`. Ответ Okta записывается в журнал на уровне debug. Чтобы увидеть его, запустите agentgateway с переменной окружения `RUST_LOG=info,agentgateway::http::auth::oauth=debug` и найдите `oauth token exchange rejected by authorization server` или `oauth token exchange rejected gateway credentials` в выводе.
 
-| Error | Cause |
+| Ошибка | Причина |
 | -- | -- |{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
-| `502` with `backend authentication failed` | The gateway connects to Okta over plain HTTP, and Okta resets the connection. The gateway logs show `Connection reset by peer`. Set `policies.backendTLS: {}` on the `oauthTokenExchange` method. |{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
-| `502` with `Connection reset by peer` | The gateway connects to Okta over plain HTTP. Set `policies.backendTLS: {}` on the `oauthTokenExchange` method. |{{< /version >}}
-| `invalid_grant`: The NHI Authentication Tokens SKU is not enabled. | Your Okta org does not have the SKU that on-behalf-of token exchange requires. The free Okta Integrator plan does not include it. Contact Okta to enable it. |
-| `invalid_request`: The required parameter 'actor_token' is missing. | The `path` points to the org authorization server, `/oauth2/v1/token`, or the configuration has no `audiences`. Use the token endpoint of a custom authorization server, and set `audiences` to the server's audience. |
-| `invalid_scope`: One or more scopes are not configured for the authorization server resource. | A value in `scopes` does not exist on the custom authorization server. |
-| `unauthorized_client`: The client is not authorized to use the provided grant type. | The app that `clientId` names does not have the Token Exchange grant. Edit the app's general settings, and select **Token Exchange** in the **Advanced** grant types. |
-| `invalid_client`: The client secret supplied for a confidential client is invalid. | The `clientSecret` does not match the `agentgateway` app. The gateway returns `500` with `backend authentication failed`. |
-| `invalid_client`: A client_id must be provided in the request. | The configuration has no `clientAuth`. Okta authenticates the caller of the exchange, so set `clientAuth` with the client ID and client secret of the `agentgateway` app. |
+| `502` с `backend authentication failed` | Шлюз подключается к Okta по обычному HTTP, и Okta сбрасывает соединение. В журналах шлюза отображается `Connection reset by peer`. Задайте `policies.backendTLS: {}` для метода `oauthTokenExchange`. |{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
+| `502` с `Connection reset by peer` | Шлюз подключается к Okta по обычному HTTP. Задайте `policies.backendTLS: {}` для метода `oauthTokenExchange`. |{{< /version >}}
+| `invalid_grant`: The NHI Authentication Tokens SKU is not enabled. | В организации Okta отсутствует SKU, необходимый для обмена токенами от имени пользователя. Бесплатный план Okta Integrator его не включает. Обратитесь в Okta для подключения. |
+| `invalid_request`: The required parameter 'actor_token' is missing. | `path` указывает на сервер авторизации организации `/oauth2/v1/token` либо в конфигурации отсутствует `audiences`. Используйте конечную точку токенов пользовательского сервера авторизации и задайте `audiences` равным аудитории сервера. |
+| `invalid_scope`: One or more scopes are not configured for the authorization server resource. | Значение в `scopes` отсутствует на пользовательском сервере авторизации. |
+| `unauthorized_client`: The client is not authorized to use the provided grant type. | Приложению, указанному в `clientId`, не разрешён тип предоставления Token Exchange. Измените общие настройки приложения и выберите **Token Exchange** среди типов предоставления **Advanced**. |
+| `invalid_client`: The client secret supplied for a confidential client is invalid. | `clientSecret` не соответствует приложению `agentgateway`. Шлюз возвращает `500` с `backend authentication failed`. |
+| `invalid_client`: A client_id must be provided in the request. | В конфигурации отсутствует `clientAuth`. Okta аутентифицирует сторону, запрашивающую обмен, поэтому задайте `clientAuth` с идентификатором и секретом клиента приложения `agentgateway`. |
 
-## Cleanup
+## Очистка {#cleanup}
 
-1. Stop agentgateway with `Ctrl+C` in its terminal, and remove the httpbin container.
+1. Остановите agentgateway сочетанием `Ctrl+C` в его терминале и удалите контейнер httpbin.
 
    ```sh
    docker rm -f httpbin
    ```
 
-2. Delete the Okta resources that you created.
+2. Удалите созданные ресурсы Okta.
 
    {{< reuse "agw-docs/snippets/te-okta-cleanup.md" >}}

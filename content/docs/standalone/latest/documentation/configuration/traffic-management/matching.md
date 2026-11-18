@@ -1,59 +1,59 @@
 ---
-title: Request matching
+title: Сопоставление запросов
 weight: 9
-description: Match incoming requests by path, headers, methods, and query parameters.
+description: "Сопоставляйте входящие запросы по пути, заголовкам, методам и параметрам запроса."
 ---
 
-Based on the route schema (see the [configuration reference]({{< link-hextra path="/reference/configuration/" >}}) for the full field reference and [schema validation]({{< link-hextra path="/reference/configuration/validation/" >}}) for IDE integration), you can configure the following {{< gloss "Matching" >}}matching{{< /gloss >}} conditions for HTTP or TCP routes.
+На основе схемы маршрута (полный список полей см. в [справочнике конфигурации]({{< link-hextra path="/reference/configuration/" >}}), а интеграцию с IDE — в [проверке схемы]({{< link-hextra path="/reference/configuration/validation/" >}})) можно настроить следующие условия {{< gloss "Matching" >}}сопоставления{{< /gloss >}} маршрутов HTTP или TCP.
 
-Request matching is a routing-based feature: routes and their match conditions are configured in the top-level `routes` section and attached to a gateway. The simplified `llm` configuration supports header-based model matching (`llm.models[].matches`), but path, method, and query matching require routing-based configuration. For more information about the configuration styles, see [Routing-based configuration]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
+Сопоставление запросов относится к конфигурации на основе маршрутов: маршруты и условия задаются в разделе `routes` верхнего уровня и привязываются к шлюзу. Упрощённая конфигурация `llm` поддерживает сопоставление моделей по заголовкам (`llm.models[].matches`), но пути, методы и параметры требуют конфигурации на основе маршрутов. Подробнее см. [Конфигурация на основе маршрутов]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
 
-## HTTP routes
+## Маршруты HTTP {#http-routes}
 
-For routes configured with [HTTP or HTTPS listeners]({{< link-hextra path="/documentation/configuration/listeners/" >}}), you can configure the following matching conditions. These matching conditions do not apply to [TLS listeners]({{< link-hextra path="/documentation/configuration/listeners#tls-listeners" >}}), which use TCP routes and only support hostname-based matching.
+Для маршрутов со [слушателями HTTP или HTTPS]({{< link-hextra path="/documentation/configuration/listeners/" >}}) доступны следующие условия. Они не применяются к [слушателям TLS]({{< link-hextra path="/documentation/configuration/listeners#tls-listeners" >}}), которые используют маршруты TCP и поддерживают только сопоставление имён хостов.
 
-### Path matching
+### Сопоставление пути {#path-matching}
 
-Match incoming requests based on their path using one of the following strategies.
+Сопоставляйте входящие запросы по пути одним из следующих способов.
 
-If no path match is specified, the default is to match all paths (`/`).
+Если условие пути не задано, по умолчанию подходят все пути (`/`).
 
-| Type        | Example                              | Description                                 |
+| Тип         | Пример                               | Описание                                    |
 |-------------|--------------------------------------|---------------------------------------------|
-| Exact       | `{ "exact": "/foo/bar" }`            | Matches only the exact path `/foo/bar`      |
-| Prefix      | `{ "pathPrefix": "/foo" }`           | Matches any path starting with `/foo`       |
-| Regex       | `{ "regex": "/foo/[0-9]+" }`         | Matches the full path with a regular expression |
+| Точное      | `{ "exact": "/foo/bar" }`            | Совпадает только с точным путём `/foo/bar`      |
+| Префикс     | `{ "pathPrefix": "/foo" }`           | Совпадает с любым путём, начинающимся с `/foo`       |
+| Регулярное выражение | `{ "regex": "/foo/[0-9]+" }`         | Сопоставляет полный путь с регулярным выражением |
 
 > [!NOTE]
-> Only one of `exact`, `pathPrefix`, or `regex` can be specified per path matcher.
+> В одном условии пути можно задать только одно из `exact`, `pathPrefix` или `regex`.
 
-For regex path matching, the regular expression applies to the full request path. For example, `/foo/[0-9]+` matches `/foo/123`, but not `/foo/123/bar`.
+Регулярное выражение применяется ко всему пути запроса. Например, `/foo/[0-9]+` соответствует `/foo/123`, но не `/foo/123/bar`.
 
-You can configure path matching in the UI or in your configuration file.
+Настройте сопоставление пути через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To add a route with a path match in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same `api-exact` route as the **Exact path matching** example in the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы добавить маршрут с условием пути в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают маршрут `api-exact` из примера **Точное сопоставление пути** вкладки **Файл конфигурации**.
 
-1. Open **Traffic** > **Routes**, and click **Add route**.
-2. Select the **Gateway**, such as `default`, and enter `api-exact` for the **Name**.
-3. Select **Exact** as the **Path match** type. For the other examples, select **Prefix** or **Regex**.
-4. Enter `/api/v1/users` for the **Path**.
+1. Откройте **Traffic** > **Routes** и нажмите **Add route**.
+2. Выберите **Gateway**, например `default`, и введите `api-exact` в **Name**.
+3. Выберите **Exact** в **Path match**. Для других примеров выберите **Prefix** или **Regex**.
+4. Введите `/api/v1/users` в **Path**.
 
-   {{< reuse-image src="img/ui-matching-path.png" srcDark="img/ui-matching-path-dark.png" alt="Add route drawer for the api-exact route with an exact path match on /api/v1/users" >}}
+   {{< reuse-image src="img/ui-matching-path.png" srcDark="img/ui-matching-path-dark.png" alt="Панель добавления маршрута api-exact с точным путём /api/v1/users" >}}
 
-5. In the **Backends** section, click **Add backend**, and enter `api.example.com:8080` for the **Host**.
-6. Click **Save route**.
+5. В **Backends** нажмите **Add backend** и введите `api.example.com:8080` в **Host**.
+6. Нажмите **Save route**.
 
-To add a path match to an existing route, click the **Edit route** icon for the route instead. The UI edits only the first entry in `matches`. To add more entries, click the **Raw** icon (`<>`) in the drawer header and edit the YAML, or use the **Config file** tab.
+Для добавления условия пути существующему маршруту нажмите его значок **Edit route**. Веб-интерфейс изменяет только первую запись `matches`. Для дополнительных записей нажмите **Raw** (`<>`) в заголовке панели и измените YAML либо используйте вкладку **Файл конфигурации**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 {{< tabs >}}
-{{< tab name="Exact path matching" >}}
+{{< tab name="Точное сопоставление пути" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -68,7 +68,7 @@ routes:
   - host: api.example.com:8080
 ```
 {{< /tab >}}
-{{< tab name="Prefix path matching" >}}
+{{< tab name="Сопоставление префикса пути" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -83,7 +83,7 @@ routes:
   - host: api.example.com:8080
 ```
 {{< /tab >}}
-{{< tab name="Regex path matching" >}}
+{{< tab name="Сопоставление пути регулярным выражением" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -102,39 +102,39 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Header matching
+### Сопоставление заголовков {#header-matching}
 
-Match incoming requests based on HTTP headers included in the request.
+Сопоставляйте входящие запросы по их заголовкам HTTP.
 
-- **Exact match:**  
+- **Точное совпадение:**
   `{ "name": "Authorization", "value": { "exact": "Bearer token" } }`
-- **Regex match:**  
+- **Регулярное выражение:**
   `{ "name": "Authorization", "value": { "regex": "^Bearer .*" } }`
 
-You can configure header matching in the UI or in your configuration file.
+Настройте сопоставление заголовков через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-The following steps create the same `multi-header` route as the **Multiple header matching** example in the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Следующие действия создают маршрут `multi-header` из примера **Сопоставление нескольких заголовков** вкладки **Файл конфигурации**.
 
-1. Open **Traffic** > **Routes**, and click **Add route**.
-2. Select the **Gateway**, enter `multi-header` for the **Name**, and enter `/api` for the **Path**.
-3. In the **Headers** section, click **Add header** for each header condition.
-   1. Enter `Authorization` for the header name and `^Bearer .*` for the value. Then, click **Regex** to match the value as a regular expression.
-   2. Enter `Content-Type` for the header name and `application/json` for the value. Leave **Regex** off for an exact match.
+1. Откройте **Traffic** > **Routes** и нажмите **Add route**.
+2. Выберите **Gateway**, введите `multi-header` в **Name** и `/api` в **Path**.
+3. В **Headers** нажмите **Add header** для каждого условия заголовка.
+   1. Введите имя `Authorization` и значение `^Bearer .*`. Нажмите **Regex** для сопоставления регулярным выражением.
+   2. Введите имя `Content-Type` и значение `application/json`. Для точного совпадения оставьте **Regex** выключенным.
 
-   {{< reuse-image src="img/ui-matching-headers.png" srcDark="img/ui-matching-headers-dark.png" alt="Add route drawer for the multi-header route with a regex Authorization header condition, an exact Content-Type header condition, and the backend" >}}
+   {{< reuse-image src="img/ui-matching-headers.png" srcDark="img/ui-matching-headers-dark.png" alt="Панель маршрута multi-header с регулярным условием Authorization, точным условием Content-Type и бэкендом" >}}
 
-4. In the **Backends** section, click **Add backend**, and enter `api.example.com:8080` for the **Host**.
-5. Click **Save route**.
+4. В **Backends** нажмите **Add backend** и введите `api.example.com:8080` в **Host**.
+5. Нажмите **Save route**.
 
-A request must match every header condition in the list. The UI edits only the first entry in `matches`. To add more entries, click the **Raw** icon (`<>`) in the drawer header and edit the YAML, or use the **Config file** tab.
+Запрос должен соответствовать всем условиям заголовков списка. Веб-интерфейс изменяет только первую запись `matches`. Для дополнительных записей нажмите **Raw** (`<>`) в заголовке панели и измените YAML либо используйте вкладку **Файл конфигурации**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 {{< tabs >}}
-{{< tab name="Exact header matching" >}}
+{{< tab name="Точное сопоставление заголовка" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -153,7 +153,7 @@ routes:
   - host: api.example.com:8080
 ```
 {{< /tab >}}
-{{< tab name="Regex header matching" >}}
+{{< tab name="Сопоставление заголовка регулярным выражением" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -172,7 +172,7 @@ routes:
   - host: api.example.com:8080
 ```
 {{< /tab >}}
-{{< tab name="Multiple header matching" >}}
+{{< tab name="Сопоставление нескольких заголовков" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -198,36 +198,36 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Method matching
+### Сопоставление методов {#method-matching}
 
-Optionally restrict matches to specific HTTP methods.
+При необходимости ограничьте совпадения определёнными методами HTTP.
 
 ```json
 { "method": { "method": "GET" } }
 ```
 
-You can configure method matching in the UI or in your configuration file.
+Настройте сопоставление методов через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-The following steps create the same `get-only` route as the **GET method matching** example in the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Следующие действия создают маршрут `get-only` из примера **Сопоставление метода GET** вкладки **Файл конфигурации**.
 
-1. Open **Traffic** > **Routes**, and click **Add route**.
-2. Select the **Gateway**, enter `get-only` for the **Name**, and enter `/api` for the **Path**.
-3. Enter `GET` for the **Method**.
+1. Откройте **Traffic** > **Routes** и нажмите **Add route**.
+2. Выберите **Gateway**, введите `get-only` в **Name** и `/api` в **Path**.
+3. Введите `GET` в **Method**.
 
-   {{< reuse-image src="img/ui-matching-method.png" srcDark="img/ui-matching-method-dark.png" alt="Add route drawer for the get-only route with the /api path and the GET method" >}}
+   {{< reuse-image src="img/ui-matching-method.png" srcDark="img/ui-matching-method-dark.png" alt="Панель маршрута get-only с путём /api и методом GET" >}}
 
-4. In the **Backends** section, click **Add backend**, and enter `api.example.com:8080` for the **Host**.
-5. Click **Save route**.
+4. В **Backends** нажмите **Add backend** и введите `api.example.com:8080` в **Host**.
+5. Нажмите **Save route**.
 
-To send different methods to different backends, add one route for each method. The UI edits only the first entry in `matches`. To add more entries, click the **Raw** icon (`<>`) in the drawer header and edit the YAML, or use the **Config file** tab.
+Для отправки разных методов разным бэкендам добавьте маршрут для каждого метода. Веб-интерфейс изменяет только первую запись `matches`. Дополнительные записи добавьте через **Raw** (`<>`) в заголовке панели или вкладку **Файл конфигурации**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 {{< tabs >}}
-{{< tab name="GET method matching" >}}
+{{< tab name="Сопоставление метода GET" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -243,7 +243,7 @@ routes:
   - host: api.example.com:8080
 ```
 {{< /tab >}}
-{{< tab name="POST method matching" >}}
+{{< tab name="Сопоставление метода POST" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -259,7 +259,7 @@ routes:
   - host: api.example.com:8080
 ```
 {{< /tab >}}
-{{< tab name="Multiple methods with different backends" >}}
+{{< tab name="Разные бэкенды для методов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -286,39 +286,39 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Query parameter matching
+### Сопоставление параметров запроса {#query-parameter-matching}
 
-Match on query parameters, either by exact value or regex.
+Сопоставляйте параметры запроса по точному значению или регулярному выражению.
 
-- **Exact:**  
+- **Точное значение:**
   `{ "name": "version", "value": { "exact": "v1" } }`
-- **Regex:**  
+- **Регулярное выражение:**
   `{ "name": "version", "value": { "regex": "^v[0-9]+$" } }`
 
-You can configure query parameter matching in the UI or in your configuration file.
+Настройте сопоставление параметров через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-The following steps create the same `multi-query` route as the **Multiple query parameters** example in the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Следующие действия создают маршрут `multi-query` из примера **Несколько параметров запроса** вкладки **Файл конфигурации**.
 
-1. Open **Traffic** > **Routes**, and click **Add route**.
-2. Select the **Gateway**, enter `multi-query` for the **Name**, and enter `/api` for the **Path**.
-3. In the **Query** section, click **Add query** for each query condition.
-   1. Enter `version` for the query name and `v1` for the value. Leave **Regex** off for an exact match.
-   2. Enter `format` for the query name and `^(json|xml)$` for the value. Then, click **Regex** to match the value as a regular expression.
+1. Откройте **Traffic** > **Routes** и нажмите **Add route**.
+2. Выберите **Gateway**, введите `multi-query` в **Name** и `/api` в **Path**.
+3. В **Query** нажмите **Add query** для каждого условия параметра.
+   1. Введите имя параметра `version` и значение `v1`. Для точного совпадения оставьте **Regex** выключенным.
+   2. Введите имя `format` и значение `^(json|xml)$`. Нажмите **Regex** для сопоставления регулярным выражением.
 
-   {{< reuse-image src="img/ui-matching-query.png" srcDark="img/ui-matching-query-dark.png" alt="Add route drawer for the multi-query route with an exact version query condition, a regex format query condition, and the backend" >}}
+   {{< reuse-image src="img/ui-matching-query.png" srcDark="img/ui-matching-query-dark.png" alt="Панель маршрута multi-query с точным условием version, регулярным условием format и бэкендом" >}}
 
-4. In the **Backends** section, click **Add backend**, and enter `api.example.com:8080` for the **Host**.
-5. Click **Save route**.
+4. В **Backends** нажмите **Add backend** и введите `api.example.com:8080` в **Host**.
+5. Нажмите **Save route**.
 
-A request must match every query condition in the list. The UI edits only the first entry in `matches`. To add more entries, click the **Raw** icon (`<>`) in the drawer header and edit the YAML, or use the **Config file** tab.
+Запрос должен соответствовать всем условиям параметров списка. Веб-интерфейс изменяет только первую запись `matches`. Для дополнительных записей нажмите **Raw** (`<>`) в заголовке панели и измените YAML либо используйте вкладку **Файл конфигурации**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 {{< tabs >}}
-{{< tab name="Exact query parameter matching" >}}
+{{< tab name="Точное сопоставление параметра" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -337,7 +337,7 @@ routes:
   - host: api-v1.example.com:8080
 ```
 {{< /tab >}}
-{{< tab name="Regex query parameter matching" >}}
+{{< tab name="Сопоставление параметра регулярным выражением" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -356,7 +356,7 @@ routes:
   - host: api.example.com:8080
 ```
 {{< /tab >}}
-{{< tab name="Multiple query parameters" >}}
+{{< tab name="Несколько параметров запроса" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -382,9 +382,9 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Combined matching
+### Объединение условий {#combined-matching}
 
-You can combine multiple matching conditions to create a more specific route, such as the following example.
+Объедините несколько условий для более точного маршрута, как в следующем примере.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -409,28 +409,28 @@ routes:
   - host: api.example.com:8080
 ```
 
-## TCP routes
+## Маршруты TCP {#tcp-routes}
 
-For routes configured with [TCP listeners]({{< link-hextra path="/documentation/configuration/routes#tcp-routes" >}}), you can configure the following matching conditions.
+Для маршрутов со [слушателями TCP]({{< link-hextra path="/documentation/configuration/routes#tcp-routes" >}}) доступны следующие условия сопоставления.
 
-### Hostname matching
+### Сопоставление имён хостов {#hostname-matching}
 
-Match incoming requests based on the hostname included in the request. This is primarily used for TLS termination scenarios.
+Сопоставляйте входящие запросы по имени хоста. Это используется преимущественно при завершении TLS.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-The following steps assume that you have a TCP gateway named `database-proxy`. To add one, see [TCP listeners]({{< link-hextra path="/documentation/configuration/listeners/#tcp-listeners" >}}).
+{{% tab name="Веб-интерфейс" %}}
+Предполагается наличие шлюза TCP `database-proxy`. О его создании см. [Слушатели TCP]({{< link-hextra path="/documentation/configuration/listeners/#tcp-listeners" >}}).
 
-1. Open **Traffic** > **Routes**, and click **Add route**.
-2. Select **TCP** as the **Kind**, and select the `database-proxy` **Gateway**.
-3. Enter `database-backend` for the **Name** and `db.example.com` for the **Hostnames**. To match more than one hostname, separate them with commas.
-4. In the **Backends** section, click **Add backend**, and enter `postgres.example.com:5432` for the **Host**.
+1. Откройте **Traffic** > **Routes** и нажмите **Add route**.
+2. Выберите **TCP** в **Kind** и `database-proxy` в **Gateway**.
+3. Введите `database-backend` в **Name** и `db.example.com` в **Hostnames**. Несколько имён разделяйте запятыми.
+4. В **Backends** нажмите **Add backend** и введите `postgres.example.com:5432` в **Host**.
 
-   {{< reuse-image src="img/ui-matching-tcp-hostname.png" srcDark="img/ui-matching-tcp-hostname-dark.png" alt="Add route drawer with the TCP kind, the database-proxy gateway, the database-backend route name, the db.example.com hostname, and the postgres.example.com:5432 backend" >}}
+   {{< reuse-image src="img/ui-matching-tcp-hostname.png" srcDark="img/ui-matching-tcp-hostname-dark.png" alt="Панель маршрута TCP с шлюзом database-proxy, именем database-backend, хостом db.example.com и бэкендом postgres.example.com:5432" >}}
 
-5. Click **Save route**.
+5. Нажмите **Save route**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -448,34 +448,34 @@ tcpRoutes:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Backend routing
+### Маршрутизация к бэкендам {#backend-routing}
 
-Route directly to backends. You can include multiple backends and weights to load balance across them.
+Направляйте соединения непосредственно бэкендам. Задайте несколько бэкендов и веса для балансировки.
 
-Higher weights receive more traffic. Each new TCP connection is assigned to a backend proportionally based on the ratio of the weights.
+Больший вес означает больше трафика. Каждое новое соединение TCP назначается бэкенду пропорционально весам.
 
-In the following example, traffic is load balanced across the three backends in the ratio 1:2:1. The first backend receives 25% of the traffic, the second backend receives 50% of the traffic, and the third backend receives 25% of the traffic.
+В примере трафик распределяется между тремя бэкендами в соотношении 1:2:1: первый получает 25%, второй — 50%, третий — 25%.
 
-If no weight is specified, the default is 1. Backends with a weight of 0 receive no traffic. Each incoming TCP connection maintains a 1:1 mapping with an outgoing backend connection; once a connection is established, it remains bound to its assigned backend for the lifetime of that connection.
+По умолчанию вес равен 1. Бэкенды с весом 0 не получают трафик. Каждое входящее соединение TCP соответствует одному исходящему соединению с бэкендом и после установления остаётся привязанным к нему до закрытия.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-The following steps assume that you have a TCP gateway named `redis-proxy`. To add one, see [TCP listeners]({{< link-hextra path="/documentation/configuration/listeners/#tcp-listeners" >}}).
+{{% tab name="Веб-интерфейс" %}}
+Предполагается наличие шлюза TCP `redis-proxy`. О его создании см. [Слушатели TCP]({{< link-hextra path="/documentation/configuration/listeners/#tcp-listeners" >}}).
 
-1. Open **Traffic** > **Routes**, and click **Add route**.
-2. Select **TCP** as the **Kind**, select the `redis-proxy` **Gateway**, and enter `redis-cluster` for the **Name**.
-3. In the **Backends** section, click **Add backend** three times. Enter the **Host** and **Weight** of each backend.
-   * `redis-1.example.com:6379` with a weight of `1`
-   * `redis-2.example.com:6379` with a weight of `2`
-   * `redis-3.example.com:6379` with a weight of `1`
+1. Откройте **Traffic** > **Routes** и нажмите **Add route**.
+2. Выберите **TCP** в **Kind**, `redis-proxy` в **Gateway** и введите `redis-cluster` в **Name**.
+3. В **Backends** трижды нажмите **Add backend**. Введите **Host** и **Weight** каждого бэкенда.
+   * `redis-1.example.com:6379` с весом `1`
+   * `redis-2.example.com:6379` с весом `2`
+   * `redis-3.example.com:6379` с весом `1`
 
-   {{< reuse-image src="img/ui-matching-tcp-weights.png" srcDark="img/ui-matching-tcp-weights-dark.png" alt="Add route drawer for the redis-cluster TCP route on the redis-proxy gateway with three backends weighted 1, 2, and 1" >}}
+   {{< reuse-image src="img/ui-matching-tcp-weights.png" srcDark="img/ui-matching-tcp-weights-dark.png" alt="Панель маршрута TCP redis-cluster на шлюзе redis-proxy с тремя бэкендами весов 1, 2 и 1" >}}
 
-4. Click **Save route**.
+4. Нажмите **Save route**.
 
-The UI leaves out `weight: 1`, because 1 is the default weight.
+Веб-интерфейс не записывает `weight: 1`, поскольку это стандартный вес.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:

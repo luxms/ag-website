@@ -1,0 +1,67 @@
+{
+  "source_commit": "33cf4cdf4b4c1d02119b7cef788fcf2eca953ac9",
+  "review_type": "independent editorial comparison against frozen English; read-only for lead-owned files",
+  "reviewed_paths": [
+    "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-desktop.md",
+    "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-desktop-intune.md",
+    "assets/agw-docs/pages/agentgateway/integrations/llm-clients/microsoft-intune.md"
+  ],
+  "semantic_review": {
+    "result": "No material semantic translation error identified in reviewed managed-client prose.",
+    "claims_checked": [
+      "Claude Desktop static key, subscription token and Entra identity are distinct mutually exclusive options; provider credentials are separate",
+      "OIDC browser/broker, ID-token audience and native client callback constraints",
+      "Intune enrollment/BYOD and periodic enforcement limits",
+      "Codex environment credentials and command helper exclusivity; managed defaults versus requirements restrictions",
+      "Verification reachability is not inference proof; compliance scripts return Boolean state, do not repair settings and exclude network reachability",
+      "Secrets are excluded from deployment/verification artifacts and user settings are preserved"
+    ]
+  },
+  "findings": [
+    {
+      "severity": "low",
+      "type": "markdown_rendering",
+      "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-desktop-intune.md",
+      "lines": [
+        58,
+        62,
+        73,
+        79
+      ],
+      "description": "Bare blank lines split originally continuous IMPORTANT/NOTE blockquotes. IMPORTANT second paragraph at line63 and NOTE Windows/_meta.json paragraphs at lines76/80 become separate blockquotes outside the alert.",
+      "suggestion": "Replace intervening bare blank lines inside these two alerts with quoted blank lines (>) so the paragraphs remain within the same alert."
+    }
+  ],
+  "integrity_checks": [
+    {
+      "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-desktop.md",
+      "fenced_code_identical": true,
+      "source_fence_count": 9
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-desktop-intune.md",
+      "fenced_code_identical": true,
+      "source_fence_count": 5
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/microsoft-intune.md",
+      "fenced_code_identical": true,
+      "source_fence_count": 15
+    }
+  ],
+  "own_terminology_check": {
+    "result": "No prose occurrences of binary or бинарн found requiring normalization; URL /install/binary/ preserved."
+  },
+  "additional_fix": {
+    "path": "assets/agw-docs/standalone/quickstart/mcp.md",
+    "lines": [
+      138,
+      139
+    ],
+    "result": "Translated surrounding screenshot alt prose; preserved UI labels Enable LLM, Enable MCP, Traffic enabled and Continue."
+  },
+  "limitations": [
+    "Azure/Bedrock/Jev extra editorial review not performed; managed-client review prioritized.",
+    "This review compares translation semantics and source-code preservation; it does not independently verify upstream product behavior or execute managed-client deployment."
+  ]
+}

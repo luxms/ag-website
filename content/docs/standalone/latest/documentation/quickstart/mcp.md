@@ -1,7 +1,7 @@
 ---
-title: MCP servers
+title: Серверы MCP
 weight: 12
-description: Connect to an MCP server and try tools in the agentgateway playground.
+description: Подключитесь к серверу MCP и опробуйте инструменты на встроенной площадке agentgateway.
 ---
 
 {{< reuse "agw-docs/standalone/quickstart/mcp.md" >}}

@@ -1,18 +1,18 @@
-Microsoft recommends an [Application Insights resource with OTLP support](https://learn.microsoft.com/azure/azure-monitor/containers/opentelemetry-protocol-ingestion), which provisions the DCE and DCR for you along with endpoints for logs and metrics. This guide creates the DCE and a trace-only DCR directly instead. Metrics and access logs already reach Azure Monitor through managed Prometheus and Container Insights, so the Collector sends only traces.
+Microsoft рекомендует [ресурс Application Insights с поддержкой OTLP](https://learn.microsoft.com/azure/azure-monitor/containers/opentelemetry-protocol-ingestion), который создаёт DCE и DCR вместе с конечными точками для журналов и метрик. Это руководство вместо этого напрямую создаёт DCE и DCR только для трассировок. Метрики и журналы доступа уже поступают в Azure Monitor через управляемый Prometheus и Container Insights, поэтому коллектор отправляет только трассировки.
 
-This example uses a public DCE so you can set up tracing without first configuring private endpoints and their DNS. The Collector authenticates with AKS Workload Identity. Traces travel over HTTPS.
+В примере используется публичный DCE, чтобы настроить трассировку без предварительной настройки частных конечных точек и их DNS. Коллектор аутентифицируется через AKS Workload Identity. Трассировки передаются по HTTPS.
 
-If you need private ingestion, see [Azure Monitor Private Link design guidance](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-design) for the Azure Monitor Private Link Scope (AMPLS), private endpoint, and DNS setup.
+Если нужен частный приём данных, см. [рекомендации по проектированию Azure Monitor Private Link](https://learn.microsoft.com/azure/azure-monitor/fundamentals/private-link-design) для настройки Azure Monitor Private Link Scope (AMPLS), частной конечной точки и DNS.
 
-The DCR sends only these three native OpenTelemetry trace streams to Log Analytics.
+DCR отправляет в Log Analytics только следующие три нативных потока трассировок OpenTelemetry.
 
-| Stream | Content |
+| Поток | Содержимое |
 | --- | --- |
-| `Microsoft-OTel-Traces-Spans` | Operations within a trace, with their timing, status, and attributes. |
-| `Microsoft-OTel-Traces-Events` | Span events, including recorded exceptions. |
-| `Microsoft-OTel-Traces-Resources` | Attributes of the telemetry source, such as its service name and instance. |
+| `Microsoft-OTel-Traces-Spans` | Операции внутри трассировки с временными характеристиками, статусом и атрибутами. |
+| `Microsoft-OTel-Traces-Events` | События спанов, включая записанные исключения. |
+| `Microsoft-OTel-Traces-Resources` | Атрибуты источника телеметрии, например имя сервиса и экземпляр. |
 
-1. Run the following read-only checks for conflicts with existing Azure resources and recoverable Log Analytics workspaces. Resolve any API or permission error before continuing. Run these checks once, before creating resources; if a later step fails, fix the cause and rerun only that step in the same shell. A new shell loses this check's result and the creation records. In that case, continue only after confirming the existing resources are the ones this guide created, then run `export AZURE_NAME_PREFLIGHT_PASSED=true`. The guided cleanup will not delete resources whose creation it did not record, so delete those with `az resource delete --ids` once no workload uses them.
+1. Выполните следующие проверки только для чтения на конфликты с существующими ресурсами Azure и восстанавливаемыми рабочими областями Log Analytics. Перед продолжением устраните любые ошибки API или разрешений. Выполните проверки один раз перед созданием ресурсов; если последующий шаг завершится сбоем, исправьте причину и повторите только этот шаг в той же оболочке. Новая оболочка теряет результат проверки и записи о создании. В этом случае продолжайте только после подтверждения, что существующие ресурсы созданы этим руководством, затем выполните `export AZURE_NAME_PREFLIGHT_PASSED=true`. Очистка по руководству не удаляет ресурсы, создание которых не зафиксировано, поэтому удалите их командой `az resource delete --ids`, когда они не будут использоваться ни одной рабочей нагрузкой.
 
    ```sh
    unset AZURE_NAME_PREFLIGHT_PASSED
@@ -56,13 +56,13 @@ The DCR sends only these three native OpenTelemetry trace streams to Log Analyti
    printf '%s\n' 'Azure resource-name checks passed.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Azure resource-name checks passed.
    ```
 
-2. Create and validate the Log Analytics workspace, then retrieve its resource ID and workspace ID.
+2. Создайте и проверьте рабочую область Log Analytics, затем получите её идентификатор ресурса и идентификатор рабочей области.
 
    ```sh
    if [ "${AZURE_NAME_PREFLIGHT_PASSED:-false}" != "true" ]; then
@@ -103,13 +103,13 @@ The DCR sends only these three native OpenTelemetry trace streams to Log Analyti
    printf '%s\n' 'Log Analytics workspace validated.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Log Analytics workspace validated.
    ```
 
-3. Create the public DCE with Azure Monitor API version `2024-03-11`, then retrieve and validate the resource.
+3. Создайте публичный DCE с версией API Azure Monitor `2024-03-11`, затем получите и проверьте ресурс.
 
    ```sh
    export DATA_COLLECTION_ENDPOINT_ID="/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/dataCollectionEndpoints/${DATA_COLLECTION_ENDPOINT}" &&
@@ -150,20 +150,20 @@ The DCR sends only these three native OpenTelemetry trace streams to Log Analyti
    printf '%s\n' 'Data Collection Endpoint validated.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Data Collection Endpoint validated.
    ```
 
-   | Field | Description |
+   | Поле | Описание |
    | --- | --- |
-   | `location` | Places the DCE in the selected Azure region. |
-   | `properties.provisioningState` | Must report `Succeeded` before the ingestion endpoint is used. |
-   | `properties.networkAcls.publicNetworkAccess` | Enables the Collector to reach the DCE through its public endpoint. Use a private connectivity design instead if your cluster blocks public egress. |
-   | `properties.logsIngestion.endpoint` | Supplies the endpoint prefix returned by Azure. The command removes any trailing slash before adding the immutable DCR path. |
+   | `location` | Размещает DCE в выбранном регионе Azure. |
+   | `properties.provisioningState` | Перед использованием конечной точки приёма должно сообщать `Succeeded`. |
+   | `properties.networkAcls.publicNetworkAccess` | Позволяет коллектору обращаться к DCE через публичную конечную точку. Если кластер блокирует публичный исходящий трафик, используйте схему частного подключения. |
+   | `properties.logsIngestion.endpoint` | Предоставляет префикс конечной точки, возвращённый Azure. Команда удаляет завершающую косую черту перед добавлением неизменяемого пути DCR. |
 
-4. Create the trace-only DCR with Azure Monitor API version `2024-03-11`, then retrieve and validate the resource.
+4. Создайте DCR только для трассировок с версией API Azure Monitor `2024-03-11`, затем получите и проверьте ресурс.
 
    ```sh
    export DATA_COLLECTION_RULE_ID="/subscriptions/${SUBSCRIPTION_ID}/resourceGroups/${RESOURCE_GROUP}/providers/Microsoft.Insights/dataCollectionRules/${DATA_COLLECTION_RULE}" &&
@@ -250,22 +250,22 @@ The DCR sends only these three native OpenTelemetry trace streams to Log Analyti
    printf '%s\n' 'Trace-only Data Collection Rule validated.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Trace-only Data Collection Rule validated.
    ```
 
-   | Field | Description |
+   | Поле | Описание |
    | --- | --- |
-   | `properties.dataCollectionEndpointId` | Connects this DCR to the DCE created in the previous step. |
-   | `properties.directDataSources.otelTraces[].streams` | Accepts native span, event, and resource streams. The rule contains no metric or log data source. |
-   | `properties.directDataSources.otelTraces[].enrichWithResourceAttributes` | Copies OpenTelemetry resource attributes, including the service identity, into the native tables. |
-   | `properties.destinations.logAnalytics` | Selects the Log Analytics workspace that stores the trace records. |
-   | `properties.dataFlows` | Sends all three trace streams to the `otelLaw` destination. |
-   | `properties.immutableId` | Forms the immutable rule segment of the native ingestion URL. |
+   | `properties.dataCollectionEndpointId` | Связывает эту DCR с DCE, созданным на предыдущем шаге. |
+   | `properties.directDataSources.otelTraces[].streams` | Принимает нативные потоки спанов, событий и ресурсов. Правило не содержит источников метрик или журналов. |
+   | `properties.directDataSources.otelTraces[].enrichWithResourceAttributes` | Копирует атрибуты ресурсов OpenTelemetry, включая удостоверение сервиса, в нативные таблицы. |
+   | `properties.destinations.logAnalytics` | Выбирает рабочую область Log Analytics, хранящую записи трассировок. |
+   | `properties.dataFlows` | Отправляет все три потока трассировок в назначение `otelLaw`. |
+   | `properties.immutableId` | Формирует неизменяемый сегмент правила в нативном URL приёма. |
 
-5. Construct and validate the Collector's native traces endpoint from the DCE logs ingestion endpoint and immutable DCR ID.
+5. Сформируйте и проверьте нативную конечную точку трассировок коллектора из конечной точки приёма журналов DCE и неизменяемого идентификатора DCR.
 
    ```sh
    DCE_LOGS_INGESTION_ENDPOINT="$(jq -er \
@@ -284,7 +284,7 @@ The DCR sends only these three native OpenTelemetry trace streams to Log Analyti
    printf '%s\n' 'Native OTLP traces endpoint configured.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Native OTLP traces endpoint configured.

@@ -1,26 +1,26 @@
 ---
-title: Cloud providers
+title: Облачные провайдеры
 weight: 10
-description: Run agentgateway on AWS, Google Cloud, or Azure, and authenticate to each provider's managed model services.
+description: Запускайте agentgateway в AWS, Google Cloud или Azure и проходите аутентификацию в управляемых сервисах моделей каждого провайдера.
 aliases:
   - platforms/
 ---
 
-Agentgateway runs the same proxy and reads the same configuration file on every cloud provider, so none of the [installation methods]({{< link-hextra path="/documentation/setup/install/" >}}) change when you move to a cloud. What changes is the surrounding environment: which container runtime starts the process, how the process gets an identity, and where its configuration file comes from.
+У всех облачных провайдеров agentgateway запускает тот же прокси и читает тот же файл конфигурации, поэтому [способы установки]({{< link-hextra path="/documentation/setup/install/" >}}) при переходе в облако не меняются. Меняется окружение: среда выполнения контейнеров, запускающая процесс, способ получения идентичности и источник файла конфигурации.
 
-The guides in this section cover those provider-specific parts. Each guide shows the agentgateway configuration that uses the provider's own identity system, so that agentgateway reaches the provider's managed model service without an API key in your configuration file.
+Руководства этого раздела описывают особенности облачных провайдеров. Каждое показывает конфигурацию agentgateway с собственной системой идентификации провайдера, позволяющую обращаться к его управляемому сервису моделей без ключа API в файле конфигурации.
 
-| Provider | Container runtimes | Identity for model access |
+| Провайдер | Среды выполнения контейнеров | Идентичность для доступа к моделям |
 | --- | --- | --- |
-| [AWS]({{< link-hextra path="/integrations/cloud-providers/aws/" >}}) | Amazon ECS, Amazon EKS | IAM task role or instance profile, signed with SigV4 |
-| [Google Cloud]({{< link-hextra path="/integrations/cloud-providers/gcp/" >}}) | Cloud Run, GKE | Service account, through Application Default Credentials |
-| [Azure]({{< link-hextra path="/integrations/cloud-providers/azure/" >}}) | Azure Container Apps, AKS | Managed identity or workload identity, through Entra ID |
+| [AWS]({{< link-hextra path="/integrations/cloud-providers/aws/" >}}) | Amazon ECS, Amazon EKS | Роль задачи IAM или профиль экземпляра, подпись SigV4 |
+| [Google Cloud]({{< link-hextra path="/integrations/cloud-providers/gcp/" >}}) | Cloud Run, GKE | Сервисная учётная запись через Application Default Credentials |
+| [Azure]({{< link-hextra path="/integrations/cloud-providers/azure/" >}}) | Azure Container Apps, AKS | Управляемая идентичность или идентичность рабочей нагрузки через Entra ID |
 
-## Kubernetes on a cloud provider
+## Kubernetes у облачного провайдера {#kubernetes-on-a-cloud-provider}
 
-Amazon EKS, GKE, and AKS are ordinary Kubernetes distributions as far as agentgateway is concerned. Two options are available on all three.
+Для agentgateway Amazon EKS, GKE и AKS — обычные дистрибутивы Kubernetes. Во всех трёх доступны два варианта.
 
-* Run standalone agentgateway as a Kubernetes Deployment with the [Helm chart]({{< link-hextra path="/documentation/setup/install/helm/" >}}). Your configuration file is the source of truth, rendered into a ConfigMap.
-* Run the [Kubernetes control plane]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}}) instead, which manages agentgateway proxies from Kubernetes custom resources and the Kubernetes Gateway API.
+* Запустите agentgateway в автономном режиме как Kubernetes Deployment с помощью [Helm-чарта]({{< link-hextra path="/documentation/setup/install/helm/" >}}). Источником истины служит файл конфигурации, представленный в ConfigMap.
+* Запустите [плоскость управления Kubernetes]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}}), которая управляет прокси agentgateway через пользовательские ресурсы Kubernetes и Kubernetes Gateway API.
 
-The identity configuration in each cloud provider guide applies to both options.
+Настройки идентификации из руководств облачных провайдеров применимы к обоим вариантам.

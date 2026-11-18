@@ -1,158 +1,158 @@
-## About
+## Обзор {#about}
 
-Agentgateway serves the UI on the port of any gateway that you list in the `ui` section of your configuration file. A generated configuration lists the `default` gateway, so the UI is served on the gateway port from the first start. Agentgateway logs the address that it serves the UI on when it starts, so the log is the quickest way to find the UI.
+Agentgateway предоставляет интерфейс на порту любого шлюза, указанного в разделе `ui` файла конфигурации. Сгенерированная конфигурация указывает шлюз `default`, поэтому интерфейс доступен на порту шлюза с первого запуска. При запуске agentgateway записывает адрес интерфейса в журнал — это самый быстрый способ найти его.
 
-A copy of the UI is also served on the admin interface, which is `localhost:15000` by default. That copy is a local convenience, and the admin address is loopback-only, so a gateway is what you use to reach the UI from anywhere else. For more information, see [UI]({{< link-hextra path="/documentation/setup/ui/" >}}).
+Копия веб-интерфейса также доступна через административный интерфейс, по умолчанию `localhost:15000`. Она предназначена для локальной работы, а административный адрес ограничен loopback, поэтому для доступа извне используйте шлюз. Подробнее см. [Интерфейс]({{< link-hextra path="/documentation/setup/ui/" >}}).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-[Install standalone agentgateway]({{< link-hextra path="/documentation/setup/install/" >}}) as a binary, a Docker container, or a Kubernetes Deployment with Helm.
+[Установите автономный agentgateway]({{< link-hextra path="/documentation/setup/install/" >}}) как исполняемый файл, контейнер Docker или Deployment Kubernetes через Helm.
 
-## Open the UI {#open-admin-ui}
+## Открытие интерфейса {#open-admin-ui}
 
 {{< tabs >}}
-{{% tab name="Binary" %}}
-1. Start agentgateway with a configuration file.
+{{% tab name="Бинарный файл" %}}
+1. Запустите agentgateway с файлом конфигурации.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-   Agentgateway logs where it serves the UI.
+   Agentgateway записывает адрес интерфейса в журнал.
 
    ```
    INFO app  serving UI at http://localhost:15000/ui
    ```
 
-2. Open [http://localhost:15000/ui/](http://localhost:15000/ui/) in your browser.
+2. Откройте [http://localhost:15000/ui/](http://localhost:15000/ui/) в браузере.
 
-   The UI opens on the **Gateway Overview**, which lists the available capabilities (LLM, MCP, and Traffic) and lets you enable the ones you want to operate.
+   Интерфейс открывается на странице **Gateway Overview**, которая перечисляет доступные возможности (LLM, MCP и Traffic) и позволяет включить нужные.
 
-   {{< reuse-image-light src="img/agentgateway-ui-landing.png" alt="agentgateway UI Gateway Overview page with LLM, MCP, and Traffic rows, and the sidebar groups Gateway, LLM, MCP, Traffic, and Tools" >}}
-   {{< reuse-image-dark srcDark="img/agentgateway-ui-landing-dark.png" alt="agentgateway UI Gateway Overview page with LLM, MCP, and Traffic rows, and the sidebar groups Gateway, LLM, MCP, Traffic, and Tools" >}}
+   {{< reuse-image-light src="img/agentgateway-ui-landing.png" alt="Страница Gateway Overview интерфейса agentgateway со строками LLM, MCP и Traffic и группами Gateway, LLM, MCP, Traffic и Tools в боковой панели" >}}
+   {{< reuse-image-dark srcDark="img/agentgateway-ui-landing-dark.png" alt="Страница Gateway Overview интерфейса agentgateway со строками LLM, MCP и Traffic и группами Gateway, LLM, MCP, Traffic и Tools в боковой панели" >}}
 
-If you started agentgateway with no arguments instead, the generated configuration attaches the UI to the `default` gateway, so the UI is also served at [http://localhost:4000/ui/](http://localhost:4000/ui/).
+Если agentgateway запущен без аргументов, сгенерированная конфигурация подключает интерфейс к шлюзу `default`, поэтому он также доступен по адресу [http://localhost:4000/ui/](http://localhost:4000/ui/).
 {{% /tab %}}
 {{% tab name="Docker" %}}
-The generated configuration that agentgateway writes into a mounted `/config` directory attaches the UI to the `default` gateway, so the UI is served on the gateway port that you published.
+Сгенерированная конфигурация, которую agentgateway записывает в подключённый каталог `/config`, подключает интерфейс к шлюзу `default`, поэтому он доступен на опубликованном порту шлюза.
 
-1. Confirm where the container serves the UI.
+1. Проверьте, где контейнер предоставляет интерфейс.
 
    ```sh
    docker logs <container-name> | grep "serving UI"
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    INFO app  serving UI at http://localhost:4000/ui
    ```
 
-2. Open [http://localhost:4000/ui/](http://localhost:4000/ui/) in your browser.
+2. Откройте [http://localhost:4000/ui/](http://localhost:4000/ui/) в браузере.
 
-If you mounted your own configuration file that has no `ui` section, the UI is served only on the admin interface, which is not reachable from your host. Add a `ui` section that lists a gateway. For more information, see [Reach the UI in a container]({{< link-hextra path="/documentation/operations/debug/#docker-admin-addr" >}}).
+Если вы подключили собственный файл конфигурации без раздела `ui`, веб-интерфейс доступен только через административный интерфейс, недоступный с хоста. Добавьте раздел `ui` с указанием шлюза. Подробнее см. [Доступ к интерфейсу в контейнере]({{< link-hextra path="/documentation/operations/debug/#docker-admin-addr" >}}).
 {{% /tab %}}
 {{% tab name="Helm" %}}
-The chart creates no Service for the admin port, so you reach the UI by port-forwarding the {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} Deployment. A port-forward is fine for a quick look. To reach the UI without one, give it a gateway.
+Чарт не создаёт Service для административного порта, поэтому доступ к интерфейсу осуществляется через перенаправление порта Deployment {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}. Для быстрого ознакомления этого достаточно. Чтобы обойтись без перенаправления порта, выделите интерфейсу шлюз.
 
-1. Port-forward the {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} deployment on the admin port.
+1. Настройте перенаправление административного порта Deployment {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}.
 
    ```sh
    kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
      deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} 15000:15000
    ```
 
-2. In your browser, open the `/ui` path.
+2. Откройте в браузере путь `/ui`.
 
    ```sh
    open http://localhost:15000/ui
    ```
 
-To serve the UI on its own gateway and hostname instead of a port-forward, see [Serve the UI on its own gateway]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}).
+О размещении интерфейса на отдельном шлюзе и имени хоста вместо перенаправления порта см. [Размещение интерфейса на отдельном шлюзе]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}).
 {{% /tab %}}
 {{< /tabs >}}
 
-## Tour the UI {#tour}
+## Обзор интерфейса {#tour}
 
-The sidebar groups the UI into five areas: **Gateway**, **LLM**, **MCP**, **Traffic**, and **Tools**. Each page lists the resources in your configuration, and you can add, edit, or delete them in the page. The **Gateway** area has the **Home** page. The **Tools** area has the **CEL Playground**, **Raw Configuration**, and **Settings** pages. The following examples show a configuration with one gateway, two routes, an LLM model, and an MCP server.
+Боковая панель делит интерфейс на пять разделов: **Gateway**, **LLM**, **MCP**, **Traffic** и **Tools**. Каждая страница перечисляет ресурсы конфигурации и позволяет добавлять, изменять или удалять их. Раздел **Gateway** содержит страницу **Home**, а **Tools** — страницы **CEL Playground**, **Raw Configuration** и **Settings**. Следующие примеры показывают конфигурацию с одним шлюзом, двумя маршрутами, моделью LLM и сервером MCP.
 
-### Traffic {#tour-traffic}
+### Трафик {#tour-traffic}
 
-The **Traffic** area holds the HTTP gateways and routes that are not LLM or MCP traffic.
+Раздел **Traffic** содержит HTTP-шлюзы и маршруты для трафика, не относящегося к LLM или MCP.
 
-* **Gateways**: Shows each gateway with its port and protocol. Click **Add gateway** to open a new port.
+* **Gateways**: показывает каждый шлюз с портом и протоколом. Нажмите **Add gateway**, чтобы открыть новый порт.
 
-  {{< reuse-image src="img/ui-tour-traffic-gateways.png" srcDark="img/ui-tour-traffic-gateways-dark.png" alt="Traffic Gateways page with one gateway named default on port 3000 and an Add gateway button" >}}
+  {{< reuse-image src="img/ui-tour-traffic-gateways.png" srcDark="img/ui-tour-traffic-gateways-dark.png" alt="Страница Traffic Gateways с одним шлюзом default на порту 3000 и кнопкой Add gateway" >}}
 
-* **Routes**: Lists every route with its gateway, path match, and backends. A route with more than one backend splits traffic between them by weight.
+* **Routes**: перечисляет все маршруты с их шлюзами, условиями совпадения пути и бэкендами. Маршрут с несколькими бэкендами распределяет трафик между ними по весам.
 
-  {{< reuse-image src="img/ui-tour-traffic-routes.png" srcDark="img/ui-tour-traffic-routes-dark.png" alt="Traffic Routes page with two HTTP routes, api-v2 and httpbin, that show the gateway, path match, and backends" >}}
+  {{< reuse-image src="img/ui-tour-traffic-routes.png" srcDark="img/ui-tour-traffic-routes-dark.png" alt="Страница Traffic Routes с двумя HTTP-маршрутами api-v2 и httpbin, их шлюзами, условиями совпадения пути и бэкендами" >}}
 
-* **Route policies**: To change a backend or a policy on a route, click the **Edit route** icon for the route. The **Edit route** drawer shows the backends, a **Route policies** summary such as CORS and rate limits{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}, and the YAML that your change produces{{< /version >}}. Click **View diff** to compare the change with your current configuration before you save.
+* **Route policies**: чтобы изменить бэкенд или политику маршрута, нажмите его значок **Edit route**. Панель **Edit route** показывает бэкенды, сводку **Route policies**, например CORS и ограничения частоты запросов{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}, и YAML, получаемый в результате изменения{{< /version >}}. Нажмите **View diff**, чтобы сравнить изменение с текущей конфигурацией перед сохранением.
 
-  {{< reuse-image src="img/ui-tour-route-policies.png" srcDark="img/ui-tour-route-policies-dark.png" alt="Edit route drawer with a host backend, a Backend policies row, a Route policies row for CORS and rate limits, and a View diff button" >}}
+  {{< reuse-image src="img/ui-tour-route-policies.png" srcDark="img/ui-tour-route-policies-dark.png" alt="Панель Edit route с бэкендом типа host, строкой Backend policies, строкой Route policies для CORS и ограничений частоты запросов и кнопкой View diff" >}}
 
 > [!NOTE]
-> In standalone mode, you set route policies in the **Edit route** drawer. The sidebar has no **Traffic** > **Policies** page in standalone mode. That read-only page exists only for gateways that get their configuration from a control plane, such as agentgateway on Kubernetes.
+> В автономном режиме политики маршрутов задаются на панели **Edit route**. Страница **Traffic** > **Policies** отсутствует в боковой панели. Эта страница только для чтения существует лишь для шлюзов, получающих конфигурацию от управляющей плоскости, например agentgateway в Kubernetes.
 
 ### LLM {#tour-llm}
 
-The **LLM** area configures the models that clients can request and the policies that apply to all LLM traffic.
+Раздел **LLM** настраивает модели, которые могут запрашивать клиенты, и политики для всего трафика LLM.
 
-* **Models**: Lists each model with its provider and the model name that the request uses with that provider. Click the play icon to try a model in the **Chat Playground**.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} For models that set `llm.models[].displayName`, the UI shows the display name in lists and pickers. The match pattern and routing details remain secondary text. Matching still uses `llm.models[].name`. To set a display name, use the **Display name** field when you add or edit a model.{{< /version >}}{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}} When you add a virtual model, the UI selects the first model in the list for the first target.{{< /version >}}
+* **Models**: перечисляет модели с провайдером и именем, используемым в запросе к нему. Нажмите значок воспроизведения, чтобы попробовать модель в **Chat Playground**.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} Для моделей с `llm.models[].displayName` интерфейс показывает отображаемое имя в списках и полях выбора. Шаблон сопоставления и сведения о маршрутизации остаются второстепенным текстом. Сопоставление по-прежнему использует `llm.models[].name`. Отображаемое имя задаётся в поле **Display name** при добавлении или редактировании модели.{{< /version >}}{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}} При добавлении виртуальной модели интерфейс выбирает первую модель списка в качестве первой цели.{{< /version >}}
 
-  {{< reuse-image src="img/ui-tour-llm-models.png" srcDark="img/ui-tour-llm-models-dark.png" alt="LLM Models page with one gpt-4o-mini model from the OpenAI provider and play, edit, and delete icons" >}}
+  {{< reuse-image src="img/ui-tour-llm-models.png" srcDark="img/ui-tour-llm-models-dark.png" alt="Страница LLM Models с моделью gpt-4o-mini провайдера OpenAI и значками запуска, редактирования и удаления" >}}
 
-* **Policies**: Shows each policy type as a card that is marked **enabled** or **disabled**. Click a card to configure that policy for all LLM traffic.
+* **Policies**: показывает каждый тип политики карточкой с отметкой **enabled** или **disabled**. Нажмите карточку, чтобы настроить политику для всего трафика LLM.
 
-  {{< reuse-image src="img/ui-tour-llm-policies.png" srcDark="img/ui-tour-llm-policies-dark.png" alt="LLM Policies page with policy cards such as CORS, API keys, and JWT auth, each marked enabled or disabled" >}}
+  {{< reuse-image src="img/ui-tour-llm-policies.png" srcDark="img/ui-tour-llm-policies-dark.png" alt="Страница LLM Policies с карточками политик CORS, API keys и JWT auth с отметками enabled или disabled" >}}
 
-The **LLM** area also has pages for providers, guardrails, virtual API keys, costs, analytics, and logs. For more information, see the [LLM quickstart]({{< link-hextra path="/documentation/quickstart/llm/" >}}).{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}} To replace the value of a virtual API key, see [Rotate a virtual key]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#rotate-a-virtual-key" >}}).{{< /version >}}
+Раздел **LLM** также содержит страницы провайдеров, защитных механизмов, виртуальных ключей API, стоимости, аналитики и журналов. Подробнее см. [Быстрый старт с LLM]({{< link-hextra path="/documentation/quickstart/llm/" >}}).{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}} О замене значения виртуального ключа API см. [Ротация виртуального ключа]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#rotate-a-virtual-key" >}}).{{< /version >}}
 
 ### MCP {#tour-mcp}
 
-The **MCP** area configures the MCP servers behind the gateway and the policies that apply to MCP traffic.
+Раздел **MCP** настраивает серверы MCP за шлюзом и политики для трафика MCP.
 
-* **Servers**: Lists each MCP server with its transport, endpoint, and connection state. A server in the **ready** state is connected, and its tools are available in the **Tool Playground**.{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}} When an MCP server connects directly to a URL, the server drawer also has a **Backend policies** field. The drawer does not show the field for a **Command Line** server or for a server that references a backend. A server that references a backend uses the policies of that backend.{{< /version >}}
+* **Servers**: перечисляет серверы MCP с транспортом, конечной точкой и состоянием соединения. Сервер в состоянии **ready** подключён, и его инструменты доступны в **Tool Playground**.{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}} При прямом подключении сервера MCP к URL панель сервера также содержит поле **Backend policies**. Оно не отображается для сервера **Command Line** или сервера, ссылающегося на бэкенд. Сервер со ссылкой на бэкенд использует политики этого бэкенда.{{< /version >}}
 
-  {{< reuse-image src="img/ui-tour-mcp-servers.png" srcDark="img/ui-tour-mcp-servers-dark.png" alt="MCP Servers page with one Streamable HTTP server named time in the ready state" >}}
+  {{< reuse-image src="img/ui-tour-mcp-servers.png" srcDark="img/ui-tour-mcp-servers-dark.png" alt="Страница MCP Servers с одним сервером Streamable HTTP по имени time в состоянии ready" >}}
 
-* **Policies**: Shows the MCP policy types as cards, including MCP authentication, MCP authorization, and CORS. Click a card to configure that policy.
+* **Policies**: показывает карточки типов политик MCP, включая аутентификацию MCP, авторизацию MCP и CORS. Нажмите карточку, чтобы настроить политику.
 
-  {{< reuse-image src="img/ui-tour-mcp-policies.png" srcDark="img/ui-tour-mcp-policies-dark.png" alt="MCP Policies page with policy cards such as MCP authentication, MCP authorization, and CORS, each marked enabled or disabled" >}}
+  {{< reuse-image src="img/ui-tour-mcp-policies.png" srcDark="img/ui-tour-mcp-policies-dark.png" alt="Страница MCP Policies с карточками политик MCP authentication, MCP authorization и CORS с отметками enabled или disabled" >}}
 
-For more information, see the [MCP quickstart]({{< link-hextra path="/documentation/quickstart/mcp/" >}}).
+Подробнее см. [Быстрый старт с MCP]({{< link-hextra path="/documentation/quickstart/mcp/" >}}).
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-### Settings {#tour-settings}
+### Настройки {#tour-settings}
 
-The **Settings** page, under **Tools**, holds the settings that apply to the whole gateway. The page has two sub-pages, and [http://localhost:15000/ui/settings](http://localhost:15000/ui/settings) opens the first one.
+Страница **Settings** в разделе **Tools** содержит настройки всего шлюза. У неё две подстраницы, и [http://localhost:15000/ui/settings](http://localhost:15000/ui/settings) открывает первую.
 
-* **UI**: Selects the **Public gateway** that serves the UI in addition to the admin interface. The page also shows the UI access policies, such as OIDC, JWT auth, API keys, and CORS. The UI saves these settings in the `ui` section of your configuration. For more information, see [Serve the UI on its own gateway]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}) and [Secure the UI]({{< link-hextra path="/documentation/setup/ui/secure-ui/" >}}).
+* **UI**: выбирает **Public gateway**, который предоставляет веб-интерфейс в дополнение к административному интерфейсу. Здесь также показаны политики доступа: OIDC, JWT-аутентификация, ключи API и CORS. Интерфейс сохраняет эти настройки в разделе `ui` конфигурации. Подробнее см. [Размещение интерфейса на отдельном шлюзе]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}) и [Защита интерфейса]({{< link-hextra path="/documentation/setup/ui/secure-ui/" >}}).
 
-  {{< reuse-image src="img/ui-tour-settings-ui.png" srcDark="img/ui-tour-settings-ui-dark.png" alt="Settings UI page with the Public gateway dropdown set to None and the UI access policy cards, such as OIDC and JWT auth, marked disabled" >}}
+  {{< reuse-image src="img/ui-tour-settings-ui.png" srcDark="img/ui-tour-settings-ui-dark.png" alt="Страница Settings UI со значением None в списке Public gateway и карточками политик доступа OIDC и JWT auth с отметками disabled" >}}
 
-* **Observability**: Shows the **Tracing** and **Access logs** cards, which configure tracing and access logs for all traffic. The UI saves these settings in `frontendPolicies.tracing` and `frontendPolicies.accessLog`. For more information, see [Access logs]({{< link-hextra path="/documentation/observability/access-logs/view/" >}}) and [Traces]({{< link-hextra path="/documentation/observability/traces/" >}}).
+* **Observability**: показывает карточки **Tracing** и **Access logs**, настраивающие трассировку и журналы доступа для всего трафика. Интерфейс сохраняет настройки в `frontendPolicies.tracing` и `frontendPolicies.accessLog`. Подробнее см. [Журналы доступа]({{< link-hextra path="/documentation/observability/access-logs/view/" >}}) и [Трассировки]({{< link-hextra path="/documentation/observability/traces/" >}}).
 
-  {{< reuse-image src="img/ui-tour-settings-observability.png" srcDark="img/ui-tour-settings-observability-dark.png" alt="Settings Observability page with the Tracing and Access logs cards, both marked disabled" >}}
+  {{< reuse-image src="img/ui-tour-settings-observability.png" srcDark="img/ui-tour-settings-observability-dark.png" alt="Страница Settings Observability с карточками Tracing и Access logs, обе с отметкой disabled" >}}
 {{< /version >}}
 
-## Try out the UI
+## Попробуйте интерфейс {#try-out-the-ui}
 
-Use the UI to review what agentgateway loaded and to manage the resources that you can edit from the UI. The following guides configure agentgateway from a file first, and then you can open the same configuration in the UI to see how the UI presents it.
+Используйте интерфейс для просмотра загруженной agentgateway конфигурации и управления доступными для редактирования ресурсами. В следующих руководствах agentgateway сначала настраивается через файл, после чего ту же конфигурацию можно открыть в интерфейсе и посмотреть её представление.
 
-* [MCP quickstart]({{< link-hextra path="/documentation/quickstart/mcp/" >}}) to connect an MCP server and try tools in the built-in playground.
-* [LLM quickstart]({{< link-hextra path="/documentation/quickstart/llm/" >}}) to route requests to an LLM provider and see the model in the UI.
+* [Быстрый старт с MCP]({{< link-hextra path="/documentation/quickstart/mcp/" >}}): подключение сервера MCP и проверка инструментов во встроенной площадке.
+* [Быстрый старт с LLM]({{< link-hextra path="/documentation/quickstart/llm/" >}}): маршрутизация запросов провайдеру LLM и просмотр модели в интерфейсе.
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-## Edit a resource as YAML {#raw-mode}
+## Редактирование ресурса в YAML {#raw-mode}
 
-The drawers that edit models, providers, guardrails, MCP servers, gateways, listeners, routes, policies, and virtual API keys have a **Raw** mode. Use raw mode to set a field that the form does not show, or to paste a configuration snippet.
+Панели редактирования моделей, провайдеров, защитных механизмов, серверов MCP, шлюзов, слушателей, маршрутов, политик и виртуальных ключей API имеют режим **Raw**. Используйте его для задания поля, отсутствующего в форме, или вставки фрагмента конфигурации.
 
-1. Open the drawer for a resource. For example, open **LLM** > **Virtual API Keys**, and click the **Edit key** icon for a key.
-2. Click the **Raw** icon (`<>`) at the top of the drawer.
+1. Откройте панель ресурса. Например, откройте **LLM** > **Virtual API Keys** и нажмите значок **Edit key** нужного ключа.
+2. Нажмите значок **Raw** (`<>`) вверху панели.
 
-   The drawer shows the YAML for that one resource, such as one key, model, route, or policy. It does not show the rest of your configuration. Expand **Help** to see the fields that the resource accepts.
+   Панель показывает YAML только этого ресурса — ключа, модели, маршрута или политики, — а не остальной конфигурации. Раскройте **Help**, чтобы увидеть допустимые поля ресурса.
 
    ```yaml
    key: sk-custom-bob-0001
@@ -162,57 +162,57 @@ The drawers that edit models, providers, guardrails, MCP servers, gateways, list
      group: sales
    ```
 
-   {{< reuse-image src="img/ui-llm-key-raw.png" srcDark="img/ui-llm-key-raw-dark.png" alt="Edit virtual key drawer in raw mode with the YAML for the bob-key virtual API key" >}}
+   {{< reuse-image src="img/ui-llm-key-raw.png" srcDark="img/ui-llm-key-raw-dark.png" alt="Панель Edit virtual key в режиме Raw с YAML виртуального ключа API bob-key" >}}
 
-3. Edit the YAML. The UI checks each edit against the configuration schema. If an edit is not valid, the drawer shows an **Invalid configuration** banner with the first error, and you cannot save. For example, if you delete the `key` field of a virtual API key, the banner reports that `key` is required.
+3. Отредактируйте YAML. Интерфейс проверяет каждое изменение по схеме конфигурации. Если оно недопустимо, панель показывает баннер **Invalid configuration** с первой ошибкой и блокирует сохранение. Например, если удалить поле `key` виртуального ключа API, баннер сообщает, что `key` обязателен.
 
-   {{< reuse-image src="img/ui-llm-key-raw-invalid.png" srcDark="img/ui-llm-key-raw-invalid-dark.png" alt="Edit virtual key drawer in raw mode with an Invalid configuration banner that reports key: Required, and the Save key button turned off" >}}
+   {{< reuse-image src="img/ui-llm-key-raw-invalid.png" srcDark="img/ui-llm-key-raw-invalid-dark.png" alt="Панель Edit virtual key в режиме Raw с баннером Invalid configuration, сообщением key: Required и отключённой кнопкой Save key" >}}
 
-4. Optional: To return to the form, click the **Raw** icon again. The form keeps your last valid edit and drops any text that is not valid. If the form cannot show a value, such as a field that has no form control, the drawer stays in raw mode. The tooltip on the **Raw** icon explains why.
-5. Click the save button, such as **Save key**. To check the change first, click **View diff**.
+4. Необязательно: чтобы вернуться к форме, снова нажмите **Raw**. Форма сохраняет последнее допустимое изменение и отбрасывает недопустимый текст. Если форма не может показать значение, например поле без соответствующего элемента управления, панель остаётся в режиме Raw. Причина указана в подсказке значка **Raw**.
+5. Нажмите кнопку сохранения, например **Save key**. Чтобы сначала проверить изменение, нажмите **View diff**.
 
-To work with the whole configuration instead of one resource, open **Tools** > **Raw Configuration**. This page shows your configuration file as it is on disk, including comments, and saves your text exactly as you enter it. In `hybrid` storage mode, agentgateway treats the file as read-only, so the **Save** button is disabled by default. Its **Database** tab lists the resources that the UI stored in the database.
+Для работы со всей конфигурацией вместо одного ресурса откройте **Tools** > **Raw Configuration**. Страница показывает файл конфигурации как на диске, включая комментарии, и сохраняет введённый текст без изменений. В режиме хранения `hybrid` agentgateway считает файл доступным только для чтения, поэтому кнопка **Save** по умолчанию отключена. Вкладка **Database** перечисляет ресурсы, сохранённые интерфейсом в базе данных.
 {{< /version >}}
 
-## Save changes from the UI {#save-changes}
+## Сохранение изменений из интерфейса {#save-changes}
 
-Whether the UI can save the changes that you make depends on your storage mode. In the binary and Docker installations, the UI writes to your configuration file by default. In the Helm installation, the ConfigMap is read-only and a save fails unless you switch the chart to database mode. For more information, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).
+Возможность сохранения изменений через интерфейс зависит от режима хранения. При установке исполняемого файла или Docker интерфейс по умолчанию записывает изменения в файл конфигурации. При установке через Helm ConfigMap доступен только для чтения: сохранение завершается ошибкой, пока вы не переключите чарт в режим базы данных. Подробнее см. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
-The UI checks a change before it writes the configuration file. If the change is not valid, the save fails with an error and the file does not change.
+Интерфейс проверяет изменение перед записью файла конфигурации. Если оно недопустимо, сохранение завершается ошибкой, а файл остаётся прежним.
 
-The forms mark required fields with an asterisk (`*`). Most of these markers come from the configuration schema. When you add a resource, the UI leaves out the fields that still have their schema default. For example, a new virtual model target does not get `weight: 1`, because `1` is the default weight.
+Обязательные поля отмечены звёздочкой (`*`). Большинство отметок берётся из схемы конфигурации. При добавлении ресурса интерфейс не включает поля, сохраняющие значения по умолчанию из схемы. Например, новая цель виртуальной модели не получает `weight: 1`, поскольку `1` — вес по умолчанию.
 
-If you edit the file outside the UI and agentgateway rejects the reload, the UI shows a **Configuration reload failed** banner. Agentgateway keeps running the previous valid configuration. The UI and `/api/config/effective` show the file on disk, including the rejected change. To retry the reload, fix the file and save it again.
+Если отредактировать файл вне интерфейса и agentgateway отклонит перезагрузку, интерфейс покажет баннер **Configuration reload failed**. Agentgateway продолжит работать с предыдущей допустимой конфигурацией. Интерфейс и `/api/config/effective` показывают файл на диске, включая отклонённое изменение. Для повторной загрузки исправьте файл и снова сохраните его.
 {{< /version >}}
 
-## Generate LLM client settings {#client-setup}
+## Генерация настроек клиентов LLM {#client-setup}
 
-For an example of using the UI to set something up, use the **LLM > Client Setup** page. It generates connection settings and snippets for curl, Claude Code, Claude Desktop, Codex CLI, OpenCode, Goose, Cursor, GitHub Copilot, {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}Continue, {{< /version >}}Windsurf, and the OpenAI JavaScript and Python SDKs{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}. The page also includes a Pi recipe that writes `baseUrl` and `apiKey` values into `~/.pi/agent/models.json`{{< /version >}}.{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}} The Continue recipe shows a model entry for `~/.continue/config.yaml`. For the rest of the Continue setup, see [Continue]({{< link-hextra path="/integrations/llm/clients/continue/" >}}).{{< /version >}}
+В качестве примера настройки через интерфейс используйте страницу **LLM > Client Setup**. Она генерирует параметры подключения и фрагменты для curl, Claude Code, Claude Desktop, Codex CLI, OpenCode, Goose, Cursor, GitHub Copilot, {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}Continue, {{< /version >}}Windsurf и SDK OpenAI для JavaScript и Python{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}. Страница также включает рецепт Pi, записывающий значения `baseUrl` и `apiKey` в `~/.pi/agent/models.json`{{< /version >}}.{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}} Рецепт Continue показывает запись модели для `~/.continue/config.yaml`. Остальная настройка описана в разделе [Continue]({{< link-hextra path="/integrations/llm/clients/continue/" >}}).{{< /version >}}
 
-1. Configure at least one LLM model and, if the gateway requires client authentication, a [virtual API key]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}).
-2. Open the **LLM** > **Client Setup** page in the UI, such as [http://localhost:15000/ui/llm/client-setup](http://localhost:15000/ui/llm/client-setup).
-3. Review the **Gateway base URL**, and select a model and virtual API key.
-4. Select the client from the **Integration** dropdown, and copy the generated settings or snippet.
+1. Настройте хотя бы одну модель LLM и, если шлюз требует аутентификацию клиента, [виртуальный ключ API]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}).
+2. Откройте страницу **LLM** > **Client Setup** в интерфейсе, например [http://localhost:15000/ui/llm/client-setup](http://localhost:15000/ui/llm/client-setup).
+3. Проверьте **Gateway base URL** и выберите модель и виртуальный ключ API.
+4. Выберите клиента в списке **Integration** и скопируйте сгенерированные настройки или фрагмент.
 
-   {{< reuse-image src="img/ui-tour-client-setup.png" srcDark="img/ui-tour-client-setup-dark.png" alt="LLM Client Setup page with connection settings on the left and a generated curl snippet on the right" >}}
+   {{< reuse-image src="img/ui-tour-client-setup.png" srcDark="img/ui-tour-client-setup-dark.png" alt="Страница LLM Client Setup с настройками подключения слева и сгенерированным фрагментом curl справа" >}}
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-   For example, select **Continue** to get a model entry for `~/.continue/config.yaml`.
+   Например, выберите **Continue**, чтобы получить запись модели для `~/.continue/config.yaml`.
 
-   {{< reuse-image src="img/ui-tour-client-setup-continue.png" srcDark="img/ui-tour-client-setup-continue-dark.png" alt="LLM Client Setup page with Continue selected as the integration and a generated model entry for the Continue config.yaml file" >}}
+   {{< reuse-image src="img/ui-tour-client-setup-continue.png" srcDark="img/ui-tour-client-setup-continue-dark.png" alt="Страница LLM Client Setup с выбранной интеграцией Continue и сгенерированной записью модели для файла config.yaml Continue" >}}
 {{< /version >}}
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
-Client Setup fills in **Gateway base URL** from the gateway that serves LLM traffic. If the same gateway also serves the UI, Client Setup uses the address in your browser instead, so the URL keeps the host, scheme, and port of a reverse proxy in front of agentgateway. Check the URL before you copy a snippet, and change it if clients reach agentgateway through a different address. The snippets appear only when **Gateway base URL** has a value.
+Client Setup заполняет **Gateway base URL** по шлюзу, обслуживающему трафик LLM. Если тот же шлюз предоставляет интерфейс, Client Setup использует адрес из браузера: URL сохраняет хост, схему и порт обратного прокси перед agentgateway. Проверьте URL перед копированием фрагмента и измените его, если клиенты обращаются к agentgateway по другому адресу. Фрагменты отображаются только при заполненном **Gateway base URL**.
 {{< /version >}}
 
-Client Setup does not create a route, model, authentication policy, or provider credential. It generates client-side values from the configuration that already exists. For client-specific prerequisites, see [LLM clients]({{< link-hextra path="/integrations/llm/clients/" >}}).
+Client Setup не создаёт маршрут, модель, политику аутентификации или учётные данные провайдера. Он генерирует клиентские значения из существующей конфигурации. Предварительные требования для отдельных клиентов см. в разделе [Клиенты LLM]({{< link-hextra path="/integrations/llm/clients/" >}}).
 
-The selected model appears only in recipes that accept a model setting. For example, the Claude Desktop recipe outputs a gateway URL and API key, but does not configure a model name in Claude Desktop.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} For a model with exact header matches, Client Setup shows the required headers in the **Model** field and adds them as `-H` lines to the curl snippet.{{< /version >}}
+Выбранная модель появляется только в рецептах, принимающих параметр модели. Например, рецепт Claude Desktop выдаёт URL шлюза и ключ API, но не настраивает имя модели в Claude Desktop.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} Для модели с точными совпадениями заголовков Client Setup показывает обязательные заголовки в поле **Model** и добавляет их как строки `-H` во фрагмент curl.{{< /version >}}
 
-## Next steps
+## Следующие шаги {#next-steps}
 
-* [Serve the UI on its own gateway]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}) so that UI traffic and proxy traffic do not share a port.
-* [Secure the UI]({{< link-hextra path="/documentation/setup/ui/secure-ui/" >}}) with an OIDC login.
-* [Expose the UI]({{< link-hextra path="/documentation/setup/ui/expose-ui/" >}}) on your own HTTPS hostname.
-* [Choose where configuration is stored]({{< link-hextra path="/documentation/setup/storage/" >}}) so that the UI can save your changes.
+* [Разместите интерфейс на отдельном шлюзе]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}), чтобы трафик интерфейса и прокси использовал разные порты.
+* [Защитите интерфейс]({{< link-hextra path="/documentation/setup/ui/secure-ui/" >}}) входом по OIDC.
+* [Опубликуйте интерфейс]({{< link-hextra path="/documentation/setup/ui/expose-ui/" >}}) на собственном имени хоста с HTTPS.
+* [Выберите место хранения конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}), чтобы интерфейс мог сохранять изменения.

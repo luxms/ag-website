@@ -1,71 +1,52 @@
 ---
-title: Inference routing
+title: Маршрутизация инференса
 weight: 50
-description: Configure Kubernetes Gateway API or standalone inference routing for AI workloads.
+description: Настройте маршрутизацию инференса для задач ИИ через Kubernetes Gateway API или в автономном режиме.
 aliases:
   - ../inference/
 ---
 
-Agentgateway supports the Kubernetes Gateway API Inference Extension in two
-deployment modes.
+Agentgateway поддерживает Kubernetes Gateway API Inference Extension в двух режимах развёртывания.
 
-## Kubernetes Gateway API mode
+## Режим Kubernetes Gateway API {#kubernetes-gateway-api-mode}
 
-In Kubernetes Gateway API mode, agentgateway runs as the gateway data plane for
-Gateway API resources. You install the Inference Extension CRDs, create an
-`InferencePool`, and route to that pool from an `HTTPRoute`. The Endpoint Picker
-Extension (EPP) acts as an extension service that selects the best model server
-endpoint for each inference request.
+В режиме Kubernetes Gateway API agentgateway работает как плоскость данных шлюза для ресурсов Gateway API. Вы устанавливаете CRD Inference Extension, создаёте `InferencePool` и направляете запросы в этот пул из `HTTPRoute`. Endpoint Picker Extension (EPP) служит расширением, выбирающим оптимальную конечную точку сервера моделей для каждого запроса инференса.
 
-Use this mode when you want Gateway API integration, `InferencePool` resources,
-traffic splitting, route matching, and other Kubernetes networking features.
+Используйте этот режим, если нужны интеграция Gateway API, ресурсы `InferencePool`, разделение трафика, сопоставление маршрутов и другие сетевые возможности Kubernetes.
 
-[Set up Kubernetes inference routing](/docs/kubernetes/latest/documentation/llm/inference/).
+[Настройка маршрутизации инференса в Kubernetes](/docs/kubernetes/latest/documentation/llm/inference/).
 
-## Standalone request scheduler mode
+## Автономный режим планировщика запросов {#standalone-request-scheduler-mode}
 
-In standalone request scheduler mode, agentgateway runs as a sidecar proxy with
-the EPP. The proxy and EPP communicate over localhost, and agentgateway uses its
-standalone `inferenceRouting` local configuration to route requests to a
-synthetic service before consulting the EPP for endpoint selection.
+В автономном режиме планировщика запросов agentgateway работает как sidecar-прокси вместе с EPP. Прокси и EPP взаимодействуют через localhost. Agentgateway использует локальную конфигурацию `inferenceRouting`, направляя запросы синтетическому сервису перед обращением к EPP за выбором конечной точки.
 
-Use this mode for single-tenant or job-scoped workloads where deploying a full
-Gateway API stack would add unnecessary operational overhead. In this mode, the
-[upstream standalone Helm chart](https://github.com/llm-d/llm-d-router/tree/main/config/charts)
-can deploy agentgateway as the sidecar proxy with `proxyType: agentgateway`.
+Используйте этот режим для однопользовательских окружений или отдельных заданий, где полный стек Gateway API создаёт излишние эксплуатационные затраты. В этом режиме [исходный Helm-чарт автономного развёртывания](https://github.com/llm-d/llm-d-router/tree/main/config/charts) может развернуть agentgateway как sidecar-прокси с `proxyType: agentgateway`.
 
-Standalone request scheduler mode does not support `InferencePool`. The
-standalone configuration must define a top-level synthetic service, such as a
-`services` entry, and the route backend must reference that service. When EPP
-owns endpoint discovery, set `destinationMode: passthrough` so EPP-selected
-destinations can be forwarded to directly without matching local workload
-endpoint data.
+Автономный режим планировщика запросов не поддерживает `InferencePool`. Конфигурация должна определять синтетический сервис верхнего уровня, например запись `services`, а бэкенд маршрута должен ссылаться на него. Если обнаружением конечных точек управляет EPP, задайте `destinationMode: passthrough`, чтобы напрямую передавать запросы выбранным EPP назначениям без сопоставления с локальными данными конечных точек рабочих нагрузок.
 
-For example, the standalone agentgateway configuration defines the synthetic
-service in `services`, and the route backend references it as
-`default/my-model`.
+Например, автономная конфигурация agentgateway определяет синтетический сервис в `services`, а бэкенд маршрута ссылается на него как `default/my-model`.
 
 
 {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/llm-standalone-epp/config.yaml" %}}
 
-See the [agentgateway llm-standalone-epp example](https://github.com/agentgateway/agentgateway/blob/v1.7.0/examples/llm-standalone-epp/README.md).
+См. [Пример agentgateway llm-standalone-epp](https://github.com/agentgateway/agentgateway/blob/v1.7.0/examples/llm-standalone-epp/README.md).
 
-### Hostname destinations {#hostname-destinations}
+### Назначения с именами хостов {#hostname-destinations}
 
-The EPP returns the selected endpoint as `host:port` in the `x-gateway-destination-endpoint` header. The host can be an IP address or a DNS hostname, such as `model-east.example.com:443`.
+EPP возвращает выбранную конечную точку как `host:port` в заголовке `x-gateway-destination-endpoint`. Хост может быть IP-адресом или именем DNS, например `model-east.example.com:443`.
 
-A hostname lets a global EPP route requests to a shared gateway or cloud load balancer in another cluster.
+Имя хоста позволяет глобальному EPP направлять запросы общему шлюзу или облачному балансировщику в другом кластере.
 
-Set `destinationMode` to control which destinations agentgateway accepts.
+Задайте `destinationMode`, чтобы определить допустимые назначения agentgateway.
 
-| `destinationMode` | IP address | DNS hostname |
+| `destinationMode` | IP-адрес | Имя хоста DNS |
 |-------------------|------------|--------------|
-| `validated` (default) | Accepted when the address matches an endpoint of the local service. | Rejected with `503`: hostnames cannot match local endpoints. The log indicates that `passthrough` mode is required. |
-| `passthrough` | Accepted. | Accepted. Agentgateway resolves the hostname through DNS. |
+| `validated` (по умолчанию) | Принимается, если адрес соответствует конечной точке локального сервиса. | Отклоняется с `503`: имена хостов не могут соответствовать локальным конечным точкам. В журнале сообщается о необходимости режима `passthrough`. |
+| `passthrough` | Принимается. | Принимается. Agentgateway разрешает имя через DNS. |
 
-Both modes reject `unix:` socket paths. An EPP cannot route requests to a local socket.
+Оба режима отклоняют пути сокетов `unix:`. EPP не может направлять запросы локальному сокету.
 
-The following configuration accepts hostname destinations. The EPP itself is also reached by hostname.
+Следующая конфигурация принимает назначения с именами хостов. Сам EPP также доступен по имени хоста.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -95,19 +76,19 @@ routes:
         destinationMode: passthrough
 ```
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `services` | The synthetic service that the route backend references. The EPP picks the real endpoint, so the service lists no addresses. |
-| `inferenceRouting.endpointPicker.host` | The address of the EPP, as `host:port`. |
-| `inferenceRouting.destinationMode` | Set to `passthrough` (lowercase) to accept hostname destinations. |
+| `services` | Синтетический сервис, на который ссылается бэкенд маршрута. Реальную конечную точку выбирает EPP, поэтому сервис не перечисляет адреса. |
+| `inferenceRouting.endpointPicker.host` | Адрес EPP в формате `host:port`. |
+| `inferenceRouting.destinationMode` | Укажите `passthrough` (в нижнем регистре), чтобы принимать назначения с именами хостов. |
 
-Check the configuration before you start agentgateway.
+Проверьте конфигурацию перед запуском agentgateway.
 
 ```sh
 agentgateway --validate-only -f config.yaml
 ```
 
-Example output:
+Пример вывода:
 
 ```console
 Configuration is valid!

@@ -1,8 +1,8 @@
-Add a second gateway to your configuration and point the `ui` section at it. The configuration is the same in every installation method, because all three read the same file. What differs is how you deliver the file to the proxy.
+Добавьте в конфигурацию второй шлюз и укажите его в разделе `ui`. Конфигурация одинакова при любом способе установки, поскольку все три способа читают один и тот же файл. Отличается только доставка файла прокси.
 
 {{< tabs >}}
-{{% tab name="Binary" %}}
-1. Add a gateway for the UI to your configuration file, and point the `ui` section at it. The following example serves proxy traffic on port `4000` of the `default` gateway and the UI on port `4001` of the `ui-gateway`.
+{{% tab name="Бинарный файл" %}}
+1. Добавьте шлюз для интерфейса в файл конфигурации и укажите его в разделе `ui`. В следующем примере трафик прокси обслуживается на порту `4000` шлюза `default`, а интерфейс — на порту `4001` шлюза `ui-gateway`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -21,46 +21,46 @@ Add a second gateway to your configuration and point the `ui` section at it. The
      - host: httpbin.org:80
    ```
 
-2. Start agentgateway with the updated configuration.
+2. Запустите agentgateway с обновлённой конфигурацией.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-   Agentgateway logs the UI gateway address.
+   Agentgateway записывает адрес шлюза UI в журнал.
 
    ```txt
    INFO app  serving UI at http://localhost:4001/ui
    ```
 
-3. Confirm that the UI answers on its own port.
+3. Убедитесь, что интерфейс отвечает на собственном порту.
 
    ```sh
    curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4001/ui
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    200
    ```
 
-4. Confirm that the UI no longer answers on the proxy port. The response code depends on what your route does with the `/ui` path. In this example, the request reaches httpbin, which returns a `404`.
+4. Убедитесь, что интерфейс больше не отвечает на порту прокси. Код ответа зависит от того, как маршрут обрабатывает путь `/ui`. В этом примере запрос доходит до httpbin, который возвращает `404`.
 
    ```sh
    curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4000/ui
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    404
    ```
 {{% /tab %}}
 {{% tab name="Docker" %}}
-The container must publish the new UI port, so this change needs a container restart even though agentgateway reloads the `gateways` and `ui` sections in place.
+Контейнер должен опубликовать новый порт интерфейса, поэтому изменение требует перезапуска контейнера, хотя agentgateway перезагружает разделы `gateways` и `ui` без перезапуска.
 
-1. Add a gateway for the UI to the configuration file that you mount, and point the `ui` section at it. The following example serves proxy traffic on port `4000` of the `default` gateway and the UI on port `4001` of the `ui-gateway`.
+1. Добавьте шлюз для интерфейса в подключаемый файл конфигурации и укажите его в разделе `ui`. В следующем примере трафик прокси обслуживается на порту `4000` шлюза `default`, а интерфейс — на порту `4001` шлюза `ui-gateway`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -79,13 +79,13 @@ The container must publish the new UI port, so this change needs a container res
      - host: httpbin.org:80
    ```
 
-2. Remove the running container.
+2. Удалите работающий контейнер.
 
    ```sh
    docker rm -f agentgateway
    ```
 
-3. Start the container again, publishing both the proxy port and the new UI port.
+3. Запустите контейнер снова, опубликовав порт прокси и новый порт интерфейса.
 
    ```sh
    docker run -d \
@@ -98,40 +98,40 @@ The container must publish the new UI port, so this change needs a container res
    ```
 
    > [!NOTE]
-   > If you followed the **Mount a directory** option in the [Docker installation]({{< link-hextra path="/documentation/setup/install/docker/" >}}), edit `config.yaml` inside the directory that you mounted, and keep your `-v "$PWD/agentgateway-config:/config"` mount and no `-f` option instead of the file mount in this example.
+   > Если вы использовали вариант **Подключение каталога** из раздела [Установка в Docker]({{< link-hextra path="/documentation/setup/install/docker/" >}}), отредактируйте `config.yaml` внутри подключённого каталога. Сохраните подключение `-v "$PWD/agentgateway-config:/config"` без параметра `-f` вместо подключения файла из этого примера.
 
-4. Confirm the UI gateway address in the container logs.
+4. Проверьте адрес шлюза UI в журналах контейнера.
 
    ```sh
    docker logs agentgateway | grep "serving UI"
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    INFO app  serving UI at http://localhost:4001/ui
    ```
 
-5. Confirm that the UI answers on its own port.
+5. Убедитесь, что интерфейс отвечает на собственном порту.
 
    ```sh
    curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4001/ui
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    200
    ```
 
-6. Confirm that the UI no longer answers on the proxy port, and that the proxy still serves your route. The response code for `/ui` depends on what your route does with that path. In this example, the request reaches httpbin, which returns a `404`.
+6. Убедитесь, что интерфейс больше не отвечает на порту прокси, а прокси продолжает обслуживать ваш маршрут. Код ответа для `/ui` зависит от обработки этого пути маршрутом. В этом примере запрос доходит до httpbin, который возвращает `404`.
 
    ```sh
    curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4000/ui
    curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4000/get
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    404
@@ -139,7 +139,7 @@ The container must publish the new UI port, so this change needs a container res
    ```
 {{% /tab %}}
 {{% tab name="Helm" %}}
-1. Add a `ui-gateway` gateway to your Helm values file, and point the `ui` section at it. The following example serves proxy traffic such as httpbin routes on port `4000` of the default gateway and the UI on port `4001` of the `ui-gateway`.
+1. Добавьте шлюз `ui-gateway` в файл значений Helm и укажите его в разделе `ui`. В следующем примере трафик прокси, например маршруты httpbin, обслуживается на порту `4000` шлюза по умолчанию, а интерфейс — на порту `4001` шлюза `ui-gateway`.
 
    ```yaml
    cat <<'EOF' > values.yaml
@@ -160,52 +160,52 @@ The container must publish the new UI port, so this change needs a container res
    EOF
    ```
 
-2. Upgrade the release with your values file.
+2. Обновите релиз с вашим файлом значений.
 
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
-3. Confirm that the UI no longer answers on the proxy port.
+3. Убедитесь, что интерфейс больше не отвечает на порту прокси.
 
-   1. Port-forward the agentgateway Deployment on port 4000 for proxy traffic.
+   1. Настройте перенаправление порта 4000 Deployment agentgateway для трафика прокси.
 
       ```sh
       kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
         deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} 4000:4000
       ```
 
-   2. Send a request to the `/ui` path. Confirm that the request fails, because port `4000` now serves only your routes.
+   2. Отправьте запрос по пути `/ui`. Убедитесь, что он завершается ошибкой, поскольку порт `4000` теперь обслуживает только ваши маршруты.
 
       ```sh
       curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4000/ui
       ```
 
-      Example output:
+      Пример вывода:
 
       ```txt
       503
       ```
 
-4. Confirm that the UI answers on its own port.
+4. Убедитесь, что интерфейс отвечает на собственном порту.
 
-   1. Port-forward the agentgateway Deployment on port 4001 for UI traffic.
+   1. Настройте перенаправление порта 4001 Deployment agentgateway для трафика интерфейса.
 
       ```sh
       kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
         deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} 4001:4001
       ```
 
-   2. Send a request to the `/ui` path. Confirm that the request returns a `200` success code.
+   2. Отправьте запрос по пути `/ui`. Убедитесь, что он возвращает код успешного выполнения `200`.
 
       ```sh
       curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4001/ui
       ```
 
-      Example output:
+      Пример вывода:
 
       ```txt
       200
       ```
 
-To reach the UI port from outside the cluster instead of through a port-forward, see [Expose the UI]({{< link-hextra path="/documentation/setup/ui/expose-ui/" >}}).
+О доступе к порту интерфейса извне кластера без перенаправления порта см. [Публикация интерфейса]({{< link-hextra path="/documentation/setup/ui/expose-ui/" >}}).
 {{% /tab %}}
 {{< /tabs >}}

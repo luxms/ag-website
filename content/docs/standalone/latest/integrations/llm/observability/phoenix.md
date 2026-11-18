@@ -1,51 +1,51 @@
 ---
 title: Arize Phoenix
 weight: 30
-description: Integrate agentgateway with Arize Phoenix for LLM tracing and evaluation
+description: Интеграция agentgateway с Arize Phoenix для трассировки и оценки LLM
 ---
 
-[Arize Phoenix](https://arize.com/phoenix/) is an open-source LLM observability platform for tracing, evaluation, and debugging.
+[Arize Phoenix](https://arize.com/phoenix/) — платформа наблюдаемости LLM с открытым исходным кодом для трассировки, оценки и отладки.
 
-## Features
+## Возможности {#features}
 
-- **LLM tracing** - Trace all LLM calls with full context
-- **Evaluation** - Built-in LLM evaluators for quality assessment
-- **Embedding analysis** - Visualize and debug embeddings
-- **Dataset management** - Create and manage evaluation datasets
-- **Open source** - Self-host or use Arize cloud
+- **Трассировка LLM** — трассировка всех вызовов LLM с полным контекстом
+- **Оценка** — встроенные средства оценки LLM для проверки качества
+- **Анализ эмбеддингов** — визуализация и отладка эмбеддингов
+- **Управление наборами данных** — создание и управление наборами данных для оценки
+- **Открытый исходный код** — собственное размещение или облако Arize
 
-## Quick start
+## Быстрый старт {#quick-start}
 
-Phoenix 21.0 and later turn on authentication by default, and then reject traces that do not carry an API key. The following local quick start turns authentication off with the `PHOENIX_ENABLE_AUTH=false` environment variable, so you can try the integration without an API key. For a shared or production Phoenix, keep authentication on and [send an API key with your traces](#authentication).
+Phoenix 21.0 и новее включают аутентификацию по умолчанию и отклоняют трассировки без ключа API. В следующем локальном быстром старте аутентификация отключается переменной среды `PHOENIX_ENABLE_AUTH=false`, чтобы вы могли попробовать интеграцию без ключа API. Для общего или рабочего экземпляра Phoenix оставляйте аутентификацию включённой и [отправляйте ключ API с трассировками](#authentication).
 
-Run Phoenix locally:
+Запустите Phoenix локально:
 
 ```bash
 pip install arize-phoenix
 PHOENIX_ENABLE_AUTH=false phoenix serve
 ```
 
-Or with Docker. Publish port 4317 too, because agentgateway sends traces to Phoenix's gRPC port.
+Или с помощью Docker. Опубликуйте также порт 4317, поскольку agentgateway отправляет трассировки на порт gRPC Phoenix.
 
 ```bash
 docker run -e PHOENIX_ENABLE_AUTH=false -p 6006:6006 -p 4317:4317 arizephoenix/phoenix:latest
 ```
 
-Access Phoenix at [http://localhost:6006](http://localhost:6006).
+Откройте Phoenix по адресу [http://localhost:6006](http://localhost:6006).
 
-## Configuration
+## Конфигурация {#configuration}
 
-Phoenix accepts OpenTelemetry traces natively on port 4317 (gRPC) and port 6006 (HTTP), so agentgateway can export traces directly to Phoenix without an intermediate OpenTelemetry Collector.
+Phoenix напрямую принимает трассировки OpenTelemetry на порту 4317 (gRPC) и порту 6006 (HTTP), поэтому agentgateway может экспортировать их непосредственно в Phoenix без промежуточного OpenTelemetry Collector.
 
-Configure agentgateway to send traces directly to Phoenix.
+Настройте agentgateway для отправки трассировок непосредственно в Phoenix.
 
-You can configure tracing in the UI or in your configuration file.
+Трассировку можно настроить в веб-интерфейсе или файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+{{% tab name="Веб-интерфейс" %}}
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 
-1. Create a configuration that routes LLM traffic, and start agentgateway.
+1. Создайте конфигурацию для маршрутизации трафика LLM и запустите agentgateway.
    ```yaml
    cat <<'EOF' > config.yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -67,17 +67,17 @@ Whether the UI can save depends on your storage mode. For more information, see 
    ```sh
    agentgateway -f config.yaml
    ```
-2. Open the **Settings** > **Observability** page, such as [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), and click the **Tracing** card.
-3. In the **Tracing** drawer, configure the following fields.
-   1. **Host**: Keep `localhost:4317`.
-   2. **Protocol**: Keep **gRPC**. The UI does not write the default `protocol: grpc` value to your configuration.
-   3. **Random sampling**: Enter `true`.
+2. Откройте страницу **Settings** > **Observability**, например [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), и нажмите карточку **Tracing**.
+3. На панели **Tracing** настройте следующие поля.
+   1. **Host**: Оставьте `localhost:4317`.
+   2. **Protocol**: Оставьте **gRPC**. Веб-интерфейс не записывает стандартное значение `protocol: grpc` в конфигурацию.
+   3. **Random sampling**: Введите `true`.
 
-   {{< reuse-image src="img/ui-tracing-enable.png" srcDark="img/ui-tracing-enable-dark.png" alt="Tracing drawer scrolled to the export and sampling settings, with the gRPC protocol, random sampling enabled, and the default localhost:4317 host" >}}
+   {{< reuse-image src="img/ui-tracing-enable.png" srcDark="img/ui-tracing-enable-dark.png" alt="Панель Tracing в разделе экспорта и выборки с протоколом gRPC, включённой случайной выборкой и стандартным хостом localhost:4317" >}}
 
-4. Click **Save policy**.
+4. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -102,21 +102,21 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Send traces with an API key {#authentication}
+## Отправка трассировок с ключом API {#authentication}
 
-If your Phoenix keeps authentication on, agentgateway must send a Phoenix API key with every trace export. Otherwise, Phoenix rejects the traces.
+Если в вашем Phoenix включена аутентификация, agentgateway должен отправлять ключ API Phoenix при каждом экспорте трассировок. Иначе Phoenix отклоняет их.
 
-1. Start Phoenix. Authentication is on by default. If the Phoenix instance from the quick start still runs, stop it first, because both instances use ports 6006 and 4317. Phoenix versions earlier than 21.0 also need the `PHOENIX_ENABLE_AUTH=true` and `PHOENIX_SECRET` environment variables.
+1. Запустите Phoenix. Аутентификация включена по умолчанию. Если экземпляр из быстрого старта ещё работает, сначала остановите его, поскольку оба экземпляра используют порты 6006 и 4317. Версиям Phoenix до 21.0 также нужны переменные среды `PHOENIX_ENABLE_AUTH=true` и `PHOENIX_SECRET`.
    ```bash
    docker run -p 6006:6006 -p 4317:4317 arizephoenix/phoenix:latest
    ```
-2. Open Phoenix at [http://localhost:6006](http://localhost:6006), and log in as the default admin, `admin@localhost` with the password `admin`. Phoenix asks you to change the password on first login.
-3. Go to **Settings** > **API Keys**, and create a key in the **System API Keys** section. A system key belongs to Phoenix instead of a user account, so it keeps working if the user who created it leaves.
-4. Save the key in an environment variable.
+2. Откройте Phoenix по адресу [http://localhost:6006](http://localhost:6006) и войдите как стандартный администратор `admin@localhost` с паролем `admin`. При первом входе Phoenix попросит изменить пароль.
+3. Перейдите в **Settings** > **API Keys** и создайте ключ в разделе **System API Keys**. Системный ключ принадлежит Phoenix, а не учётной записи пользователя, поэтому продолжит работать, если создавший его пользователь уйдёт.
+4. Сохраните ключ в переменной среды.
    ```bash
    export PHOENIX_API_KEY=<your-api-key>
    ```
-5. Add the key to the tracing policy with `backendAuth`. Agentgateway sends the key in the `Authorization: Bearer <key>` header, which is the header that Phoenix checks.
+5. Добавьте ключ в политику трассировки через `backendAuth`. Agentgateway отправляет ключ в заголовке `Authorization: Bearer <key>`, который и проверяет Phoenix.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    frontendPolicies:
@@ -141,11 +141,11 @@ If your Phoenix keeps authentication on, agentgateway must send a Phoenix API ke
        backendAuth:
          key: "$OPENAI_API_KEY"
    ```
-6. Start agentgateway with the updated configuration, and send a request through it. The trace appears in the `default` project in Phoenix. If the key is missing or wrong, Phoenix rejects the export, and the agentgateway logs show a `BatchSpanProcessor.ExportError` error.
+6. Запустите agentgateway с обновлённой конфигурацией и отправьте через него запрос. Трассировка появится в проекте `default` в Phoenix. Если ключ отсутствует или неверен, Phoenix отклоняет экспорт, а в журналах agentgateway появляется ошибка `BatchSpanProcessor.ExportError`.
 
-## Docker Compose example
+## Пример Docker Compose {#docker-compose-example}
 
-Agentgateway exports traces directly to Phoenix without needing an OTel Collector:
+Agentgateway экспортирует трассировки непосредственно в Phoenix, без OTel Collector:
 
 ```yaml
 version: '3'
@@ -167,7 +167,7 @@ services:
       - "4317:4317"
 ```
 
-When using Docker Compose, update your config.yaml to use the Phoenix service name:
+При использовании Docker Compose обновите config.yaml, указав имя сервиса Phoenix:
 
 ```yaml
 frontendPolicies:
@@ -177,7 +177,7 @@ frontendPolicies:
     randomSampling: true
 ```
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
-- [Phoenix Documentation](https://arize.com/docs/phoenix)
-- [OpenTelemetry Integration]({{< link-hextra path="/documentation/observability/traces/setup/" >}})
+- [Документация Phoenix](https://arize.com/docs/phoenix)
+- [Интеграция с OpenTelemetry]({{< link-hextra path="/documentation/observability/traces/setup/" >}})

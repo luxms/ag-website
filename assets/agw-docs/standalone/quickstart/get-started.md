@@ -1,3 +1,3 @@
-Get started with agentgateway. Select the backend that you want to use agentgateway to route traffic to.
+Начните работу с agentgateway. Выберите бэкенд, которому agentgateway будет направлять трафик.
 
 {{< reuse "agw-docs/snippets/kgateway-callout.md" >}}

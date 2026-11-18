@@ -1,18 +1,18 @@
 ---
-title: Network authorization
+title: Сетевая авторизация
 weight: 13
-description: Enforce access control at the L4 level using CEL expressions.
+description: "Управляйте доступом на уровне L4 с помощью выражений CEL."
 ---
 
-Attaches to: {{< badge content="Frontend" path="/documentation/configuration/overview/">}}
+Применяется к: {{< badge content="Входящее соединение" path="/documentation/configuration/overview/">}}
 
-Network authorization enforces access control at the L4 (transport) level, before HTTP processing. You can enforce policies for non-HTTP traffic such as raw TCP and TLS connections, and layer L4+L7 controls when you combine policies with [HTTP authorization]({{< link-hextra path="/documentation/configuration/security/http-authz/" >}}).
+Сетевая авторизация управляет доступом на транспортном уровне L4 до обработки HTTP. Вы можете применять политики к трафику без HTTP, например обычным TCP- и TLS-соединениям, и сочетать контроль L4 и L7 с [авторизацией HTTP]({{< link-hextra path="/documentation/configuration/security/http-authz/" >}}).
 
-Network authorization uses [CEL expressions]({{< link-hextra path="/reference/cel/" >}}) evaluated against the connection's source and destination context.
+Сетевая авторизация использует [выражения CEL]({{< link-hextra path="/reference/cel/" >}}), вычисляемые в контексте источника и назначения соединения.
 
-## Configuration
+## Конфигурация {#configuration}
 
-Configure network authorization as a frontend policy under `frontendPolicies.networkAuthorization`.
+Настройте сетевую авторизацию как политику входящих соединений в `frontendPolicies.networkAuthorization`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -31,48 +31,48 @@ routes:
   - host: localhost:8080
 ```
 
-## Rules
+## Правила {#rules}
 
-Network authorization supports the same rule types as HTTP authorization:
+Сетевая авторизация поддерживает те же типы правил, что и авторизация HTTP:
 
-| Rule type | Behavior |
+| Тип правила | Поведение |
 |-----------|----------|
-| `allow` | If any `allow` rule matches, the connection is permitted. |
-| `deny` | If any `deny` rule matches, the connection is rejected. |
-| `require` | All `require` rules must match for the connection to proceed. |
+| `allow` | Соединение разрешается при совпадении любого правила `allow`. |
+| `deny` | Соединение отклоняется при совпадении любого правила `deny`. |
+| `require` | Для продолжения соединения должны совпасть все правила `require`. |
 
-Evaluation order:
-1. If there are no rules, the connection is allowed.
-2. If any `deny` rule matches, the connection is rejected.
-3. All `require` rules must match.
-4. If any `allow` rule matches, the connection is allowed.
-5. If only `deny` rules exist, unmatched connections are allowed (denylist semantics).
-6. If `allow` rules exist but none matched, the connection is rejected (allowlist semantics).
+Порядок проверки:
+1. Если правил нет, соединение разрешается.
+2. Соединение отклоняется при совпадении любого правила `deny`.
+3. Должны совпасть все правила `require`.
+4. Если совпало любое правило `allow`, соединение разрешается.
+5. Если есть только правила `deny`, не совпавшие с ними соединения разрешаются (список запретов).
+6. Если есть правила `allow`, но ни одно не совпало, соединение отклоняется (список разрешений).
 
-Some CEL variables are unset for some connections. A rule that references an unset variable never matches. A `require` rule then rejects the connection, and a `deny` rule lets the connection through. For when each variable is set, see [CEL context](#cel-context).
+Некоторые переменные CEL не заданы для части соединений. Правило, ссылающееся на незаданную переменную, никогда не совпадает. Тогда `require` отклоняет соединение, а `deny` пропускает его. Условия заполнения переменных см. в разделе [Контекст CEL](#cel-context).
 
-## CEL context
+## Контекст CEL {#cel-context}
 
-The following CEL variables are available in network authorization rules. For every variable that agentgateway exposes, see the [CEL reference]({{< link-hextra path="/reference/cel/" >}}).
+В правилах сетевой авторизации доступны следующие переменные CEL. Полный список переменных agentgateway см. в [справочнике CEL]({{< link-hextra path="/reference/cel/" >}}).
 
-| Variable | Type | Description |
+| Переменная | Тип | Описание |
 |----------|------|-------------|
-| `source.address` | `string` | IP address of the downstream connection. |
-| `source.port` | `int` | Port of the downstream connection. |
-| `source.spiffeId` | `string` | SPIFFE ID of the client certificate, which is the certificate's first `spiffe://` URI Subject Alternative Name (SAN). Set only when the gateway verifies client certificates. |
-| `source.identity` | `object` | Istio-format identity of the client certificate, with the `trustDomain`, `namespace`, and `serviceAccount` fields. Set only when the SPIFFE ID has the `spiffe://<trust-domain>/ns/<namespace>/sa/<service-account>` format. Compare its fields, not the whole object, with a string. |
-| `source.subjectAltNames` | `list(string)` | Subject Alternative Names from the client certificate. |
-| `source.subject`, `source.subjectCn`, `source.issuer` | `string` | Subject, subject common name (CN), and issuer of the client certificate. |
-| `destination.address` | `string` | IP address on agentgateway that the downstream connection was made to. This is the local address of the listener, not the address of the backend that the connection is routed to. |
-| `destination.port` | `int` | Port on agentgateway that the downstream connection was made to. |
-| `destination.hostname` | `string` | Server Name Indication (SNI) hostname that agentgateway read from the TLS handshake. Set only on listeners with the `TLS` protocol. Unset on HTTP and HTTPS listeners, even when the client sends SNI, and when the client sends no SNI. See the warning that follows. |
+| `source.address` | `string` | IP-адрес клиентского соединения. |
+| `source.port` | `int` | Порт клиентского соединения. |
+| `source.spiffeId` | `string` | SPIFFE ID клиентского сертификата: первое альтернативное имя субъекта (SAN) с URI `spiffe://`. Задаётся только при проверке клиентских сертификатов шлюзом. |
+| `source.identity` | `object` | Удостоверение клиентского сертификата в формате Istio с полями `trustDomain`, `namespace` и `serviceAccount`. Задаётся только для SPIFFE ID в формате `spiffe://<trust-domain>/ns/<namespace>/sa/<service-account>`. Со строкой сравнивайте отдельные поля, а не весь объект. |
+| `source.subjectAltNames` | `list(string)` | Альтернативные имена субъекта клиентского сертификата. |
+| `source.subject`, `source.subjectCn`, `source.issuer` | `string` | Субъект, общее имя субъекта (CN) и издатель клиентского сертификата. |
+| `destination.address` | `string` | IP-адрес agentgateway, к которому подключился клиент. Это локальный адрес слушателя, а не адрес бэкенда, которому передаётся соединение. |
+| `destination.port` | `int` | Порт agentgateway, к которому подключился клиент. |
+| `destination.hostname` | `string` | Имя хоста Server Name Indication (SNI), прочитанное agentgateway при установлении TLS-соединения. Задаётся только на слушателях с протоколом `TLS`. Не задано на слушателях HTTP и HTTPS, даже если клиент отправляет SNI, а также при отсутствии SNI. См. предупреждение ниже. |
 
 > [!WARNING]
-> `destination.hostname` is set only on listeners with the `TLS` protocol. It is unset on HTTP and HTTPS listeners, even when the client sends SNI, and for clients that send no SNI. A `require` rule that references an unset variable never matches, so the rule denies every such connection. Verify it against the traffic you expect before you rely on it.
+> `destination.hostname` задаётся только на слушателях с протоколом `TLS`. На слушателях HTTP и HTTPS оно не задано даже при отправке SNI клиентом, а также не задано для клиентов без SNI. Правило `require` с незаданной переменной никогда не совпадает и запрещает все такие соединения. Проверьте его на ожидаемом трафике перед использованием.
 
-## Examples
+## Примеры {#examples}
 
-### Allow only private network ranges
+### Разрешение только частных сетей {#allow-only-private-network-ranges}
 
 ```yaml
 frontendPolicies:
@@ -81,9 +81,9 @@ frontendPolicies:
     - allow: 'cidr("10.0.0.0/8").containsIP(source.address) || cidr("172.16.0.0/12").containsIP(source.address) || cidr("192.168.0.0/16").containsIP(source.address)'
 ```
 
-### Require mTLS client identity
+### Обязательное удостоверение клиента mTLS {#require-mtls-client-identity}
 
-Admit only clients whose certificate carries a specific SPIFFE ID. The gateway must verify client certificates, so set `root` in its `tls` settings to the CA that issued them. Without `root`, the client certificate variables are unset, and this rule rejects every connection.
+Разрешайте доступ только клиентам с определённым SPIFFE ID в сертификате. Шлюз должен проверять клиентские сертификаты: укажите в `root` его настроек `tls` выдавший их центр сертификации. Без `root` переменные клиентского сертификата не заданы, и правило отклоняет все соединения.
 
 ```yaml
 frontendPolicies:
@@ -103,16 +103,16 @@ routes:
   - host: localhost:8080
 ```
 
-You can match the same client in other ways:
+Того же клиента можно определить и другими способами:
 
-* `'"spiffe://cluster.local/ns/default/sa/my-service" in source.subjectAltNames'` checks every SAN in the client certificate.
-* `'source.identity.namespace == "default" && source.identity.serviceAccount == "my-service"'` checks parts of an Istio-format SPIFFE ID.
+* `'"spiffe://cluster.local/ns/default/sa/my-service" in source.subjectAltNames'` проверяет все SAN клиентского сертификата.
+* `'source.identity.namespace == "default" && source.identity.serviceAccount == "my-service"'` проверяет части SPIFFE ID в формате Istio.
 
-Do not compare `source.identity` with a SPIFFE ID string. `source.identity` is an object, so the comparison never matches, and the rule rejects every client.
+Не сравнивайте `source.identity` со строкой SPIFFE ID. `source.identity` — объект, поэтому сравнение никогда не совпадает, и правило отклоняет всех клиентов.
 
-### Require TLS SNI
+### Обязательный TLS SNI {#require-tls-sni}
 
-For TLS connections, use `destination.hostname` to require a specific SNI hostname before the connection proceeds. Because this is a `require` rule, a connection that carries no SNI does not match it and is rejected. Apply the policy only to listeners with the `TLS` protocol.
+Для TLS-соединений используйте `destination.hostname`, чтобы требовать определённое имя хоста SNI до продолжения соединения. Поскольку это правило `require`, соединение без SNI ему не соответствует и отклоняется. Применяйте политику только к слушателям с протоколом `TLS`.
 
 ```yaml
 frontendPolicies:
@@ -121,9 +121,9 @@ frontendPolicies:
     - require: 'destination.hostname == "db.internal.example.com"'
 ```
 
-### Layered L4+L7 controls
+### Многоуровневый контроль L4+L7 {#layered-l4l7-controls}
 
-Combine network authorization with HTTP authorization for defense in depth.
+Сочетайте сетевую авторизацию с авторизацией HTTP для многоуровневой защиты.
 
 ```yaml
 frontendPolicies:
@@ -143,4 +143,4 @@ routes:
       - require: 'jwt.aud == "my-service"'
 ```
 
-In this example, only connections from the `10.0.0.0/8` range are accepted at the network level, and those connections must also present a valid JWT with the correct audience claim.
+В этом примере на сетевом уровне принимаются только соединения из диапазона `10.0.0.0/8`. Они также должны предоставить действительный JWT с нужным утверждением аудитории.

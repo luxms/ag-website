@@ -1,42 +1,42 @@
-Export metrics, access logs, and traces from an existing standalone agentgateway Helm release on Azure Kubernetes Service (AKS) to Azure Monitor.
+Экспортируйте метрики, журналы доступа и трассировки из существующего автономного Helm-релиза agentgateway в Azure Kubernetes Service (AKS) в Azure Monitor.
 
-Each type of telemetry reaches Azure Monitor through a different path.
+Каждый тип телеметрии поступает в Azure Monitor своим путём.
 
-- Azure Monitor managed service for Prometheus scrapes proxy metrics through a `PodMonitor`.
-- Agentgateway writes structured access logs to stdout. Container Insights collects the proxy container's stdout and stores each record in the `ContainerLogV2` table in Log Analytics.
-- The proxy sends traces over OpenTelemetry Protocol (OTLP) and gRPC to an in-cluster OpenTelemetry Collector. The Collector uses AKS Workload Identity to send traces to Azure Monitor native ingestion, which stores the spans in Log Analytics' `OTelSpans` table.
+- Управляемый сервис Azure Monitor для Prometheus собирает метрики прокси через `PodMonitor`.
+- Agentgateway записывает структурированные журналы доступа в stdout. Container Insights собирает stdout контейнера прокси и сохраняет каждую запись в таблице `ContainerLogV2` в Log Analytics.
+- Прокси отправляет трассировки по OpenTelemetry Protocol (OTLP) и gRPC в OpenTelemetry Collector внутри кластера. Коллектор использует AKS Workload Identity для отправки трассировок в нативный приём Azure Monitor, который сохраняет спаны в таблице `OTelSpans` Log Analytics.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-Check that you have these resources and permissions before starting.
+Перед началом проверьте наличие следующих ресурсов и разрешений.
 
-- An existing standalone agentgateway Helm release on AKS. This guide updates its user-supplied Helm values and saves a backup of the original values.
-- The release must leave the chart's `nameOverride` and `namespaceOverride` values unset. The setup checks stop before making changes if either override is present.
-- The release must supply a nonempty `config` mapping in its Helm user values. The setup checks reject releases that rely on the chart's default configuration, including database-mode releases with an empty `config`. Adding tracing to those releases would suppress their default gateway, UI, LLM, and MCP sections.
-- [OpenID Connect (OIDC) issuer](https://learn.microsoft.com/azure/aks/use-oidc-issuer) and [AKS Workload Identity](https://learn.microsoft.com/azure/aks/workload-identity-deploy-cluster) enabled on the cluster.
-- [Azure Monitor managed service for Prometheus](https://learn.microsoft.com/azure/azure-monitor/containers/kubernetes-monitoring-enable) enabled on the cluster.
-- [Container Insights](https://learn.microsoft.com/azure/azure-monitor/containers/container-insights-overview) enabled on the cluster with the `Microsoft-ContainerLogV2` stream and stdout collection enabled.
-- Access logs that retain the default `http.status`, `trace.id`, and `duration` fields. The verification supports text and JSON log formats.
-- A working model, provider, and route through the existing release, along with a representative successful request. This guide does not create or change models, providers, or routes.
-- Azure CLI (tested with version 2.85.0), `kubectl`, `jq`, `helm`, `curl`, and OpenSSL installed locally. Sign in to Azure and configure `kubectl` for the target cluster.
-- Azure create, get, list, and update permissions for `Microsoft.OperationalInsights/workspaces`, `Microsoft.Insights/dataCollectionEndpoints`, `Microsoft.Insights/dataCollectionRules`, `Microsoft.ManagedIdentity/userAssignedIdentities`, and the fully qualified `Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials` resource type.
-- `Microsoft.ContainerService/managedClusters/read` for the AKS cluster.
-- `Microsoft.Authorization/roleAssignments/read` and `Microsoft.Authorization/roleAssignments/write` at the Data Collection Rule (DCR) scope.
-- The built-in `Monitoring Data Reader` role on the Azure Monitor workspace linked to AKS for managed Prometheus queries.
-- The built-in `Log Analytics Reader` role, or equivalent query permission, on the Log Analytics workspaces used for access logs and traces.
-- Kubernetes read access to the `podmonitors.azmonitoring.coreos.com` Custom Resource Definition (CRD).
-- Kubernetes get, list, create, and patch access for the named `PodMonitor`, `ServiceAccount`, `ConfigMap`, `Deployment`, `Service`, and `NetworkPolicy` objects used in this guide.
-- Kubernetes get and list access for the standalone and Collector pods, read access to their logs, and watch access to the two Deployments.
-- Kubernetes get access for the cluster-scoped Namespace selected by `OTEL_NAMESPACE` (`otel-system` by default). If the namespace is absent, you also need create access for that exact Namespace.
+- Существующий автономный Helm-релиз agentgateway в AKS. Это руководство обновляет пользовательские значения Helm и сохраняет резервную копию исходных значений.
+- Значения чарта `nameOverride` и `namespaceOverride` в релизе должны оставаться незаданными. Проверки настройки останавливаются до изменений, если присутствует любое переопределение.
+- Релиз должен задавать непустую карту `config` в пользовательских значениях Helm. Проверки отклоняют релизы, полагающиеся на стандартную конфигурацию чарта, включая релизы в режиме базы данных с пустым `config`. Добавление трассировки к таким релизам подавило бы их стандартные разделы шлюза, веб-интерфейса, LLM и MCP.
+- Включённые на кластере [issuer OpenID Connect (OIDC)](https://learn.microsoft.com/azure/aks/use-oidc-issuer) и [AKS Workload Identity](https://learn.microsoft.com/azure/aks/workload-identity-deploy-cluster).
+- Включённый на кластере [управляемый сервис Azure Monitor для Prometheus](https://learn.microsoft.com/azure/azure-monitor/containers/kubernetes-monitoring-enable).
+- Включённый на кластере [Container Insights](https://learn.microsoft.com/azure/azure-monitor/containers/container-insights-overview) с потоком `Microsoft-ContainerLogV2` и сбором stdout.
+- Журналы доступа со стандартными полями `http.status`, `trace.id` и `duration`. Проверка поддерживает текстовый формат и JSON.
+- Работающие модель, провайдер и маршрут через существующий релиз, а также типичный успешный запрос. Это руководство не создаёт и не изменяет модели, провайдеров или маршруты.
+- Локально установленные Azure CLI (проверено с версией 2.85.0), `kubectl`, `jq`, `helm`, `curl` и OpenSSL. Войдите в Azure и настройте `kubectl` для целевого кластера.
+- Разрешения Azure на создание, получение, перечисление и обновление `Microsoft.OperationalInsights/workspaces`, `Microsoft.Insights/dataCollectionEndpoints`, `Microsoft.Insights/dataCollectionRules`, `Microsoft.ManagedIdentity/userAssignedIdentities` и полного типа ресурса `Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials`.
+- `Microsoft.ContainerService/managedClusters/read` для кластера AKS.
+- `Microsoft.Authorization/roleAssignments/read` и `Microsoft.Authorization/roleAssignments/write` в области Data Collection Rule (DCR).
+- Встроенная роль `Monitoring Data Reader` в рабочей области Azure Monitor, связанной с AKS, для запросов управляемого Prometheus.
+- Встроенная роль `Log Analytics Reader` или эквивалентное право запросов в рабочих областях Log Analytics, используемых для журналов доступа и трассировок.
+- Доступ Kubernetes на чтение Custom Resource Definition (CRD) `podmonitors.azmonitoring.coreos.com`.
+- Доступ Kubernetes get, list, create и patch для именованных объектов `PodMonitor`, `ServiceAccount`, `ConfigMap`, `Deployment`, `Service` и `NetworkPolicy`, используемых в руководстве.
+- Доступ Kubernetes get и list для подов автономного шлюза и коллектора, доступ на чтение их журналов и watch для двух Deployment.
+- Доступ Kubernetes get для Namespace уровня кластера, выбранного через `OTEL_NAMESPACE` (по умолчанию `otel-system`). Если пространство имён отсутствует, также нужен create для именно этого Namespace.
 
 > [!IMPORTANT]
-> Choose unused names for the Azure resources and Kubernetes objects created in this guide. The setup checks stop if those names already exist.
+> Выбирайте незанятые имена ресурсов Azure и объектов Kubernetes, создаваемых в этом руководстве. Проверки настройки останавливаются, если такие имена уже существуют.
 
-Run the command blocks in order in a Bash or Zsh session. Stop if a block returns a nonzero status and resolve the error before continuing.
+Выполняйте блоки команд по порядку в сессии Bash или Zsh. Если блок возвращает ненулевой статус, остановитесь и устраните ошибку перед продолжением.
 
-## Set environment variables
+## Настройка переменных среды {#set-environment-variables}
 
-Set your subscription, resource group, and cluster names, and identify the existing standalone release. Choose unused names for the Log Analytics workspace, Data Collection Endpoint (DCE), DCR, and Collector identity. Descriptions in this guide use the default `otel-system` namespace and `otel-collector` names. The commands use your values, including for the Workload Identity subject.
+Задайте имена подписки, группы ресурсов и кластера и определите существующий автономный релиз. Выберите незанятые имена рабочей области Log Analytics, Data Collection Endpoint (DCE), DCR и удостоверения коллектора. В описаниях используются стандартное пространство имён `otel-system` и имена `otel-collector`. Команды используют ваши значения, в том числе для субъекта Workload Identity.
 
 ```sh
 export SUBSCRIPTION_ID="<subscription-id>"
@@ -124,27 +124,27 @@ export STANDALONE_DEPLOYMENT &&
 printf '%s\n' 'Standalone release prerequisites verified.'
 ```
 
-Expected final output after the checks pass:
+Ожидаемый итоговый вывод после успешных проверок:
 
 ```text
 Standalone release prerequisites verified.
 ```
 
-The commands find the Deployment using all three chart labels. The Collector `NetworkPolicy` and metrics `PodMonitor` also use the release's `app.kubernetes.io/instance` label to select its pods.
+Команды находят Deployment по всем трём меткам чарта. `NetworkPolicy` коллектора и `PodMonitor` метрик также используют метку релиза `app.kubernetes.io/instance` для выбора его подов.
 
-## Create the native OTLP trace resources
+## Создание ресурсов нативных трассировок OTLP {#create-the-native-otlp-trace-resources}
 
 {{< reuse "agw-docs/snippets/azure-monitor-trace-resources.md" >}}
 
-## Configure Workload Identity for the Collector
+## Настройка Workload Identity для коллектора {#configure-workload-identity-for-the-collector}
 
 {{< reuse "agw-docs/snippets/azure-monitor-workload-identity.md" >}}
 
-## Deploy the OpenTelemetry Collector
+## Развёртывание OpenTelemetry Collector {#deploy-the-opentelemetry-collector}
 
-The Collector receives OTLP over gRPC on port 4317 and exports only traces. No `ReferenceGrant` is needed for a standalone Helm deployment.
+Коллектор принимает OTLP поверх gRPC на порту 4317 и экспортирует только трассировки. Для автономного Helm-развёртывания `ReferenceGrant` не нужен.
 
-1. Check whether the Collector namespace exists, and create it if needed. The commands leave an existing namespace unchanged and stop if the lookup fails.
+1. Проверьте, существует ли пространство имён коллектора, и при необходимости создайте его. Команды оставляют существующее пространство имён без изменений и останавливаются при ошибке поиска.
 
    ```sh
    namespace_state="$(kubectl get namespace "$OTEL_NAMESPACE" \
@@ -155,13 +155,13 @@ The Collector receives OTLP over gRPC on port 4317 and exports only traces. No `
    printf '%s\n' 'Collector namespace is ready.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Collector namespace is ready.
    ```
 
-2. Check that the Collector object names are available. The commands stop if an object already exists or an API or RBAC error prevents the check.
+2. Убедитесь, что имена объектов коллектора свободны. Команды останавливаются, если объект уже существует или ошибка API либо RBAC мешает проверке.
 
    ```sh
    (
@@ -183,13 +183,13 @@ The Collector receives OTLP over gRPC on port 4317 and exports only traces. No `
    printf '%s\n' 'Collector object names are available.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Collector object names are available.
    ```
 
-3. Restrict Collector ingress to pods from the standalone release. Create the policy before the Collector so that ingress is restricted when the Collector pod starts.
+3. Ограничьте входящий трафик коллектора подами автономного релиза. Создайте политику до коллектора, чтобы ограничение действовало с момента запуска его пода.
 
    ```sh
    if ! jq -en \
@@ -231,27 +231,27 @@ The Collector receives OTLP over gRPC on port 4317 and exports only traces. No `
    printf '%s\n' 'Collector network policy created.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Collector network policy created.
    ```
 
-   | Field | Description |
+   | Поле | Описание |
    | --- | --- |
-   | `NetworkPolicy.spec.ingress` | Permits port 4317 only from pods in the selected standalone namespace with all three release labels. Your network plugin must enforce Kubernetes NetworkPolicy. |
+   | `NetworkPolicy.spec.ingress` | Разрешает порт 4317 только из подов выбранного автономного пространства имён со всеми тремя метками релиза. Сетевой плагин должен обеспечивать применение Kubernetes NetworkPolicy. |
 
-4. Apply the Collector manifest. Your shell fills in the setup variables, while escaped expressions such as `\${env:AZURE_CLIENT_ID}` remain literal for the Collector to resolve.
+4. Примените манифест коллектора. Оболочка подставляет переменные настройки, а экранированные выражения, такие как `\${env:AZURE_CLIENT_ID}`, остаются буквальными для подстановки коллектором.
 
    {{< reuse "agw-docs/snippets/azure-monitor-collector-manifest.md" >}}
 
-## Configure standalone Helm values
+## Настройка значений автономного Helm-релиза {#configure-standalone-helm-values}
 
-`randomSampling: true` samples every request that arrives without incoming trace context. This increases proxy overhead and Azure ingestion volume. Use it during verification. For ongoing use, choose a sampling policy for your traffic, such as `randomSampling: false` with sampled incoming trace context.
+`randomSampling: true` выбирает для трассировки каждый запрос без входящего контекста трассировки. Это увеличивает накладные расходы прокси и объём приёма Azure. Используйте настройку при проверке. Для постоянной работы выберите политику выборки под свой трафик, например `randomSampling: false` с входящим контекстом, помеченным для трассировки.
 
-`clientSampling: true` honors the sampled flag in an incoming W3C `traceparent` header. Keep it enabled for verification. Set `clientSampling` to `false` to prevent clients from requesting traces. Requests with sampled incoming trace context then remain untraced, even when `randomSampling` is `true`.
+`clientSampling: true` учитывает флаг sampled во входящем заголовке W3C `traceparent`. Оставьте его включённым для проверки. Задайте `clientSampling` равным `false`, чтобы запретить клиентам запрашивать трассировки. Тогда запросы с входящим контекстом, помеченным для трассировки, останутся без трассировки, даже если `randomSampling` равен `true`.
 
-Back up the user-supplied values with `helm get values`, without `--all`, then merge the observability settings into those values. The commands reject an absent or empty `config` before upgrading the release. Both files are plaintext copies of your Helm user values, which can include provider credentials. `mktemp` makes them readable only by you, and cleanup removes them. Run this block once. It refuses to run again in the same shell or against a release that already sends traces to this Collector, so a rerun cannot replace the original backup.
+Сохраните резервную копию пользовательских значений с помощью `helm get values` без `--all`, затем объедините настройки наблюдаемости с этими значениями. Команды отклоняют отсутствующий или пустой `config` до обновления релиза. Оба файла — открытые текстовые копии пользовательских значений Helm, которые могут содержать учётные данные провайдеров. `mktemp` делает их читаемыми только вами, а очистка удаляет их. Выполните блок один раз. Он отказывается повторно выполняться в той же оболочке или для релиза, уже отправляющего трассировки этому коллектору, поэтому повторный запуск не заменит исходную резервную копию.
 
 ```sh
 if [ -s "${HELM_VALUES_BACKUP:-}" ]; then
@@ -353,35 +353,35 @@ printf 'Release revision before this change: %s\n' "$STANDALONE_ORIGINAL_REVISIO
 printf '%s\n' 'Standalone observability values applied.'
 ```
 
-Expected final output after the checks pass, with your release's revision number:
+Ожидаемый итоговый вывод после успешных проверок с номером ревизии вашего релиза:
 
 ```text
 Release revision before this change: <revision>
 Standalone observability values applied.
 ```
 
-Record the printed revision. If you lose this shell, cleanup can roll the release back to it with Helm's own history.
+Запишите выведенную ревизию. Если вы потеряете эту оболочку, при очистке можно откатить релиз к ней с помощью истории Helm.
 
-Use `--reset-values` with the merged JSON. Do not use `--reuse-values` with this list overlay. The merged values preserve unrelated settings and `extraEnv` entries while replacing the two named OpenTelemetry entries and the tracing block.
+Используйте `--reset-values` с объединённым JSON. Не используйте `--reuse-values` с этим наложением списка. Объединённые значения сохраняют посторонние настройки и записи `extraEnv`, заменяя две именованные записи OpenTelemetry и блок трассировки.
 
-The overlay sets `frontendPolicies.tracing`. Setup refuses a release that already configures `frontendPolicies.tracing` or the deprecated `config.tracing`, so it never replaces an existing exporter. Its explicit host and protocol take precedence over exporter environment settings. Keep `HELM_VALUES_BACKUP` until the release is healthy so the original values are available if the upgrade fails.
+Наложение задаёт `frontendPolicies.tracing`. Настройка отказывается работать с релизом, уже задающим `frontendPolicies.tracing` или устаревшее `config.tracing`, поэтому существующий экспортёр никогда не заменяется. Его явные хост и протокол имеют приоритет над настройками экспортёра в среде. Сохраняйте `HELM_VALUES_BACKUP`, пока релиз не станет работоспособным, чтобы исходные значения были доступны при неудачном обновлении.
 
-| Setting | Effect |
+| Настройка | Действие |
 | --- | --- |
-| `monitoring.enabled: true` | Exposes the named `metrics` port used by the `PodMonitor`. |
-| `monitoring.podMonitor.enabled: false` | Prevents the chart from creating a second monitor. |
-| `OTEL_SERVICE_NAME=agentgateway-standalone` | Sets the Azure `ServiceName` value used by trace verification. |
-| `OTEL_RESOURCE_ATTRIBUTES=service.namespace=<standalone namespace>` | Sets the Azure `ServiceNamespace` value to the selected namespace. |
-| `frontendPolicies.tracing.host` | Sends spans to the in-cluster Collector Service on port 4317. |
-| `frontendPolicies.tracing.protocol: grpc` | Uses OTLP over gRPC between agentgateway and the Collector. |
-| `frontendPolicies.tracing.randomSampling: true` | Samples requests that have no incoming sampling decision during this verification window. |
-| `frontendPolicies.tracing.clientSampling: true` | Honors the sampled flag in the incoming W3C `traceparent` header of the verification request. |
+| `monitoring.enabled: true` | Предоставляет именованный порт `metrics`, используемый `PodMonitor`. |
+| `monitoring.podMonitor.enabled: false` | Предотвращает создание второго монитора чартом. |
+| `OTEL_SERVICE_NAME=agentgateway-standalone` | Задаёт значение Azure `ServiceName`, используемое при проверке трассировки. |
+| `OTEL_RESOURCE_ATTRIBUTES=service.namespace=<standalone namespace>` | Задаёт значение Azure `ServiceNamespace` равным выбранному пространству имён. |
+| `frontendPolicies.tracing.host` | Отправляет спаны в Service коллектора внутри кластера на порту 4317. |
+| `frontendPolicies.tracing.protocol: grpc` | Использует OTLP поверх gRPC между agentgateway и коллектором. |
+| `frontendPolicies.tracing.randomSampling: true` | Выбирает запросы без входящего решения о выборке в течение этой проверки. |
+| `frontendPolicies.tracing.clientSampling: true` | Учитывает флаг sampled во входящем заголовке W3C `traceparent` проверочного запроса. |
 
-## Export metrics to managed Prometheus
+## Экспорт метрик в управляемый Prometheus {#export-metrics-to-managed-prometheus}
 
-Managed Prometheus scrapes the standalone pods directly.
+Управляемый Prometheus опрашивает автономные поды напрямую.
 
-1. Create the standalone PodMonitor after Helm exposes the metrics port. The commands check the full CRD name first and stop if the CRD is missing or you lack permission to read it.
+1. Создайте PodMonitor автономного релиза после открытия порта метрик через Helm. Команды сначала проверяют полное имя CRD и останавливаются, если CRD отсутствует или нет права его читать.
 
    ```sh
    crd_state="$(kubectl get crd  podmonitors.azmonitoring.coreos.com \
@@ -418,21 +418,21 @@ Managed Prometheus scrapes the standalone pods directly.
    printf '%s\n' 'Standalone monitor created.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Standalone monitor created.
    ```
 
-   | Field | Description |
+   | Поле | Описание |
    | --- | --- |
-   | `metadata.namespace` | Limits discovery to the selected standalone namespace. |
-   | `spec.selector.matchLabels` | Selects the standalone pods by name, release-derived instance, and component. |
-   | `podMetricsEndpoints[].port` | Selects the container port named `metrics`. This is a port name, not a number. |
-   | `podMetricsEndpoints[].path` | Scrapes `/metrics`. |
-   | `podMetricsEndpoints[].interval` | Requests a scrape every 15 seconds. |
+   | `metadata.namespace` | Ограничивает обнаружение выбранным автономным пространством имён. |
+   | `spec.selector.matchLabels` | Выбирает автономные поды по имени, экземпляру на основе релиза и компоненту. |
+   | `podMetricsEndpoints[].port` | Выбирает порт контейнера с именем `metrics`. Это имя порта, а не номер. |
+   | `podMetricsEndpoints[].path` | Опрашивает `/metrics`. |
+   | `podMetricsEndpoints[].interval` | Запрашивает сбор каждые 15 секунд. |
 
-2. Find all ready pods for the standalone release and print the PromQL queries. The generated PromQL matches those pod names exactly, so the queries cover every ready replica.
+2. Найдите все готовые поды автономного релиза и выведите запросы PromQL. Сгенерированный PromQL точно соответствует этим именам подов, поэтому запросы охватывают каждую готовую реплику.
 
    ```sh
    pods_json="$(kubectl get pods \
@@ -462,15 +462,15 @@ Managed Prometheus scrapes the standalone pods directly.
      "$STANDALONE_NAMESPACE" "$STANDALONE_POD_REGEX"
    ```
 
-3. Run both printed PromQL expressions in the query interface for the Azure Monitor workspace linked to AKS. Confirm that the first result equals `STANDALONE_READY_POD_COUNT` and record the aggregate request counter.
+3. Выполните оба выведенных выражения PromQL в интерфейсе запросов рабочей области Azure Monitor, связанной с AKS. Убедитесь, что первый результат равен `STANDALONE_READY_POD_COUNT`, и запишите суммарный счётчик запросов.
 
-4. Send a representative successful request through the existing route. Wait for managed Prometheus to ingest several 15-second scrape intervals, then rerun the aggregate counter query and confirm that the value increased.
+4. Отправьте типичный успешный запрос через существующий маршрут. Подождите несколько 15-секундных интервалов сбора управляемого Prometheus, затем повторите запрос суммарного счётчика и убедитесь, что значение выросло.
 
-## Verify native OTLP traces
+## Проверка нативных трассировок OTLP {#verify-native-otlp-traces}
 
-Azure Monitor native ingestion can take up to 15 minutes.
+Нативный приём Azure Monitor может занимать до 15 минут.
 
-1. Wait for the Collector and standalone Deployments, then inspect the Collector's Workload Identity environment variable names. The `jq` expression inspects environment variable names only. It does not print a projected token or token file content.
+1. Дождитесь Deployment коллектора и автономного шлюза, затем изучите имена переменных среды Workload Identity коллектора. Выражение `jq` проверяет только имена переменных. Оно не выводит проецируемый токен или содержимое файла токена.
 
    ```sh
    kubectl rollout status deployment/"$OTEL_COLLECTOR_NAME" \
@@ -502,13 +502,13 @@ Azure Monitor native ingestion can take up to 15 minutes.
    printf '%s\n' 'Collector Workload Identity injection verified.'
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Collector Workload Identity injection verified.
    ```
 
-2. Send a representative sampled request through an existing route. Set its URL and JSON request file, reusing the method, path, request body, and non-telemetry headers that the route already requires. Keep credentials out of shell history and local request files when your client supports safer storage.
+2. Отправьте типичный запрос с включённой выборкой через существующий маршрут. Задайте URL и файл JSON запроса, используя метод, путь, тело и не относящиеся к телеметрии заголовки, которые уже требует маршрут. Не сохраняйте учётные данные в истории оболочки и локальных файлах запросов, если клиент поддерживает более безопасное хранение.
 
    ```sh
    export STANDALONE_REQUEST_URL="<existing-standalone-route-url>"
@@ -551,13 +551,13 @@ Azure Monitor native ingestion can take up to 15 minutes.
    export HTTP_STATUS
    ```
 
-   Expected final output after the checks pass:
+   Ожидаемый итоговый вывод после успешных проверок:
 
    ```text
    Representative request returned HTTP 200.
    ```
 
-3. Find the request's spans in Azure Monitor with the following Kusto Query Language (KQL) query, which matches the lowercase trace ID and service identity. Rerun the complete command block until it succeeds or 15 minutes have elapsed.
+3. Найдите спаны запроса в Azure Monitor с помощью следующего запроса Kusto Query Language (KQL), сопоставляющего идентификатор трассировки в нижнем регистре и удостоверение сервиса. Повторяйте весь блок команд до успеха или до истечения 15 минут.
 
    ```sh
    TRACE_QUERY="$(jq -nr \
@@ -614,21 +614,21 @@ Azure Monitor native ingestion can take up to 15 minutes.
    jq --arg trace_id "$TRACE_ID" '{trace_id: $trace_id, verified_span_count: length}' <<<"$TRACE_ROWS"
    ```
 
-   Expected output shape (identifiers and counts vary):
+Ожидаемая форма вывода (идентификаторы и количества различаются):
 
    ```text
    {"trace_id":"<trace-id>","verified_span_count":2}
    ```
 
-## Verify access logs in Container Insights
+## Проверка журналов доступа в Container Insights {#verify-access-logs-in-container-insights}
 
-By default, agentgateway writes one structured access log per request to stdout. The `ama-logs` agent collects this output for Container Insights, independently of the OpenTelemetry Collector and trace DCR.
+По умолчанию agentgateway записывает один структурированный журнал доступа для каждого запроса в stdout. Агент `ama-logs` собирает этот вывод для Container Insights независимо от OpenTelemetry Collector и DCR трассировок.
 
-1. Resolve the Log Analytics workspace linked to Container Insights and confirm that the collection agent is ready.
+1. Определите рабочую область Log Analytics, связанную с Container Insights, и убедитесь в готовности агента сбора.
 
    {{< reuse "agw-docs/snippets/azure-monitor-container-insights-workspace.md" >}}
 
-2. Query `ContainerLogV2` for the representative request sent in the trace verification. Rerun the complete block until it succeeds or 15 minutes have elapsed.
+2. Запросите `ContainerLogV2` для типичного запроса, отправленного при проверке трассировки. Повторяйте весь блок до успеха или до истечения 15 минут.
 
    ```sh
    case "$HTTP_STATUS" in
@@ -696,17 +696,17 @@ By default, agentgateway writes one structured access log per request to stdout.
    jq '{verified_access_log_rows: length}' <<<"$ACCESS_LOG_ROWS"
    ```
 
-   Expected output shape (counts vary):
+   Ожидаемая форма вывода (количества различаются):
 
    ```text
    {"verified_access_log_rows":1}
    ```
 
-   The query prints only the verified row count and keeps log bodies in `ACCESS_LOG_ROWS`. Inspect that variable only if your logging policy allows access to the request metadata recorded by agentgateway.
+   Запрос выводит только количество проверенных строк и сохраняет тела журналов в `ACCESS_LOG_ROWS`. Просматривайте эту переменную только если политика журналирования разрешает доступ к метаданным запросов, записанным agentgateway.
 
-## Clean up the integration
+## Очистка интеграции {#clean-up-the-integration}
 
-Restore the original release before removing its telemetry destination. Keep the unchanged `HELM_VALUES_BACKUP` and `STANDALONE_CHART_VERSION` from setup. If the setup shell is gone, skip the following block and roll back to the revision that setup printed instead: run `helm history "$STANDALONE_RELEASE" --namespace "$STANDALONE_NAMESPACE"` to confirm it, then `helm rollback "$STANDALONE_RELEASE" <revision> --namespace "$STANDALONE_NAMESPACE" --wait`. Delete the orphaned `agentgateway-user-values.*` and `agentgateway-merged-values.*` files from your temporary directory afterward. Do not uninstall the release, delete its namespace, or remove its model configuration. Restoring the backup also restores the original metrics and tracing settings. Any observability configured before this guide remains in place.
+Восстановите исходный релиз перед удалением назначения телеметрии. Сохраните неизменённые `HELM_VALUES_BACKUP` и `STANDALONE_CHART_VERSION` из настройки. Если оболочка настройки потеряна, пропустите следующий блок и откатитесь к выведенной при настройке ревизии: выполните `helm history "$STANDALONE_RELEASE" --namespace "$STANDALONE_NAMESPACE"` для проверки, затем `helm rollback "$STANDALONE_RELEASE" <revision> --namespace "$STANDALONE_NAMESPACE" --wait`. После этого удалите оставшиеся файлы `agentgateway-user-values.*` и `agentgateway-merged-values.*` из временного каталога. Не удаляйте релиз, его пространство имён или конфигурацию моделей. Восстановление резервной копии также восстанавливает исходные настройки метрик и трассировки. Наблюдаемость, настроенная до этого руководства, сохраняется.
 
 ```sh
 [ -s "${HELM_VALUES_BACKUP:?Keep the original Helm values backup}" ] &&
@@ -725,15 +725,15 @@ kubectl rollout status deployment/"$STANDALONE_DEPLOYMENT" \
 printf '%s\n' 'Original standalone values restored.'
 ```
 
-Expected final output after the checks pass:
+Ожидаемый итоговый вывод после успешных проверок:
 
 ```text
 Original standalone values restored.
 ```
 
-Repeat the representative model request and confirm it still succeeds. If restoration or the request fails, stop and keep the backup and Collector for investigation. Do not remove a Collector still used by another workload.
+Повторите типичный запрос к модели и убедитесь в его успешности. Если восстановление или запрос завершится сбоем, остановитесь и сохраните резервную копию и коллектор для расследования. Не удаляйте коллектор, который ещё использует другая рабочая нагрузка.
 
-Remove only the standalone monitor created by this guide:
+Удалите только монитор автономного релиза, созданный этим руководством:
 
 ```sh
 kubectl delete podmonitors.azmonitoring.coreos.com "$STANDALONE_POD_MONITOR" \
@@ -741,7 +741,7 @@ kubectl delete podmonitors.azmonitoring.coreos.com "$STANDALONE_POD_MONITOR" \
 printf '%s\n' 'Guide standalone monitor removed.'
 ```
 
-Expected final output after the checks pass:
+Ожидаемый итоговый вывод после успешных проверок:
 
 ```text
 Guide standalone monitor removed.
@@ -749,51 +749,51 @@ Guide standalone monitor removed.
 
 {{< reuse "agw-docs/snippets/azure-monitor-cleanup.md" >}}
 
-After restoration and cleanup succeed, remove the merged values file:
+После успешного восстановления и очистки удалите файл объединённых значений:
 
 ```sh
 rm -f -- "${HELM_MERGED_VALUES:?Keep the merged values path}" &&
 printf '%s\n' 'Merged values file removed.'
 ```
 
-Expected final output after the checks pass:
+Ожидаемый итоговый вывод после успешных проверок:
 
 ```text
 Merged values file removed.
 ```
 
-The backup is a plaintext copy of your Helm user values and can include provider credentials. Delete it once you no longer need it for recovery:
+Резервная копия — открытая текстовая копия пользовательских значений Helm и может содержать учётные данные провайдеров. Удалите её, когда она больше не нужна для восстановления:
 
 ```sh
 rm -f -- "${HELM_VALUES_BACKUP:?Keep the original values path}" &&
 printf '%s\n' 'Values backup removed.'
 ```
 
-Expected final output after the checks pass:
+Ожидаемый итоговый вывод после успешных проверок:
 
 ```text
 Values backup removed.
 ```
 
-## Troubleshoot the integration
+## Устранение неполадок интеграции {#troubleshoot-the-integration}
 
-Start with the symptom for the metrics, access logs, or traces you are checking.
+Начните с признака проблемы для проверяемых метрик, журналов доступа или трассировок.
 
-| Symptom | Checks |
+| Признак | Проверки |
 | --- | --- |
-| The `PodMonitor` CRD is missing | Confirm managed Prometheus is enabled on AKS. Run `kubectl get crd podmonitors.azmonitoring.coreos.com`. |
-| The metrics target is absent | Compare the live pod labels with all three `PodMonitor` selector labels. Confirm the release-derived instance label, the named `metrics` port, and `/metrics` path. |
-| The target reports `up = 0` | Check pod readiness, the named port, `/metrics`, and policies between the Azure managed scraper and the pod. |
-| The request counter does not increase | Refresh the ready-pod list, confirm the request reached one of those release pods after the monitor began scraping, and rerun the aggregate namespace and pod query after several scrape intervals. |
-| The `ama-logs` DaemonSet is absent or unavailable | Confirm that Container Insights is enabled on the AKS cluster and that its managed identity can write to the linked Log Analytics workspace. |
-| `ContainerLogV2` has no access-log row | Confirm that the Container Insights DCR includes `Microsoft-ContainerLogV2`, stdout collection is enabled, and the query uses the ready pods for the selected release and namespace. Allow up to 15 minutes for ingestion. |
-| Helm values are missing or unexpected | Inspect `helm get values` without `--all`, the unchanged backup, and the derived JSON. Confirm the merge retained unrelated `extraEnv` entries and that the upgrade used `--reset-values`, not `--reuse-values`. |
-| The proxy cannot reach the Collector | Check the ClusterIP Service endpoints, DNS name, TCP port 4317, Collector readiness, and proxy logs. |
-| The NetworkPolicy blocks the proxy | Confirm its namespace selector and all three pod labels match the selected standalone release. Confirm the cluster network plugin enforces NetworkPolicy. |
-| Workload Identity variables are absent | Check OIDC and Workload Identity on AKS, the `azure.workload.identity/use: "true"` pod label, service account client ID annotation, issuer, audience, and exact federated subject. Restart the Collector after correcting metadata. |
-| Collector export reports `401` | Check the `azure_auth` workload identity fields, projected environment variables, and `https://monitor.azure.com/.default` scope. |
-| Collector export reports `403` | Confirm `Monitoring Metrics Publisher` is assigned to the Collector principal at the exact DCR scope. Allow time for role propagation. |
-| The native endpoint is rejected | Confirm it uses the DCE `logsIngestion.endpoint` with its trailing slash removed, followed by the immutable DCR ID and native trace stream path. |
-| The Collector exports but `OTelSpans` is empty | Confirm both the direct data source and data flow contain all three span, event, and resource streams and target the intended workspace. |
-| A known trace ID is not visible yet | Query a 30-minute window and allow up to 15 minutes for native ingestion. Confirm the representative request returned 2xx. |
-| The values block failed or `helm upgrade` rolled back | The release keeps its original values. Confirm with `helm history`, delete the files named by `HELM_VALUES_BACKUP` and `HELM_MERGED_VALUES`, run `unset HELM_VALUES_BACKUP HELM_MERGED_VALUES`, and rerun the values block. |
+| CRD `PodMonitor` отсутствует | Убедитесь, что управляемый Prometheus включён в AKS. Выполните `kubectl get crd podmonitors.azmonitoring.coreos.com`. |
+| Цель метрик отсутствует | Сравните текущие метки пода со всеми тремя метками селектора `PodMonitor`. Проверьте метку экземпляра на основе релиза, именованный порт `metrics` и путь `/metrics`. |
+| Цель сообщает `up = 0` | Проверьте готовность пода, именованный порт, `/metrics` и политики между управляемым сборщиком Azure и подом. |
+| Счётчик запросов не растёт | Обновите список готовых подов, убедитесь, что запрос дошёл до одного из подов релиза после начала сбора монитором, и повторите суммарный запрос по пространству имён и подам через несколько интервалов сбора. |
+| DaemonSet `ama-logs` отсутствует или недоступен | Убедитесь, что Container Insights включён на кластере AKS и его управляемое удостоверение может записывать в связанную рабочую область Log Analytics. |
+| В `ContainerLogV2` нет записи журнала доступа | Убедитесь, что DCR Container Insights включает `Microsoft-ContainerLogV2`, сбор stdout включён, а запрос использует готовые поды выбранного релиза и пространства имён. Дайте до 15 минут на приём. |
+| Значения Helm отсутствуют или неожиданны | Изучите `helm get values` без `--all`, неизменённую резервную копию и полученный JSON. Убедитесь, что объединение сохранило посторонние записи `extraEnv`, а обновление использовало `--reset-values`, а не `--reuse-values`. |
+| Прокси не может обратиться к коллектору | Проверьте конечные точки Service ClusterIP, имя DNS, TCP-порт 4317, готовность коллектора и журналы прокси. |
+| NetworkPolicy блокирует прокси | Убедитесь, что селектор пространства имён и все три метки пода соответствуют выбранному автономному релизу. Проверьте, что сетевой плагин кластера применяет NetworkPolicy. |
+| Переменные Workload Identity отсутствуют | Проверьте OIDC и Workload Identity в AKS, метку пода `azure.workload.identity/use: "true"`, аннотацию идентификатора клиента сервисной учётной записи, issuer, аудиторию и точный федеративный субъект. После исправления метаданных перезапустите коллектор. |
+| Экспорт коллектора сообщает `401` | Проверьте поля удостоверения рабочей нагрузки `azure_auth`, проецируемые переменные среды и область `https://monitor.azure.com/.default`. |
+| Экспорт коллектора сообщает `403` | Убедитесь, что `Monitoring Metrics Publisher` назначен субъекту коллектора в точной области DCR. Дайте время на распространение роли. |
+| Нативная конечная точка отклоняется | Убедитесь, что она использует `logsIngestion.endpoint` DCE без завершающей косой черты, за которым следуют неизменяемый идентификатор DCR и путь нативного потока трассировок. |
+| Коллектор экспортирует, но `OTelSpans` пуст | Убедитесь, что и прямой источник данных, и поток данных содержат все три потока спанов, событий и ресурсов и направлены в нужную рабочую область. |
+| Известный идентификатор трассировки ещё не виден | Запросите 30-минутное окно и дайте до 15 минут на нативный приём. Убедитесь, что типичный запрос вернул 2xx. |
+| Блок значений завершился сбоем или `helm upgrade` откатился | Релиз сохраняет исходные значения. Проверьте это с `helm history`, удалите файлы из `HELM_VALUES_BACKUP` и `HELM_MERGED_VALUES`, выполните `unset HELM_VALUES_BACKUP HELM_MERGED_VALUES` и повторите блок значений. |

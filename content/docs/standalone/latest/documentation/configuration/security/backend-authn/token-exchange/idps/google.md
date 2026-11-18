@@ -1,9 +1,9 @@
 ---
 title: Google Cloud
 weight: 20
-description: Keep user context in requests with Google Workload Identity Federation.
+description: "Сохраняйте контекст пользователя в запросах с помощью Google Workload Identity Federation."
 ---
 
-Attaches to: {{< badge content="Backend" path="/documentation/configuration/backends/" >}}
+Применяется к: {{< badge content="Бэкенд" path="/documentation/configuration/backends/" >}}
 
 {{< reuse "agw-docs/pages/security/backend-authn-te-google-standalone.md" >}}

@@ -1,22 +1,22 @@
 ---
 title: Jaeger
 weight: 20
-description: Export agentgateway traces to Jaeger for local collection and visualization by using its built-in OTLP receiver and web UI.
+description: "Экспортируйте трассировки agentgateway в Jaeger для локального сбора и просмотра через встроенный приёмник OTLP и веб-интерфейс."
 aliases:
   - ../../../../integrations/observability/jaeger/
 ---
 
-[Jaeger](https://www.jaegertracing.io/) is an open-source distributed tracing platform that collects, stores, and visualizes traces. It is a quick way to get started with tracing for agentgateway because it ships with a built-in OTLP receiver, so you do not need a separate collector, and a web UI to browse and query spans.
+[Jaeger](https://www.jaegertracing.io/) — открытая платформа распределённой трассировки для сбора, хранения и визуализации трассировок. Она позволяет быстро настроить трассировку agentgateway: встроенный приёмник OTLP избавляет от отдельного коллектора, а веб-интерфейс позволяет просматривать спаны и выполнять запросы к ним.
 
-Jaeger works best for local development and testing. For production deployments, consider routing traces through an [OpenTelemetry Collector]({{< link-hextra path="/documentation/observability/traces/configs/otel/" >}}) so that you can fan out to multiple backends or apply processing pipelines to your traces before exporting them.
+Jaeger лучше всего подходит для локальной разработки и тестирования. Для промышленной среды рассмотрите передачу трассировок через [OpenTelemetry Collector]({{< link-hextra path="/documentation/observability/traces/configs/otel/" >}}), чтобы отправлять их в несколько бэкендов или применять конвейеры обработки перед экспортом.
 
-The way you set up Jaeger depends on how you installed agentgateway.
+Способ настройки Jaeger зависит от способа установки agentgateway.
 
-## Binary and Docker installations {#binary-docker}
+## Установка из исполняемого файла и Docker {#binary-docker}
 
-Run a Jaeger container on the same host as agentgateway.
+Запустите контейнер Jaeger на том же хосте, что и agentgateway.
 
-1. Start a Jaeger container on the same host that agentgateway runs.
+1. Запустите контейнер Jaeger на хосте agentgateway.
    ```sh
    docker run -d --name jaeger \
      -p 16686:16686 \
@@ -25,19 +25,19 @@ Run a Jaeger container on the same host as agentgateway.
      jaegertracing/all-in-one:latest
    ```
 
-2. Point agentgateway at the Jaeger endpoint. You can make this change in the UI or in your configuration file.
+2. Укажите конечную точку Jaeger в agentgateway. Это можно сделать через веб-интерфейс или файл конфигурации.
 
    {{< tabs >}}
    {{% tab name="UI" %}}
-   Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+   Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. в разделе [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 
-   1. Open the **Settings** > **Observability** page, such as [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), and click the **Tracing** card.
-   2. Keep `localhost:4317` for the **Host** and **gRPC** for the **Protocol**.
-   3. Enter `true` for **Random sampling**.
+   1. Откройте страницу **Settings** > **Observability**, например [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), и нажмите карточку **Tracing**.
+   2. Оставьте `localhost:4317` в **Host** и **gRPC** в **Protocol**.
+   3. Введите `true` в **Random sampling**.
 
-      {{< reuse-image src="img/ui-tracing-enable.png" srcDark="img/ui-tracing-enable-dark.png" alt="Tracing drawer with the gRPC protocol in the Export section and random sampling set to true in the Sampling section" >}}
+      {{< reuse-image src="img/ui-tracing-enable.png" srcDark="img/ui-tracing-enable-dark.png" alt="Панель трассировки с протоколом gRPC в разделе Export и значением true для случайной выборки в разделе Sampling" >}}
 
-   4. Click **Save policy**.
+   4. Нажмите **Save policy**.
    {{% /tab %}}
    {{% tab name="Config file" %}}
    ```yaml
@@ -53,29 +53,29 @@ Run a Jaeger container on the same host as agentgateway.
    > [!NOTE]
    > {{< reuse "agw-docs/standalone/observability/docker-collector-host.md" >}}
 
-3. Open the Jaeger UI at [http://localhost:16686](http://localhost:16686) to view traces.
+3. Откройте веб-интерфейс Jaeger по адресу [http://localhost:16686](http://localhost:16686) для просмотра трассировок.
 
-4. When you are done, remove the Jaeger container.
+4. По завершении удалите контейнер Jaeger.
    ```sh
    docker rm -f jaeger
    ```
 
-## Helm installations {#helm}
+## Установка с Helm {#helm}
 
-Install Jaeger into your cluster by using Helm and point agentgateway at the Jaeger collector service.
+Установите Jaeger в кластер с помощью Helm и укажите в agentgateway сервис коллектора Jaeger.
 
-1. Install the Jaeger Helm chart.
+1. Установите чарт Helm Jaeger.
    ```sh
    helm repo add jaegertracing https://jaegertracing.github.io/helm-charts
    helm install jaeger jaegertracing/jaeger -n monitoring --create-namespace
    ```
 
-2. Verify that the pods are up and running.
+2. Убедитесь, что поды запущены и работают.
    ```sh
    kubectl get pods -n monitoring
    ```
 
-3. Update your agentgateway `values.yaml` to point at the Jaeger collector service. The chart takes the agentgateway configuration under the top-level `config` field.
+3. Обновите `values.yaml` agentgateway, указав сервис коллектора Jaeger. Чарт принимает конфигурацию agentgateway в поле верхнего уровня `config`.
    ```yaml
    config:
      frontendPolicies:
@@ -84,24 +84,24 @@ Install Jaeger into your cluster by using Helm and point agentgateway at the Jae
          randomSampling: true
    ```
 
-4. Apply the change with a Helm upgrade.
+4. Примените изменение с помощью обновления Helm.
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
-5. When you are done, remove Jaeger and the monitoring namespace.
+5. По завершении удалите Jaeger и пространство имён мониторинга.
    ```sh
    helm uninstall jaeger -n monitoring
    kubectl delete namespace monitoring
    ```
 
-## Other configurations
+## Другие конфигурации {#other-configurations}
 
-Review other common configuration examples. 
+Ознакомьтесь с другими распространёнными примерами конфигурации.
 
-### Docker Compose
+### Docker Compose {#docker-compose}
 
-Run agentgateway and Jaeger together as a single Docker Compose stack. Jaeger is available to agentgateway at `jaeger:4317`, the Docker service name.
+Запустите agentgateway и Jaeger в одном стеке Docker Compose. Jaeger доступен из agentgateway по имени сервиса Docker `jaeger:4317`.
 
-1. Create a `docker-compose.yaml` file with the following content.
+1. Создайте файл `docker-compose.yaml` со следующим содержимым.
    ```yaml
    services:
      agentgateway:
@@ -123,7 +123,7 @@ Run agentgateway and Jaeger together as a single Docker Compose stack. Jaeger is
          - COLLECTOR_OTLP_ENABLED=true
    ```
 
-2. In your agentgateway config file, set the Jaeger service name as the tracing host.
+2. В файле конфигурации agentgateway укажите имя сервиса Jaeger как хост трассировки.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    frontendPolicies:
@@ -132,14 +132,14 @@ Run agentgateway and Jaeger together as a single Docker Compose stack. Jaeger is
        randomSampling: true
    ```
 
-3. Start the stack.
+3. Запустите стек.
    ```sh
    docker compose up -d
    ```
 
-4. Open the Jaeger UI at [http://localhost:16686](http://localhost:16686) to view traces.
+4. Откройте веб-интерфейс Jaeger по адресу [http://localhost:16686](http://localhost:16686) для просмотра трассировок.
 
-5. When you are done, stop and remove the stack.
+5. По завершении остановите и удалите стек.
    ```sh
    docker compose down
    ```

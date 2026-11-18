@@ -1,41 +1,41 @@
 ---
-title: About
+title: О протоколе
 weight: 10
-description: Learn about the A2A protocol and how agents communicate and interoperate.
+description: "Узнайте о протоколе A2A, взаимодействии и совместимости агентов."
 ---
 
-## About A2A
+## О протоколе A2A {#about-a2a}
 
-Agent-to-agent, or [A2A](https://github.com/a2aproject/A2A), is an open protocol that enables communication and interoperability between opaque agentic applications. Developed by Google, A2A defines a common language that enables agents to show their capabilities and help them negotiate how they interact with the user, such as via text, forms, or bidirectional audio or video, irrespective of the framework or vendor they are built on.
+Протокол взаимодействия между агентами, или [A2A](https://github.com/a2aproject/A2A), — открытый протокол для взаимодействия и совместной работы агентных приложений без раскрытия их внутреннего устройства. Разработанный Google, A2A определяет общий язык, на котором агенты описывают свои возможности и согласуют способы взаимодействия с пользователем: текст, формы, двустороннее аудио или видео. Это не зависит от используемого фреймворка или поставщика.
 
-With A2A, agents can:
+С помощью A2A агенты могут:
 
-* Discover each other's capabilities.
-* Negotiate interaction modalities (text, forms, media).
-* Securely collaborate on long running tasks.
-* Operate without exposing their internal state, memory, or tools.
+* Обнаруживать возможности друг друга.
+* Согласовывать способы взаимодействия (текст, формы, медиа).
+* Безопасно совместно выполнять длительные задачи.
+* Работать без раскрытия внутреннего состояния, памяти и инструментов.
 
-## What are agents? 
+## Что такое агенты? {#what-are-agents}
 
-An artificial intelligence (AI) agent is an application that can interact with users in natural language. Agents use large language models (LLMs) to generate responses to user queries and decide whether to call external tools to execute actions on behalf of the user.
+Агент искусственного интеллекта (ИИ) — приложение, которое взаимодействует с пользователями на естественном языке. Агенты используют большие языковые модели (LLM) для формирования ответов и принятия решений о вызове внешних инструментов для действий от имени пользователя.
 
-LLMs are limited by static training data. This limitation can make seemingly simple questions difficult to answer. For example, consider the following question:
+LLM ограничены статическими обучающими данными. Поэтому даже простые на вид вопросы могут оказаться сложными. Например:
 
-> What's the weather today?
+> Какая сегодня погода?
 
-The LLM has to know several pieces of real-time information that it was not trained on:
+Для ответа LLM нужны актуальные сведения, которых не было в обучающих данных:
 
-* The user's location
-* The current date
-* The weather forecast for that date and location
+* Местоположение пользователя.
+* Текущая дата.
+* Прогноз погоды для этой даты и местоположения.
 
-With agents and tools, you can extend the capabilities of the LLM with your own external APIs, apps, and data. First, you create _tools_ that extend the capabilities of the LLM with a function, such as `get_weather`. These functions can include _parameters_, or inputs, that are needed to execute the function. For example, the `get_weather` function needs the date and location to get the current weather forecast. The _name_ and _description_ of the tool function and parameters help the LLM decide when to call the tool.
+Агенты и инструменты расширяют возможности LLM за счёт внешних API, приложений и данных. Сначала создайте _инструменты_, предоставляющие функции, например `get_weather`. Функции могут принимать _параметры_ — входные данные, необходимые для выполнения. Например, `get_weather` нужны дата и местоположение для получения актуального прогноза. _Имя_ и _описание_ функции инструмента и её параметров помогают LLM решить, когда вызывать инструмент.
 
-Next, when forwarding user requests to the LLM, you can include the set of tools that the LLM can leverage to answer the user. Based on the user's question, the LLM can respond directly or suggest a tool to call to help answer the question. To get the required parameters for the tool call, the LLM might ask the end user or call other functions like `get_location` or `get_date`, which in turn might pull that information based on system settings on the end user's device.
+Затем при передаче пользовательских запросов в LLM добавьте набор инструментов, которыми модель может воспользоваться для ответа. В зависимости от вопроса LLM отвечает напрямую или предлагает вызвать инструмент. Для получения нужных параметров модель может обратиться к пользователю или вызвать другие функции, например `get_location` и `get_date`, которые получают сведения из системных настроек устройства пользователя.
 
-### Agent sequence diagram {#diagram}
+### Диаграмма взаимодействия агента {#diagram}
 
-Consider the following sequence diagram that shows how agents and tools work.
+Следующая диаграмма последовательности показывает работу агентов и инструментов.
 
 ```mermaid
 sequenceDiagram
@@ -51,13 +51,13 @@ sequenceDiagram
     Agent-->>-User: "The weather in Columbus is 15°C and cloudy."
 ```
 
-1. The User asks about the weather today. The request includes a list of tools that the LLM can use to answer the question.
-2. The Agent sends the request with the tool list to the LLM.
-3. Based on the conversation, the LLM suggests to call the `get_weather` tool and includes the required parameters to use that tool. The LLM might get these parameters by using the chat history, asking the end user to provide them, or by suggesting other tools to call before calling the `get_weather` function.
-4. The Agent invokes the `get_weather` tool by sending a request to the App. The request includes the required parameters to execute the tool.
-5. The App executes the `get_weather` tool with the required parameters to get the current weather in the location, such as Columbus, OH.
-6. The App returns the tool result to the Agent.
-7. The Agent returns the tool result to the LLM.
-8. The LLM uses the real-time tool result from the App in a natural language response and returns this response to the Agent.
-9. The Agent then forwards the natural language response to the User.
+1. Пользователь спрашивает о погоде сегодня. Запрос содержит список инструментов, которыми LLM может воспользоваться для ответа.
+2. Агент отправляет запрос со списком инструментов в LLM.
+3. На основе разговора LLM предлагает вызвать `get_weather` и передаёт необходимые параметры. Модель может получить их из истории чата, запросить у пользователя или предложить предварительно вызвать другие инструменты.
+4. Агент вызывает `get_weather`, отправляя приложению запрос с необходимыми параметрами.
+5. Приложение выполняет `get_weather` с нужными параметрами и получает текущую погоду в указанном месте, например в Колумбусе, штат Огайо.
+6. Приложение возвращает результат инструмента агенту.
+7. Агент передаёт результат инструмента в LLM.
+8. LLM использует актуальный результат инструмента от приложения для формирования ответа на естественном языке и возвращает его агенту.
+9. Агент передаёт ответ на естественном языке пользователю.
 

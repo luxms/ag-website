@@ -1,32 +1,18 @@
 ---
 title: Cursor
 weight: 2
-description: Connect Cursor IDE to agentgateway
+description: Подключите Cursor IDE к agentgateway.
 ---
 
-Configure Cursor, the AI-powered code editor, to use agentgateway as an MCP server.
+Настройте редактор кода с ИИ Cursor для использования agentgateway в качестве сервера MCP.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/standalone/prereq-mcp-clients.md" >}}
 
-## Configuration
+## Конфигурация {#configuration}
 
-Add agentgateway to your Cursor MCP settings. Create or edit `.cursor/mcp.json` in your project root:
-
-```json
-{
-  "mcpServers": {
-    "agentgateway": {
-      "url": "http://localhost:3000/mcp"
-    }
-  }
-}
-```
-
-## Global Configuration
-
-For global configuration across all projects, edit `~/.cursor/mcp.json`:
+Добавьте agentgateway в настройки MCP Cursor. Создайте или измените `.cursor/mcp.json` в корне проекта:
 
 ```json
 {
@@ -38,9 +24,23 @@ For global configuration across all projects, edit `~/.cursor/mcp.json`:
 }
 ```
 
-## Authentication
+## Общая конфигурация {#global-configuration}
 
-Include authentication headers if required:
+Для общей настройки всех проектов измените `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "agentgateway": {
+      "url": "http://localhost:3000/mcp"
+    }
+  }
+}
+```
+
+## Аутентификация {#authentication}
+
+При необходимости добавьте заголовки аутентификации:
 
 ```json
 {
@@ -55,6 +55,6 @@ Include authentication headers if required:
 }
 ```
 
-## Verifying the Connection
+## Проверка соединения {#verifying-the-connection}
 
-After configuration, restart Cursor and check that agentgateway tools appear in the MCP tools list. You can verify connectivity by asking Cursor to list available tools.
+После настройки перезапустите Cursor и убедитесь, что инструменты agentgateway появились в списке инструментов MCP. Для проверки соединения попросите Cursor перечислить доступные инструменты.

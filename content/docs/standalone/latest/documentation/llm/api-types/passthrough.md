@@ -1,22 +1,22 @@
 ---
-title: Passthrough
+title: Сквозная передача
 weight: 50
-description: Forward requests to the upstream provider without transformation.
+description: Передавайте запросы провайдеру без преобразования.
 ---
 
-The `passthrough` route type forwards requests to the upstream LLM provider as-is, without translating between API formats.
+Тип маршрута `passthrough` передаёт запросы провайдеру LLM как есть, без преобразования между форматами API.
 
-## About
+## Об API {#about}
 
-By default, agentgateway interprets known endpoints (such as `/v1/chat/completions`, `/v1/messages`, and `/v1/responses`) and translates between provider API formats. The `passthrough` route type instead forwards the request to the backend provider unmodified.
+По умолчанию agentgateway распознаёт известные конечные точки, например `/v1/chat/completions`, `/v1/messages` и `/v1/responses`, и преобразует форматы API провайдеров. Тип маршрута `passthrough` передаёт запрос провайдеру бэкенда без изменений.
 
-Use passthrough for endpoints that agentgateway does not natively translate, or when you want the provider to receive the request exactly as the client sent it. Because the request is not interpreted as LLM traffic, LLM policies such as prompt guards, prompt enrichment, and request-body rate limiting do not apply.
+Используйте сквозную передачу для конечных точек без встроенного преобразования в agentgateway или когда провайдер должен получить запрос ровно в том виде, в каком его отправил клиент. Запрос не интерпретируется как трафик LLM, поэтому к нему не применяются политики LLM: защита промптов, обогащение промптов и ограничения частоты на основе тела запроса.
 
-In the simplified `llm` configuration, any path that does not match a known endpoint falls back to the `passthrough` route type automatically.
+В упрощённой конфигурации `llm` любой путь, не соответствующий известной конечной точке, автоматически получает тип маршрута `passthrough`.
 
-## Route type configuration
+## Настройка типа маршрута {#route-type-configuration}
 
-To pass all traffic through without interpretation, set `passthrough: opaque` on the model in the simplified `llm` configuration.
+Чтобы передавать весь трафик без интерпретации, задайте модели `passthrough: opaque` в упрощённой конфигурации `llm`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -29,7 +29,7 @@ llm:
     passthrough: opaque
 ```
 
-To configure passthrough as a fallback for unmatched paths in the `gateways` and `routes` format, map the `*` wildcard path to the `passthrough` route type.
+Чтобы использовать сквозную передачу для путей без совпадения в формате `gateways` и `routes`, сопоставьте шаблон пути `*` с типом маршрута `passthrough`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -51,9 +51,9 @@ routes:
       key: "$OPENAI_API_KEY"
 ```
 
-## Extract telemetry from passthrough traffic
+## Извлечение телеметрии из сквозного трафика {#extract-telemetry-from-passthrough-traffic}
 
-To pass requests through while still extracting token usage and rate-limit data when possible, set `passthrough: detect`. This inspects the request and response to record telemetry, but does not apply guardrails.
+Чтобы передавать запросы насквозь, по возможности извлекая данные использования токенов и ограничений частоты, задайте `passthrough: detect`. В этом режиме запрос и ответ анализируются для записи телеметрии, но защитные проверки не применяются.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -66,4 +66,4 @@ llm:
     passthrough: detect
 ```
 
-For more information about LLM metrics and observability, see [Observe traffic]({{< link-hextra path="/documentation/llm/observability/" >}}).
+Подробнее о метриках и наблюдаемости LLM см. [Наблюдение за трафиком]({{< link-hextra path="/documentation/llm/observability/" >}}).

@@ -1,7 +1,7 @@
-Agentgateway runs in one of two modes. **Standalone** mode, which the rest of this documentation section covers, runs the agentgateway proxy from a configuration file that you manage yourself. **Kubernetes** mode adds a control plane that manages agentgateway proxies from Kubernetes custom resources and the Kubernetes Gateway API. Kubernetes mode is therefore not a standalone installation method, and it has its own documentation section.
+Agentgateway работает в одном из двух режимов. **Автономный режим**, которому посвящена остальная часть этого раздела документации, запускает прокси agentgateway из файла конфигурации под вашим управлением. Режим **Kubernetes** добавляет плоскость управления, которая управляет прокси agentgateway через пользовательские ресурсы Kubernetes и Kubernetes Gateway API. Поэтому режим Kubernetes не относится к способам автономной установки и описан в отдельном разделе документации.
 
-For a comparison of the two modes, see [Standalone vs. Kubernetes modes]({{< link-hextra path="/documentation/about/introduction/#standalone-vs-kubernetes-modes" >}}).
+Сравнение режимов см. в разделе [Автономный режим и режим Kubernetes]({{< link-hextra path="/documentation/about/introduction/#standalone-vs-kubernetes-modes" >}}).
 
 {{< cards >}}
-  {{< card link="https://agentgateway.dev/docs/kubernetes/" title="Kubernetes mode docs" description="Install the agentgateway control plane and configure it with Gateway API-compatible custom resources." >}}
+  {{< card link="https://agentgateway.dev/docs/kubernetes/" title="Документация режима Kubernetes" description="Установите плоскость управления agentgateway и настройте её с помощью пользовательских ресурсов, совместимых с Gateway API." >}}
 {{< /cards >}}

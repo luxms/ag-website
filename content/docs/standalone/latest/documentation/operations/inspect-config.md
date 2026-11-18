@@ -1,7 +1,7 @@
 ---
-title: Inspect agentgateway configuration
+title: Просмотр конфигурации agentgateway
 weight: 17
-description: Inspect the runtime configuration that a standalone agentgateway instance has loaded.
+description: "Просматривайте конфигурацию, загруженную работающим автономным экземпляром agentgateway."
 ---
 
 > [!WARNING]

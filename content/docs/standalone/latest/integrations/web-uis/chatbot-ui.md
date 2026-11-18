@@ -1,17 +1,17 @@
 ---
 title: Chatbot UI
-description: Front Chatbot UI with agentgateway to keep API keys server-side and audit every chat.
+description: Разместите agentgateway перед Chatbot UI, чтобы хранить ключи API на сервере и вести аудит каждого чата.
 ---
 
-[Chatbot UI](https://github.com/mckaywrigley/chatbot-ui) is an open-source ChatGPT-style interface by Mckay Wrigley. Because it speaks the OpenAI Chat Completions API, you can point it at agentgateway instead of directly at OpenAI to centralize credentials, apply policies, and capture audit logs.
+[Chatbot UI](https://github.com/mckaywrigley/chatbot-ui) — интерфейс с открытым исходным кодом в стиле ChatGPT, созданный Маккеем Ригли. Он использует API OpenAI Chat Completions, поэтому его можно направить на agentgateway вместо прямого обращения к OpenAI, чтобы централизовать учётные данные, применять политики и собирать журналы аудита.
 
-## What you get
+## Что вы получите {#what-you-get}
 
-- Browser users no longer hold the OpenAI API key — agentgateway does.
-- A consistent place to apply [rate limits]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}) and capture [observability data]({{< link-hextra path="/documentation/llm/observability/" >}}).
-- The same gateway can later front additional providers without changing Chatbot UI.
+- Пользователи браузера больше не хранят ключ API OpenAI — его хранит agentgateway.
+- Единое место для применения [ограничений частоты]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}) и сбора [данных наблюдаемости]({{< link-hextra path="/documentation/llm/observability/" >}}).
+- Тот же шлюз позднее сможет обслуживать дополнительных провайдеров без изменения Chatbot UI.
 
-## Architecture
+## Архитектура {#architecture}
 
 ```
 ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
@@ -20,25 +20,25 @@ description: Front Chatbot UI with agentgateway to keep API keys server-side and
 └─────────────────┘     └─────────────────┘     └─────────────────┘
 ```
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-1. [Install the agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Get an API key for your LLM provider (e.g. [OpenAI](https://platform.openai.com/api-keys)).
-3. Clone or run [Chatbot UI](https://github.com/mckaywrigley/chatbot-ui). Note that recent versions of Chatbot UI require a Supabase backend; see the upstream README for the full setup.
+1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
+2. Получите ключ API своего провайдера LLM (например, [OpenAI](https://platform.openai.com/api-keys)).
+3. Клонируйте или запустите [Chatbot UI](https://github.com/mckaywrigley/chatbot-ui). Учтите, что последние версии Chatbot UI требуют бэкенд Supabase; полная настройка описана в README исходного проекта.
 
-## Steps
+## Шаги {#steps}
 
 {{% steps %}}
 
-### Step 1: Configure agentgateway
+### Шаг 1: Настройте agentgateway {#step-1-configure-agentgateway}
 
-You can configure agentgateway in the UI or in your configuration file.
+Agentgateway можно настроить в веб-интерфейсе или в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To create the same configuration in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы создать такую же конфигурацию в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия.
 
-1. Set your OpenAI API key, create a configuration file with an empty `llm` section, and start agentgateway. The UI checks that the `OPENAI_API_KEY` environment variable exists when you save the model.
+1. Задайте ключ API OpenAI, создайте файл конфигурации с пустым разделом `llm` и запустите agentgateway. При сохранении модели веб-интерфейс проверяет наличие переменной среды `OPENAI_API_KEY`.
 
    ```sh
    export OPENAI_API_KEY='<your-api-key>'
@@ -49,28 +49,28 @@ To create the same configuration in the [UI]({{< link-hextra path="/documentatio
    agentgateway -f config.yaml
    ```
 
-2. Add the model.
-   1. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-   2. From the **Provider** dropdown, select **OpenAI**.
-   3. In the **Incoming model match** field, replace the default `openai/*` with `*`.
-   4. For the **Provider API key**, select **Env var**, and enter `OPENAI_API_KEY`.
+2. Добавьте модель.
+   1. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+   2. В раскрывающемся списке **Provider** выберите **OpenAI**.
+   3. В поле **Incoming model match** замените стандартное `openai/*` на `*`.
+   4. В **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`.
 
-      {{< reuse-image src="img/ui-llm-model-passthrough.png" srcDark="img/ui-llm-model-passthrough-dark.png" alt="Add model drawer with the OpenAI provider, the * match, the OPENAI_API_KEY environment variable, and Incoming model as the outgoing model" >}}
+      {{< reuse-image src="img/ui-llm-model-passthrough.png" srcDark="img/ui-llm-model-passthrough-dark.png" alt="Панель Add model с провайдером OpenAI, сопоставлением *, переменной среды OPENAI_API_KEY и Incoming model в качестве исходящей модели" >}}
 
-   5. Click **Save model**.
-3. Serve LLM traffic on port `3001`.
-   1. Open the **Gateway Overview** page, such as [http://localhost:15000/ui/](http://localhost:15000/ui/).
-   2. On the **LLM** row, click **Settings**.
-   3. Enter `3001` for the **Port**, and click **Save settings**.
+   5. Нажмите **Save model**.
+3. Настройте обслуживание трафика LLM на порту `3001`.
+   1. Откройте страницу **Gateway Overview**, например [http://localhost:15000/ui/](http://localhost:15000/ui/).
+   2. В строке **LLM** нажмите **Settings**.
+   3. Введите `3001` в **Port** и нажмите **Save settings**.
 
-The UI writes the same deprecated `llm.port` field as the **Config file** tab, plus an empty `llm.gateways` list. If your configuration defines `gateways`, the **Settings** drawer shows a **Gateway** dropdown instead of **Port**, and binds LLM traffic to the gateway that you select. The UI also writes the provider as `openai` instead of `openAI`. Agentgateway accepts both values.
+Веб-интерфейс записывает то же устаревшее поле `llm.port`, что и вкладка **Файл конфигурации**, а также пустой список `llm.gateways`. Если в конфигурации определены `gateways`, панель **Settings** показывает список **Gateway** вместо **Port** и привязывает трафик LLM к выбранному шлюзу. Кроме того, веб-интерфейс записывает провайдера как `openai`, а не `openAI`. Agentgateway принимает оба значения.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 
-Agentgateway is already running with the new configuration, so skip Step 2.
+Agentgateway уже работает с новой конфигурацией, поэтому пропустите шаг 2.
 {{% /tab %}}
-{{% tab name="Config file" %}}
-Create a `config.yaml`. Agentgateway listens on port `3001` so it does not conflict with Chatbot UI's default port `3000`:
+{{% tab name="Файл конфигурации" %}}
+Создайте `config.yaml`. Agentgateway слушает порт `3001`, чтобы не конфликтовать со стандартным портом Chatbot UI `3000`:
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -85,31 +85,31 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Step 2: Start agentgateway
+### Шаг 2: Запустите agentgateway {#step-2-start-agentgateway}
 
 ```sh
 export OPENAI_API_KEY='<your-api-key>'
 agentgateway -f config.yaml
 ```
 
-### Step 3: Point Chatbot UI at agentgateway
+### Шаг 3: Направьте Chatbot UI на agentgateway {#step-3-point-chatbot-ui-at-agentgateway}
 
-Set Chatbot UI's environment variables in its `.env.local` so that requests target the gateway instead of OpenAI directly.
+Задайте переменные среды Chatbot UI в его `.env.local`, чтобы запросы направлялись на шлюз вместо прямого обращения к OpenAI.
 
 ```sh
 OPENAI_API_HOST=http://localhost:3001
 OPENAI_API_KEY=placeholder
 ```
 
-The following table describes each environment variable:
+В следующей таблице описаны переменные среды:
 
-| Variable | Description |
+| Переменная | Описание |
 |---|---|
-| `OPENAI_API_HOST` | The base URL of the agentgateway proxy. |
-| `OPENAI_API_KEY` | Must be non-empty for Chatbot UI to start, but it is not used to call OpenAI — agentgateway holds the real key. |
+| `OPENAI_API_HOST` | Базовый URL прокси agentgateway. |
+| `OPENAI_API_KEY` | Для запуска Chatbot UI требуется непустое значение, но оно не используется при вызове OpenAI — настоящий ключ хранит agentgateway. |
 
 > [!NOTE]
-> If you run Chatbot UI via Docker, replace `localhost` with `host.docker.internal` so the container can reach agentgateway on your host machine:
+> Если вы запускаете Chatbot UI через Docker, замените `localhost` на `host.docker.internal`, чтобы контейнер мог обращаться к agentgateway на хост-машине:
 >
 > ```sh
 > docker run --rm -p 3000:3000 \
@@ -119,13 +119,13 @@ The following table describes each environment variable:
 >   ghcr.io/mckaywrigley/chatbot-ui:main
 > ```
 >
-> The `--add-host` flag ensures `host.docker.internal` resolves correctly on Linux.
+> Флаг `--add-host` обеспечивает правильное разрешение `host.docker.internal` в Linux.
 
-If you are running a Supabase-backed build of Chatbot UI, the equivalent variable is the OpenAI base URL field in the user **Settings** screen; set it to `http://localhost:3001/v1`.
+Если вы используете сборку Chatbot UI с Supabase, эквивалентная настройка — поле базового URL OpenAI на пользовательском экране **Settings**; задайте `http://localhost:3001/v1`.
 
-### Step 4: Send a message
+### Шаг 4: Отправьте сообщение {#step-4-send-a-message}
 
-Open `http://localhost:3000` in your browser. Send a chat. Confirm in the agentgateway logs that the request was proxied to your LLM provider. You should see a log entry similar to:
+Откройте `http://localhost:3000` в браузере. Отправьте сообщение в чат. Проверьте в журналах agentgateway, что запрос был проксирован к провайдеру LLM. Должна появиться запись, похожая на следующую:
 
 ```
 info  request gateway=default/default listener=llm route=internal/model:* endpoint=api.openai.com:443 http.method=POST http.path=/v1/chat/completions http.status=200 protocol=llm gen_ai.operation.name=chat gen_ai.provider.name=openai gen_ai.request.model=gpt-4o gen_ai.usage.input_tokens=4419 gen_ai.usage.output_tokens=10 duration=2195ms
@@ -133,10 +133,10 @@ info  request gateway=default/default listener=llm route=internal/model:* endpoi
 
 {{% /steps %}}
 
-## Next steps
+## Следующие шаги {#next-steps}
 
 {{< cards >}}
-  {{< card path="/documentation/llm/cost-controls/virtual-keys/" title="Virtual key management" subtitle="Apply rate limits and token budgets to LLM traffic." >}}
-  {{< card path="/documentation/llm/observability/" title="LLM observability" subtitle="Metrics, traces, and access logs for every LLM call." >}}
-  {{< card path="/integrations/auth/" title="Add authentication" subtitle="Require JWTs from your IdP before calls reach the LLM." >}}
+  {{< card path="/documentation/llm/cost-controls/virtual-keys/" title="Управление виртуальными ключами" subtitle="Применяйте ограничения частоты и бюджеты токенов к трафику LLM." >}}
+  {{< card path="/documentation/llm/observability/" title="Наблюдаемость LLM" subtitle="Метрики, трассировки и журналы доступа для каждого вызова LLM." >}}
+  {{< card path="/integrations/auth/" title="Добавление аутентификации" subtitle="Требуйте JWT от своего IdP до передачи вызовов LLM." >}}
 {{< /cards >}}

@@ -1,0 +1,43 @@
+{
+  "scope": "agentgateway standalone 1.7.x Russian review preview",
+  "source_commit": "33cf4cdf4b4c1d02119b7cef788fcf2eca953ac9",
+  "production_build": "make build passed with Hugo 0.169.0; imported theme .Site.Data deprecation warning",
+  "scope_check": {
+    "html_files": 335,
+    "local_links": "passed",
+    "boundary": "standalone latest snapshot only"
+  },
+  "translation_check": {
+    "command": "python3 scripts/check-russian-translation.py public --strict",
+    "source_files": 514,
+    "rendered_pages": 335,
+    "heading_ids_preserved": 1535,
+    "integrity_errors": [],
+    "unclassified_english_candidates": [],
+    "exact_english_exceptions": 50
+  },
+  "browser": {
+    "preview": "http://localhost:8765/",
+    "desktop_width": 1440,
+    "desktop_scroll_width": 1440,
+    "mobile_width": 390,
+    "mobile_scroll_width": 390,
+    "mobile_sidebar": "opened and visually inspected",
+    "search": "Russian query бюджет returned Russian scoped pages",
+    "markdown_dialog": true,
+    "markdown_filename": "бюджеты-в-долларах-или-токенах-для-отдельных-ключей.md",
+    "javascript_exceptions": [],
+    "coverage": "Smoke checks of overview, budget guide, Azure provider guide, search, Markdown dialog/download filename, mobile menu; not an exhaustive browser regression"
+  },
+  "git_diff_check": "passed",
+  "ci": "prepared, not run remotely",
+  "public_deployment": "none",
+  "editorial_review": "Independent technical spot reviews completed; exhaustive independent editorial review pending. Translation-status banner removed at the user's request.",
+  "local_pages": [
+    {
+      "path": "content-rus/docs/standalone/latest/documentation/dranik.md",
+      "source": "user-provided",
+      "http_status": 200
+    }
+  ]
+}

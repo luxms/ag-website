@@ -1,7 +1,7 @@
 ---
-title: Serve the UI on a gateway
+title: Веб-интерфейс на шлюзе
 weight: 20
-description: Give the UI a gateway of its own so that UI traffic and proxy traffic do not share a port.
+description: "Выделите веб-интерфейсу собственный шлюз, чтобы его трафик и трафик прокси использовали разные порты."
 ---
 
 {{< reuse "agw-docs/standalone/setup/ui/gateway.md" >}}

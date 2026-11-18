@@ -1,1 +1,1 @@
-You can remove the resources that you created in this guide.
+Вы можете удалить ресурсы, созданные по этому руководству.

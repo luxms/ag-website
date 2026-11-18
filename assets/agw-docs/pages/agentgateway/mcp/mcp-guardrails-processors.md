@@ -1,38 +1,38 @@
-Use guardrail processors (`mcpGuardrails`) to inspect, rewrite, or reject Model Context Protocol (MCP) requests and responses. Write processors as Common Expression Language (CEL) expressions that run inside agentgateway, or use an external gRPC server that implements ExtMCP.
+Используйте обработчики защитных проверок (`mcpGuardrails`) для анализа, изменения или отклонения запросов и ответов Model Context Protocol (MCP). Пишите обработчики как выражения Common Expression Language (CEL), выполняемые внутри agentgateway, либо используйте внешний gRPC-сервер с ExtMCP.
 
-Guardrail processors are one of three ways to filter MCP traffic. To compare them with target conditions and MCP authorization, see [About MCP guardrails]({{< link-hextra path="/documentation/mcp/guardrails/about" >}}).
+Это один из трёх способов фильтрации MCP-трафика. Сравнение с условиями целей и авторизацией MCP приведено в разделе [О защитных проверках MCP]({{< link-hextra path="/documentation/mcp/guardrails/about" >}}).
 
-## About guardrail processors
+## Об обработчиках защитных проверок {#about-guardrail-processors}
 
-{{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} supports {{< conditional-text include-if="kubernetes" >}}[external authorization]({{< link-hextra path="/documentation/security/extauth/basic" >}}){{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[external authorization]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[external authorization]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}){{< /version >}}{{< /conditional-text >}} and {{< conditional-text include-if="kubernetes" >}}[external processing (ExtProc)]({{< link-hextra path="/documentation/traffic-management/extproc" >}}){{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}[external processing (ExtProc)]({{< link-hextra path="/documentation/configuration/traffic-management/extproc" >}}){{< /conditional-text >}} for HTTP traffic. These integrations require the external server to assemble the HTTP body, parse JSON-RPC, and handle MCP framing.
+{{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} поддерживает {{< conditional-text include-if="kubernetes" >}}[внешнюю авторизацию]({{< link-hextra path="/documentation/security/extauth/basic" >}}){{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[внешнюю авторизацию]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[внешнюю авторизацию]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}){{< /version >}}{{< /conditional-text >}} и {{< conditional-text include-if="kubernetes" >}}[внешнюю обработку (ExtProc)]({{< link-hextra path="/documentation/traffic-management/extproc" >}}){{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}[внешнюю обработку (ExtProc)]({{< link-hextra path="/documentation/configuration/traffic-management/extproc" >}}){{< /conditional-text >}} HTTP-трафика. Эти интеграции требуют от внешнего сервера сборки HTTP-тела, разбора JSON-RPC и обработки формата сообщений MCP.
 
-Guardrail processors receive the MCP method name, target, and request parameters or response result directly. They can evaluate access to tools, prompts, and resources without parsing raw HTTP.
+Обработчики защитных проверок напрямую получают имя метода MCP, цель и параметры запроса либо результат ответа. Они оценивают доступ к инструментам, промптам и ресурсам без разбора исходного HTTP.
 
-Common use cases include the following:
+Типовые сценарии:
 
-* Reject `tools/call` requests based on the tool name, its arguments, or the caller's identity.
-* Mask sensitive data in tool arguments before they reach the MCP server, or in results before they reach the client.
-* Rewrite `tools/list` responses, such as to annotate tool descriptions.
-* Centralize MCP policy logic in an external service that you already operate.
+* Отклонение запросов `tools/call` по имени инструмента, аргументам или удостоверению клиента.
+* Маскирование конфиденциальных данных в аргументах до передачи серверу MCP или в результатах до передачи клиенту.
+* Изменение ответов `tools/list`, например добавление пояснений к описаниям инструментов.
+* Централизация логики политик MCP в уже используемом внешнем сервисе.
 
-## Processor types {#processor-types}
+## Типы обработчиков {#processor-types}
 
-Configure guardrails as an ordered list of processors. Each processor handles selected MCP methods and uses one of these types:
+Настройте проверки как упорядоченный список обработчиков. Каждый обрабатывает выбранные методы MCP и относится к одному из типов:
 
-| Processor | {{< conditional-text include-if="kubernetes" >}}Field{{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}`kind`{{< /conditional-text >}} | Where it runs | Use it to |
+| Обработчик | {{< conditional-text include-if="kubernetes" >}}Поле{{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}`kind`{{< /conditional-text >}} | Где выполняется | Назначение |
 |-----------|------|---------------|-----------|
-| CEL expression | `expression` | In the agentgateway proxy | Reject a call when a condition matches, or rewrite the request parameters or response result. No extra service to deploy or operate. |
-| Remote (ExtMCP) | `remote` | In an external gRPC server that you deploy | Call other systems, run stateful checks, or write policy logic in your own language. |
+| Выражение CEL | `expression` | В прокси agentgateway | Отклонение вызова по условию или изменение параметров запроса либо результата ответа. Дополнительный сервис не нужен. |
+| Удалённый (ExtMCP) | `remote` | На развёрнутом вами внешнем gRPC-сервере | Обращение к другим системам, проверки с состоянием или логика политик на выбранном вами языке. |
 
-You can combine both types in the same guardrails policy. For example, reject disallowed calls with CEL before a remote processor runs more expensive checks.
+Оба типа можно объединить в одной политике. Например, сначала отклонять запрещённые вызовы через CEL, а затем выполнять более затратные проверки удалённым обработчиком.
 
-## How it works
+## Как это работает {#how-it-works}
 
-For each configured MCP method, processors run in the request phase, response phase, or both.
+Для каждого настроенного метода MCP обработчики выполняются на этапе запроса, ответа или на обоих.
 
-Rejections return a JSON-RPC error for methods other than `tools/call`. For `tools/call`, denials return a tool result with `isError: true`, except for internal errors. See [Error codes](#error-codes) for details.
+Для методов, отличных от `tools/call`, отказ возвращает ошибку JSON-RPC. Для `tools/call` отказ возвращает результат инструмента с `isError: true`, кроме внутренних ошибок. Подробнее см. [Коды ошибок](#error-codes).
 
-The following diagram shows a remote processor. A CEL expression processor follows the same flow, but agentgateway evaluates the expression in-process instead of calling an external server.
+Следующая схема показывает удалённый обработчик. Выражение CEL работает по той же схеме, но agentgateway вычисляет его внутри процесса, не вызывая внешний сервер.
 
 ```mermaid
 sequenceDiagram
@@ -61,23 +61,23 @@ sequenceDiagram
     end
 ```
 
-Each processor returns one of three outcomes for each call:
+Для каждого вызова обработчик возвращает один из трёх результатов:
 
-* **Pass**: Allow the request or response unchanged.
-* **Mutate**: Replace the JSON-RPC `params` (request phase) or `result` (response phase) before agentgateway forwards it.
-* **Deny**: Return an error to the client in either phase.
+* **Пропуск**: запрос или ответ разрешён без изменений.
+* **Изменение**: замена JSON-RPC `params` на этапе запроса или `result` на этапе ответа перед пересылкой agentgateway.
+* **Отказ**: возврат ошибки клиенту на любом этапе.
 
-### Request mutation trust boundary
+### Граница доверия при изменении запроса {#request-mutation-trust-boundary}
 
-Treat processors that can change JSON-RPC `params` as trusted components. They can change the request sent upstream, but cannot change the selected backend.
+Считайте обработчики, способные менять JSON-RPC `params`, доверенными компонентами. Они могут изменить отправляемый запрос, но не выбранный бэкенд.
 
-For `tools/call`, `prompts/get`, and `resources/read`, agentgateway selects the backend and resolves the requested name or URI before processors run. MCP authorization checks that original backend and resolved identifier after the processors allow the request. Changing an identifier does not cause agentgateway to resolve it again or update the authorization context.
+Для `tools/call`, `prompts/get` и `resources/read` agentgateway выбирает бэкенд и разрешает запрошенное имя или URI до запуска обработчиков. Авторизация MCP проверяет исходный бэкенд и разрешённый идентификатор после разрешения запроса обработчиками. Изменение идентификатора не вызывает повторного разрешения или обновления контекста авторизации.
 
-To authorize the changed identifier or parameters, add a processor that checks them after the last mutating processor. Alternatively, enforce that check in the final mutating processor.
+Для авторизации изменённого идентификатора или параметров добавьте проверяющий обработчик после последнего изменяющего обработчика. Либо выполните проверку внутри последнего изменяющего обработчика.
 
-## Configuration
+## Конфигурация {#configuration}
 
-This policy first rejects calls to `delete_records` with CEL. It then sends tool calls and tool listings to a remote ExtMCP server.
+Эта политика сначала отклоняет вызовы `delete_records` через CEL, затем отправляет вызовы инструментов и получение их списков удалённому серверу ExtMCP.
 
 {{< conditional-text include-if="kubernetes" >}}
 ```yaml
@@ -127,104 +127,104 @@ mcpGuardrails:
 ```
 {{< /conditional-text >}}
 
-Each processor uses a `methods` map to select MCP methods and phases. Other settings depend on its type.
+Каждый обработчик использует карту `methods` для выбора методов MCP и этапов. Остальные параметры зависят от типа.
 
-### CEL expression processors {#expression}
+### Обработчики выражений CEL {#expression}
 
-A CEL expression processor evaluates an optional condition. Set exactly one action: `reject` or `transform`.
+Обработчик CEL вычисляет необязательное условие. Задайте ровно одно действие: `reject` или `transform`.
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `condition` | Optional boolean CEL expression. If `false`, pass the message unchanged. If omitted, apply the action to every matched method. |
-| `reject` | Rejection message. Returned as tool error text for `tools/call`, or as the JSON-RPC error message for other methods. |
-| `transform` | CEL expression that returns a replacement body: `mcp.params` in the request phase, or `mcp.result` in the response phase. Use `merge` to preserve other fields. Return `null` to leave the body unchanged. |
+| `condition` | Необязательное логическое выражение CEL. При `false` сообщение пропускается без изменений. Если не задано, действие применяется ко всем совпавшим методам. |
+| `reject` | Сообщение отказа. Возвращается как текст ошибки инструмента для `tools/call` или как сообщение ошибки JSON-RPC для остальных методов. |
+| `transform` | Выражение CEL, возвращающее замену тела: `mcp.params` на этапе запроса или `mcp.result` на этапе ответа. Используйте `merge` для сохранения остальных полей. Возврат `null` оставляет тело без изменений. |
 
-Expression processors can read the usual MCP policy variables, such as `request`, `jwt`, `mcp.methodName`, and `mcp.tool`. They also expose these payload variables:
+Обработчики выражений читают обычные переменные политик MCP, например `request`, `jwt`, `mcp.methodName` и `mcp.tool`, а также следующие переменные содержимого:
 
-| Variable | Phase | Description |
+| Переменная | Этап | Описание |
 |----------|-------|-------------|
-| `mcp.params` | Request | The current MCP request's `params` object. For `tools/call`, `mcp.params.name` is the resolved tool name that agentgateway sends to the target, without a target-name prefix. |
-| `mcp.result` | Response | The current MCP response's `result` object. |
+| `mcp.params` | Запрос | Объект `params` текущего запроса MCP. Для `tools/call` поле `mcp.params.name` — разрешённое имя инструмента, отправляемое цели без префикса её имени. |
+| `mcp.result` | Ответ | Объект `result` текущего ответа MCP. |
 
-Use `has()` to check optional fields before reading them. A missing field can cause an evaluation error.
+Перед чтением необязательных полей проверяйте их через `has()`. Отсутствующее поле может вызвать ошибку вычисления.
 
-Processors run in order, and each processor sees the changes from earlier processors. To make a rejection rule see the original request, list it before any processor that masks the same fields.
+Обработчики идут по порядку, и каждый видит изменения предыдущих. Чтобы правило отказа видело исходный запрос, поместите его до обработчиков, маскирующих те же поля.
 
-Use `regexReplace` to replace the first regular expression match, or `regexReplaceAll` to replace every non-overlapping match. Both support capture groups in replacements, such as `$1`. For the full list of functions, see the [CEL reference]({{< link-hextra path="/reference/cel/variables/#functions-policy-all" >}}).
+Используйте `regexReplace` для замены первого совпадения регулярного выражения или `regexReplaceAll` для всех непересекающихся совпадений. Оба поддерживают группы захвата в замене, например `$1`. Полный список функций см. в [справочнике CEL]({{< link-hextra path="/reference/cel/variables/#functions-policy-all" >}}).
 
-Expression processors fail closed and do not support `failureMode`. If an expression fails to evaluate, or if a transform returns a body that is not a valid MCP message, agentgateway rejects the call with an internal error.
+При ошибке обработчики выражений запрещают вызов и не поддерживают `failureMode`. Если выражение не вычисляется или преобразование возвращает недопустимое сообщение MCP, agentgateway отклоняет вызов с внутренней ошибкой.
 
 {{< conditional-text include-if="kubernetes" >}}
-#### Kubernetes validation {#expression-validation}
+#### Проверка в Kubernetes {#expression-validation}
 
-The API server enforces these requirements:
+API-сервер обеспечивает следующие требования:
 
-* Each processor sets exactly one of `remote` or `expression`.
-* Each expression processor sets exactly one of `reject` or `transform`.
-* A `reject` message contains 1 to 4096 characters.
-* Each processor supplies a non-empty `methods` map.
+* Каждый обработчик задаёт ровно одно из `remote` или `expression`.
+* Каждый обработчик выражения задаёт ровно одно из `reject` или `transform`.
+* Сообщение `reject` содержит от 1 до 4096 символов.
+* Каждый обработчик задаёт непустую карту `methods`.
 
-Invalid CEL syntax can produce a policy condition with `type: Accepted`, `status: "True"`, and `reason: PartiallyValid`. Check the condition's reason and message, which identify the invalid expression. A call that evaluates that expression fails closed.
+Недопустимый синтаксис CEL может создать условие политики с `type: Accepted`, `status: "True"` и `reason: PartiallyValid`. Проверьте причину и сообщение условия: они указывают ошибочное выражение. Вызов, вычисляющий его, отклоняется.
 {{< /conditional-text >}}
 
-### Remote processors {#remote}
+### Удалённые обработчики {#remote}
 
-A remote processor calls an external gRPC server that implements the [ExtMCP protocol](https://github.com/agentgateway/agentgateway/blob/main/crates/protos/proto/ext_mcp.proto). ExtMCP follows the model of Envoy's `ext_authz` filter. The server receives the MCP method name, target, request parameters or response result, and selected request headers.
+Удалённый обработчик вызывает внешний gRPC-сервер с [протоколом ExtMCP](https://github.com/agentgateway/agentgateway/blob/main/crates/protos/proto/ext_mcp.proto). ExtMCP следует модели фильтра Envoy `ext_authz`. Сервер получает имя метода MCP, цель, параметры запроса или результат ответа и выбранные заголовки запроса.
 
-* **The ExtMCP server**: The {{< conditional-text include-if="kubernetes" >}}`remote.backendRef` or `remote.url`{{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}`remote` reference, such as `host`{{< /conditional-text >}} points to the gRPC server that enforces the processor.{{< conditional-text include-if="kubernetes" >}} Set exactly one. A `url` must not include a path, and an `https` URL enables TLS.{{< /conditional-text >}}
-* **The failure mode**: The `failureMode` setting controls what happens when the server is unreachable or returns an error. See [Failure modes](#failure-modes).
+* **Сервер ExtMCP**: ссылка {{< conditional-text include-if="kubernetes" >}}`remote.backendRef` или `remote.url`{{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}`remote`, например `host`{{< /conditional-text >}}, указывает gRPC-сервер обработчика.{{< conditional-text include-if="kubernetes" >}} Задайте ровно одну. `url` не должен содержать путь, а URL `https` включает TLS.{{< /conditional-text >}}
+* **Режим ошибки**: параметр `failureMode` определяет поведение при недоступности сервера или ошибке. См. [Режимы ошибок](#failure-modes).
 
-### Methods
+### Методы {#methods}
 
-The `methods` map keys are the JSON-RPC method names from the [MCP specification](https://modelcontextprotocol.io/specification), such as `tools/call`, `tools/list`, `prompts/get`, and `resources/read`. Each key maps to the phase in which agentgateway runs the processor for that method.
+Ключи карты `methods` — имена методов JSON-RPC из [спецификации MCP](https://modelcontextprotocol.io/specification), например `tools/call`, `tools/list`, `prompts/get` и `resources/read`. Каждый ключ задаёт этап выполнения обработчика для метода.
 
-Method keys can be exact (`tools/call`), a prefix wildcard (`tools/*`), a suffix wildcard (`*/list`), or `*` for all methods. The most specific match wins. Methods that match no key, including unknown methods, bypass the processor.
+Ключи могут быть точными (`tools/call`), с префиксной подстановкой (`tools/*`), с суффиксной подстановкой (`*/list`) или `*` для всех методов. Побеждает самое конкретное совпадение. Методы без совпадения, включая неизвестные, обходят обработчик.
 
-### Phases
+### Этапы {#phases}
 
-Set a phase for each method to control when its processor runs.
+Задайте этап каждого метода, определяющий время запуска обработчика.
 
-| Phase | Kubernetes value | Standalone value | When the processor runs |
+| Этап | Значение Kubernetes | Значение автономного режима | Когда выполняется |
 |-------|------------------|------------------|---------------------------|
-| Off | `Off` | `off` | Never. The method bypasses this processor. |
-| Request | `Request` | `request` | Before the request reaches the MCP backend. Use to gate or mutate the incoming call. |
-| Response | `Response` | `response` | After the MCP backend returns a result. Use to filter or rewrite the response. |
-| Full | `Full` | `full` | Both the request and response phases. |
+| Выключен | `Off` | `off` | Никогда. Метод обходит обработчик. |
+| Запрос | `Request` | `request` | До передачи запроса бэкенду MCP. Для проверки или изменения входящего вызова. |
+| Ответ | `Response` | `response` | После получения результата от бэкенда MCP. Для фильтрации или изменения ответа. |
+| Полный | `Full` | `full` | На этапах запроса и ответа. |
 
-### Failure modes
+### Режимы ошибок {#failure-modes}
 
-The `failureMode` setting of a remote processor controls what happens when the server is unreachable or returns an error.
+Параметр `failureMode` удалённого обработчика определяет поведение при недоступности сервера или ошибке.
 
-| Behavior | Kubernetes value | Standalone value | Description |
+| Поведение | Значение Kubernetes | Значение автономного режима | Описание |
 |----------|------------------|------------------|-------------|
-| Fail closed (default) | `FailClosed` | `failClosed` | Deny the request. Use when the policy server must approve every call. |
-| Fail open | `FailOpen` | `failOpen` | Allow the request. Use when availability matters more than strict enforcement. |
+| Запрет при ошибке (по умолчанию) | `FailClosed` | `failClosed` | Отклонить запрос. Используйте, если сервер политик должен разрешать каждый вызов. |
+| Пропуск при ошибке | `FailOpen` | `failOpen` | Разрешить запрос. Используйте, если доступность важнее строгого применения политики. |
 
-### Ordering and multiplexing
+### Порядок и мультиплексирование {#ordering-and-multiplexing}
 
-Keep the following behaviors in mind when you design a policy:
+При проектировании политики учитывайте следующее:
 
-* MCP authentication runs before request-phase processors. Agentgateway does not repeat authentication after request mutation.
-* Processors run in the order listed. The first processor to deny a request short-circuits the chain.
-* Request-phase processors run before MCP authorization. If a processor rejects a call, MCP authorization does not run for that call.
-* Request-phase processors receive tool and prompt names without the target-name prefix. Agentgateway passes the target name separately.
-* For fanout methods such as `tools/list`, the request phase runs once before agentgateway contacts any target. The response phase runs once on the merged result, after MCP authorization removes denied items. Multiplexed names include the target-name prefix, such as `everything_echo`.
+* Аутентификация MCP выполняется до обработчиков этапа запроса. Agentgateway не повторяет её после изменения запроса.
+* Обработчики выполняются по порядку. Первый отказ прерывает цепочку.
+* Обработчики этапа запроса выполняются до авторизации MCP. При отклонении вызова обработчиком авторизация для него не запускается.
+* Обработчики этапа запроса получают имена инструментов и промптов без префикса цели. Имя цели передаётся отдельно.
+* Для методов рассылки, например `tools/list`, этап запроса выполняется один раз до обращения к целям. Этап ответа выполняется один раз над объединённым результатом после удаления запрещённых элементов авторизацией MCP. Мультиплексированные имена включают префикс цели, например `everything_echo`.
 
-### Error codes
+### Коды ошибок {#error-codes}
 
-When a processor denies a call, agentgateway returns a JSON-RPC error to the client. A CEL expression processor that rejects a call returns the `-32001` code, the same as a remote `PERMISSION_DENIED`. For a remote processor, the server's authorization code maps to a JSON-RPC error code:
+При отказе обработчика agentgateway возвращает клиенту ошибку JSON-RPC. Отклоняющее выражение CEL возвращает код `-32001`, как и удалённый `PERMISSION_DENIED`. Для удалённого обработчика код авторизации сервера сопоставляется с кодом JSON-RPC:
 
-| ExtMCP code | JSON-RPC code |
+| Код ExtMCP | Код JSON-RPC |
 |-------------|---------------|
 | `PERMISSION_DENIED` | `-32001` |
 | `RESOURCE_EXHAUSTED` | `-32003` |
-| `INVALID` | Invalid request |
-| `UNKNOWN` | Internal error |
+| `INVALID` | Недопустимый запрос |
+| `UNKNOWN` | Внутренняя ошибка |
 
-The error `message` comes from the CEL processor's `reject` setting or the remote server's `reason` field.
+Поле ошибки `message` берётся из настройки `reject` обработчика CEL или поля `reason` удалённого сервера.
 
-A remote server can also set `mcp_error` to a JSON value for the error's `data` field. This payload does not change the code or message. Agentgateway ignores invalid JSON.
+Удалённый сервер также может задать `mcp_error` как значение JSON для поля ошибки `data`. Эти данные не меняют код или сообщение. Недопустимый JSON игнорируется.
 
-For `tools/call`, the table applies only to `UNKNOWN` and internal failures. Examples include a CEL evaluation error or an unreachable remote server configured to fail closed.
+Для `tools/call` таблица применяется только к `UNKNOWN` и внутренним сбоям: например ошибке CEL или недоступности удалённого сервера в режиме запрета при ошибке.
 
-Other `tools/call` denials return HTTP 200 with a tool result containing `isError: true` and the rejection message. This result does not include `mcp_error`. For all other MCP methods, the table applies to every code.
+Остальные отказы `tools/call` возвращают HTTP 200 с результатом инструмента, содержащим `isError: true` и сообщение отказа, без `mcp_error`. Для других методов MCP таблица применяется ко всем кодам.

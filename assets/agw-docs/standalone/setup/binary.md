@@ -1,16 +1,16 @@
-To run agentgateway as a standalone binary, follow the steps to download, install, and configure the binary on your local machine or server.
+Чтобы запустить agentgateway как отдельный исполняемый файл, скачайте, установите и настройте его на локальном компьютере или сервере по следующим инструкциям.
 
-## Install the binary {#binary}
+## Установка исполняемого файла {#binary}
 
 {{% steps %}}
 
-### Download and install
+### Скачивание и установка {#download-and-install}
 
 {{< reuse "agw-docs/standalone/binary-install.md" >}}
 
-### Verify the installation
+### Проверка установки {#verify-the-installation}
 
-Verify that the `agentgateway` binary is installed.
+Убедитесь, что исполняемый файл `agentgateway` установлен.
 
 ```shell
 agentgateway --version
@@ -18,15 +18,15 @@ agentgateway --version
 
 {{< reuse "agw-docs/standalone/binary-version-output.md" >}}
 
-### Run agentgateway
+### Запуск agentgateway {#run-agentgateway}
 
-Run the binary with no arguments to start agentgateway with a generated configuration file.
+Запустите исполняемый файл без аргументов, чтобы agentgateway создал файл конфигурации и запустился с ним.
 
 ```sh
 agentgateway
 ```
 
-Agentgateway creates a `config.yaml` file in your user config directory, which is `$XDG_CONFIG_HOME/agentgateway` if that variable is set and `~/.config/agentgateway` otherwise. The generated file configures a `default` gateway on port 4000, attaches the UI to that gateway, and points agentgateway at a SQLite database in the same directory. The database powers the **Analytics** and **Logs** pages in the UI, and the other features that record data while agentgateway runs. For more information, see [Database]({{< link-hextra path="/documentation/setup/database/" >}}).
+Agentgateway создаёт файл `config.yaml` в каталоге конфигурации пользователя: `$XDG_CONFIG_HOME/agentgateway`, если эта переменная задана, или `~/.config/agentgateway` в противном случае. Сгенерированный файл настраивает шлюз `default` на порту 4000, подключает к нему веб-интерфейс и указывает базу данных SQLite в том же каталоге. База данных обеспечивает работу страниц **Analytics** и **Logs** веб-интерфейса и других функций, которые записывают данные во время работы agentgateway. Подробнее см. в разделе [База данных]({{< link-hextra path="/documentation/setup/database/" >}}).
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -40,35 +40,35 @@ ui:
   gateways: default
 ```
 
-Agentgateway does not overwrite an existing file, so a later run reuses the configuration from the first one.
+Agentgateway не перезаписывает существующий файл, поэтому при последующих запусках использует конфигурацию, созданную при первом запуске.
 
-To run a configuration file of your own instead, pass it with the `-f` option. For a runnable starting point, try [this example configuration file](https://agentgateway.dev/examples/mcp-basic/config.yaml). Agentgateway watches the file and reloads it when you change it, so you do not need to restart the process to change a route or a policy. For more information, see [Update your configuration]({{< link-hextra path="/documentation/setup/update/" >}}).
+Чтобы использовать свой файл конфигурации, передайте его с параметром `-f`. В качестве готовой основы попробуйте [этот пример файла конфигурации](https://agentgateway.dev/examples/mcp-basic/config.yaml). Agentgateway отслеживает изменения файла и перечитывает его, поэтому для изменения маршрута или политики не нужно перезапускать процесс. Подробнее см. в разделе [Обновление конфигурации]({{< link-hextra path="/documentation/setup/update/" >}}).
 
-Note that agentgateway does not add a database to a file that you supply. To use the **Analytics** and **Logs** pages with your own file, add the `config.database` field yourself. For more information, see [Database]({{< link-hextra path="/documentation/setup/database/" >}}).
+Agentgateway не добавляет настройки базы данных в предоставленный вами файл. Чтобы использовать страницы **Analytics** и **Logs** со своим файлом, добавьте поле `config.database` самостоятельно. Подробнее см. в разделе [База данных]({{< link-hextra path="/documentation/setup/database/" >}}).
 
 ```sh
 agentgateway -f config.yaml
 ```
 
-### Open the UI
+### Открытие веб-интерфейса {#open-the-ui}
 
-The agentgateway UI is a built-in web interface that runs alongside the proxy. Use it to review the configuration that agentgateway loaded and to manage your gateways, routes, LLM providers, and MCP servers without restarting the process.
+Agentgateway включает встроенный веб-интерфейс, который работает вместе с прокси. В нём можно просматривать загруженную конфигурацию и управлять шлюзами, маршрутами, провайдерами LLM и MCP-серверами без перезапуска процесса.
 
-Where agentgateway serves the UI depends on which of the two previous commands you ran.
+Адрес веб-интерфейса зависит от того, какую из двух предыдущих команд вы выполнили.
 
-* **Generated configuration**: The generated file attaches the UI to the `default` gateway, so the UI is served at <http://localhost:4000/ui>.
-* **Your own configuration file**: A file that has no `ui` section serves the UI only on the admin interface, which defaults to <http://localhost:15000/ui> and is reachable only from this host. Add a `ui` section that lists a gateway to serve the UI on a gateway port.
+* **Сгенерированная конфигурация**: файл подключает веб-интерфейс к шлюзу `default`, поэтому он доступен по адресу <http://localhost:4000/ui>.
+* **Ваш файл конфигурации**: если в файле нет раздела `ui`, веб-интерфейс доступен только через административный интерфейс. По умолчанию его адрес — <http://localhost:15000/ui>, доступный только с этого хоста. Добавьте раздел `ui` с указанием шлюза, чтобы открыть веб-интерфейс на порту шлюза.
 
 {{< reuse-image src="img/agentgateway-ui-landing.png" srcDark="img/agentgateway-ui-landing-dark.png" >}}
 
-For more information, see [Launch the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}).
+Подробнее см. в разделе [Запуск веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}).
 
 {{% /steps %}}
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-* [Set up the UI]({{< link-hextra path="/documentation/setup/ui/" >}}) to open, expose, and secure the web interface.
-* [Set up a database]({{< link-hextra path="/documentation/setup/database/" >}}) for the **Analytics** and **Logs** pages, and for API key budgets.
-* [Choose where configuration is stored]({{< link-hextra path="/documentation/setup/storage/" >}}).
-* [Update your configuration]({{< link-hextra path="/documentation/setup/update/" >}}) after agentgateway is running.
-* [Upgrade agentgateway]({{< link-hextra path="/documentation/operations/upgrade/" >}}) to a new version.
+* [Настройте веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/" >}}), чтобы открыть его, предоставить к нему доступ и защитить его.
+* [Настройте базу данных]({{< link-hextra path="/documentation/setup/database/" >}}) для страниц **Analytics** и **Logs**, а также бюджетов API-ключей.
+* [Выберите место хранения конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
+* [Обновите конфигурацию]({{< link-hextra path="/documentation/setup/update/" >}}) после запуска agentgateway.
+* [Обновите agentgateway]({{< link-hextra path="/documentation/operations/upgrade/" >}}) до новой версии.

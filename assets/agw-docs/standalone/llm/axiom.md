@@ -1,32 +1,32 @@
-[Axiom](https://axiom.co/) is an observability platform that accepts OpenTelemetry traces, logs, and metrics. Agentgateway can export traces and access logs directly to Axiom over OpenTelemetry Protocol (OTLP) HTTP. An OpenTelemetry Collector scrapes the agentgateway Prometheus endpoint and forwards metrics to Axiom.
+[Axiom](https://axiom.co/) — платформа наблюдаемости, принимающая трассировки, журналы и метрики OpenTelemetry. Agentgateway может экспортировать трассировки и журналы доступа непосредственно в Axiom через OpenTelemetry Protocol (OTLP) HTTP. OpenTelemetry Collector опрашивает конечную точку Prometheus agentgateway и пересылает метрики в Axiom.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-1. [Complete the LLM quickstart]({{< link-hextra path="/documentation/quickstart/llm/" >}}).
-2. Install Docker if you want to export metrics.
-3. Sign up for an [Axiom account](https://app.axiom.co/).
+1. [Пройдите быстрый старт с LLM]({{< link-hextra path="/documentation/quickstart/llm/" >}}).
+2. Установите Docker, если планируете экспортировать метрики.
+3. Создайте [учётную запись Axiom](https://app.axiom.co/).
 
-## Create the Axiom datasets and API token
+## Создание наборов данных и токена API Axiom {#create-the-axiom-datasets-and-api-token}
 
-Axiom requires a dedicated dataset for each OpenTelemetry signal. Create two Events datasets for traces and access logs, and one Metrics dataset for metrics. Then, create an API token that can send data to all three datasets.
+Axiom требует отдельный набор данных для каждого сигнала OpenTelemetry. Создайте два набора Events для трассировок и журналов доступа и один набор Metrics для метрик. Затем создайте токен API, который может отправлять данные во все три набора.
 
-1. Log in to the [Axiom dashboard](https://app.axiom.co/).
-2. Go to **Settings** > **Datasets and views**, and click **New dataset**.
-3. Create the following datasets. You can use different names.
+1. Войдите в [панель Axiom](https://app.axiom.co/).
+2. Перейдите в **Settings** > **Datasets and views** и нажмите **New dataset**.
+3. Создайте следующие наборы данных. Можно использовать другие имена.
 
-   | Example name | Kind | Signal |
+   | Пример имени | Тип | Сигнал |
    |--------------|------|--------|
-   | `agentgateway-traces` | Events | Traces |
-   | `agentgateway-logs` | Events | Access logs |
-   | `agentgateway-metrics` | Metrics | Metrics |
+   | `agentgateway-traces` | Events | Трассировки |
+   | `agentgateway-logs` | Events | Журналы доступа |
+   | `agentgateway-metrics` | Metrics | Метрики |
 
-4. Go to **Settings** > **API tokens**, and click **New API token**.
-5. Give the token a name, select **Basic**, and grant it ingest access to all three datasets.
-6. Create the token and copy it immediately. Axiom does not display the token again.
+4. Перейдите в **Settings** > **API tokens** и нажмите **New API token**.
+5. Задайте токену имя, выберите **Basic** и предоставьте право приёма данных для всех трёх наборов.
+6. Создайте токен и сразу скопируйте его. Axiom больше не покажет этот токен.
 
-   {{< reuse-image src="img/axiom-agentgateway-api-token.jpg" srcDark="img/axiom-agentgateway-api-token.jpg" alt="Axiom API token settings showing ingest access limited to the agentgateway logs, metrics, and traces datasets" caption="A Basic Axiom API token scoped to the three agentgateway telemetry datasets." >}}
+   {{< reuse-image src="img/axiom-agentgateway-api-token.jpg" srcDark="img/axiom-agentgateway-api-token.jpg" alt="Настройки токена API Axiom с правом приёма только для наборов журналов, метрик и трассировок agentgateway" caption="Токен API Axiom типа Basic с доступом к трём наборам телеметрии agentgateway." >}}
 
-7. Save the token and dataset names in environment variables. Do not commit these values to source control.
+7. Сохраните токен и имена наборов данных в переменных среды. Не сохраняйте эти значения в системе контроля версий.
 
    ```sh
    export AXIOM_API_TOKEN="<your-api-token>"
@@ -35,18 +35,18 @@ Axiom requires a dedicated dataset for each OpenTelemetry signal. Create two Eve
    export AXIOM_METRICS_DATASET="agentgateway-metrics"
    ```
 
-8. Set the Axiom ingest domain. The following example uses the Axiom Cloud API endpoint. If your datasets use an [edge deployment](https://axiom.co/docs/restapi/introduction#base-domain), set this variable to its base domain instead. Include only the hostname, without a scheme such as `https://` and without a trailing path.
+8. Задайте домен приёма данных Axiom. Следующий пример использует конечную точку API Axiom Cloud. Если наборы данных используют [периферийное развёртывание](https://axiom.co/docs/restapi/introduction#base-domain), вместо этого задайте его базовый домен. Укажите только имя хоста, без схемы вроде `https://` и без пути в конце.
 
    ```sh
    export AXIOM_DOMAIN="api.axiom.co"
    ```
 
 > [!IMPORTANT]
-> Agentgateway resolves `${...}` references in the configuration file from its own environment when the process starts, and it exits with an error if a referenced variable is unset. Export these variables in the same terminal that you start agentgateway from, or set them another way, such as in a systemd unit or a Docker `--env-file`.
+> Agentgateway подставляет ссылки `${...}` в файле конфигурации из собственной среды при запуске процесса и завершается с ошибкой, если указанная переменная не задана. Экспортируйте переменные в том же терминале, из которого запускается agentgateway, либо задайте их другим способом, например в модуле systemd или Docker `--env-file`.
 
-## Export traces and access logs
+## Экспорт трассировок и журналов доступа {#export-traces-and-access-logs}
 
-Add the following `frontendPolicies` section to your agentgateway configuration. Axiom selects the destination dataset from the `x-axiom-dataset` header, and traces and access logs go to different datasets, so each exporter sets its own value for that header.
+Добавьте следующий раздел `frontendPolicies` в конфигурацию agentgateway. Axiom выбирает целевой набор данных из заголовка `x-axiom-dataset`; трассировки и журналы доступа поступают в разные наборы, поэтому каждый экспортёр задаёт собственное значение этого заголовка.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -93,30 +93,30 @@ frontendPolicies:
             }))
 ```
 
-Review the following fields before you start agentgateway.
+Перед запуском agentgateway изучите следующие поля.
 
-| Field | Description |
+| Поле | Описание |
 |-------|-------------|
-| `host` | Axiom ingest host and port, in `hostname:port` format. Axiom accepts OTLP/HTTP on port `443`. |
-| `protocol` | OTLP protocol variant. Set this field to `http`, because Axiom accepts OTLP over HTTP. |
-| `randomSampling` | Determines how often agentgateway starts a new trace. The value `true` traces every request, which is useful while you verify the integration. Lower this value for production traffic. |
-| `clientSampling` | Determines whether agentgateway honors a sampling decision that the client sends. |
-| `policies.backendTLS` | Enables TLS for the connection to Axiom. An empty object uses the default settings. |
-| `policies.requestHeaderModifier.set` | Headers that agentgateway sends with each export request. Axiom requires the `Authorization` and `x-axiom-dataset` headers. |
-| `resources` | Resource attributes that apply to every exported span, such as `service.name`. Each value is a Common Expression Language (CEL) expression, so a literal string is quoted twice. |
-| `attributes` and `fields.add` | Extra key-value pairs to include in each span or access log entry. Each value is a CEL expression. |
+| `host` | Хост и порт приёма Axiom в формате `hostname:port`. Axiom принимает OTLP/HTTP на порту `443`. |
+| `protocol` | Вариант протокола OTLP. Задайте `http`, поскольку Axiom принимает OTLP поверх HTTP. |
+| `randomSampling` | Определяет, как часто agentgateway начинает новую трассировку. Значение `true` трассирует каждый запрос, что удобно при проверке интеграции. Уменьшите значение для рабочего трафика. |
+| `clientSampling` | Определяет, учитывает ли agentgateway решение о выборке, отправленное клиентом. |
+| `policies.backendTLS` | Включает TLS для соединения с Axiom. Пустой объект использует настройки по умолчанию. |
+| `policies.requestHeaderModifier.set` | Заголовки, которые agentgateway отправляет с каждым запросом экспорта. Axiom требует заголовки `Authorization` и `x-axiom-dataset`. |
+| `resources` | Атрибуты ресурсов, применяемые ко всем экспортируемым спанам, например `service.name`. Каждое значение — выражение Common Expression Language (CEL), поэтому строковый литерал заключается в кавычки дважды. |
+| `attributes` и `fields.add` | Дополнительные пары ключ-значение для каждого спана или записи журнала доступа. Каждое значение — выражение CEL. |
 
-Neither exporter sets a `path` field, so agentgateway uses the default OTLP/HTTP paths, `/v1/traces` for traces and `/v1/logs` for access logs. Axiom expects both of these paths.
+Ни один экспортёр не задаёт поле `path`, поэтому agentgateway использует стандартные пути OTLP/HTTP: `/v1/traces` для трассировок и `/v1/logs` для журналов доступа. Axiom ожидает оба этих пути.
 
-The `llm.input_messages` and `llm.output_messages` attributes export the prompt and the completion. Reading `llm.prompt` and `llm.completion` causes agentgateway to inspect the request and response bodies, so omit these attributes if you do not want to export message content.
+Атрибуты `llm.input_messages` и `llm.output_messages` экспортируют промпт и ответ модели. Чтение `llm.prompt` и `llm.completion` заставляет agentgateway анализировать тела запросов и ответов, поэтому исключите эти атрибуты, если не хотите экспортировать содержимое сообщений.
 
-## Export metrics
+## Экспорт метрик {#export-metrics}
 
-Agentgateway exposes Prometheus metrics on port `15020`. Run an OpenTelemetry Collector that scrapes this endpoint and exports the metrics to Axiom over OTLP/HTTP.
+Agentgateway предоставляет метрики Prometheus на порту `15020`. Запустите OpenTelemetry Collector, который опрашивает эту конечную точку и экспортирует метрики в Axiom через OTLP/HTTP.
 
-Unlike traces and access logs, Axiom requires the `x-axiom-metrics-dataset` header for metrics.
+В отличие от трассировок и журналов доступа, для метрик Axiom требует заголовок `x-axiom-metrics-dataset`.
 
-1. Create an `otel-collector-config.yaml` file.
+1. Создайте файл `otel-collector-config.yaml`.
 
    ```yaml
    receivers:
@@ -150,9 +150,9 @@ Unlike traces and access logs, Axiom requires the `x-axiom-metrics-dataset` head
          exporters: [otlphttp/axiom]
    ```
 
-   The `${env:...}` references stay in the file, and the collector resolves them from its own environment at startup. The next step passes the three variables into the container.
+   Ссылки `${env:...}` остаются в файле, а коллектор подставляет их значения из собственной среды при запуске. Следующий шаг передаёт три переменные в контейнер.
 
-2. Start the OpenTelemetry Collector. The `host-gateway` entry lets the container scrape the agentgateway process that runs on the host.
+2. Запустите OpenTelemetry Collector. Запись `host-gateway` позволяет контейнеру опрашивать процесс agentgateway, работающий на хосте.
 
    ```sh
    docker run --rm --name axiom-metrics-collector \
@@ -164,11 +164,11 @@ Unlike traces and access logs, Axiom requires the `x-axiom-metrics-dataset` head
      otel/opentelemetry-collector-contrib:0.128.0
    ```
 
-For production deployments, review the collector's resource limits, batching, and deployment model for your expected telemetry volume.
+Для рабочего развёртывания проверьте ограничения ресурсов коллектора, пакетирование и модель развёртывания с учётом ожидаемого объёма телеметрии.
 
-## Optional: Add resource attributes
+## Необязательно: добавление атрибутов ресурсов {#optional-add-resource-attributes}
 
-Add resource attributes to `frontendPolicies.tracing.resources` to help filter and group traces in Axiom. Resource values are static CEL expressions that apply to every exported span.
+Добавьте атрибуты ресурсов в `frontendPolicies.tracing.resources` для фильтрации и группировки трассировок в Axiom. Значения ресурсов — статические выражения CEL, применяемые ко всем экспортируемым спанам.
 
 ```yaml
 frontendPolicies:
@@ -180,12 +180,12 @@ frontendPolicies:
       service.version: '"2.1.0"'
 ```
 
-For per-request values such as the selected model, use span attributes instead of a static resource attribute. For more information, see [Add span and resource attributes]({{< link-hextra path="/documentation/observability/traces/setup/#add-attributes" >}}).
+Для значений отдельных запросов, например выбранной модели, используйте атрибуты спанов вместо статического атрибута ресурса. Подробнее см. [Добавление атрибутов спанов и ресурсов]({{< link-hextra path="/documentation/observability/traces/setup/#add-attributes" >}}).
 
-## Verify the integration
+## Проверка интеграции {#verify-the-integration}
 
-1. Start agentgateway with the updated configuration, in a terminal where the `AXIOM_*` variables are exported.
-2. Send an LLM request through agentgateway. The following example assumes that agentgateway runs locally on port `4000` and that you configured an OpenAI-compatible provider and the `gpt-3.5-turbo` model.
+1. Запустите agentgateway с обновлённой конфигурацией в терминале, где экспортированы переменные `AXIOM_*`.
+2. Отправьте запрос LLM через agentgateway. Следующий пример предполагает, что agentgateway работает локально на порту `4000`, а OpenAI-совместимый провайдер и модель `gpt-3.5-turbo` настроены.
 
    ```sh
    curl http://localhost:4000/v1/chat/completions \
@@ -201,59 +201,59 @@ For per-request values such as the selected model, use span attributes instead o
      }'
    ```
 
-3. Find the request in the agentgateway logs and copy its `trace.id` value. A successful request resembles the following example.
+3. Найдите запрос в журналах agentgateway и скопируйте его `trace.id`. Успешный запрос выглядит примерно так:
 
    ```text
    info request gateway=default/default route=internal/llm:request http.status=200 trace.id=4d50f6d1cb4099a1a22e50b6d339d5f2 span.id=a3f2ae9119406264 protocol=llm gen_ai.provider.name=openai
    ```
 
-4. In Axiom, verify each signal.
+4. В Axiom проверьте каждый сигнал.
 
-   - Click **Stream**, select the traces Events dataset, and open the event that has the trace ID. Click **Find trace** to open the trace waterfall after Axiom recognizes the dataset as an OpenTelemetry trace dataset. Axiom also automatically creates an **OpenTelemetry Traces** dashboard for the dataset.
-   - Click **Stream**, select the access logs Events dataset, and find an access log that has the same trace ID.
-   - Click **Query**, select the metrics dataset, and query an agentgateway metric such as `agentgateway_gen_ai_client_token_usage`. The **Stream** view does not support Metrics datasets.
+   - Нажмите **Stream**, выберите набор Events для трассировок и откройте событие с нужным идентификатором трассировки. Нажмите **Find trace**, чтобы открыть временную диаграмму трассировки после распознавания Axiom набора как набора трассировок OpenTelemetry. Axiom также автоматически создаёт для набора панель **OpenTelemetry Traces**.
+   - Нажмите **Stream**, выберите набор Events для журналов доступа и найдите запись с тем же идентификатором трассировки.
+   - Нажмите **Query**, выберите набор метрик и запросите метрику agentgateway, например `agentgateway_gen_ai_client_token_usage`. Представление **Stream** не поддерживает наборы Metrics.
 
-{{< reuse-image src="img/axiom-agentgateway-trace-details.jpg" srcDark="img/axiom-agentgateway-trace-details.jpg" alt="Axiom trace event details showing an agentgateway trace ID, OpenAI model, token usage, and LLM input and output" caption="An agentgateway LLM trace in Axiom with request and response attributes." >}}
+{{< reuse-image src="img/axiom-agentgateway-trace-details.jpg" srcDark="img/axiom-agentgateway-trace-details.jpg" alt="Сведения о событии трассировки Axiom с идентификатором трассировки agentgateway, моделью OpenAI, использованием токенов и входными и выходными данными LLM" caption="Трассировка LLM agentgateway в Axiom с атрибутами запроса и ответа." >}}
 
-{{< reuse-image src="img/axiom-agentgateway-metrics-query.jpg" srcDark="img/axiom-agentgateway-metrics-query.jpg" alt="Axiom Query Builder displaying agentgateway generative AI client token usage metric results" caption="Agentgateway LLM token usage metrics queried in Axiom." >}}
+{{< reuse-image src="img/axiom-agentgateway-metrics-query.jpg" srcDark="img/axiom-agentgateway-metrics-query.jpg" alt="Axiom Query Builder с результатами метрики использования токенов клиента генеративного ИИ agentgateway" caption="Запрос метрик использования токенов LLM agentgateway в Axiom." >}}
 
-Agentgateway and the collector batch their exports, so allow several seconds for new data to appear. Automatic dashboards and trace-dataset detection can take longer than event ingestion.
+Agentgateway и коллектор экспортируют данные пакетами, поэтому подождите несколько секунд до появления новых данных. Автоматические панели и распознавание набора трассировок могут занять больше времени, чем приём событий.
 
-## Troubleshoot the integration
+## Устранение неполадок интеграции {#troubleshoot-the-integration}
 
-- Confirm that the Basic API token has ingest access to all three datasets.
-- Confirm that the traces and access logs datasets use the Events kind and that the metrics dataset uses the Metrics kind.
-- Use `x-axiom-dataset` for traces and access logs, and `x-axiom-metrics-dataset` for metrics.
-- Confirm that `AXIOM_DOMAIN` contains only the ingest hostname, without a scheme such as `https://` and without a trailing path.
-- Confirm that the `AXIOM_*` variables are exported in the environment that agentgateway starts in. Agentgateway resolves the `${...}` references in the configuration file at startup, and it exits with an error if a variable is unset.
-- Set `randomSampling: true` while testing so that agentgateway starts a trace for every request.
-- Confirm that the agentgateway metrics endpoint is available before you start the collector.
+- Убедитесь, что токен API типа Basic имеет право приёма данных для всех трёх наборов.
+- Убедитесь, что наборы трассировок и журналов доступа имеют тип Events, а набор метрик — Metrics.
+- Используйте `x-axiom-dataset` для трассировок и журналов доступа и `x-axiom-metrics-dataset` для метрик.
+- Убедитесь, что `AXIOM_DOMAIN` содержит только имя хоста приёма, без схемы вроде `https://` и без пути в конце.
+- Убедитесь, что переменные `AXIOM_*` экспортированы в среде запуска agentgateway. Agentgateway подставляет ссылки `${...}` в файле конфигурации при запуске и завершается с ошибкой, если переменная не задана.
+- При проверке задайте `randomSampling: true`, чтобы agentgateway начинал трассировку каждого запроса.
+- Перед запуском коллектора убедитесь в доступности конечной точки метрик agentgateway.
 
   ```sh
   curl http://localhost:15020/metrics
   ```
 
-- Check the agentgateway output for OTLP trace or access-log exporter errors.
-- Check the collector output for metrics scrape or export errors.
+- Проверьте вывод agentgateway на ошибки экспортёров трассировок OTLP или журналов доступа.
+- Проверьте вывод коллектора на ошибки сбора или экспорта метрик.
 
-For more information, see the [Axiom OpenTelemetry documentation](https://axiom.co/docs/send-data/opentelemetry).
+Подробнее см. [документацию Axiom по OpenTelemetry](https://axiom.co/docs/send-data/opentelemetry).
 
-## Cleanup
+## Очистка {#cleanup}
 
-1. Stop the metrics collector by pressing `Ctrl+C`. If you started it in the background, remove the container.
+1. Остановите коллектор метрик, нажав `Ctrl+C`. Если он запущен в фоне, удалите контейнер.
 
    ```sh
    docker rm -f axiom-metrics-collector
    ```
 
-2. Delete the collector configuration file.
+2. Удалите файл конфигурации коллектора.
 
    ```sh
    rm otel-collector-config.yaml
    ```
 
-3. Remove the `frontendPolicies.tracing` and `frontendPolicies.accessLog` sections from your agentgateway configuration file, and restart agentgateway.
-4. Unset the Axiom environment variables.
+3. Удалите разделы `frontendPolicies.tracing` и `frontendPolicies.accessLog` из файла конфигурации agentgateway и перезапустите agentgateway.
+4. Удалите переменные среды Axiom.
 
    ```sh
    unset AXIOM_API_TOKEN AXIOM_DOMAIN AXIOM_TRACES_DATASET AXIOM_LOGS_DATASET AXIOM_METRICS_DATASET

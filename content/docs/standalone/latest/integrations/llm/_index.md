@@ -1,5 +1,5 @@
 ---
 title: LLM
 weight: 10
-description: Connect agentgateway to LLM providers, clients, routers, and observability tools.
+description: Подключайте agentgateway к провайдерам LLM, клиентам, маршрутизаторам и средствам наблюдаемости.
 ---

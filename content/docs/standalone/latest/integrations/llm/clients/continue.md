@@ -1,7 +1,7 @@
 ---
 title: VS Code Continue
 weight: 20
-description: Configure Continue extension for VS Code to use agentgateway
+description: Настройте расширение Continue для VS Code для работы через agentgateway.
 ---
 
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/continue.md" >}}

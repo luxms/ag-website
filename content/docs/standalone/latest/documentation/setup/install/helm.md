@@ -1,7 +1,7 @@
 ---
 title: Helm
 weight: 30
-description: Install standalone agentgateway as a Kubernetes Deployment with the standalone Helm chart.
+description: "Установите автономный agentgateway как Deployment в Kubernetes с помощью чарта Helm для автономного режима."
 aliases:
   - ../../../deployment/helm/
   - ../../../deployment/helm/install/

@@ -1,73 +1,73 @@
-Create a custom authorization server for the backend, an API Services app for the gateway, and a test app and user that get the incoming token. You can create these resources in the Okta Admin Console, or script them with the Okta management API.
+Создайте пользовательский сервер авторизации для бэкенда, приложение API Services для шлюза, а также тестовое приложение и пользователя для получения входящего токена. Эти ресурсы можно создать в Okta Admin Console или скриптом через API управления Okta.
 
 {{< tabs >}}
-{{% tab name="Admin Console" %}}
+{{% tab name="Консоль администратора" %}}
 
-1. Open the Okta Admin Console. Sign in to your Okta org, such as `https://<your-org>.okta.com`, and click **Admin** in the upper-right corner. You can also go to the Admin Console URL directly, `https://<your-org>-admin.okta.com`.
+1. Откройте Okta Admin Console. Войдите в организацию Okta, например `https://<your-org>.okta.com`, и нажмите **Admin** в правом верхнем углу. Можно также сразу перейти по URL Admin Console: `https://<your-org>-admin.okta.com`.
 
-2. Save your Okta domain in an environment variable, without the `https://` scheme or the `-admin` suffix of the Admin Console URL.
+2. Сохраните домен Okta в переменной окружения без схемы `https://` и суффикса `-admin` из URL Admin Console.
 
    ```sh
    export OKTA_DOMAIN=<your-org>.okta.com
    ```
 
-3. Create a custom authorization server for the backend. Go to **Security** > **API** > **Authorization Servers**, and click **Add Authorization Server**.
+3. Создайте пользовательский сервер авторизации для бэкенда. Перейдите в **Security** > **API** > **Authorization Servers** и нажмите **Add Authorization Server**.
    * **Name**: `agentgateway-backend`
-   * **Audience**: `api://agentgateway-backend`. Okta sets this value as the `aud` claim of the tokens that the server issues.
+   * **Audience**: `api://agentgateway-backend`. Okta задаёт это значение в утверждении `aud` токенов, выпускаемых сервером.
 
-   Okta shows the issuer URL of the new server, in the form `https://<your-org>.okta.com/oauth2/<id>`. Save the ID at the end of the URL.
+   Okta показывает URL издателя нового сервера в формате `https://<your-org>.okta.com/oauth2/<id>`. Сохраните идентификатор в конце URL.
 
    ```sh
    export AUTH_SERVER_ID=<authorization-server-id>
    ```
 
-4. On the **Scopes** tab of the authorization server, click **Add Scope**, and create a scope named `backend.read`. The gateway requests this scope in the exchange, so that the exchanged token grants only read access to the backend. The backend can check the `scp` claim of the token to enforce it. The exchanged token can carry only scopes that exist on the authorization server.
+4. На вкладке **Scopes** сервера авторизации нажмите **Add Scope** и создайте область доступа с именем `backend.read`. Шлюз запрашивает её при обмене, чтобы обменённый токен предоставлял бэкенду только доступ на чтение. Для применения этого ограничения бэкенд может проверять утверждение `scp` токена. Обменённый токен может содержать только области доступа, существующие на сервере авторизации.
 
-5. Create the API Services app that the gateway authenticates as. Go to **Applications** > **Applications**, click **Create App Integration**, select **API Services**, and name the app `agentgateway`.
-   1. In the **General Settings** section, click **Edit**. In the **Grant type** section, expand **Advanced**, select **Token Exchange**, and save. Keep **Client Credentials** selected. Okta requires it for an API Services app.
-   2. In the **Client Credentials** section, keep **Client secret** as the client authentication method. Copy the client ID and the client secret, and save them in environment variables.
+5. Создайте приложение API Services, от имени которого будет аутентифицироваться шлюз. Перейдите в **Applications** > **Applications**, нажмите **Create App Integration**, выберите **API Services** и назовите приложение `agentgateway`.
+   1. В разделе **General Settings** нажмите **Edit**. В разделе **Grant type** раскройте **Advanced**, выберите **Token Exchange** и сохраните изменения. Оставьте **Client Credentials** выбранным: Okta требует его для приложения API Services.
+   2. В разделе **Client Credentials** оставьте **Client secret** методом аутентификации клиента. Скопируйте идентификатор и секрет клиента и сохраните их в переменных окружения.
 
    ```sh
    export GATEWAY_CLIENT_ID=<agentgateway-client-id>
    export GATEWAY_CLIENT_SECRET=<agentgateway-client-secret>
    ```
 
-6. Create a test app that gets a user's access token, as an agent or web app does in production. Click **Create App Integration**, select **OIDC - OpenID Connect** and **Native Application**, and name the app `agentgateway-test-client`.
-   1. In the **Grant type** section, select **Resource Owner Password** in addition to **Authorization Code**. This guide uses the password grant to get a user token with `curl`. In production, use the authorization code flow with PKCE instead.
-   2. In the **Assignments** section, select **Skip group assignment for now**, and save.
-   3. Copy the client ID, and save it in an environment variable. A native app has no client secret.
+6. Создайте тестовое приложение, получающее токен доступа пользователя, как агент или веб-приложение в рабочей среде. Нажмите **Create App Integration**, выберите **OIDC - OpenID Connect** и **Native Application**, назовите приложение `agentgateway-test-client`.
+   1. В разделе **Grant type** выберите **Resource Owner Password** в дополнение к **Authorization Code**. Здесь для получения пользовательского токена через `curl` используется предоставление по паролю. В рабочей среде используйте поток authorization code с PKCE.
+   2. В разделе **Assignments** выберите **Skip group assignment for now** и сохраните изменения.
+   3. Скопируйте идентификатор клиента и сохраните его в переменной окружения. У нативного приложения нет секрета клиента.
 
    ```sh
    export TEST_CLIENT_ID=<agentgateway-test-client-client-id>
    ```
 
-7. Create an access policy on the authorization server that lets both apps get tokens. Go back to **Security** > **API** > **Authorization Servers**, select `agentgateway-backend`, and on the **Access Policies** tab, click **Add New Access Policy**.
-   1. Name the policy `agentgateway`. For **Assign to**, select **The following clients**, add `agentgateway` and `agentgateway-test-client`, and create the policy.
-   2. Click **Add rule**, and name the rule `agentgateway`. In **Grant type is**, select **Resource Owner Password** and, under **Advanced**, **Token Exchange**. Keep the default of any user and any scope, and create the rule.
+7. Создайте на сервере авторизации политику доступа, позволяющую обоим приложениям получать токены. Вернитесь в **Security** > **API** > **Authorization Servers**, выберите `agentgateway-backend` и на вкладке **Access Policies** нажмите **Add New Access Policy**.
+   1. Назовите политику `agentgateway`. Для **Assign to** выберите **The following clients**, добавьте `agentgateway` и `agentgateway-test-client` и создайте политику.
+   2. Нажмите **Add rule** и назовите правило `agentgateway`. В **Grant type is** выберите **Resource Owner Password**, а в **Advanced** — **Token Exchange**. Оставьте значения по умолчанию для любого пользователя и любой области доступа и создайте правило.
 
-8. Create a test user. Go to **Directory** > **People**, and click **Add person**. Enter a name and a username, such as `testuser@example.com`, select **I will set password**, enter a password, and clear **User must change password on first login**. Then assign the user to the `agentgateway-test-client` app: go to **Applications** > **Applications** > `agentgateway-test-client` > **Assignments**, click **Assign** > **Assign to People**, and assign the user.
+8. Создайте тестового пользователя. Перейдите в **Directory** > **People** и нажмите **Add person**. Введите имя и имя пользователя, например `testuser@example.com`, выберите **I will set password**, введите пароль и снимите флажок **User must change password on first login**. Затем назначьте пользователю приложение `agentgateway-test-client`: перейдите в **Applications** > **Applications** > `agentgateway-test-client` > **Assignments**, нажмите **Assign** > **Assign to People** и назначьте пользователя.
 
    ```sh
    export OKTA_USERNAME=testuser@example.com
    export OKTA_PASSWORD='<password>'
    ```
 
-9. Let the test user sign in to the test app with a password only. By default, Okta requires two factors to sign in to an app, and rejects the password grant. Go to **Security** > **Authentication Policies**, click **Add a policy**, and name it `agentgateway-test-password-only`. Add a rule that applies to the test user, and set **User must authenticate with** to **Password / IdP**. Then on the **Applications** tab of the policy, add `agentgateway-test-client`. Use this policy for testing only.
+9. Разрешите тестовому пользователю входить в тестовое приложение только с паролем. По умолчанию Okta требует два фактора для входа в приложение и отклоняет предоставление по паролю. Перейдите в **Security** > **Authentication Policies**, нажмите **Add a policy** и назовите её `agentgateway-test-password-only`. Добавьте правило для тестового пользователя и задайте **User must authenticate with** как **Password / IdP**. Затем на вкладке **Applications** политики добавьте `agentgateway-test-client`. Используйте эту политику только для тестирования.
 
 {{% /tab %}}
-{{% tab name="Okta API" %}}
-1. Open the Okta Admin Console. Sign in to your Okta org, such as `https://<your-org>.okta.com`, and click **Admin** in the upper-right corner. You can also go to the Admin Console URL directly, `https://<your-org>-admin.okta.com`.
+{{% tab name="API Okta" %}}
+1. Откройте Okta Admin Console. Войдите в организацию Okta, например `https://<your-org>.okta.com`, и нажмите **Admin** в правом верхнем углу. Можно также сразу перейти по URL Admin Console: `https://<your-org>-admin.okta.com`.
 
-2. Create an API token for the [Okta management API](https://developer.okta.com/docs/api/). Go to **Security** > **API** > **Tokens**, and click **Create token**. The API token has the permissions of the admin who creates it, so create it as a super administrator, who can manage authorization servers, apps, users, and authentication policies. Okta shows the token value only once.
+2. Создайте токен API для [API управления Okta](https://developer.okta.com/docs/api/). Перейдите в **Security** > **API** > **Tokens** и нажмите **Create token**. Токен API получает права создавшего его администратора, поэтому создавайте его от имени суперадминистратора, способного управлять серверами авторизации, приложениями, пользователями и политиками аутентификации. Okta показывает значение токена только один раз.
 
-3. Save your Okta domain and the API token in environment variables. Use the domain without the `https://` scheme or the `-admin` suffix of the Admin Console URL.
+3. Сохраните домен Okta и токен API в переменных окружения. Используйте домен без схемы `https://` и суффикса `-admin` из URL Admin Console.
 
    ```sh
    export OKTA_DOMAIN=<your-org>.okta.com
    export OKTA_API_TOKEN=<api-token>
    ```
 
-4. Create a custom authorization server for the backend, and save its ID. Okta sets the audience, `api://agentgateway-backend`, as the `aud` claim of the tokens that the server issues.
+4. Создайте пользовательский сервер авторизации для бэкенда и сохраните его идентификатор. Okta задаёт аудиторию `api://agentgateway-backend` как утверждение `aud` токенов, выпускаемых сервером.
 
    ```sh
    export AUTH_SERVER_ID=$(curl -s -X POST https://$OKTA_DOMAIN/api/v1/authorizationServers \
@@ -80,13 +80,13 @@ Create a custom authorization server for the backend, an API Services app for th
    echo $AUTH_SERVER_ID
    ```
 
-   Example output:
+   Пример вывода:
 
    ```console
    abc123...
    ```
 
-5. Create the `backend.read` scope on the authorization server. The gateway requests this scope in the exchange, so that the exchanged token grants only read access to the backend. The backend can check the `scp` claim of the token to enforce it. The exchanged token can carry only scopes that exist on the authorization server.
+5. Создайте на сервере авторизации область доступа `backend.read`. Шлюз запрашивает её при обмене, чтобы обменённый токен предоставлял бэкенду только доступ на чтение. Для применения этого ограничения бэкенд может проверять утверждение `scp` токена. Обменённый токен может содержать только области доступа, существующие на сервере авторизации.
 
    ```sh
    curl -s -X POST https://$OKTA_DOMAIN/api/v1/authorizationServers/$AUTH_SERVER_ID/scopes \
@@ -94,7 +94,7 @@ Create a custom authorization server for the backend, an API Services app for th
      -d '{"name": "backend.read", "description": "Read access to the backend"}' | jq '{id, name}'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {
@@ -103,7 +103,7 @@ Create a custom authorization server for the backend, an API Services app for th
    }
    ```
 
-6. Create the API Services app that the gateway authenticates as, and save its app ID, client ID, and client secret. The app has the Token Exchange grant, and the Client Credentials grant that Okta requires for an API Services app. It authenticates with a client secret.
+6. Создайте приложение API Services, от имени которого аутентифицируется шлюз, и сохраните идентификатор приложения, идентификатор и секрет клиента. Приложение имеет тип предоставления Token Exchange и тип Client Credentials, обязательный для API Services в Okta. Оно аутентифицируется с помощью секрета клиента.
 
    ```sh
    GATEWAY_APP=$(curl -s -X POST https://$OKTA_DOMAIN/api/v1/apps \
@@ -125,13 +125,13 @@ Create a custom authorization server for the backend, an API Services app for th
    echo $GATEWAY_CLIENT_ID
    ```
 
-   Example output:
+   Пример вывода:
 
    ```console
    abc123...
    ```
 
-7. Create a test app that gets a user's access token, as an agent or web app does in production, and save its app ID and client ID. The native app has the Resource Owner Password grant, so that this guide can get a user token with `curl`. In production, use the authorization code flow with PKCE instead. A native app has no client secret.
+7. Создайте тестовое приложение, получающее токен доступа пользователя, как агент или веб-приложение в рабочей среде, и сохраните идентификаторы приложения и клиента. Нативное приложение имеет тип предоставления Resource Owner Password, чтобы в этом руководстве можно было получить пользовательский токен через `curl`. В рабочей среде используйте поток authorization code с PKCE. У нативного приложения нет секрета клиента.
 
    ```sh
    TEST_APP=$(curl -s -X POST https://$OKTA_DOMAIN/api/v1/apps \
@@ -153,13 +153,13 @@ Create a custom authorization server for the backend, an API Services app for th
    echo $TEST_CLIENT_ID
    ```
 
-   Example output:
+   Пример вывода:
 
    ```console
    abc123...
    ```
 
-8. Create an access policy on the authorization server that lets both apps get tokens. Then add a rule that allows the Resource Owner Password and Token Exchange grants for any user and any scope.
+8. Создайте на сервере авторизации политику доступа, позволяющую обоим приложениям получать токены. Затем добавьте правило, разрешающее типы предоставления Resource Owner Password и Token Exchange для любого пользователя и любой области доступа.
 
    ```sh
    ACCESS_POLICY_ID=$(curl -s -X POST https://$OKTA_DOMAIN/api/v1/authorizationServers/$AUTH_SERVER_ID/policies \
@@ -188,7 +188,7 @@ Create a custom authorization server for the backend, an API Services app for th
      }' | jq '{name, status, grantTypes: .conditions.grantTypes.include}'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {
@@ -201,10 +201,10 @@ Create a custom authorization server for the backend, an API Services app for th
    }
    ```
 
-9. Create and activate a test user, and assign the user to the test app. 
+9. Создайте и активируйте тестового пользователя и назначьте ему тестовое приложение.
    
    > [!NOTE]
-   > Replace the sample `Password1` in the following example a password that meets your org's password policy. By default, the password must have at least 8 characters, with a lowercase letter, an uppercase letter, and a number, and must not include parts of the username.
+   > Замените образец `Password1` в следующем примере паролем, соответствующим парольной политике организации. По умолчанию пароль должен содержать не менее 8 символов, включая строчную букву, прописную букву и цифру, и не должен включать части имени пользователя.
 
    ```sh
    export OKTA_USERNAME=testuser@example.com
@@ -223,7 +223,7 @@ Create a custom authorization server for the backend, an API Services app for th
      -d "{\"id\": \"$TEST_USER_ID\"}" | jq '{id, status}'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {
@@ -232,9 +232,9 @@ Create a custom authorization server for the backend, an API Services app for th
    }
    ```
 
-   If the `TEST_USER_ID` variable is `null`, the password does not meet the password policy. Run the `curl` command without `| jq -r .id` to see the error.
+   Если переменная `TEST_USER_ID` равна `null`, пароль не соответствует парольной политике. Выполните команду `curl` без `| jq -r .id`, чтобы увидеть ошибку.
 
-10. Let the test user sign in to the test app with a password only. By default, Okta requires two factors to sign in to an app, and rejects the password grant. Create an authentication policy with a password-only rule for the test user, and assign the policy to the test app. Use this policy for testing only.
+10. Разрешите тестовому пользователю входить в тестовое приложение только с паролем. По умолчанию Okta требует два фактора для входа в приложение и отклоняет предоставление по паролю. Создайте политику аутентификации с правилом входа только по паролю для тестового пользователя и назначьте её тестовому приложению. Используйте эту политику только для тестирования.
 
     ```sh
     export AUTHN_POLICY_ID=$(curl -s -X POST https://$OKTA_DOMAIN/api/v1/policies \
@@ -263,9 +263,9 @@ Create a custom authorization server for the backend, an API Services app for th
       -H "Authorization: SSWS $OKTA_API_TOKEN" -w "%{http_code}\n"
     ```
 
-    The last command returns `204` when Okta assigns the policy to the app.
+    Последняя команда возвращает `204`, когда Okta назначает политику приложению.
 
-    Example output:
+    Пример вывода:
 
     ```json
     {

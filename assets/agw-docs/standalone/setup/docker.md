@@ -1,17 +1,17 @@
-To run agentgateway as a container, follow the steps to start the container, verify that it runs, and open the UI. Agentgateway publishes the official images at `{{< reuse "agw-docs/standalone/image-ref.md" >}}`.
+Чтобы запустить agentgateway в контейнере, выполните следующие действия: запустите контейнер, проверьте его работу и откройте веб-интерфейс. Официальные образы agentgateway публикуются в `{{< reuse "agw-docs/standalone/image-ref.md" >}}`.
 
-## Run the container {#docker}
+## Запуск контейнера {#docker}
 
 {{% steps %}}
 
-### Start the container
+### Запуск контейнера {#start-the-container}
 
-You can either mount a directory and let agentgateway create a configuration file in it, or mount a configuration file that you wrote yourself.
+Вы можете смонтировать каталог, в котором agentgateway создаст файл конфигурации, или смонтировать собственный файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="Mount a directory" %}}
+{{% tab name="Монтирование каталога" %}}
 
-Mount a writable directory at the `/config` path. Agentgateway generates a default configuration in the `config.yaml` file in that directory on the first start, and creates a SQLite database alongside it.
+Смонтируйте доступный для записи каталог по пути `/config`. При первом запуске agentgateway создаёт в нём конфигурацию по умолчанию в файле `config.yaml` и базу данных SQLite рядом с ним.
 
 ```sh
 mkdir agentgateway-config
@@ -23,9 +23,9 @@ docker run -d \
   {{< reuse "agw-docs/standalone/image-ref.md" >}}:{{< reuse "agw-docs/versions/image-tag.md" >}}
 ```
 
-The `--user` flag lets the container read and write the mounted directory as your user. The generated configuration includes a SQLite database and serves the UI on the `default` gateway. The database stores LLM analytics, logs, and other runtime data. For details, see [Database]({{< link-hextra path="/documentation/setup/database/" >}}).
+Флаг `--user` позволяет контейнеру читать и изменять смонтированный каталог от имени вашего пользователя. Сгенерированная конфигурация включает базу данных SQLite и открывает веб-интерфейс на шлюзе `default`. База данных хранит аналитику LLM, журналы и другие данные времени выполнения. Подробнее см. в разделе [База данных]({{< link-hextra path="/documentation/setup/database/" >}}).
 
-The generated configuration looks like this:
+Сгенерированная конфигурация выглядит так:
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -40,13 +40,13 @@ ui:
 ```
 
 {{% /tab %}}
-{{% tab name="Mount a configuration file" %}}
+{{% tab name="Монтирование файла конфигурации" %}}
 
-Mount your configuration file and pass the file with `-f`. Include the database and UI settings, because supplied files receive no generated defaults.
+Смонтируйте файл конфигурации и передайте его с помощью `-f`. Добавьте настройки базы данных и веб-интерфейса: в предоставленные файлы параметры по умолчанию не добавляются.
 
-1. Create a configuration file with the database and UI settings shown in this example.
+1. Создайте файл конфигурации с настройками базы данных и веб-интерфейса из примера.
 
-   The `config.database.url` field sets the SQLite file path. The `ui.gateways` field serves the UI on the `default` gateway. For a fuller starting point, add these settings to the [example configuration file](https://agentgateway.dev/examples/mcp-basic/config.yaml).
+   Поле `config.database.url` задаёт путь к файлу SQLite. Поле `ui.gateways` открывает веб-интерфейс на шлюзе `default`. Для более полного начального варианта добавьте эти настройки в [пример файла конфигурации](https://agentgateway.dev/examples/mcp-basic/config.yaml).
 
    ```sh
    cat <<'EOF' > config.yaml
@@ -62,9 +62,9 @@ Mount your configuration file and pass the file with `-f`. Include the database 
    EOF
    ```
 
-2. Start the container with the configuration file and a writable `/data` directory for SQLite.
+2. Запустите контейнер с файлом конфигурации и доступным для записи каталогом `/data` для SQLite.
 
-   Keep the configuration mount writable to save UI changes. For database details, see [Database]({{< link-hextra path="/documentation/setup/database/#own-file" >}}).
+   Оставьте смонтированный файл конфигурации доступным для записи, чтобы сохранять изменения из веб-интерфейса. Подробнее о базе данных см. в разделе [База данных]({{< link-hextra path="/documentation/setup/database/#own-file" >}}).
 
    ```sh
    mkdir -p data
@@ -78,38 +78,38 @@ Mount your configuration file and pass the file with `-f`. Include the database 
      -f /config.yaml
    ```
 
-For details about saving UI changes, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).
+Подробнее о сохранении изменений из веб-интерфейса см. в разделе [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
 
 > [!IMPORTANT]
-> The admin interface defaults to `localhost:15000`, which is the container's own loopback interface, so publishing port 15000 does not make it reachable from your host. Reach the UI on a gateway port instead, as the generated configuration does. That is the supported path, and it is the only one that you can authenticate. For more information, see [Reach the UI in a container]({{< link-hextra path="/documentation/operations/debug/#docker-admin-addr" >}}).
+> По умолчанию административный интерфейс слушает `localhost:15000` — адрес обратной петли самого контейнера, поэтому публикация порта 15000 не делает его доступным с вашего хоста. Откройте веб-интерфейс на порту шлюза, как в сгенерированной конфигурации. Это поддерживаемый способ доступа, и только он позволяет настроить аутентификацию. Подробнее см. в разделе [Доступ к веб-интерфейсу в контейнере]({{< link-hextra path="/documentation/operations/debug/#docker-admin-addr" >}}).
 
 {{% /tab %}}
 {{< /tabs >}}
 
-### Verify that the container runs
+### Проверка работы контейнера {#verify-that-the-container-runs}
 
-Check the status of the container.
+Проверьте состояние контейнера.
 
 ```sh
 docker ps --filter name=agentgateway
 ```
 
-Example output:
+Пример вывода:
 
 ```
 CONTAINER ID   IMAGE                                         COMMAND               CREATED         STATUS         PORTS                                         NAMES
 8bac1aad45ba   {{< reuse "agw-docs/standalone/image-ref.md" >}}:{{< reuse "agw-docs/versions/image-tag.md" >}}   "/app/agentgateway"   5 seconds ago   Up 4 seconds   0.0.0.0:4000->4000/tcp, [::]:4000->4000/tcp   agentgateway
 ```
 
-### Find the UI address
+### Определение адреса веб-интерфейса {#find-the-ui-address}
 
-Check the logs. Agentgateway logs which configuration file it loaded and where it serves the UI.
+Проверьте журналы. Agentgateway записывает в них путь к загруженному файлу конфигурации и адрес веб-интерфейса.
 
 ```sh
 docker logs agentgateway
 ```
 
-Example output:
+Пример вывода:
 
 ```
 info	state_manager	loaded config from File("/config/config.yaml")
@@ -118,23 +118,23 @@ info	app	serving UI at http://localhost:4000/ui
 info	proxy::gateway	started bind	bind="bind/4000"
 ```
 
-### Open the UI
+### Открытие веб-интерфейса {#open-the-ui}
 
-Open the address from the log output, such as <http://localhost:4000/ui>, to get started.
+Откройте адрес из журнала, например <http://localhost:4000/ui>, чтобы начать работу.
 
 {{< reuse-image src="img/agentgateway-ui-landing.png" srcDark="img/agentgateway-ui-landing-dark.png" >}}
 
 {{% /steps %}}
 
-## Run with Docker Compose {#compose}
+## Запуск с Docker Compose {#compose}
 
-Docker Compose follows the same approach as the `docker run` command.
+Docker Compose использует тот же подход, что и команда `docker run`.
 
 {{% steps %}}
 
-### Create the Compose file
+### Создание файла Compose {#create-the-compose-file}
 
-Create a `compose.yaml` file. The `user` value must be your own user and group IDs so that the container can write to the mounted directory.
+Создайте файл `compose.yaml`. В поле `user` укажите идентификаторы своего пользователя и группы, чтобы контейнер мог записывать данные в смонтированный каталог.
 
 ```yaml
 services:
@@ -150,50 +150,50 @@ services:
       - ./agentgateway-config:/config
 ```
 
-### Start the service
+### Запуск сервиса {#start-the-service}
 
-Create the configuration directory and start the service. Agentgateway generates a configuration file in the directory on the first start.
+Создайте каталог конфигурации и запустите сервис. При первом запуске agentgateway создаёт в каталоге файл конфигурации.
 
 ```sh
 mkdir agentgateway-config
 docker compose up -d
 ```
 
-### Verify that the service runs
+### Проверка работы сервиса {#verify-that-the-service-runs}
 
-Check the status of the service.
+Проверьте состояние сервиса.
 
 ```sh
 docker compose ps
 ```
 
-Example output:
+Пример вывода:
 
 ```
 NAME           IMAGE                                         COMMAND               SERVICE        CREATED         STATUS         PORTS
 agentgateway   {{< reuse "agw-docs/standalone/image-ref.md" >}}:{{< reuse "agw-docs/versions/image-tag.md" >}}   "/app/agentgateway"   agentgateway   9 seconds ago   Up 8 seconds   0.0.0.0:4000->4000/tcp, [::]:4000->4000/tcp
 ```
 
-### Open the UI
+### Открытие веб-интерфейса {#open-the-ui-1}
 
-Open <http://localhost:4000/ui> to get started.
+Откройте <http://localhost:4000/ui>, чтобы начать работу.
 
 {{< reuse-image src="img/agentgateway-ui-landing.png" srcDark="img/agentgateway-ui-landing-dark.png" >}}
 
 {{% /steps %}}
 
-## Cleanup
+## Очистка {#cleanup}
 
 {{< tabs >}}
 {{% tab name="Docker" %}}
-Stop and remove the container.
+Остановите и удалите контейнер.
 
 ```sh
 docker rm -f agentgateway
 ```
 {{% /tab %}}
 {{% tab name="Docker Compose" %}}
-Stop and remove the service.
+Остановите и удалите сервис.
 
 ```sh
 docker compose down
@@ -201,12 +201,12 @@ docker compose down
 {{% /tab %}}
 {{< /tabs >}}
 
-Agentgateway leaves the configuration file and the SQLite database in the mounted directory. If you do not want to keep them, remove the directory too.
+Agentgateway оставляет файл конфигурации и базу данных SQLite в смонтированном каталоге. Если они больше не нужны, удалите и этот каталог.
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-* [Set up the UI]({{< link-hextra path="/documentation/setup/ui/" >}}) to open, expose, and secure the web interface.
-* [Set up a database]({{< link-hextra path="/documentation/setup/database/" >}}) for the **Analytics** and **Logs** pages, and for API key budgets.
-* [Choose where configuration is stored]({{< link-hextra path="/documentation/setup/storage/" >}}).
-* [Update your configuration]({{< link-hextra path="/documentation/setup/update/" >}}) after the container is running.
-* [Upgrade agentgateway]({{< link-hextra path="/documentation/operations/upgrade/" >}}) to a new image tag.
+* [Настройте веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/" >}}), чтобы открыть его, предоставить к нему доступ и защитить его.
+* [Настройте базу данных]({{< link-hextra path="/documentation/setup/database/" >}}) для страниц **Analytics** и **Logs**, а также бюджетов API-ключей.
+* [Выберите место хранения конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
+* [Обновите конфигурацию]({{< link-hextra path="/documentation/setup/update/" >}}) после запуска контейнера.
+* [Обновите agentgateway]({{< link-hextra path="/documentation/operations/upgrade/" >}}), чтобы использовать новый тег образа.

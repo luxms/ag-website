@@ -1,42 +1,42 @@
-Configure Meta as an LLM provider in agentgateway. The `meta` preset supports the Chat Completions, Messages, and Responses APIs.
+Настройте Meta как провайдера LLM в agentgateway. Преднастройка `meta` поддерживает API Chat Completions, Messages и Responses.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-You need agentgateway 1.6.0 or later and a Meta Model API key. Create a key in the [Meta Model API dashboard](https://dev.meta.ai/).
+Вам нужны agentgateway 1.6.0 или выше и ключ Meta Model API. Создайте ключ в [панели Meta Model API](https://dev.meta.ai/).
 
-## Configuration
+## Конфигурация {#configuration}
 
-Use the `meta` preset to route requests to the Meta Model API. The preset supplies the provider URL and supported request formats.
+Используйте преднастройку `meta` для маршрутизации запросов в Meta Model API. Она задаёт URL провайдера и поддерживаемые форматы запросов.
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-You can add the model in the UI or in your configuration file.
+Добавьте модель через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To add the model in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same model as the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы добавить модель в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают ту же модель, что и вкладка **Файл конфигурации**.
 
-1. Set your API key in the `META_API_KEY` environment variable. The UI checks that the variable exists when you save the model.
+1. Задайте ключ API в переменной окружения `META_API_KEY`. При сохранении модели веб-интерфейс проверяет наличие этой переменной.
 
    ```sh
    export META_API_KEY='<your-api-key>'
    ```
 
 2. {{< reuse "agw-docs/standalone/llm/providers/ui-start-empty-llm.md" >}}
-3. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-4. From the **Provider** dropdown, select **Meta**.
-5. Keep the default `meta/*` in the **Incoming model match** field.
-6. For the **Provider API key**, select **Env var**, and enter `META_API_KEY`.
-7. For **Outgoing model**, keep **Strip meta/**. This option removes the `meta/` prefix before the request is forwarded. To send every request to one model instead, select **Explicit**, and enter the model name, such as `muse-spark-1.3`. This option sets `params.model`.
+3. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+4. В списке **Provider** выберите **Meta**.
+5. Оставьте значение по умолчанию `meta/*` в поле **Incoming model match**.
+6. В поле **Provider API key** выберите **Env var** и введите `META_API_KEY`.
+7. В поле **Outgoing model** оставьте **Strip meta/**. Этот вариант удаляет префикс `meta/` перед отправкой запроса. Чтобы направлять все запросы к одной модели, выберите **Explicit** и введите имя модели, например `muse-spark-1.3`. Этот вариант задаёт `params.model`.
 
-   {{< reuse-image src="img/ui-llm-add-model-meta-prefix.png" srcDark="img/ui-llm-add-model-meta-prefix-dark.png" alt="Add model drawer with Meta selected as the provider, meta/* as the incoming model match, and META_API_KEY as the environment variable for the provider API key" >}}
+   {{< reuse-image src="img/ui-llm-add-model-meta-prefix.png" srcDark="img/ui-llm-add-model-meta-prefix-dark.png" alt="Панель добавления модели с провайдером Meta, шаблоном meta/* для входящих запросов и ключом API из переменной окружения META_API_KEY" >}}
 
-8. Click **Save model**.
+8. Нажмите **Save model**.
 
 {{< reuse "agw-docs/standalone/llm/providers/ui-add-model-notes.md" >}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/standalone/llm/providers/meta-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -45,9 +45,9 @@ To add the model in the [UI]({{< link-hextra path="/documentation/setup/ui/launc
 {{< reuse "agw-docs/standalone/llm/providers/meta-config-1.6-earlier.md" >}}
 {{% /version %}}
 
-## Example request
+## Пример запроса {#example-request}
 
-From another terminal, send a Chat Completions request to the gateway. This example uses `muse-spark-1.3`, as shown in the [Meta quickstart](https://dev.meta.ai/docs/cookbook/quickstart-chat-completions). Use a model that your Meta account can access.
+Из другого терминала отправьте запрос Chat Completions шлюзу. Пример использует `muse-spark-1.3`, как в [быстром старте Meta](https://dev.meta.ai/docs/cookbook/quickstart-chat-completions). Выберите модель, доступную вашей учётной записи Meta.
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
 ```sh

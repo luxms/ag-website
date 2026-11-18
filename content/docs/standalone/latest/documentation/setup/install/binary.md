@@ -1,7 +1,7 @@
 ---
-title: Binary
+title: Исполняемый файл
 weight: 10
-description: Install and run agentgateway as a standalone binary on your system.
+description: Установите и запустите agentgateway как отдельный исполняемый файл в вашей системе.
 aliases:
   - ../../../deployment/binary/
 ---

@@ -1,0 +1,22 @@
+{{/* Render reviewed, version-pinned translations of external prose tables.
+     Preserve callers' original URL/section/exclude parameters. Fail on an
+     unknown combination so a new remote table cannot silently render English.
+     Provenance and extraction hashes live in external/manifest.json. */}}
+{{- $url := .Get "url" -}}
+{{- $section := .Get "section" -}}
+{{- $exclude := .Get "exclude" | default "" -}}
+{{- $manifest := resources.Get "external/manifest.json" | transform.Unmarshal -}}
+{{- $matched := false -}}
+{{- range $manifest -}}
+  {{- if and (eq .url $url) (eq .section $section) (eq .exclude $exclude) -}}
+    {{- $matched = true -}}
+    {{- with resources.Get .asset -}}
+      {{- $.Page.RenderString .Content -}}
+    {{- else -}}
+      {{- errorf "Missing translated external table: %s" .asset -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $matched -}}
+  {{- errorf "Unreviewed external prose table: %s section=%q exclude=%q" $url $section $exclude -}}
+{{- end -}}

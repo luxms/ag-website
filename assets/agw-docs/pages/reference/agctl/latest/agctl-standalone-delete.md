@@ -1,16 +1,16 @@
-Delete a resource
+Удаление ресурса
 
 ```
 agctl standalone delete KIND NAME [flags]
 ```
 
-### Options
+### Параметры {#options}
 
 ```
   -h, --help   help for delete
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
       --address string      Standalone agentgateway admin address
@@ -18,7 +18,7 @@ agctl standalone delete KIND NAME [flags]
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl standalone](../agctl-standalone/)	 - Manage a standalone agentgateway
+* [agctl standalone](../agctl-standalone/)	 - Управление agentgateway в автономном режиме
 

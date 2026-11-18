@@ -1,7 +1,7 @@
 ---
-title: Get started
+title: Начало работы
 weight: 10
-description: Get started with the agentgateway binary.
+description: Начните работу с исполняемым файлом agentgateway.
 ---
 
 {{< reuse "agw-docs/standalone/quickstart/get-started.md" >}}

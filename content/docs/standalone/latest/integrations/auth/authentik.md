@@ -1,40 +1,40 @@
 ---
 title: authentik
 weight: 55
-description: Integrate agentgateway with authentik for identity management
+description: Интеграция agentgateway с authentik для управления удостоверениями
 ---
 
-[authentik](https://goauthentik.io/) is an open-source identity provider. Agentgateway includes a native `authentik` MCP authentication provider so that you can use authentik as the authorization server for your MCP servers.
+[authentik](https://goauthentik.io/) — провайдер удостоверений с открытым исходным кодом. Agentgateway включает встроенного провайдера аутентификации MCP `authentik`, позволяющего использовать authentik как сервер авторизации для серверов MCP.
 
-In this guide, you run authentik locally, create an OAuth provider and application for MCP clients, protect a sample MCP server with the `authentik` provider, and verify that agentgateway rejects unauthenticated requests and admits tokens that authentik issues.
+В этом руководстве вы запустите authentik локально, создадите провайдер OAuth и приложение для клиентов MCP, защитите тестовый сервер MCP провайдером `authentik` и убедитесь, что agentgateway отклоняет неаутентифицированные запросы и принимает токены, выданные authentik.
 
-## Why the authentik provider is needed {#why}
+## Зачем нужен провайдер authentik {#why}
 
-MCP clients follow the [MCP authorization specification](https://modelcontextprotocol.io/specification/draft/basic/authorization), which relies on OAuth features that authentik handles differently. When you set `provider.authentik`, agentgateway bridges these gaps as follows:
+Клиенты MCP следуют [спецификации авторизации MCP](https://modelcontextprotocol.io/specification/draft/basic/authorization), которая опирается на возможности OAuth, обрабатываемые authentik иначе. При заданном `provider.authentik` agentgateway устраняет эти различия следующим образом:
 
-- **Non-standard JWKS path.** authentik serves signing keys at `{issuer}/jwks/` instead of `{issuer}/.well-known/jwks.json`. Agentgateway derives the correct URL from your issuer.
-- **Metadata discovery.** Agentgateway fetches authentik's OpenID Connect discovery document at `{issuer}/.well-known/openid-configuration` and serves it to MCP clients as authorization server metadata.
-- **No Dynamic Client Registration in open source authentik.** authentik does not implement [RFC 7591](https://www.rfc-editor.org/rfc/rfc7591.html) in its open source builds, so its discovery document reports `registration_endpoint: null`. Agentgateway injects one that points back at the gateway and answers registration requests with the client that you pre-register in `clientId`. authentik 2026.8.0 adds a registration endpoint ([authentik#8751](https://github.com/goauthentik/authentik/issues/8751)), but only as an enterprise feature, so `clientId` remains the path for open source deployments.
+- **Нестандартный путь JWKS.** authentik предоставляет ключи подписи по адресу `{issuer}/jwks/` вместо `{issuer}/.well-known/jwks.json`. Agentgateway вычисляет правильный URL из issuer.
+- **Обнаружение метаданных.** Agentgateway получает документ обнаружения OpenID Connect authentik по адресу `{issuer}/.well-known/openid-configuration` и предоставляет его клиентам MCP как метаданные сервера авторизации.
+- **Нет динамической регистрации клиентов в открытой версии authentik.** authentik не реализует [RFC 7591](https://www.rfc-editor.org/rfc/rfc7591.html) в сборках с открытым исходным кодом, поэтому документ обнаружения сообщает `registration_endpoint: null`. Agentgateway добавляет конечную точку, указывающую обратно на шлюз, и отвечает на запросы регистрации клиентом, предварительно зарегистрированным в `clientId`. authentik 2026.8.0 добавляет конечную точку регистрации ([authentik#8751](https://github.com/goauthentik/authentik/issues/8751)), но только как корпоративную возможность, поэтому `clientId` остаётся способом работы для открытых развёртываний.
 
 > [!IMPORTANT]
-> Setting `clientId` is required for open source authentik. Because those builds do not support Dynamic Client Registration, the pre-registered client in `clientId` is the only way for MCP clients to complete registration. If you omit it, registration requests fail.
+> Для открытой версии authentik обязательно задать `clientId`. Поскольку эти сборки не поддерживают динамическую регистрацию клиентов, предварительно зарегистрированный клиент в `clientId` — единственный способ завершить регистрацию для клиентов MCP. Если его не задать, запросы регистрации завершатся сбоем.
 
-For the underlying `mcpAuthentication` fields, see [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
 
-## Before you begin {#before-you-begin}
+## Перед началом работы {#before-you-begin}
 
-1. [Install the agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Install [Docker](https://docs.docker.com/get-started/get-docker/) to run authentik locally.
-3. Install [Node.js](https://nodejs.org/) so that `npx` can run the sample MCP server.
-4. Install [jq](https://jqlang.org/) to read values out of authentik's API responses.
+1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
+2. Установите [Docker](https://docs.docker.com/get-started/get-docker/) для локального запуска authentik.
+3. Установите [Node.js](https://nodejs.org/), чтобы `npx` мог запустить тестовый сервер MCP.
+4. Установите [jq](https://jqlang.org/) для чтения значений из ответов API authentik.
 
-The steps use a local authentik instance so that you can complete the guide end to end. To use an existing authentik instance instead, skip to [Step 2](#register) and replace `http://localhost:9000` with your authentik URL throughout.
+В шагах используется локальный экземпляр authentik, чтобы вы могли пройти руководство целиком. Для использования существующего экземпляра перейдите к [шагу 2](#register) и везде замените `http://localhost:9000` URL своего authentik.
 
-## Step 1: Run authentik {#install}
+## Шаг 1: Запустите authentik {#install}
 
-authentik needs PostgreSQL and Redis alongside its server and worker, so run the stack with Docker Compose.
+Помимо сервера и рабочего процесса authentik нужны PostgreSQL и Redis, поэтому запустите стек с помощью Docker Compose.
 
-1. Create a `docker-compose.yaml`. The `AUTHENTIK_BOOTSTRAP_*` values create the admin account and an API token on first start, which lets you configure authentik entirely from the API.
+1. Создайте `docker-compose.yaml`. Значения `AUTHENTIK_BOOTSTRAP_*` создают учётную запись администратора и токен API при первом запуске, что позволяет полностью настроить authentik через API.
 
    ```yaml
    services:
@@ -91,15 +91,15 @@ authentik needs PostgreSQL and Redis alongside its server and worker, so run the
    ```
 
    > [!WARNING]
-   > These credentials are fixed so that the guide is reproducible. Generate strong values and store them in a secret manager for anything other than local testing.
+   > Эти учётные данные фиксированы, чтобы руководство было воспроизводимым. Для любых целей, кроме локальной проверки, генерируйте стойкие значения и храните их в менеджере секретов.
 
-2. Start the stack.
+2. Запустите стек.
 
    ```sh
    docker compose up -d
    ```
 
-3. Wait for authentik to answer API requests. The server migrates its database on first start, so this takes longer than the containers take to come up.
+3. Дождитесь, пока authentik начнёт отвечать на запросы API. При первом запуске сервер выполняет миграцию базы данных, поэтому это занимает больше времени, чем запуск контейнеров.
 
    ```sh
    for i in $(seq 1 90); do
@@ -111,18 +111,18 @@ authentik needs PostgreSQL and Redis alongside its server and worker, so run the
    done
    ```
 
-## Step 2: Create an OAuth provider and application {#register}
+## Шаг 2: Создайте провайдер OAuth и приложение {#register}
 
-Create an OAuth2 provider and an application in authentik, and capture the client ID that agentgateway uses. The following steps use the API so that every value you need lands in a shell variable.
+Создайте провайдер OAuth2 и приложение в authentik и сохраните идентификатор клиента, который будет использовать agentgateway. Следующие шаги используют API, чтобы каждое необходимое значение попадало в переменную оболочки.
 
-1. Set the API base URL and the bootstrap token as an authorization header.
+1. Задайте базовый URL API и начальный токен в качестве заголовка авторизации.
 
    ```sh
    export AUTHENTIK_API=http://localhost:9000/api/v3
    export AK_AUTH_HEADER="Authorization: Bearer docs-bootstrap-token-0123456789"
    ```
 
-2. Look up the flow, signing key, and scope IDs that the provider requires. authentik references these objects by primary key rather than by name, and its worker creates them shortly after the server starts answering requests, so retry until all four lookups return a value.
+2. Найдите идентификаторы потока, ключа подписи и областей доступа, необходимые провайдеру. authentik ссылается на эти объекты по первичному ключу, а не имени, и рабочий процесс создаёт их вскоре после начала обработки запросов сервером, поэтому повторяйте попытки, пока все четыре поиска не вернут значение.
 
    ```sh
    for i in $(seq 1 90); do
@@ -152,9 +152,9 @@ Create an OAuth2 provider and an application in authentik, and capture the clien
    ```
 
    > [!IMPORTANT]
-   > Do not replace this loop with a single pass. `/-/health/ready/` starts returning `200` several seconds before the worker finishes creating the default flows and scope mappings. If the lookups run too early, one of them comes back empty, the provider in the next step fails validation, and `Client ID` prints as `null`.
+   > Не заменяйте этот цикл единственным проходом. `/-/health/ready/` начинает возвращать `200` за несколько секунд до завершения создания стандартных потоков и сопоставлений областей доступа рабочим процессом. Если выполнить поиск слишком рано, один из результатов будет пустым, проверка провайдера на следующем шаге завершится сбоем, а `Client ID` выведется как `null`.
 
-3. Create a public OAuth2 provider. MCP clients are public clients that use PKCE, because they cannot keep a client secret.
+3. Создайте публичного провайдера OAuth2. Клиенты MCP — публичные клиенты с PKCE, поскольку они не могут хранить секрет клиента.
 
    ```sh
    export AUTHENTIK_CLIENT_ID=$(curl -s -X POST -H "${AK_AUTH_HEADER}" \
@@ -174,21 +174,21 @@ Create an OAuth2 provider and an application in authentik, and capture the clien
    echo "Client ID: ${AUTHENTIK_CLIENT_ID}"
    ```
 
-   If the client ID prints as `null`, the provider was not created. Re-run the request without the `| jq -r '.client_id'` filter to see the validation error that authentik returned.
+   Если идентификатор клиента выводится как `null`, провайдер не создан. Повторите запрос без фильтра `| jq -r '.client_id'`, чтобы увидеть ошибку проверки, возвращённую authentik.
 
-   The following table describes the settings that matter for MCP.
+   В следующей таблице описаны настройки, важные для MCP.
 
-   | Setting | Description |
+   | Настройка | Описание |
    | ------- | ----------- |
-   | `client_type` | Must be `public`. MCP clients cannot keep a client secret, so they authenticate with PKCE instead. |
-   | `grant_types` | authentik rejects any grant that is not listed here with `invalid_grant`. `client_credentials` is what lets you mint a token from the command line in [Step 3](#service-account); MCP clients themselves use `authorization_code`. |
-   | `property_mappings` | The scopes the provider can issue. The `profile` scope is what puts the `groups` claim in the token, which the rule in [Step 7](#authorization) reads. |
-   | `sub_mode` | Sets the `sub` claim to the username, which makes tokens easier to read while testing. |
+   | `client_type` | Должно быть `public`. Клиенты MCP не могут хранить секрет клиента, поэтому вместо этого аутентифицируются с помощью PKCE. |
+   | `grant_types` | authentik отклоняет любой не перечисленный здесь тип предоставления с `invalid_grant`. `client_credentials` позволяет получить токен из командной строки на [шаге 3](#service-account); сами клиенты MCP используют `authorization_code`. |
+   | `property_mappings` | Области доступа, которые провайдер может выдавать. Именно область `profile` помещает в токен утверждение `groups`, которое читает правило на [шаге 7](#authorization). |
+   | `sub_mode` | Задаёт утверждение `sub` равным имени пользователя, что упрощает чтение токенов при проверке. |
 
    > [!WARNING]
-   > The `.*` redirect URI matcher accepts **any** callback URL, so that you can connect different MCP clients while you test. Do not use it outside a test environment. An authorization server that accepts any redirect URI lets an attacker intercept authorization codes by sending a victim through a crafted callback. In production, list only the callback URLs of the MCP clients that you allow.
+   > Шаблон URI перенаправления `.*` принимает **любой** URL обратного вызова, позволяя подключать разные клиенты MCP при проверке. Не используйте его вне тестового окружения. Сервер авторизации, принимающий любой URI перенаправления, позволяет злоумышленнику перехватить коды авторизации, направив жертву через специально подготовленный обратный вызов. В рабочей среде перечисляйте только URL обратных вызовов разрешённых клиентов MCP.
 
-4. Create an application that uses the provider. The application slug appears in the issuer URL.
+4. Создайте приложение, использующее провайдер. Краткое имя приложения входит в URL issuer.
 
    ```sh
    export AK_PROVIDER_PK=$(curl -s -H "${AK_AUTH_HEADER}" \
@@ -202,14 +202,14 @@ Create an OAuth2 provider and an application in authentik, and capture the clien
      }" | jq -r '.slug'
    ```
 
-5. Confirm the issuer that authentik now serves. Note the trailing slash, which the `iss` claim also carries.
+5. Проверьте issuer, который теперь предоставляет authentik. Обратите внимание на завершающую косую черту: она также присутствует в утверждении `iss`.
 
    ```sh
    curl -s http://localhost:9000/application/o/agentgateway-mcp/.well-known/openid-configuration \
      | jq '{issuer, jwks_uri, registration_endpoint}'
    ```
 
-   Example output. `registration_endpoint` is `null` because authentik publishes no Dynamic Client Registration endpoint; agentgateway injects one in [Step 5](#verify).
+   Пример вывода. `registration_endpoint` равен `null`, поскольку authentik не публикует конечную точку динамической регистрации клиентов; agentgateway добавит её на [шаге 5](#verify).
 
    ```json
    {
@@ -219,11 +219,11 @@ Create an OAuth2 provider and an application in authentik, and capture the clien
    }
    ```
 
-## Step 3: Create a service account for testing {#service-account}
+## Шаг 3: Создайте сервисную учётную запись для проверки {#service-account}
 
-Real MCP clients get a token by sending the user through a browser login. To keep the verification steps in this guide scriptable, create a service account and use the `client_credentials` grant instead.
+Настоящие клиенты MCP получают токен, направляя пользователя на вход в браузере. Чтобы проверки в этом руководстве можно было выполнять скриптами, создайте сервисную учётную запись и используйте вместо этого предоставление `client_credentials`.
 
-1. Create the service account. Setting `create_group` puts it in a group of the same name, which [Step 7](#authorization) uses for authorization.
+1. Создайте сервисную учётную запись. Настройка `create_group` помещает её в группу с тем же именем, используемую для авторизации на [шаге 7](#authorization).
 
    ```sh
    export AK_SERVICE_ACCOUNT=$(curl -s -X POST -H "${AK_AUTH_HEADER}" \
@@ -237,11 +237,11 @@ Real MCP clients get a token by sending the user through a browser login. To kee
    ```
 
    > [!NOTE]
-   > authentik returns the service account token only in this response. If you lose it, issue a new app password from **Directory > Tokens** rather than reading the old one back.
+   > authentik возвращает токен сервисной учётной записи только в этом ответе. Если вы потеряете его, выдайте новый пароль приложения в **Directory > Tokens**: прочитать старый повторно нельзя.
 
-## Step 4: Configure and start agentgateway {#configure}
+## Шаг 4: Настройте и запустите agentgateway {#configure}
 
-1. Create a `config.yaml` that exposes a sample MCP server on port 3000 and protects it with the `authentik` provider. Substitute the client ID from [Step 2](#register) for `<YOUR_CLIENT_ID>`.
+1. Создайте `config.yaml`, предоставляющий тестовый сервер MCP на порту 3000 и защищающий его провайдером `authentik`. Подставьте идентификатор клиента из [шага 2](#register) вместо `<YOUR_CLIENT_ID>`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -276,26 +276,26 @@ Real MCP clients get a token by sending the user through a browser login. To kee
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-   | Setting | Description |
+   | Настройка | Описание |
    | ------- | ----------- |
-   | `issuer` | The authentik issuer URL, including the trailing slash. Keep the trailing slash, because this value must match the `iss` claim in the token, and authentik mints that claim with one. Agentgateway derives the JWKS URL as `{issuer}/jwks/` and normalizes any trailing slash first, so you do not need to configure `jwks`. |
-   | `audiences` | The OAuth client ID. authentik sets the `aud` claim of its tokens to the client ID rather than to a separate API identifier, so this value must match `clientId`. |
-   | `clientId` | The client ID of the public client that you created in authentik. Agentgateway returns this client to MCP clients that attempt Dynamic Client Registration. |
+   | `issuer` | URL issuer authentik, включая завершающую косую черту. Сохраните её, поскольку значение должно совпадать с утверждением `iss` в токене, а authentik создаёт это утверждение с косой чертой. Agentgateway вычисляет URL JWKS как `{issuer}/jwks/`, предварительно нормализуя завершающую косую черту, поэтому задавать `jwks` не нужно. |
+   | `audiences` | Идентификатор клиента OAuth. authentik задаёт утверждение `aud` своих токенов равным идентификатору клиента, а не отдельному идентификатору API, поэтому значение должно совпадать с `clientId`. |
+   | `clientId` | Идентификатор публичного клиента, созданного в authentik. Agentgateway возвращает этого клиента клиентам MCP, пытающимся выполнить динамическую регистрацию. |
 
    > [!NOTE]
-   > authentik does not support [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html) resource indicators, and unlike Auth0 and Okta, it has no `audience` query parameter workaround. This is why `audiences` must be set to the client ID that authentik puts in the `aud` claim.
+   > authentik не поддерживает индикаторы ресурсов [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html) и, в отличие от Auth0 и Okta, не имеет обходного решения с параметром запроса `audience`. Поэтому `audiences` должен быть равен идентификатору клиента, который authentik помещает в утверждение `aud`.
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-## Step 5: Verify that unauthenticated requests are rejected {#verify}
+## Шаг 5: Проверьте отклонение неаутентифицированных запросов {#verify}
 
-Agentgateway runs in the foreground, so run the following commands in another terminal.
+Agentgateway работает на переднем плане, поэтому выполните следующие команды в другом терминале.
 
-1. Send an MCP `initialize` request without a token.
+1. Отправьте запрос MCP `initialize` без токена.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -304,21 +304,21 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway returns `401` with a `WWW-Authenticate` header that points MCP clients at the protected resource metadata.
+   Agentgateway возвращает `401` с заголовком `WWW-Authenticate`, который указывает клиентам MCP на метаданные защищённого ресурса.
 
    ```
    HTTP/1.1 401 Unauthorized
    www-authenticate: Bearer resource_metadata="http://localhost:3000/.well-known/oauth-protected-resource/mcp"
    ```
 
-2. Inspect the authorization server metadata that the gateway serves.
+2. Изучите метаданные сервера авторизации, предоставляемые шлюзом.
 
    ```sh
    curl -s http://localhost:3000/.well-known/oauth-authorization-server \
      | jq '{issuer, jwks_uri, registration_endpoint}'
    ```
 
-   Two of the three adaptations from [Why the authentik provider is needed](#why) are visible here. `jwks_uri` is the derived `{issuer}/jwks/` path, and `registration_endpoint` now points at the gateway even though authentik reported `null` for it in [Step 2](#register).
+   Здесь видны два из трёх изменений, описанных в разделе [Зачем нужен провайдер authentik](#why). `jwks_uri` — вычисленный путь `{issuer}/jwks/`, а `registration_endpoint` теперь указывает на шлюз, хотя на [шаге 2](#register) authentik сообщал для него `null`.
 
    ```json
    {
@@ -328,7 +328,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
    }
    ```
 
-3. Register a client against that injected endpoint.
+3. Зарегистрируйте клиента через эту добавленную конечную точку.
 
    ```sh
    curl -s -X POST http://localhost:3000/.well-known/oauth-authorization-server/client-registration \
@@ -337,11 +337,11 @@ Agentgateway runs in the foreground, so run the following commands in another te
      | jq '{client_id, token_endpoint_auth_method}'
    ```
 
-   The gateway answers with the client you configured in `clientId` rather than creating a new one in authentik. This is what lets MCP clients that insist on registering themselves complete the flow.
+   Шлюз отвечает клиентом, настроенным в `clientId`, а не создаёт нового в authentik. Именно это позволяет клиентам MCP, требующим самостоятельной регистрации, завершить поток.
 
-## Step 6: Call the MCP server with a token {#token}
+## Шаг 6: Вызовите сервер MCP с токеном {#token}
 
-1. Request a token for the service account. Include the `profile` scope so that authentik adds the `groups` claim, which [Step 7](#authorization) needs.
+1. Запросите токен для сервисной учётной записи. Включите область `profile`, чтобы authentik добавил утверждение `groups`, необходимое на [шаге 7](#authorization).
 
    ```sh
    export TOKEN="$(curl -s -X POST http://localhost:9000/application/o/token/ \
@@ -352,7 +352,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
      --data-urlencode 'scope=openid profile' | jq -r .access_token)"
    ```
 
-2. Send the token as a bearer token.
+2. Отправьте токен как токен Bearer.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -362,7 +362,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway fetches authentik's keys from the derived `{issuer}/jwks/` URL, validates the token, and returns the MCP server's response.
+   Agentgateway получает ключи authentik по вычисленному URL `{issuer}/jwks/`, проверяет токен и возвращает ответ сервера MCP.
 
    ```
    HTTP/1.1 200 OK
@@ -374,13 +374,13 @@ Agentgateway runs in the foreground, so run the following commands in another te
    ```
 
    > [!TIP]
-   > The `client_credentials` grant is a convenience for this guide. Real MCP clients use the authorization code flow with PKCE, which the gateway advertises through the metadata that you inspected in [Step 5](#verify).
+   > Предоставление `client_credentials` используется здесь для удобства. Настоящие клиенты MCP используют поток authorization code с PKCE, о котором шлюз сообщает через метаданные, проверенные на [шаге 5](#verify).
 
-## Step 7: Restrict access by group {#authorization}
+## Шаг 7: Ограничьте доступ по группе {#authorization}
 
-authentik includes the user's groups in the token when the request asks for the `profile` scope. Combine those claims with agentgateway [authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}) rules.
+authentik включает группы пользователя в токен, если запрос запрашивает область `profile`. Сочетайте эти утверждения с правилами [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}) agentgateway.
 
-1. Add an `authorization` policy alongside `mcpAuthentication` in your `config.yaml` that requires the `mcp-agent` group.
+1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую группу `mcp-agent`.
 
    ```yaml
      policies:
@@ -405,13 +405,13 @@ authentik includes the user's groups in the token when the request asks for the 
          - '"mcp-agent" in jwt.groups'
    ```
 
-2. Restart agentgateway to apply the policy. Because the service account is in the `mcp-agent` group, the request from [Step 6](#token) still succeeds.
+2. Перезапустите agentgateway для применения политики. Поскольку сервисная учётная запись входит в группу `mcp-agent`, запрос из [шага 6](#token) по-прежнему проходит успешно.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. To confirm that the rule is enforced, create a second service account in a different group and repeat the request with its token.
+3. Чтобы убедиться в применении правила, создайте вторую сервисную учётную запись в другой группе и повторите запрос с её токеном.
 
    ```sh
    export AK_GUEST=$(curl -s -X POST -H "${AK_AUTH_HEADER}" \
@@ -432,22 +432,22 @@ authentik includes the user's groups in the token when the request asks for the 
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   The token is valid, so authentication succeeds, but the authorization rule denies the request with `403`.
+   Токен действителен, поэтому аутентификация проходит успешно, но правило авторизации отклоняет запрос с кодом `403`.
 
-## Connect an MCP client {#connect}
+## Подключение клиента MCP {#connect}
 
-Point your MCP client at the gateway's MCP endpoint, `http://localhost:3000/mcp`. The client discovers the authorization server through the gateway, registers against the injected endpoint that you verified in [Step 5](#verify), and redirects the user to authentik to log in and consent.
+Направьте клиент MCP на конечную точку MCP шлюза, `http://localhost:3000/mcp`. Клиент обнаружит сервер авторизации через шлюз, зарегистрируется через добавленную конечную точку, проверенную на [шаге 5](#verify), и перенаправит пользователя в authentik для входа и предоставления согласия.
 
-## Clean up {#cleanup}
+## Очистка {#cleanup}
 
-Remove the authentik stack and stop agentgateway.
+Удалите стек authentik и остановите agentgateway.
 
 ```sh
 docker compose down -v
 ```
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
-- [authentik documentation](https://docs.goauthentik.io/)
-- [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [MCP authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Документация authentik](https://docs.goauthentik.io/)
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})

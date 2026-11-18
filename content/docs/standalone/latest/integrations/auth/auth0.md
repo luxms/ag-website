@@ -1,43 +1,43 @@
 ---
 title: Auth0
 weight: 30
-description: Protect MCP servers with Auth0 as the authorization server.
+description: Защитите серверы MCP с помощью Auth0 в качестве сервера авторизации.
 ---
 
-[Auth0](https://auth0.com/) is an identity platform that provides authentication and authorization services. Agentgateway includes a native `auth0` MCP authentication provider so that you can use Auth0 as the authorization server for your MCP servers.
+[Auth0](https://auth0.com/) — платформа управления удостоверениями, предоставляющая службы аутентификации и авторизации. Agentgateway включает встроенного провайдера аутентификации MCP `auth0`, позволяющего использовать Auth0 как сервер авторизации для серверов MCP.
 
-In this guide, you create an API and applications in Auth0, protect a sample MCP server with the `auth0` provider, and verify that agentgateway rejects unauthenticated requests and admits tokens that Auth0 issues.
+В этом руководстве вы создадите API и приложения в Auth0, защитите тестовый сервер MCP провайдером `auth0` и убедитесь, что agentgateway отклоняет неаутентифицированные запросы и принимает токены, выданные Auth0.
 
-## Why the Auth0 provider is needed {#why}
+## Зачем нужен провайдер Auth0 {#why}
 
-MCP clients follow the [MCP authorization specification](https://modelcontextprotocol.io/specification/draft/basic/authorization), which relies on OAuth behaviors that Auth0 implements differently. Auth0 does not support [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html) resource indicators, which MCP clients use to request a token for a specific resource. Instead, Auth0 expects its own [`audience` parameter](https://auth0.com/docs/secure/tokens/access-tokens/get-access-tokens). Without a workaround, Auth0 issues an opaque access token that agentgateway cannot validate as a JWT.
+Клиенты MCP следуют [спецификации авторизации MCP](https://modelcontextprotocol.io/specification/draft/basic/authorization), которая опирается на поведение OAuth, реализованное в Auth0 иначе. Auth0 не поддерживает индикаторы ресурсов [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html), с помощью которых клиенты MCP запрашивают токен для определённого ресурса. Вместо этого Auth0 ожидает собственный [параметр `audience`](https://auth0.com/docs/secure/tokens/access-tokens/get-access-tokens). Без обходного решения Auth0 выдаёт непрозрачный токен доступа, который agentgateway не может проверить как JWT.
 
-When you set `provider.auth0`, agentgateway bridges this gap as follows:
+При заданном `provider.auth0` agentgateway устраняет это различие следующим образом:
 
-- Appends your first configured audience to Auth0's authorization endpoint as an `audience` query parameter, so that Auth0 issues a JWT for your API rather than an opaque token. You verify this in [Step 3](#verify).
-- Fetches keys from `{issuer}/.well-known/jwks.json` after removing the trailing slash from the issuer value.
+- Добавляет первую настроенную аудиторию в конечную точку авторизации Auth0 как параметр запроса `audience`, чтобы Auth0 выдавал JWT для вашего API, а не непрозрачный токен. Вы проверите это на [шаге 3](#verify).
+- Получает ключи из `{issuer}/.well-known/jwks.json`, предварительно удалив завершающую косую черту из значения issuer.
 
-For the underlying `mcpAuthentication` fields, see [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
 
-## Before you begin {#before-you-begin}
+## Перед началом работы {#before-you-begin}
 
-1. [Install the agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Install [Node.js](https://nodejs.org/) so that `npx` can run the sample MCP server.
-3. Make sure that you have access to an [Auth0 tenant](https://auth0.com/docs/get-started/auth0-overview/create-tenants) and permission to create an API and applications in it. A free tenant is sufficient.
+1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
+2. Установите [Node.js](https://nodejs.org/), чтобы `npx` мог запустить тестовый сервер MCP.
+3. Убедитесь, что у вас есть доступ к [тенанту Auth0](https://auth0.com/docs/get-started/auth0-overview/create-tenants) и разрешение на создание в нём API и приложений. Достаточно бесплатного тенанта.
 
-## Step 1: Set up Auth0 {#register}
+## Шаг 1: Настройте Auth0 {#register}
 
-Create an API and the applications that your clients use, then collect the values that agentgateway needs.
+Создайте API и приложения, используемые клиентами, затем соберите значения, необходимые agentgateway.
 
-1. In the Auth0 Dashboard, go to **Applications > APIs** and click **Create API**. Enter a name such as `agentgateway API`, and set the **Identifier** to the resource URL that your MCP clients request, such as `https://api.example.com`. The identifier becomes the `aud` claim of the tokens that Auth0 issues.
+1. В Auth0 Dashboard перейдите в **Applications > APIs** и нажмите **Create API**. Введите имя, например `agentgateway API`, и задайте **Identifier** равным URL ресурса, запрашиваемого клиентами MCP, например `https://api.example.com`. Этот идентификатор становится утверждением `aud` в токенах, выдаваемых Auth0.
 
-2. On the API's **Settings** tab, enable **Add Permissions in the Access Token**. Then define the permissions that your MCP server enforces on the **Permissions** tab, such as `read:tools`. You use this permission in [Step 5](#authorization).
+2. На вкладке **Settings** API включите **Add Permissions in the Access Token**. Затем на вкладке **Permissions** определите разрешения, проверяемые сервером MCP, например `read:tools`. Вы используете это разрешение на [шаге 5](#authorization).
 
-3. Go to **Applications > Applications** and click **Create Application**. Choose **Native** for local MCP clients, or **Single Page Application** for browser-based clients. Both are public clients that use PKCE, which is what MCP clients require. On the application's **Settings** tab, under **Application URIs**, add the callback URLs of the MCP clients that you plan to connect.
+3. Перейдите в **Applications > Applications** и нажмите **Create Application**. Выберите **Native** для локальных клиентов MCP или **Single Page Application** для браузерных клиентов. Оба варианта — публичные клиенты с PKCE, что и требуется клиентам MCP. На вкладке **Settings** приложения в разделе **Application URIs** добавьте URL обратных вызовов клиентов MCP, которые планируете подключить.
 
-4. Create a second application of type **Machine to Machine**, authorize it for the API that you created, and grant it the `read:tools` permission. You use this application to request a token from the command line in [Step 4](#token), which keeps the verification steps scriptable. Note its **Client ID** and **Client Secret**.
+4. Создайте второе приложение типа **Machine to Machine**, разрешите ему доступ к созданному API и предоставьте разрешение `read:tools`. Вы используете это приложение для запроса токена из командной строки на [шаге 4](#token), что позволяет выполнять проверки скриптами. Запишите его **Client ID** и **Client Secret**.
 
-5. Save the values that the rest of this guide uses.
+5. Сохраните значения для дальнейших шагов руководства.
 
    ```sh
    export AUTH0_TENANT_URL='https://your-tenant.us.auth0.com'
@@ -47,18 +47,18 @@ Create an API and the applications that your clients use, then collect the value
    export AUTH0_CLIENT_SECRET='<your-m2m-client-secret>'
    ```
 
-   | Variable | Where to find it |
+   | Переменная | Где найти |
    | -------- | ---------------- |
-   | `AUTH0_TENANT_URL` | Your tenant URL, including `https://` and with no trailing slash. The **Domain** on any application's **Settings** tab, prefixed with `https://`. |
-   | `AUTH0_ISSUER` | Derived from the tenant URL. Auth0 mints the `iss` claim with a trailing slash, so this value keeps it. |
-   | `AUTH0_AUDIENCE` | The **Identifier** of the API that you created in step 1. |
-   | `AUTH0_CLIENT_ID` and `AUTH0_CLIENT_SECRET` | The **Settings** tab of the machine-to-machine application from step 4. |
+   | `AUTH0_TENANT_URL` | URL тенанта, включая `https://` и без завершающей косой черты. Это **Domain** на вкладке **Settings** любого приложения с префиксом `https://`. |
+   | `AUTH0_ISSUER` | Выводится из URL тенанта. Auth0 создаёт утверждение `iss` с завершающей косой чертой, поэтому это значение сохраняет её. |
+   | `AUTH0_AUDIENCE` | **Identifier** API, созданного на шаге 1. |
+   | `AUTH0_CLIENT_ID` и `AUTH0_CLIENT_SECRET` | Вкладка **Settings** приложения machine-to-machine из шага 4. |
 
-   Agentgateway expands `${...}` references when it loads a configuration file, so the same variables also fill in the `config.yaml` that you create next. If a variable is unset, agentgateway exits with `environment variable not found` rather than starting with a broken configuration.
+   Agentgateway подставляет значения ссылок `${...}` при загрузке файла конфигурации, поэтому те же переменные заполнят и `config.yaml`, который вы создадите далее. Если переменная не задана, agentgateway завершается с сообщением `environment variable not found`, а не запускается с неработоспособной конфигурацией.
 
-## Step 2: Configure and start agentgateway {#configure}
+## Шаг 2: Настройте и запустите agentgateway {#configure}
 
-1. Create a `config.yaml` file that exposes a sample MCP server on port 3000 and protects it with the `auth0` provider.
+1. Создайте файл `config.yaml`, предоставляющий тестовый сервер MCP на порту 3000 и защищающий его провайдером `auth0`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -91,21 +91,21 @@ Create an API and the applications that your clients use, then collect the value
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-   | Setting | Description |
+   | Настройка | Описание |
    | ------- | ----------- |
-   | `issuer` | Your Auth0 tenant domain, including the trailing slash. Auth0 mints the `iss` claim with a trailing slash, and this value must match it. |
-   | `audiences` | The **Identifier** of your Auth0 API. The first entry is the value that agentgateway sends to Auth0 as the `audience` query parameter, so list your API identifier first. |
-   | `provider.auth0` | Enables the Auth0-specific behavior described in [Why the Auth0 provider is needed](#why). Takes no fields. |
-   | `resourceMetadata` | The protected resource metadata that agentgateway serves to MCP clients, which you inspect in [Step 3](#verify). |
-   | `jwks` | Optional. Because `provider.auth0` is set, the derived JWKS URL uses the issuer value without its trailing slash. To fetch keys from somewhere else, such as a local file or an internal mirror, set `jwks` explicitly to override the derived URL. |
+   | `issuer` | Домен тенанта Auth0, включая завершающую косую черту. Auth0 создаёт утверждение `iss` с завершающей косой чертой, и это значение должно ему соответствовать. |
+   | `audiences` | **Identifier** вашего API Auth0. Первая запись — значение, которое agentgateway отправляет в Auth0 как параметр запроса `audience`, поэтому укажите идентификатор своего API первым. |
+   | `provider.auth0` | Включает специальное поведение Auth0, описанное в разделе [Зачем нужен провайдер Auth0](#why). Не принимает полей. |
+   | `resourceMetadata` | Метаданные защищённого ресурса, предоставляемые agentgateway клиентам MCP; вы проверите их на [шаге 3](#verify). |
+   | `jwks` | Необязательно. Поскольку задан `provider.auth0`, вычисленный URL JWKS использует значение issuer без завершающей косой черты. Для получения ключей из другого места, например локального файла или внутреннего зеркала, задайте `jwks` явно, переопределив вычисленный URL. |
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    info  state_manager  loaded config from File("config.yaml")
@@ -113,11 +113,11 @@ Create an API and the applications that your clients use, then collect the value
    info  proxy::gateway started bind  bind="bind/3000"
    ```
 
-## Step 3: Verify that unauthenticated requests are rejected {#verify}
+## Шаг 3: Проверьте отклонение неаутентифицированных запросов {#verify}
 
-Agentgateway runs in the foreground, so run the following commands in another terminal.
+Agentgateway работает на переднем плане, поэтому выполните следующие команды в другом терминале.
 
-1. Send an MCP `initialize` request without a token.
+1. Отправьте запрос MCP `initialize` без токена.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -126,7 +126,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway returns `401` with a `WWW-Authenticate` header that points MCP clients at the protected resource metadata.
+   Agentgateway возвращает `401` с заголовком `WWW-Authenticate`, который указывает клиентам MCP на метаданные защищённого ресурса.
 
    ```
    HTTP/1.1 401 Unauthorized
@@ -135,25 +135,25 @@ Agentgateway runs in the foreground, so run the following commands in another te
    {"error":"unauthorized","error_description":"JWT token required"}
    ```
 
-2. Follow that pointer to see the metadata that the gateway serves.
+2. Перейдите по этому указателю, чтобы увидеть метаданные, предоставляемые шлюзом.
 
    ```sh
    curl -s http://localhost:3000/.well-known/oauth-protected-resource/mcp
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {"resource":"http://localhost:3000/mcp","authorization_servers":["http://localhost:3000/mcp"],"mcp_protocol_version":"2025-06-18","resource_type":"mcp-server","bearer_methods_supported":["header"],"scopes_supported":["read:tools"]}
    ```
 
-3. Confirm that agentgateway appends your audience to Auth0's authorization endpoint.
+3. Убедитесь, что agentgateway добавляет вашу аудиторию в конечную точку авторизации Auth0.
 
    ```sh
    curl -s http://localhost:3000/.well-known/oauth-authorization-server
    ```
 
-   The `authorization_endpoint` carries an `audience` query parameter that Auth0's own discovery document does not include.
+   `authorization_endpoint` содержит параметр запроса `audience`, которого нет в собственном документе обнаружения Auth0.
 
    ```json
    ...
@@ -161,11 +161,11 @@ Agentgateway runs in the foreground, so run the following commands in another te
    "token_endpoint": "https://your-tenant.us.auth0.com/oauth/token",
    ```
 
-## Step 4: Call the MCP server with a token {#token}
+## Шаг 4: Вызовите сервер MCP с токеном {#token}
 
-MCP clients complete the OAuth flow themselves. To get a token by hand, use the client credentials flow with the machine-to-machine application from [Step 1](#register).
+Клиенты MCP самостоятельно выполняют поток OAuth. Чтобы получить токен вручную, используйте поток client credentials с приложением machine-to-machine из [шага 1](#register).
 
-1. Request a token from your tenant. The `audience` parameter is what makes Auth0 return a JWT for your API rather than an opaque token.
+1. Запросите токен у своего тенанта. Именно параметр `audience` заставляет Auth0 вернуть JWT для вашего API вместо непрозрачного токена.
 
    ```sh
    export TOKEN="$(curl -s -X POST "${AUTH0_TENANT_URL}/oauth/token" \
@@ -176,7 +176,7 @@ MCP clients complete the OAuth flow themselves. To get a token by hand, use the 
      | jq -r .access_token)"
    ```
 
-2. Send the token as a bearer token.
+2. Отправьте токен как токен Bearer.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -186,7 +186,7 @@ MCP clients complete the OAuth flow themselves. To get a token by hand, use the 
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway fetches Auth0's keys from the derived JWKS URL, validates the token, and returns the MCP server's response.
+   Agentgateway получает ключи Auth0 по вычисленному URL JWKS, проверяет токен и возвращает ответ сервера MCP.
 
    ```
    HTTP/1.1 200 OK
@@ -198,13 +198,13 @@ MCP clients complete the OAuth flow themselves. To get a token by hand, use the 
    ```
 
    > [!TIP]
-   > The client credentials flow is a convenience for this guide. Real MCP clients use the authorization code flow with PKCE, which the gateway advertises through the metadata that you inspected in [Step 3](#verify).
+   > Поток client credentials используется здесь для удобства. Настоящие клиенты MCP используют поток authorization code с PKCE, о котором шлюз сообщает через метаданные, проверенные на [шаге 3](#verify).
 
-## Step 5: Restrict access by permission {#authorization}
+## Шаг 5: Ограничьте доступ по разрешению {#authorization}
 
-Because MCP authentication runs at the route level, you can use claims from the validated Auth0 token in an [authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}) policy. Auth0 puts the permissions that you grant to an application in the `permissions` claim when the API has **Add Permissions in the Access Token** enabled, which you did in [Step 1](#register).
+Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Auth0 в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}). Auth0 помещает разрешения, предоставленные приложению, в утверждение `permissions`, когда для API включён **Add Permissions in the Access Token**, как вы сделали на [шаге 1](#register).
 
-1. Add an `authorization` policy alongside `mcpAuthentication` in your `config.yaml` that requires the `read:tools` permission.
+1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую разрешение `read:tools`.
 
    ```yaml
      policies:
@@ -227,20 +227,20 @@ Because MCP authentication runs at the route level, you can use claims from the 
          - '"read:tools" in jwt.permissions'
    ```
 
-2. Restart agentgateway to apply the policy. Because the machine-to-machine application was granted `read:tools`, the request from [Step 4](#token) still succeeds.
+2. Перезапустите agentgateway для применения политики. Поскольку приложению machine-to-machine предоставлено `read:tools`, запрос из [шага 4](#token) по-прежнему проходит успешно.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. To confirm that the rule is enforced, create another **Machine to Machine** application in Auth0, authorize it for your API, but do not grant it the `read:tools` permission. Save its credentials.
+3. Чтобы убедиться в применении правила, создайте в Auth0 ещё одно приложение **Machine to Machine**, разрешите ему доступ к своему API, но не предоставляйте разрешение `read:tools`. Сохраните его учётные данные.
 
    ```sh
    export AUTH0_UNAUTHORIZED_CLIENT_ID='<second-m2m-client-id>'
    export AUTH0_UNAUTHORIZED_CLIENT_SECRET='<second-m2m-client-secret>'
    ```
 
-4. Request a token with that application and repeat the request.
+4. Запросите токен с помощью этого приложения и повторите запрос.
 
    ```sh
    export NO_PERM_TOKEN="$(curl -s -X POST "${AUTH0_TENANT_URL}/oauth/token" \
@@ -257,18 +257,18 @@ Because MCP authentication runs at the route level, you can use claims from the 
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   The token is valid, so authentication succeeds, but the authorization rule denies the request with `403`.
+   Токен действителен, поэтому аутентификация проходит успешно, но правило авторизации отклоняет запрос с кодом `403`.
 
    ```
    403
    ```
 
-## Connect an MCP client {#connect}
+## Подключение клиента MCP {#connect}
 
-Point your MCP client at the gateway's MCP endpoint, `http://localhost:3000/mcp`. The client discovers the authorization server through the gateway, and redirects the user to Auth0 to log in and consent.
+Направьте клиент MCP на конечную точку MCP шлюза, `http://localhost:3000/mcp`. Клиент обнаружит сервер авторизации через шлюз и перенаправит пользователя в Auth0 для входа и предоставления согласия.
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
-- [Auth0 documentation](https://auth0.com/docs)
-- [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [MCP authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Документация Auth0](https://auth0.com/docs)
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})

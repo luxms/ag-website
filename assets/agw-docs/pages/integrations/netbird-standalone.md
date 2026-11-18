@@ -1,57 +1,57 @@
-[NetBird Agent Network](https://docs.netbird.io/agent-network) provides an identity-aware access layer for AI agents. It connects agents to LLM APIs, AI gateways, and private resources over NetBird's encrypted network, and applies access policies before traffic reaches the destination.
+[NetBird Agent Network](https://docs.netbird.io/agent-network) предоставляет агентам ИИ уровень доступа с учётом идентичности. Он подключает агентов к API LLM, шлюзам ИИ и частным ресурсам по зашифрованной сети NetBird и применяет политики доступа до доставки трафика назначению.
 
-With agentgateway configured as an Agent Network provider, NetBird authenticates the caller and forwards authorized OpenAI and Anthropic requests to a private agentgateway listener. Agentgateway then authenticates NetBird with a virtual key, routes the request to the appropriate provider, applies gateway policies, and records request telemetry.
+Если agentgateway настроен как провайдер Agent Network, NetBird аутентифицирует вызывающую сторону и передаёт разрешённые запросы OpenAI и Anthropic частному слушателю agentgateway. Agentgateway проверяет NetBird виртуальным ключом, направляет запрос нужному провайдеру, применяет политики шлюза и записывает телеметрию.
 
-## Benefits
+## Преимущества {#benefits}
 
-- **Keyless access for agents:** Keep upstream provider credentials in agentgateway instead of distributing them to every agent.
-- **Identity-aware traffic:** NetBird replaces reserved identity headers with trusted user and group values for each authenticated caller.
-- **Layered access control:** Combine NetBird identity and network policies with agentgateway authentication, routing, rate limits, guardrails, and other traffic policies.
-- **Private gateway ingress:** Make the AI listener reachable only from the NetBird proxy instead of exposing it directly to clients or the public internet.
-- **Auditing and cost visibility:** Attribute agentgateway request logs, token usage, and cost data to the NetBird identity that initiated the request.
+- **Доступ агентов без ключей:** храните учётные данные провайдеров в agentgateway, не выдавая их каждому агенту.
+- **Трафик с идентичностью:** NetBird заменяет зарезервированные заголовки идентификации доверенными значениями пользователя и групп для каждой аутентифицированной стороны.
+- **Многоуровневый контроль доступа:** сочетайте идентичность и сетевые политики NetBird с аутентификацией, маршрутизацией, ограничениями частоты, защитными проверками и другими политиками agentgateway.
+- **Частный вход шлюза:** разрешите доступ к слушателю ИИ только прокси NetBird, не предоставляя его напрямую клиентам или интернету.
+- **Аудит и прозрачность расходов:** связывайте журналы запросов, токены и стоимость agentgateway с идентичностью NetBird, инициировавшей запрос.
 
-## How the integration works
+## Как работает интеграция {#how-the-integration-works}
 
-1. An agent connects to an Agent Network endpoint through NetBird's encrypted tunnel.
-2. NetBird authenticates the agent and evaluates the applicable Agent Network policy.
-3. The NetBird proxy removes caller-supplied reserved headers, adds trusted `x-netbird-user-id` and `x-netbird-groups` values, and presents the agentgateway virtual key.
-4. A private agentgateway listener validates the virtual key and routes OpenAI or Anthropic traffic to the configured backend.
-5. Agentgateway applies its policies and can record the NetBird identity with request, token, latency, and cost telemetry.
+1. Агент подключается к конечной точке Agent Network через зашифрованный туннель NetBird.
+2. NetBird аутентифицирует агента и проверяет применимую политику Agent Network.
+3. Прокси NetBird удаляет переданные клиентом зарезервированные заголовки, добавляет доверенные `x-netbird-user-id` и `x-netbird-groups` и предъявляет виртуальный ключ agentgateway.
+4. Частный слушатель agentgateway проверяет виртуальный ключ и направляет трафик OpenAI или Anthropic настроенному бэкенду.
+5. Agentgateway применяет политики и может записывать идентичность NetBird вместе с телеметрией запросов, токенов, задержек и стоимости.
 
 > [!WARNING]
-> Trust the NetBird identity headers only when clients cannot reach the private AI listener without passing through the NetBird proxy. Enforce this boundary with a host firewall, private network, or an equivalent control. Treat `x-netbird-groups` as attribution data, not as a delimiter-safe authorization claim.
+> Доверяйте заголовкам идентификации NetBird, только если клиенты не могут обращаться к частному слушателю ИИ в обход прокси NetBird. Обеспечьте это брандмауэром хоста, частной сетью или аналогичным средством. Считайте `x-netbird-groups` данными атрибуции, а не утверждением авторизации с гарантированно безопасными разделителями.
 
-## Set up the integration
+## Настройка интеграции {#set-up-the-integration}
 
-1. Configure agentgateway with the OpenAI, Anthropic, or other compatible backends that your agents need.
-2. Protect the listener that NetBird uses with a dedicated virtual key. Give NetBird the key and configure agentgateway to validate the same value.
-3. Restrict the listener so that only the NetBird proxy can reach it.
-4. In the NetBird dashboard, create an `agentgateway` Agent Network provider with the private proxy URL and virtual key.
-5. Create an Agent Network endpoint and policies that grant the intended agents access to the provider.
-6. Optionally add the trusted NetBird identity headers to agentgateway request logs for per-user and per-group attribution.
+1. Настройте в agentgateway необходимые агентам бэкенды OpenAI, Anthropic или другие совместимые.
+2. Защитите слушатель NetBird отдельным виртуальным ключом. Передайте ключ NetBird и настройте проверку того же значения в agentgateway.
+3. Разрешите обращаться к слушателю только прокси NetBird.
+4. На панели NetBird создайте провайдера Agent Network `agentgateway` с частным URL прокси и виртуальным ключом.
+5. Создайте конечную точку Agent Network и политики доступа нужных агентов к провайдеру.
+6. При необходимости добавьте доверенные заголовки идентификации NetBird в журналы запросов для атрибуции по пользователям и группам.
 
-Follow the [NetBird Agent Network documentation](https://docs.netbird.io/agent-network) for provider creation, policies, endpoints, and client enrollment.
+Создание провайдера, политики, конечные точки и регистрация клиентов описаны в [документации NetBird Agent Network](https://docs.netbird.io/agent-network).
 
-## Try the end-to-end example
+## Сквозной пример {#try-the-end-to-end-example}
 
-The agentgateway repository includes a standalone Docker Compose example that runs NetBird and agentgateway on one Docker host. It uses two agentgateway instances: a public management gateway terminates TLS and routes NetBird management and dashboard traffic, while a private AI gateway accepts requests from the NetBird proxy. The example demonstrates:
+Репозиторий agentgateway содержит пример автономного развёртывания Docker Compose, запускающий NetBird и agentgateway на одном Docker-хосте. Он использует два экземпляра agentgateway: публичный шлюз управления завершает TLS и маршрутизирует трафик управления и панели NetBird, а частный шлюз ИИ принимает запросы прокси NetBird. Пример показывает:
 
-- A private AI listener that is protected by strict virtual-key authentication.
-- OpenAI and Anthropic request routing through one Agent Network endpoint.
-- Trusted NetBird identity attribution in agentgateway request logs.
-- Static management and wildcard certificates generated from a private demo certificate authority (CA).
-- Verification of management connectivity, private listener exposure, virtual-key authentication, and requests through the NetBird tunnel.
+- Частный слушатель ИИ со строгой аутентификацией виртуальным ключом.
+- Маршрутизацию запросов OpenAI и Anthropic через одну конечную точку Agent Network.
+- Атрибуцию доверенной идентичности NetBird в журналах запросов agentgateway.
+- Статические сертификаты управления и wildcard-сертификаты от частного демонстрационного центра сертификации (CA).
+- Проверку связи управления, доступности частного слушателя, аутентификации ключом и запросов через туннель NetBird.
 
-The example is a reference deployment. Review its pinned component versions, Docker host and DNS requirements, certificate trust setup, and production-hardening notes before adapting it to your environment. For production, automate certificate renewal and deployment; native standalone ACME lifecycle support is tracked in [#3293](https://github.com/agentgateway/agentgateway/issues/3293).
+Пример служит эталонным развёртыванием. Перед адаптацией изучите закреплённые версии, требования к Docker-хосту и DNS, настройку доверия сертификатам и рекомендации для промышленной среды. Автоматизируйте обновление и развёртывание сертификатов; нативная поддержка жизненного цикла ACME в автономном режиме отслеживается в [#3293](https://github.com/agentgateway/agentgateway/issues/3293).
 
 {{< cards >}}
-{{< card link="https://docs.netbird.io/agent-network" title="NetBird Agent Network docs" icon="external-link" description="Learn about Agent Network architecture, policies, providers, usage, and logs." >}}
-{{< card link="https://github.com/agentgateway/agentgateway/tree/main/examples/netbird-agent-network/standalone" title="NetBird standalone example" icon="external-link" description="Deploy and verify NetBird Agent Network with agentgateway using Docker Compose." >}}
+{{< card link="https://docs.netbird.io/agent-network" title="Документация NetBird Agent Network" icon="external-link" description="Изучите архитектуру, политики, провайдеров, использование и журналы Agent Network." >}}
+{{< card link="https://github.com/agentgateway/agentgateway/tree/main/examples/netbird-agent-network/standalone" title="Пример автономного NetBird" icon="external-link" description="Разверните и проверьте NetBird Agent Network с agentgateway через Docker Compose." >}}
 {{< /cards >}}
 
-## Production considerations
+## Рекомендации для промышленной среды {#production-considerations}
 
-- Use a dedicated virtual key for the NetBird-to-agentgateway hop and rotate it according to your credential policy.
-- Keep the AI listener private and allow ingress only from the NetBird proxy. A shared key alone does not make caller-supplied identity headers trustworthy.
-- Use TLS between the NetBird proxy and agentgateway when the network path is not already protected to your requirements.
-- Align model names and aliases between NetBird and agentgateway when you use NetBird usage metering or agentgateway cost reporting.
+- Используйте отдельный виртуальный ключ для соединения NetBird с agentgateway и ротируйте его по вашей политике.
+- Сохраняйте слушатель ИИ частным, разрешая вход только от прокси NetBird. Общий ключ сам по себе не делает клиентские заголовки идентификации доверенными.
+- Используйте TLS между прокси NetBird и agentgateway, если сетевой путь не защищён согласно вашим требованиям.
+- Согласуйте имена и псевдонимы моделей в NetBird и agentgateway при использовании учёта потребления NetBird или отчётов стоимости agentgateway.

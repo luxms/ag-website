@@ -1,19 +1,19 @@
-Summarize request counts, tokens, cost, and latency
+Сводные данные о количестве запросов, токенах, стоимости и задержке
 
-### Synopsis
+### Описание {#synopsis}
 
-Summarize request counts, tokens, cost, and latency from the request log database.
+Сводные данные о количестве запросов, токенах, стоимости и задержке из базы данных журнала запросов.
 
---by groups results by provider, model, response-model, status, ttft,
-tokens-per-second, or any logged attribute such as agentgateway.user.
-ttft and tokens-per-second group into histogram buckets labelled by their lower bound.
---interval breaks results down over time.
+Параметр --by группирует результаты по provider, model, response-model, status, ttft,
+tokens-per-second или любому записанному в журнал атрибуту, например agentgateway.user.
+ttft и tokens-per-second группируют данные по интервалам гистограммы, обозначенным нижней границей.
+Параметр --interval разбивает результаты по временным интервалам.
 
 ```
 agctl standalone analytics [flags]
 ```
 
-### Examples
+### Примеры {#examples}
 
 ```
   agctl standalone analytics
@@ -23,7 +23,7 @@ agctl standalone analytics [flags]
   agctl standalone analytics --by model,ttft
 ```
 
-### Options
+### Параметры {#options}
 
 ```
       --by strings               Group by provider, model, response-model, status, ttft, tokens-per-second, or a log attribute (repeatable)
@@ -38,7 +38,7 @@ agctl standalone analytics [flags]
       --trace-id string          Filter by trace ID
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
       --address string      Standalone agentgateway admin address
@@ -46,7 +46,7 @@ agctl standalone analytics [flags]
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl standalone](../agctl-standalone/)	 - Manage a standalone agentgateway
+* [agctl standalone](../agctl-standalone/)	 - Управление agentgateway в автономном режиме
 

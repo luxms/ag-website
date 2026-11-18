@@ -1,7 +1,7 @@
 ---
-title: About MCP guardrails
+title: О защитных правилах MCP
 weight: 10
-description: Control MCP server access, authorize individual tools, and inspect request and response content.
+description: "Управляйте доступом к MCP-серверам, авторизуйте отдельные инструменты и проверяйте содержимое запросов и ответов."
 ---
 
 {{< reuse "agw-docs/pages/agentgateway/mcp/mcp-guardrails-overview.md" >}}

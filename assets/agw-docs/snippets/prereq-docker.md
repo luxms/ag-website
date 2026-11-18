@@ -1,1 +1,1 @@
-Make sure that you have `docker`, such as by installing [Docker Desktop](https://docs.docker.com/desktop/).
+Убедитесь, что у вас установлен `docker`, например установите [Docker Desktop](https://docs.docker.com/desktop/).

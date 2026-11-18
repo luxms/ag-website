@@ -1,13 +1,13 @@
 ---
-title: Guardrails
+title: Защитные проверки
 weight: 60
-description: Protect LLM interactions with prompt guards that evaluate and filter requests and responses for harmful or policy-violating content.
+description: Защитите взаимодействия с LLM с помощью проверок промптов, которые оценивают запросы и ответы и фильтруют вредоносный или нарушающий политики контент.
 ---
 
-Guardrails are security policies that inspect LLM requests and responses to detect and block harmful, policy-violating, or inappropriate content before it reaches the model or the user. You can apply prompt guards to the request phase, the response phase, or both.
+Защитные проверки — это политики безопасности, которые анализируют запросы и ответы LLM, чтобы выявлять и блокировать вредоносный, нарушающий политики или неприемлемый контент до его поступления в модель или пользователю. Проверки промптов можно применять к запросам, ответам или обоим этапам.
 
-To learn more about guardrails, see the following topic. 
+Подробнее о защитных проверках см. в следующем разделе.
 
-To set up guardrails, check out the following guides. 
+Для настройки защитных проверок воспользуйтесь следующими руководствами.
 
-To track guardrails and content safety, see the following guide.
+Для отслеживания защитных проверок и безопасности контента см. следующее руководство.

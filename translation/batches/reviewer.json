@@ -1,0 +1,612 @@
+{
+  "owner": "reviewer",
+  "status": "translations_complete_review_in_progress",
+  "files": [
+    {
+      "path": "assets/agw-docs/pages/operations/client-error-messages.md",
+      "status": "translated",
+      "source_sha256": "e3f7d0f697c6c003d435815b185c207ba24b83086cf055ce718fa19c42d9a20d"
+    },
+    {
+      "path": "assets/agw-docs/snippets/agentgateway-capital.md",
+      "status": "technical_unchanged",
+      "source_sha256": "83b9bfc7b067fa7eec1709eb2dd943de9038f9f7909d054182901928e0e15d2b"
+    },
+    {
+      "path": "assets/agw-docs/snippets/agentgateway.md",
+      "status": "technical_unchanged",
+      "source_sha256": "56e57ada05a8887e0a051408ae8950a8e1c9b1674dee493591de94bf4d3e2dde"
+    },
+    {
+      "path": "assets/agw-docs/snippets/agentgatewaymodel.md",
+      "status": "technical_unchanged",
+      "source_sha256": "47fde6bd0afb617bd4ce6677175a6c3c7e5a2e1a621cdff725e4db93b8291d66"
+    },
+    {
+      "path": "assets/agw-docs/snippets/backend.md",
+      "status": "technical_unchanged",
+      "source_sha256": "b2eeb0b36fa635a871194ae093016e4b7cde8acaa7413866075ddd7317ce046f"
+    },
+    {
+      "path": "assets/agw-docs/snippets/example-basic-mcp.md",
+      "status": "translated",
+      "source_sha256": "001021c83f65719780073c417d74255193d7ec4ed73470454fd828c602cfc69b"
+    },
+    {
+      "path": "assets/agw-docs/snippets/feature-experimental.md",
+      "status": "translated",
+      "source_sha256": "4f70a4bb33e3f094d84c3e5615775c62defd52014e59b066cc404be0c88145ac"
+    },
+    {
+      "path": "assets/agw-docs/snippets/jaeger.md",
+      "status": "translated",
+      "source_sha256": "cbfd22fa984257ba49a3520bc0be97b97f2067cd0f6a8284d11b624345c22958"
+    },
+    {
+      "path": "assets/agw-docs/snippets/namespace.md",
+      "status": "technical_unchanged",
+      "source_sha256": "12c17c7a7b7cf1d350be8701189e902afc0f35ddb68c5cc5fee1445985d97f34"
+    },
+    {
+      "path": "assets/agw-docs/snippets/policy.md",
+      "status": "technical_unchanged",
+      "source_sha256": "06f5fdd1b7cee6d91064719380f18ed51ba21eb59a7a77ec7535cc3a3defe9f9"
+    },
+    {
+      "path": "assets/agw-docs/snippets/prereq-agentgateway.md",
+      "status": "translated",
+      "source_sha256": "7d993d09c22a67d9d1c7edbc52def7e1724bcb0df7354321fc0ea7d2897046d0"
+    },
+    {
+      "path": "assets/agw-docs/snippets/prereq-uv.md",
+      "status": "translated",
+      "source_sha256": "44ebc2171210f69d85af8c978b45d2a8ef4b38dfef9042066718c2b1a469f5a8"
+    },
+    {
+      "path": "assets/agw-docs/snippets/ratelimit-key-buckets.md",
+      "status": "translated",
+      "source_sha256": "d4fbc802670e9c0b34096e5814a8cbcc2e44b7485494bc065277c4fdb13d7792"
+    },
+    {
+      "path": "assets/agw-docs/snippets/ratelimit-requesttime.md",
+      "status": "translated",
+      "source_sha256": "eb35f7da6c0c5f2da1a08e66081bd316ab0d46b1b7a539501d484fba34818685"
+    },
+    {
+      "path": "assets/agw-docs/snippets/ratelimit-responsetime.md",
+      "status": "translated",
+      "source_sha256": "97830a3017238373ff399c27675b050833f1bbc995f2a7c50ed1b230eae5f633"
+    },
+    {
+      "path": "assets/agw-docs/snippets/review-configuration.md",
+      "status": "translated",
+      "source_sha256": "ca05f53e07cae4f0bbcb9e3e6db08e2e1ed0e4d79f83375091dd36cf6e0cb975"
+    },
+    {
+      "path": "assets/agw-docs/snippets/review-table.md",
+      "status": "translated",
+      "source_sha256": "c3284e69d921517c3112bb758d8ded09d7dd126fd061ba2dfc4d3100d0dd1201"
+    },
+    {
+      "path": "assets/agw-docs/snippets/schema.md",
+      "status": "technical_unchanged",
+      "source_sha256": "4d3250c653871782ea574eabf132971b2581ce0a481b59e43ee190705d323ee0"
+    },
+    {
+      "path": "assets/agw-docs/standalone/helm-standalone-chart-name.md",
+      "status": "technical_unchanged",
+      "source_sha256": "495a79d08c64896b1d5446da654ebbf029576ed6415f788c3c9aa8124d90522c"
+    },
+    {
+      "path": "assets/agw-docs/standalone/helm-standalone-chart-ref.md",
+      "status": "technical_unchanged",
+      "source_sha256": "cf088ed6a180a10b37646fbbd2ec7c9bede15c7827c444ea42653e713351acf3"
+    },
+    {
+      "path": "assets/agw-docs/standalone/helm-standalone-release.md",
+      "status": "technical_unchanged",
+      "source_sha256": "495a79d08c64896b1d5446da654ebbf029576ed6415f788c3c9aa8124d90522c"
+    },
+    {
+      "path": "assets/agw-docs/standalone/helm-upgrade-command.md",
+      "status": "technical_unchanged",
+      "source_sha256": "17852eeae519628d987d75d74a4a5259c411a517c5e4b49ea564ad0ef7399d9f"
+    },
+    {
+      "path": "assets/agw-docs/standalone/image-ref.md",
+      "status": "technical_unchanged",
+      "source_sha256": "c7ac29f9324d68fefd8badff5b6ce11621bbb25bb5ca719d73ac27d94b8efc70"
+    },
+    {
+      "path": "assets/agw-docs/versions/helm-version-flag.md",
+      "status": "technical_unchanged",
+      "source_sha256": "421162037da91ab3e9206bcdba001670bc384f71ec2e02cbadb6c2081273bb90"
+    },
+    {
+      "path": "assets/agw-docs/versions/image-tag.md",
+      "status": "technical_unchanged",
+      "source_sha256": "7d782387898e011a6a3d2828e33e5b5a763ab800dada01e15a7dbeec6bce8a10"
+    },
+    {
+      "path": "assets/agw-docs/versions/keycloak.md",
+      "status": "technical_unchanged",
+      "source_sha256": "9ab9d270ff35a38b79c5bd9452420d7df249210b4b23a53061e0e84d3f0ee9da"
+    },
+    {
+      "path": "assets/agw-docs/versions/n-patch.md",
+      "status": "technical_unchanged",
+      "source_sha256": "1d232a476cb25c85efac711f8c3c602e5fa1dfdc946231aec57730bb0914c81a"
+    },
+    {
+      "path": "assets/agw-docs/versions/patch-dev.md",
+      "status": "technical_unchanged",
+      "source_sha256": "1bc6ecb08d02aaa6a88d11d2de4bfadc1385f2517cbc1e742cf17288d6f25dd3"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-aws-standalone.md",
+      "status": "translated",
+      "source_sha256": "a6fbf514b74216372289f966c65c8f9b253099e474c31b8c379c01f4733d67bf"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-azure-standalone.md",
+      "status": "translated",
+      "source_sha256": "91047155373868e1e92d723bcf2aeb2e0359e85ccc02cb326f0e496fb53e9345"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-config-standalone.md",
+      "status": "translated",
+      "source_sha256": "d2347f7a19bbe1b47bae65e085478593297684241fc4c8105a5dc9e9a0632c12"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-copilot-standalone.md",
+      "status": "translated",
+      "source_sha256": "38f5d52384f90ebde57a71714fa32992e7dd12922cb35ea80d562a1ba293b76e"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-cross-app-access-standalone.md",
+      "status": "translated",
+      "source_sha256": "085821254332b69235e19884db4077eb1a0e7ae6e769777fa66fdb1a305efca5"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-gcp-standalone.md",
+      "status": "translated",
+      "source_sha256": "d73d9ae4791b5cb34c14e6a0cf0fc8133e1de9a68cec7f3d9101d9dfe958625e"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-index.md",
+      "status": "translated",
+      "source_sha256": "ea1dddc8d168b13d75dbc7f93796b991314db2c31597613a3e54538f49b9aba1"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-jwt-sign-standalone.md",
+      "status": "translated",
+      "source_sha256": "e41e0bed5fd58fe813335baafeffefb13519e0e65f9a1229404f2fba86e558e2"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-key-standalone.md",
+      "status": "translated",
+      "source_sha256": "67c135b30a3b73fe7ce76362e606f2af99c51370454c0ca60882e8bf4189a6a2"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-mode-differences.md",
+      "status": "translated",
+      "source_sha256": "925dd8a87c321892fe3cdb84220a7f5efe77c08be631721e2c336868b79e430f"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-providers.md",
+      "status": "translated",
+      "source_sha256": "42bb46eae1b7b72541746055db8130f40762ad54a2abac8fafd1aa4bf15c98de"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-te-google-standalone.md",
+      "status": "translated",
+      "source_sha256": "289ec57ab43115d14a79ad2d3c8330cd783242f5e972a71dae2dc41dc8416f67"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-te-idps-index.md",
+      "status": "translated",
+      "source_sha256": "e5203564a79a06a17781569b3d2cef06a12f2e1a1d086da8ce629805a5e6f836"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-te-index.md",
+      "status": "translated",
+      "source_sha256": "99eaf1671f1d6ecb7747ad1f211934a4e25e39dbaadd10f703689e34e0dbc255"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-te-jwt-bearer-standalone.md",
+      "status": "translated",
+      "source_sha256": "0701ae3eca21b147de762007879cb451951d1099b931649d4e17c5093343f556"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-te-keycloak-standalone.md",
+      "status": "translated",
+      "source_sha256": "21c0ec90e2d2f6bcb9b9f7bef08cf9e7be2726455b5a41c39808519b3f1ce7eb"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-te-okta-standalone.md",
+      "status": "translated",
+      "source_sha256": "b31c7f979bf7b715dfddd6448937c05b6b18cccbd124bc46013b58876d3d7aa9"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-te-standard-standalone.md",
+      "status": "translated",
+      "source_sha256": "2d08a6c71d00c491f82100dd4405aada41b43db0805f3682eeddc2151ff67750"
+    },
+    {
+      "path": "assets/agw-docs/snippets/oauth-te-client-auth-standalone.md",
+      "status": "translated",
+      "source_sha256": "aa88b28fb50b5674931b300d88a166eadba439e1b20180e648b24ca2ce35f4f8"
+    },
+    {
+      "path": "assets/agw-docs/snippets/oauth-te-fields-standalone.md",
+      "status": "translated",
+      "source_sha256": "719a24e091de45cdc336597ca485b5e6a185d1afed13ca9a3e2244d5bf1a5bbe"
+    },
+    {
+      "path": "assets/agw-docs/snippets/oauth-te-prereq-standalone.md",
+      "status": "translated",
+      "source_sha256": "913a441a653d0d1b07726190500565c401570774466cf4333553e2d5b6bb5c97"
+    },
+    {
+      "path": "assets/agw-docs/snippets/oauth-token-exchange-fields.md",
+      "status": "translated",
+      "source_sha256": "349315abdd69702ca2e133739ea8866c1477859a05b8be62a9bf7761d9809988"
+    },
+    {
+      "path": "assets/agw-docs/snippets/te-google-about.md",
+      "status": "translated",
+      "source_sha256": "cb5120f50c520cf427a8134c501a59682cb034c22ab98a439c66b9dfc90bf10e"
+    },
+    {
+      "path": "assets/agw-docs/snippets/te-google-wif-setup.md",
+      "status": "translated",
+      "source_sha256": "f23dbf1d33fee41a6823696118b303753e5ab59e707144b644c76746caf9638f"
+    },
+    {
+      "path": "assets/agw-docs/snippets/te-keycloak-about.md",
+      "status": "translated",
+      "source_sha256": "fa0433978196dcf00f4def87e41397032bd36db742ea697704979e9e2dd4a8ee"
+    },
+    {
+      "path": "assets/agw-docs/snippets/te-keycloak-errors.md",
+      "status": "translated",
+      "source_sha256": "4a13e1905c78d96195b072f50ad44d75a1a25116eea2018085519a11b475ef15"
+    },
+    {
+      "path": "assets/agw-docs/snippets/te-keycloak-realm-setup.md",
+      "status": "translated",
+      "source_sha256": "50bf08342ca034e040a0cb5988aba460c790126f73da4ffa272852804975fa5a"
+    },
+    {
+      "path": "assets/agw-docs/snippets/te-okta-about.md",
+      "status": "translated",
+      "source_sha256": "2c9ea0173dffca2f683096d60575b858ea5918cc4a06d8f97ff3bdb6169865fc"
+    },
+    {
+      "path": "assets/agw-docs/snippets/te-okta-cleanup.md",
+      "status": "translated",
+      "source_sha256": "6d491627127cef8133079bd77f9253c58032a1afd30361aff627635dfa951c9e"
+    },
+    {
+      "path": "assets/agw-docs/snippets/te-okta-setup.md",
+      "status": "translated",
+      "source_sha256": "f34086c3021100bcc43a553cdbfa4ee7a1adddf7cc3a8abced383d79ee793cf7"
+    },
+    {
+      "path": "assets/agw-docs/snippets/te-okta-user-token.md",
+      "status": "translated",
+      "source_sha256": "f4af879481d8c5b741e5c33c6770449584ea2f92ece1e20f1ce7280a9c5c116a"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/database.md",
+      "status": "translated",
+      "source_sha256": "5d4a659c600f73901555605e9b500224edebe655f7e5fe654b92d885df69c465"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/helm.md",
+      "status": "translated",
+      "source_sha256": "7982cf23273b7460f35cadfc2c9021667a4fb78fc28fa7fb5c8dd69af1ee6c3b"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/storage.md",
+      "status": "translated",
+      "source_sha256": "b98a709aa1d7cdd39ad5bbe65465b75af7a21f318fa743af26c172472e44f18a"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/update.md",
+      "status": "translated",
+      "source_sha256": "075094c0b8f945d6b506ec431ce36cf61ce31bd593b5c8de4565276cf8350ce2"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/expose.md",
+      "status": "translated",
+      "source_sha256": "c245b1bb54d53009ea542cc852e350b679f60e72f3fd7ef59afecd204e2a7b9f"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/gateway-config.md",
+      "status": "translated",
+      "source_sha256": "ab4df459226e900824c6d6001d4fe25190d96b9932b257a470996dc1b887a379"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/gateway.md",
+      "status": "translated",
+      "source_sha256": "fb324c0c14003441f0e88b7d0dcdf5c7832b53f5052e78a11b8fa11612a24cbc"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/launch.md",
+      "status": "translated",
+      "source_sha256": "1f16762d5cda474fe104bace188cf40183e74b2ec1a72ef4b14dbfcc55df8aef"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/overview.md",
+      "status": "translated",
+      "source_sha256": "41d0392206f05330e75f14cc9e7f5be1c1981ae28371894a451491f1f2e523ed"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/secure-config.md",
+      "status": "translated",
+      "source_sha256": "20ffeb66e9b010fbf110a196c0b10cf8adfa747cb5c51e58c3dd7d44d94c27e9"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/secure.md",
+      "status": "translated",
+      "source_sha256": "0373e265fe4ebc5aed4047a374fcbc29149acdda8c38818dfbad19db4aeb6817"
+    },
+    {
+      "path": "assets/agw-docs/standalone/virtual-keys.md",
+      "status": "translated",
+      "source_sha256": "73492197cae5e27eec006774c9017fd8210bd539e5e51d2b1446245ec2c95d8e"
+    },
+    {
+      "path": "assets/agw-docs/standalone/cost-catalog.md",
+      "status": "translated",
+      "source_sha256": "948a45f0e553a4269a1bc651c518ab748f7368769f2326acb506c82c9d5cea8b"
+    },
+    {
+      "path": "assets/agw-docs/standalone/attribution.md",
+      "status": "translated",
+      "source_sha256": "d3ff6c413d263e7cfc8f6f80895585c3ad50fc823e506ed848a8f0c7ab9911e8"
+    },
+    {
+      "path": "assets/agw-docs/snippets/model-catalog-import-options.md",
+      "status": "translated",
+      "source_sha256": "84a989b822d5da9b829d81455a9b14e4f5b49a3b6ffd4eb9d3c99c95e8238110"
+    },
+    {
+      "path": "assets/agw-docs/snippets/model-catalog-json-format.md",
+      "status": "translated",
+      "source_sha256": "3bebdf0cabbd302be4fb037701fbb34ec792890d7852a9b070063fea2c947dca"
+    },
+    {
+      "path": "assets/agw-docs/snippets/model-catalog-tags.md",
+      "status": "translated",
+      "source_sha256": "5d179f727ff32e71fe59c0a6466eadf426f7b9982849ea45b1f303a340aca637"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/per-key.md",
+      "status": "translated",
+      "source_sha256": "374d27f77f304575ddfd761ebb59f2e40aee5b4d28773e0044b90d4623b8b255"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/llm/cost-controls/dashboard.md",
+      "status": "translated",
+      "source_sha256": "90a6e3a3aa1affb31bb1fa912c590e3b2745cb107977a863c0c214193ef53ad2"
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/agent/agentcore-standalone.md",
+      "status": "translated",
+      "source_sha256": "c1265a0df850271a091006d14c14fc1a472689c791be1598cb23c83477ad4b2b"
+    },
+    {
+      "path": "assets/agw-docs/standalone/quickstart/1.5-earlier/llm-ui-providers.md",
+      "status": "translated",
+      "source_sha256": "3bd3a903afd31f8b4115ef8656fbdc02dbd276b8c15c4b826a60aec134970637"
+    },
+    {
+      "path": "assets/agw-docs/pages/operations/config-resources-standalone.md",
+      "status": "translated",
+      "source_sha256": "d095daeaee80e029910435250315666187ac7b5128fef04affcd4a41498ff0b9"
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/mcp/mcp-guardrails-processors.md",
+      "status": "translated",
+      "source_sha256": "b127a5b93842a50cf6132d788f67054bf4463e51fa2be1a6e8f59acf24b5ecc9"
+    }
+  ],
+  "ui_files": [
+    "layouts-rus/_markup/render-link.html",
+    "layouts-rus/docs/home.html",
+    "layouts-rus/_partials/navbar.html",
+    "layouts-rus/_partials/toc.html",
+    "layouts-rus/_partials/copy-markdown.html",
+    "layouts-rus/_partials/navbar-title.html",
+    "layouts-rus/_partials/breadcrumb.html",
+    "layouts-rus/_partials/footer.html",
+    "layouts-rus/_partials/sidebar.html",
+    "layouts-rus/_shortcodes/github-table.html",
+    "layouts-rus/_shortcodes/gloss.html",
+    "layouts-rus/_shortcodes/link-hextra.html",
+    "layouts-rus/_shortcodes/github-yaml.html",
+    "layouts-rus/_partials/docs/retired-version-notice.html",
+    "layouts-rus/_partials/docs/chrome-top.html",
+    "layouts-rus/_partials/custom/head-end.html",
+    "layouts-rus/_partials/custom/footer.html",
+    "i18n/ru.yaml",
+    "assets-rus/js/docs-init.js",
+    "data/glossary.yaml",
+    "layouts-rus/_partials/docs-llms-directive.html"
+  ],
+  "checks": {
+    "shared_fences": "passed",
+    "shared_shortcode_structure": "passed",
+    "shared_inline_code": "passed",
+    "glossary": "48 definitions translated; keys preserved",
+    "rendered_ui": "Fresh build passes; screen-reader directive translated; JS syntax and Unicode filename examples pass",
+    "full_site": "Latest audit 513 source files /332 rendered pages, 1253 English candidates (1146 unique) mostly other-owner work in progress. Do not mark full site complete.",
+    "external_tables": "144 schema rows, 26 CEL functions and standard function list translated; field/type cells and all inline code preserved",
+    "diagnostic_script": "scripts/check-russian-translation.py checks all traced sources, rendered baseline heading IDs, and flags English prose candidates",
+    "javascript": "node --check passed; Cyrillic/Latin filename examples passed",
+    "rendered_headings": "Fresh isolated Hugo build: all 1535 original heading IDs preserved across 332 pages",
+    "rendered_owned_prose": "Backend/setup/cost rendered scan: no unclassified English prose; retained exact upstream errors, actual UI labels, product names. Image alt scan added after this report; final audit pending."
+  },
+  "review_notes": [
+    {
+      "paths": [
+        "content/docs/standalone/latest/reference/cel/variables.md",
+        "content/docs/standalone/latest/reference/configuration/validation.md",
+        "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-apply.md",
+        "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-delete.md"
+      ],
+      "result": "Selective semantic diff review passed: context/phase availability, token normalization, MCP authorization exclusions, session detection fallback, version-pinned vs main schema, CLI semantics retained."
+    },
+    {
+      "paths": [
+        "content/docs/standalone/latest/documentation/configuration/security/jwt-authn.md",
+        "content/docs/standalone/latest/documentation/configuration/security/network-authz.md"
+      ],
+      "result": "Selective semantic diff review passed: deny/require ordering, unset-variable behavior, TLS-only SNI, issuer/audience requirements and Optional/Permissive warnings preserved."
+    },
+    {
+      "paths": [
+        "content/docs/standalone/latest/documentation/llm/prompt-guards/regex.md",
+        "content/docs/standalone/latest/documentation/llm/prompt-guards/multi-layer.md"
+      ],
+      "result": "Selective semantic diff review passed: Luhn validation before action; buffered-only masking and streaming pass-through warning; scope replaces defaults, toolInput JSON hazard; shared plus model guardrails merge retained."
+    },
+    {
+      "paths": [
+        "content/docs/standalone/latest/documentation/configuration/security/external-authz.md"
+      ],
+      "result": "Selective semantic diff review passed: cached decision trust boundary, key evaluation errors bypass cache, grpc-only cache, connection-vs-request auth separation, HTTP-only networkExtAuthz and lack of request context preserved."
+    },
+    {
+      "paths": [
+        "content/docs/standalone/latest/documentation/configuration/security/mcp-authn.md"
+      ],
+      "result": "Selective semantic diff review passed: strict/optional/permissive distinctions, requiredClaims presence vs value validation, mandatory issuer/audience checks, JWKS availability and provider adaptations preserved."
+    },
+    {
+      "paths": [
+        "content/docs/standalone/latest/documentation/configuration/traffic-management/extproc.md"
+      ],
+      "result": "Selective semantic diff review passed: failOpen only before body bytes stream, clean close vs failure, mode overrides limited to header phases, dynamic target trust boundary and loopback blocking preserved."
+    },
+    {
+      "paths": [
+        "content/docs/standalone/latest/documentation/observability/traces/setup.md"
+      ],
+      "result": "Selective semantic diff review passed: exclusive sampling mode selection, defaults, sampled-parent propagation and post-sampling filters preserved."
+    },
+    {
+      "paths": [
+        "content/docs/standalone/latest/documentation/operations/debug.md"
+      ],
+      "result": "Selective semantic diff review passed: unsafe detailed error exposure warning, exact true environment setting, Linux-only profiling and unauthenticated admin endpoint exposure warnings preserved."
+    },
+    {
+      "paths": [
+        "content/docs/standalone/latest/integrations/llm/providers/azure.md"
+      ],
+      "result": "Selective semantic diff review passed: CLI must be installed and signed in, credential mount does not install CLI, API-key header vs Entra modes and workload identity subject requirements preserved. Shared English table reported to lead."
+    },
+    {
+      "paths": [
+        "content/docs/standalone/latest/integrations/llm/providers/bedrock.md"
+      ],
+      "result": "Selective semantic diff review passed: normalized vs provider input tokens, AWS ambient/static authentication, reasoning budget limits and unencrypted/unmasked reasoning warning preserved."
+    },
+    {
+      "paths": [
+        "content/docs/standalone/latest/integrations/llm/guardrails/jev.md"
+      ],
+      "result": "Selective semantic diff review passed: weighted evaluation routing, gateway-only provider credential ownership, fail-closed default and threshold rejection preserved."
+    }
+  ],
+  "external_tables": [
+    {
+      "url": "https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.7.0/schema/cel-functions.md",
+      "section": "Functions",
+      "exclude": "",
+      "asset": "external/v1.7.0/cel-functions.md",
+      "source_sha256": "e5a5d9f8587e9c6785beb18c5dfcfb928ed2f78be9486d064af8c3b2f1057fdf",
+      "extracted_source": "translation/sources/external/v1.7.0/cel-functions.md",
+      "extracted_sha256": "90f17405d1d403ebdcdc74bce24323ccc0447b1e972aea7249398a98d15ae918",
+      "extraction": "github-table section regex, followed by the original exclude regex",
+      "version": "v1.7.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.7.0/schema/cel-functions.md",
+      "section": "Standard Functions",
+      "exclude": "",
+      "asset": "external/v1.7.0/cel-standard-functions.md",
+      "source_sha256": "e5a5d9f8587e9c6785beb18c5dfcfb928ed2f78be9486d064af8c3b2f1057fdf",
+      "extracted_source": "translation/sources/external/v1.7.0/cel-standard-functions.md",
+      "extracted_sha256": "0cf6157296e38fc5f54ec3ccfc1b46ed4be6a90152398cdb65df231bc26ff823",
+      "extraction": "github-table section regex, followed by the original exclude regex",
+      "version": "v1.7.0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.7.0/schema/config.md",
+      "section": "Configuration File Schema",
+      "exclude": "^\\\\|.(gateways|routes|tcpRoutes|ui|binds|frontendPolicies|policies|services|workloads|backends|llm|mcp|routeGroups)",
+      "asset": "external/v1.7.0/config-static.md",
+      "source_sha256": "e4efcd83eec3f4ef09e4eb93baae978f93ff83239ee0d271bed7e123b9a16085",
+      "extracted_source": "translation/sources/external/v1.7.0/config-static.md",
+      "extracted_sha256": "a34b2d7508959bdac06cbadef51d40ea4f8012b891d57cab5673ba1b316600fb",
+      "extraction": "Extract Configuration File Schema; filter complete top-level rows with corrected anchored regex ^\\|.(gateways|routes|tcpRoutes|ui|binds|frontendPolicies|policies|services|workloads|backends|llm|mcp|routeGroups). The caller contains a double-escaped regex that corrupts rows in the upstream renderer; it is preserved only as an exact lookup key.",
+      "version": "v1.7.0"
+    }
+  ],
+  "backend_batch_checks": {
+    "files": 31,
+    "code_fences": "exact",
+    "shortcode_controls": "exact; display labels translated",
+    "heading_ids": "76 original IDs added; full-site baseline matches",
+    "error_strings": "Exact upstream error text and actual product UI labels retained"
+  },
+  "setup_batch_checks": {
+    "files": 11,
+    "code_fences": "exact",
+    "shortcode_controls": "exact; display labels and image alt translated",
+    "heading_ids": "48 original IDs added; full-site baseline matches"
+  },
+  "cost_batch_checks": {
+    "files": 8,
+    "code_fences": "exact",
+    "shortcode_controls": "exact; display labels and image alt translated",
+    "heading_ids": "57 original IDs added; full-site 1535-ID baseline matches in isolated build",
+    "editorial": "Translated all prose including hidden old-version prose and TODO prose, retained code and actual product UI labels; independent review pending"
+  },
+  "last_four_checks": {
+    "files": [
+      "assets/agw-docs/pages/agentgateway/agent/agentcore-standalone.md",
+      "assets/agw-docs/standalone/quickstart/1.5-earlier/llm-ui-providers.md",
+      "assets/agw-docs/pages/operations/config-resources-standalone.md",
+      "assets/agw-docs/pages/agentgateway/mcp/mcp-guardrails-processors.md"
+    ],
+    "code_fences": "exact",
+    "shortcode_controls": "exact; JWT tab translated, named providers retained",
+    "heading_ids": "All 1535 baseline rendered heading IDs preserved in full audit (0 integrity errors)",
+    "legacy_asset": "Included in effective 1.7 dependency trace; lead explicitly authorized translation"
+  },
+  "latest_global_audit": {
+    "command": "python3 scripts/check-russian-translation.py /tmp/ag-reviewer-final-preview --json /tmp/ag-reviewer-final-audit.json --strict",
+    "sources": 514,
+    "rendered_pages": 332,
+    "integrity_errors": 0,
+    "english_candidates": 0,
+    "unique_english_candidates": 0,
+    "allowlist_entries": 50,
+    "result": "PASS",
+    "limitations": "English completeness is heuristic plus exact reviewed exceptions; selective semantic review recorded per file, exhaustive editorial review remains ongoing."
+  },
+  "terminology_followup": "Normalized executable-file terminology across six setup assets; LLM provider terminology normalized in launch/helm/storage; code fences and anchors untouched. All eight cost-control assets normalized LLM provider terms outside code fences.",
+  "english_allowlist": {
+    "path": "translation/english-allowlist.json",
+    "entries": 50,
+    "policy": "Exact reviewed command/product/metric names, UI labels, original error literals and source YAML examples only; English prose from active access-log page and fixed Azure/pilot alt excluded."
+  },
+  "final_scope_check": "PASS:334 HTML files restricted to standalone1.7; local links resolve;514 source code fences unchanged",
+  "final_build": "hugo --destination /tmp/ag-reviewer-final-preview --minify: PASS",
+  "final_js_check": "node --check assets-rus/js/docs-init.js: PASS"
+}

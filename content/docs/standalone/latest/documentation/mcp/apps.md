@@ -1,7 +1,7 @@
 ---
 title: MCP Apps
 weight: 25
-description: Serve interactive MCP Apps (UI resources) through agentgateway, including across federated MCP servers.
+description: "Предоставляйте интерактивные MCP Apps (ресурсы веб-интерфейса) через agentgateway, в том числе при федерации MCP-серверов."
 ---
 
 {{< reuse "agw-docs/pages/agentgateway/mcp/apps.md" >}}

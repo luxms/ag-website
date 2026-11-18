@@ -1,8 +1,8 @@
-Capture a per-request trace as a standalone agentgateway instance handles the request, by using `agctl proxy trace`.
+Записывайте трассировку отдельного запроса при обработке автономным экземпляром agentgateway с помощью `agctl proxy trace`.
 
-## About
+## Обзор {#about}
 
-`agctl proxy trace` taps the agentgateway admin endpoint at `/debug/trace` and streams a step-by-step record of how the proxy processes the next request that arrives. The trace shows you the matched route, the policies that were applied, the backend that was chosen, and the response status. Tracing helps you understand why a request matched or did not match a route, why a policy was or was not applied, or why a request returned an unexpected status.
+`agctl proxy trace` подключается к административной конечной точке agentgateway `/debug/trace` и показывает последовательность обработки следующего поступившего запроса. Трассировка содержит выбранный маршрут, применённые политики, выбранный бэкенд и статус ответа. Она помогает понять, почему запрос подошёл или не подошёл маршруту, почему применилась или не применилась политика и откуда взялся неожиданный статус ответа.
 
 ```mermaid
 flowchart LR
@@ -11,26 +11,26 @@ flowchart LR
     B -.->|/debug/trace SSE| D[agctl proxy trace --local]
 ```
 
-You can run `agctl proxy trace` in two modes:
+`agctl proxy trace` поддерживает два режима:
 
-* **Inject mode**: Enables tracing and sends the request itself through the same port-forward. The host portion of the URL sets the `Host` header but is not used for DNS resolution.
+* **Режим отправки (inject)**: включает трассировку и сам отправляет запрос через то же перенаправление порта. Хост из URL задаёт заголовок `Host`, но не используется для разрешения DNS.
 
   ```sh
   agctl proxy trace gateway/<name> --port <listener> -- <url>
   ```
 
-* **Watch mode**: Waits for the next request that arrives at the proxy and traces it. Send the request from any client.
-  
+* **Режим наблюдения (watch)**: ожидает следующий запрос к прокси и трассирует его. Отправьте запрос из любого клиента.
+
   ```sh
   agctl proxy trace gateway/<name>
   ```
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
-* [Install agctl]({{< link-hextra path="/documentation/operations/agctl" >}}).
-* Install the [agentgateway binary]({{< link-hextra path="/documentation/quickstart/" >}}) and have a `config.yaml` ready. The examples in this guide use the [non-agentic HTTP quickstart]({{< link-hextra path="/documentation/quickstart/non-agentic-http" >}}) setup, with agentgateway listening on `:3000` and forwarding to httpbin on `:8000`.
+* [Установите agctl]({{< link-hextra path="/documentation/operations/agctl" >}}).
+* Установите [исполняемый файл agentgateway]({{< link-hextra path="/documentation/quickstart/" >}}) и подготовьте `config.yaml`. Примеры этого руководства используют [быстрый старт для обычного HTTP]({{< link-hextra path="/documentation/quickstart/non-agentic-http" >}}) с agentgateway на `:3000` и передачей запросов в httpbin на `:8000`.
 
-If you do not already have a setup, the following minimal `config.yaml` works for the examples in this guide.
+Если среда ещё не настроена, для примеров руководства подойдёт следующий минимальный `config.yaml`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -44,38 +44,38 @@ routes:
   - host: 127.0.0.1:8000
 ```
 
-## Start agentgateway
+## Запуск agentgateway {#start-agentgateway}
 
-In one terminal, run agentgateway with your config file.
+В одном терминале запустите agentgateway с файлом конфигурации.
 
 ```sh
 agentgateway -f config.yaml
 ```
 
-Notice a log line that confirms the admin server is listening on port `15000`.
+Найдите строку журнала, подтверждающую, что административный сервер слушает порт `15000`.
 
 ```
 info  app  serving UI at http://localhost:15000/ui
 info  proxy::gateway  started bind  bind="bind/3000"
 ```
 
-## Trace a request from another client (watch mode)
+## Трассировка запроса другого клиента (режим watch) {#trace-a-request-from-another-client-watch-mode}
 
-After starting agentgateway, trace a request from another client.
+После запуска agentgateway выполните трассировку запроса другого клиента.
 
-1. In a second terminal from where agentgateway runs, start a watch.
+1. Во втором терминале на хосте agentgateway запустите наблюдение.
 
    ```sh
    agctl proxy trace --local --raw
    ```
 
-2. In a third terminal, send a request to agentgateway.
+2. В третьем терминале отправьте запрос в agentgateway.
 
    ```sh
    curl http://127.0.0.1:3000/headers
    ```
 
-3. In the watch terminal, review the JSON trace output of the request, such as the following.
+3. В терминале наблюдения изучите JSON-вывод трассировки запроса, например следующий.
 
    ```json
    {"eventStart":null,"eventEnd":3,"severity":"info","message":{"type":"requestStarted"}}
@@ -97,37 +97,37 @@ After starting agentgateway, trace a request from another client.
    {"eventStart":null,"eventEnd":5305,"severity":"info","message":{"type":"requestFinished"}}
    ```
 
-The trace records the following events for each request. Some events depend on the build and the policies that you configure, so a given trace might not include every row.
+Трассировка записывает следующие события для каждого запроса. Некоторые зависят от сборки и настроенных политик, поэтому конкретная трассировка может содержать не все строки.
 
-| Event type | Stage | What it tells you |
+| Тип события | Этап | Значение |
 | -- | -- | -- |
-| `requestStarted` | &mdash; | The proxy accepted a new request. |
-| `requestSnapshot` | `initial request` | The request as it arrived, before any processing. |
-| `policySelection` | &mdash; | The merged effective policy that applies to the request. Newer builds report this once per phase (`gateway`, `route`, and `backend`). |
-| `requestSnapshot` | `gateway policies` | The request after gateway-level policies ran. |
-| `routeSelection` | &mdash; | The route that matched the request, and the routes that were evaluated. |
-| `requestSnapshot` | `route policies` | The request after route-level policies ran. |
-| `requestSnapshot` | `final request` | The request as it is sent to the backend, including the resolved backend. |
-| `backendCallStart` | &mdash; | The proxy began the upstream call. |
-| `bodySnapshot` | `final request` | The request body sent to the backend, base64-encoded. Emitted when a body is present. |
-| `backendCallResult` | &mdash; | The upstream returned a status. The `error` field carries any transport error. |
-| `responseSnapshot` | `raw response` | The response exactly as the backend returned it. Includes a `proxy` block with `requestProcessingDuration` and `upstreamDuration` timings. |
-| `responseSnapshot` | `backend response ready` | The response from the backend, before any response processing. |
-| `responseSnapshot` | `final response` | The response as it is returned to the client. |
-| `bodySnapshot` | `response` | The response body, base64-encoded. Emitted when a body is present. |
-| `requestFinished` | &mdash; | The proxy completed the request. |
+| `requestStarted` | &mdash; | Прокси принял новый запрос. |
+| `requestSnapshot` | `initial request` | Запрос в исходном виде, до обработки. |
+| `policySelection` | &mdash; | Итоговая объединённая политика запроса. Новые сборки выводят её один раз для каждого этапа (`gateway`, `route` и `backend`). |
+| `requestSnapshot` | `gateway policies` | Запрос после применения политик шлюза. |
+| `routeSelection` | &mdash; | Выбранный маршрут и проверенные маршруты. |
+| `requestSnapshot` | `route policies` | Запрос после применения политик маршрута. |
+| `requestSnapshot` | `final request` | Запрос в виде, отправляемом бэкенду, включая выбранный бэкенд. |
+| `backendCallStart` | &mdash; | Прокси начал вызов вышестоящего сервиса. |
+| `bodySnapshot` | `final request` | Тело запроса, отправленное бэкенду, в кодировке Base64. Событие появляется при наличии тела. |
+| `backendCallResult` | &mdash; | Вышестоящий сервис вернул статус. Поле `error` содержит транспортную ошибку, если она возникла. |
+| `responseSnapshot` | `raw response` | Ответ в точности в том виде, в котором его вернул бэкенд. Включает блок `proxy` с длительностями `requestProcessingDuration` и `upstreamDuration`. |
+| `responseSnapshot` | `backend response ready` | Ответ бэкенда до обработки. |
+| `responseSnapshot` | `final response` | Ответ в виде, возвращаемом клиенту. |
+| `bodySnapshot` | `response` | Тело ответа в кодировке Base64. Событие появляется при наличии тела. |
+| `requestFinished` | &mdash; | Прокси завершил запрос. |
 
-## Trace a request that agctl sends (inject mode)
+## Трассировка запроса, отправленного agctl (режим inject) {#trace-a-request-that-agctl-sends-inject-mode}
 
-Run `agctl proxy trace` with `--port` and a request URL after `--`. `agctl` enables tracing and sends the request itself, so you do not need a separate client.
+Запустите `agctl proxy trace` с `--port` и URL запроса после `--`. `agctl` сам включает трассировку и отправляет запрос, поэтому отдельный клиент не нужен.
 
 ```sh
 agctl proxy trace --local --raw --port 3000 -- http://example.com/headers
 ```
 
-The host portion of the URL (`example.com`) sets the `Host` header on the request but is not used for DNS resolution. `agctl` always sends the request to `127.0.0.1:<port>`.
+Хост из URL (`example.com`) задаёт заголовок `Host` запроса, но не используется для разрешения DNS. `agctl` всегда отправляет запрос на `127.0.0.1:<port>`.
 
-You can pass extra `curl` arguments after the URL, such as headers or a request body.
+После URL можно передать дополнительные аргументы `curl`, например заголовки или тело запроса.
 
 ```sh
 agctl proxy trace --local --raw --port 3000 -- http://example.com/post \
@@ -136,15 +136,15 @@ agctl proxy trace --local --raw --port 3000 -- http://example.com/post \
   -d '{"key":"value"}'
 ```
 
-## Open the interactive TUI
+## Интерактивный терминальный интерфейс {#open-the-interactive-tui}
 
-Omit `--raw` to render the trace in an interactive, text-based terminal user interface (TUI) that lets you step through each event and drill into the request and response state.
+Не указывайте `--raw`, чтобы открыть трассировку в интерактивном текстовом терминальном интерфейсе (TUI). В нём можно переходить между событиями и подробно изучать состояние запроса и ответа.
 
 ```sh
 agctl proxy trace --local --port 3000 -- http://example.com/headers
 ```
 
-Example TUI:
+Пример TUI:
 ```console
 ╔═════════════════════Events gateway/agentgateway-proxy═════════════════════╗┌──────────────────── Raw Event ───────────────────┐
 ║#  Type           Summary                                                  ║│eventEnd: 1112                                    │
@@ -172,4 +172,4 @@ Example TUI:
 └───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-Press **q** to quit the TUI.
+Нажмите **q** для выхода из TUI.

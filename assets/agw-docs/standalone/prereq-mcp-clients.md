@@ -1,3 +1,3 @@
-1. [Install and run agentgateway]({{< link-hextra path="/documentation/quickstart/mcp" >}}).
-2. Confirm agentgateway is up by opening the [agentgateway UI](http://localhost:15000/ui).
-3. Use the MCP endpoint `http://localhost:3000/mcp` to connect your client to agentgateway. If you run agentgateway on a different host or port, replace `localhost:3000` in the examples accordingly.
+1. [Установите и запустите agentgateway]({{< link-hextra path="/documentation/quickstart/mcp" >}}).
+2. Убедитесь, что agentgateway работает: откройте [веб-интерфейс agentgateway](http://localhost:15000/ui).
+3. Подключите клиент к agentgateway через конечную точку MCP `http://localhost:3000/mcp`. Если agentgateway работает на другом хосте или порту, замените `localhost:3000` в примерах.

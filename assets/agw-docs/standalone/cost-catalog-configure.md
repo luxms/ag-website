@@ -11,7 +11,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 
-Run agentgateway with the config file.
+Запустите agentgateway с файлом конфигурации.
 
 ```sh
 agentgateway -f config.yaml

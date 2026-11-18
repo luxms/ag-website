@@ -1,29 +1,29 @@
 ---
-title: AI (LLM) Policies
+title: Политики ИИ (LLM)
 weight: 19
-description: Configure policies to control AI model behavior and prompt handling.
+description: "Настройте политики для управления поведением моделей ИИ и обработкой промптов."
 ---
 
-Attaches to: {{< badge content="Backend" path="/documentation/configuration/backends/">}} (AI Backends only)
+Применяется к: {{< badge content="Бэкенд" path="/documentation/configuration/backends/">}} (только бэкенды ИИ)
 
-Agentgateway has a number of policies that can be used to control the behavior of the AI (LLM) model.
-For more information on connecting to LLM providers, see [LLM consumption]({{< link-hextra path="/documentation/llm" >}}).
+Agentgateway предоставляет несколько политик для управления поведением модели ИИ (LLM).
+Подробнее о подключении к провайдерам LLM см. в разделе [Использование LLM]({{< link-hextra path="/documentation/llm" >}}).
 
-|Policy| Details                                                                                            |
+|Политика| Описание                                                                                            |
 |---|----------------------------------------------------------------------------------------------------|
-|`defaults`| Configure default values for settings in the request. For example, `temperature: 0.7`.             |
-|`overrides`| Configure override values for settings in the request.                                             |
-|`prompts`| Append or prepend additional prompts to requests.                                                  |
-|`routes`| Control the LLM request type, such as OpenAI Completions, OpenAI Decisions, Anthropic Messages, or Embeddings. |
-|`promptGuard`| Authorize requests based on their prompts.                                                         |
-|`modelAliases`| Configure aliases for model names.                                                                 |
-|`promptCaching`| Add prompt-cache markers to requests automatically. See [Prompt caching](#prompt-caching).          |
+|`defaults`| Задаёт значения параметров запроса по умолчанию, например `temperature: 0.7`.             |
+|`overrides`| Задаёт переопределяющие значения параметров запроса.                                             |
+|`prompts`| Добавляет дополнительные промпты в начало или конец запросов.                                                  |
+|`routes`| Управляет типом запроса LLM: OpenAI Completions, OpenAI Decisions, Anthropic Messages или Embeddings. |
+|`promptGuard`| Авторизует запросы на основе их промптов.                                                         |
+|`modelAliases`| Задаёт псевдонимы имён моделей.                                                                 |
+|`promptCaching`| Автоматически добавляет маркеры кэширования промпта в запросы. См. [Кэширование промптов](#prompt-caching).          |
 
-## Prompt caching {#prompt-caching}
+## Кэширование промптов {#prompt-caching}
 
-The `promptCaching` policy adds prompt-cache markers to requests, so that the provider can reuse a cached prompt prefix. It works with Anthropic, with Claude models on Vertex AI, and with Claude 3 and later and Nova models on Amazon Bedrock.
+Политика `promptCaching` добавляет в запросы маркеры кэширования, чтобы провайдер мог повторно использовать закэшированный префикс промпта. Она работает с Anthropic, моделями Claude на Vertex AI, а также Claude 3 и новее и моделями Nova на Amazon Bedrock.
 
-Set `promptCaching` on a model in `llm.models`, or in the `policies.ai` block of a route or AI backend.
+Задайте `promptCaching` для модели в `llm.models` или в блоке `policies.ai` маршрута либо бэкенда ИИ.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -39,18 +39,18 @@ llm:
       cacheTools: true
 ```
 
-`promptCaching: {}` uses the defaults: `cacheSystem: true`, `cacheMessages: true`, `cacheTools: false`, and `minTokens: 1024`.
+`promptCaching: {}` использует значения по умолчанию: `cacheSystem: true`, `cacheMessages: true`, `cacheTools: false` и `minTokens: 1024`.
 
-- `cacheSystem` marks the system prompt. `cacheMessages` marks the last message before the current turn. To move that marker further back, set `cacheMessageOffset`. `cacheTools` marks the last tool definition.
-- `minTokens` applies only to the system prompt. Agentgateway estimates the token count as the word count times 1.3.
-- If a request already has prompt-cache markers, the policy adds none.
-- For Bedrock Nova models, the policy ignores `cacheTools`, because Nova does not accept cache points on tool definitions.
+- `cacheSystem` помечает системный промпт. `cacheMessages` помечает последнее сообщение перед текущей репликой. Для смещения маркера дальше назад задайте `cacheMessageOffset`. `cacheTools` помечает последнее определение инструмента.
+- `minTokens` действует только для системного промпта. Agentgateway оценивает число токенов как число слов, умноженное на 1,3.
+- Если запрос уже содержит маркеры кэширования промпта, политика не добавляет новые.
+- Для моделей Bedrock Nova политика игнорирует `cacheTools`: Nova не поддерживает точки кэширования в определениях инструментов.
 
-## Model resolution order {#llm-model-resolution-standalone}
+## Порядок определения модели {#llm-model-resolution-standalone}
 
-The model that reaches the provider is resolved before provider-specific routes, request formats, token-count behavior, and response conversion are selected. Resolution starts with the client request model. If you set the provider `model` field, such as `provider.openAI.model`, that value replaces it. Then the `defaults`, `overrides`, and `transformations` policies apply, followed by `modelAliases`. The final resolved model is used for provider-specific behavior, such as Azure Foundry Claude routing, Bedrock endpoint selection, and Vertex Gemini path selection.
+Модель, передаваемая провайдеру, определяется до выбора его маршрутов, форматов запроса, подсчёта токенов и преобразования ответа. Исходно берётся модель клиентского запроса. Если задано поле `model` провайдера, например `provider.openAI.model`, его значение заменяет исходное. Затем применяются `defaults`, `overrides` и `transformations`, после них — `modelAliases`. Итоговая модель определяет особенности работы провайдера, например маршрутизацию Claude в Azure Foundry, выбор конечной точки Bedrock или пути Vertex Gemini.
 
-A request must have a model after resolution. If the client request omits `model`, set the provider `model` field, or supply one with a `defaults`, `overrides`, or `transformations` policy.
+После определения запрос должен содержать модель. Если клиент не передал `model`, задайте поле `model` провайдера или добавьте модель через политику `defaults`, `overrides` либо `transformations`.
 
 > [!NOTE]
-> This order applies to AI backends. With the simplified `llm.models` configuration, the request must include `model`, because agentgateway uses it to select the model. A request without `model` fails with a `400` and the `missing_model` error code, even when the model sets `params.model`.
+> Этот порядок относится к бэкендам ИИ. В упрощённой конфигурации `llm.models` запрос обязан содержать `model`: agentgateway использует его для выбора модели. Запрос без `model` завершается статусом `400` и кодом `missing_model`, даже если у модели задано `params.model`.

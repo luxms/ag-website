@@ -1,9 +1,9 @@
 ---
-title: Guardrails
+title: Защитные проверки
 weight: 30
-description: Connect agentgateway to external content-safety and evaluation services through the Guardrail Webhook API.
+description: Подключайте agentgateway к внешним сервисам проверки безопасности контента и оценки через Guardrail Webhook API.
 ---
 
-Agentgateway calls a guardrail webhook before it sends a prompt to an LLM, and again before it returns the response to the client. The webhook decides whether to pass, mask, or reject the content, so you can enforce safety and compliance rules with a service of your choice.
+Agentgateway вызывает вебхук защитной проверки перед отправкой промпта в LLM и перед возвратом ответа клиенту. Вебхук решает, следует ли пропустить, замаскировать или отклонить содержимое. Это позволяет применять правила безопасности и соответствия требованиям через выбранный вами сервис.
 
-This section covers the guardrail services that agentgateway reaches through the [Guardrail Webhook API]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/" >}}). For the services that agentgateway calls natively, such as Azure Content Safety, AWS Bedrock Guardrails, and Google Model Armor, see [Prompt guards]({{< link-hextra path="/documentation/llm/prompt-guards/overview/" >}}).
+В этом разделе описаны сервисы защитных проверок, к которым agentgateway обращается через [Guardrail Webhook API]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/" >}}). О сервисах с нативной поддержкой, например Azure Content Safety, AWS Bedrock Guardrails и Google Model Armor, см. [Защита промптов]({{< link-hextra path="/documentation/llm/prompt-guards/overview/" >}}).

@@ -1,23 +1,23 @@
-## About
+## О методе {#about}
 
-The `azure` backend authentication method gets a Microsoft Entra ID token and writes it to the `Authorization` header of every request that agentgateway forwards to the backend. Agentgateway requests the token for the Azure Cognitive Services scope, or for the Azure AI scope when the backend is an Azure AI Foundry endpoint, and it caches the credential after the first successful use.{{< version exclude-if="1.5.x" >}} To authenticate to Microsoft Graph or another Microsoft Entra-protected backend, configure the token scopes.{{< /version >}}
+Метод аутентификации в бэкенде `azure` получает токен Microsoft Entra ID и записывает его в заголовок `Authorization` каждого запроса к бэкенду. Agentgateway запрашивает токен для области Azure Cognitive Services или Azure AI, если бэкенд — конечная точка Azure AI Foundry, и кеширует учётные данные после первого успешного использования.{{< version exclude-if="1.5.x" >}} Для аутентификации в Microsoft Graph или другом бэкенде, защищённом Microsoft Entra, настройте области доступа токена.{{< /version >}}
 
-The method has three forms.
+У метода три формы.
 
-* **`implicit`** detects the credential from the environment, through the full `DefaultAzureCredential` chain. Use this form in production when the host supplies the identity, such as a virtual machine with a managed identity.
-* **`developerImplicit`** uses the Azure CLI login only. Use this form on a workstation, where it fails fast instead of trying the production sources first.
-* **`explicitConfig`** names one credential source: a service principal, a managed identity, or a workload identity.
+* **`implicit`** определяет учётные данные из окружения через полную цепочку `DefaultAzureCredential`. Используйте в промышленной эксплуатации, когда удостоверение предоставляет хост, например виртуальная машина с управляемым удостоверением.
+* **`developerImplicit`** использует только вход Azure CLI. Подходит для рабочей станции: быстро сообщает об ошибке, не перебирая сначала производственные источники.
+* **`explicitConfig`** явно указывает один источник учётных данных: субъект-службу, управляемое удостоверение или удостоверение рабочей нагрузки.
 
 > [!NOTE]
-> This page covers `azure` as a general backend authentication method, which works for any Azure service. To route requests to Azure OpenAI or Azure AI Foundry as an LLM provider, see [Azure]({{< link-hextra path="/integrations/llm/providers/azure/" >}}), which covers the same authentication methods alongside the provider settings.
+> Эта страница описывает `azure` как общий метод аутентификации в бэкенде, работающий с любым сервисом Azure. Для маршрутизации к Azure OpenAI или Azure AI Foundry как провайдеру LLM см. [Azure]({{< link-hextra path="/integrations/llm/providers/azure/" >}}), где те же методы рассмотрены вместе с настройками провайдера.
 
-## Configuration examples
+## Примеры конфигурации {#configuration-examples}
 
-Each example shows the `backendAuth` policy only. Attach it to a backend under `backends[].policies`, or to a route under `routes[].policies`.
+В примерах показана только политика `backendAuth`. Назначьте её бэкенду в `backends[].policies` или маршруту в `routes[].policies`.
 
 {{< tabs >}}
-{{% tab name="Implicit" %}}
-Detect the credential from the environment. Agentgateway tries each source of the `DefaultAzureCredential` chain in order.
+{{% tab name="Неявная аутентификация" %}}
+Определяйте учётные данные из окружения. Agentgateway проверяет источники цепочки `DefaultAzureCredential` по порядку.
 
 ```yaml
 backendAuth:
@@ -25,8 +25,8 @@ backendAuth:
     implicit: {}
 ```
 {{% /tab %}}
-{{% tab name="Developer" %}}
-Use the Azure CLI login only. Agentgateway calls `az` or `azd`, so both must be installed and signed in.
+{{% tab name="Учётные данные разработчика" %}}
+Используйте только вход Azure CLI. Agentgateway вызывает `az` или `azd`, поэтому оба инструмента должны быть установлены, а вход — выполнен.
 
 ```yaml
 backendAuth:
@@ -34,8 +34,8 @@ backendAuth:
     developerImplicit: {}
 ```
 {{% /tab %}}
-{{% tab name="Service principal" %}}
-Name a service principal directly. The three inner fields are `snake_case`, unlike every field around them.
+{{% tab name="Субъект-служба" %}}
+Укажите субъект-службу напрямую. Три вложенных поля имеют формат `snake_case`, в отличие от окружающих полей.
 
 ```yaml
 backendAuth:
@@ -47,8 +47,8 @@ backendAuth:
         client_secret: "$AZURE_CLIENT_SECRET"
 ```
 {{% /tab %}}
-{{% tab name="Managed identity" %}}
-Use the managed identity of the Azure host. Leave `managedIdentity` empty for the system-assigned identity, or name a user-assigned one.
+{{% tab name="Управляемое удостоверение" %}}
+Используйте управляемое удостоверение хоста Azure. Оставьте `managedIdentity` пустым для назначенного системой удостоверения или укажите назначенное пользователем.
 
 ```yaml
 backendAuth:
@@ -57,7 +57,7 @@ backendAuth:
       managedIdentity: {}
 ```
 
-To select a user-assigned identity, set exactly one of `clientId`, `objectId`, or `resourceId`.
+Для выбора назначенного пользователем удостоверения задайте ровно одно из `clientId`, `objectId` или `resourceId`.
 
 ```yaml
 backendAuth:
@@ -68,8 +68,8 @@ backendAuth:
           clientId: "<your-client-id>"
 ```
 {{% /tab %}}
-{{% tab name="Workload identity" %}}
-Use the federated token and the Azure environment variables that are projected into the pod. This is the form to use when the standalone binary runs in Kubernetes with workload identity enabled.
+{{% tab name="Удостоверение рабочей нагрузки" %}}
+Используйте федеративный токен и переменные окружения Azure, проецируемые в под. Эта форма подходит, когда автономный исполняемый файл работает в Kubernetes с включённым удостоверением рабочей нагрузки.
 
 ```yaml
 backendAuth:
@@ -82,27 +82,27 @@ backendAuth:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Field | Description |
+| Поле | Описание |
 | -- | -- |
-| `azure.implicit` | Set to `{}` to detect the credential from the environment with the full chain. |
-| `azure.developerImplicit` | Set to `{}` to use the Azure CLI login only. |
-| `azure.explicitConfig.clientSecret` | Service principal credentials. Requires `tenant_id`, `client_id`, and `client_secret`, all in `snake_case`. |
-| `azure.explicitConfig.managedIdentity` | Managed identity of the Azure host. Set to `{}` for the system-assigned identity, or set `userAssignedIdentity` to select a user-assigned one. |
-| `azure.explicitConfig.managedIdentity.userAssignedIdentity` | Identifier of a user-assigned managed identity. Set exactly one of `clientId`, `objectId`, or `resourceId`. |
-| `azure.explicitConfig.workloadIdentity` | Set to `{}` to use the projected federated token. |
-{{< version exclude-if="1.5.x" >}}| `azure.scopes` | Scopes to request for the access token. When omitted, agentgateway infers the scope from the backend hostname. |{{< /version >}}
+| `azure.implicit` | Задайте `{}` для поиска учётных данных в окружении по полной цепочке. |
+| `azure.developerImplicit` | Задайте `{}` для использования только входа Azure CLI. |
+| `azure.explicitConfig.clientSecret` | Учётные данные субъекта-службы. Требуются `tenant_id`, `client_id` и `client_secret`, все в формате `snake_case`. |
+| `azure.explicitConfig.managedIdentity` | Управляемое удостоверение хоста Azure. Задайте `{}` для назначенного системой удостоверения или `userAssignedIdentity` для выбора назначенного пользователем. |
+| `azure.explicitConfig.managedIdentity.userAssignedIdentity` | Идентификатор управляемого удостоверения, назначенного пользователем. Задайте ровно одно из `clientId`, `objectId` или `resourceId`. |
+| `azure.explicitConfig.workloadIdentity` | Задайте `{}` для использования проецируемого федеративного токена. |
+{{< version exclude-if="1.5.x" >}}| `azure.scopes` | Области доступа, запрашиваемые для токена доступа. Если не заданы, agentgateway определяет область по имени хоста бэкенда. |{{< /version >}}
 
 > [!WARNING]
-> The three fields under `clientSecret` are `tenant_id`, `client_id`, and `client_secret`, in `snake_case`. Every field around them is camelCase, so this is easy to get wrong. The camelCase spelling is not accepted, and agentgateway rejects the configuration when it loads rather than falling back to another credential source.
+> Три поля в `clientSecret` — `tenant_id`, `client_id` и `client_secret` — записываются в `snake_case`. Окружающие поля используют camelCase, поэтому здесь легко ошибиться. Запись camelCase не принимается: agentgateway отклоняет конфигурацию при загрузке, а не переходит к другому источнику учётных данных.
 >
 > ```
 > Error: routes[0]: data did not match any variant of untagged enum BackendAuthCompat
 > ```
 
 {{< version exclude-if="1.5.x" >}}
-## Configure token scopes
+## Настройка областей доступа токена {#configure-token-scopes}
 
-Set `scopes` when the backend requires a token for a resource other than Azure Cognitive Services or Azure AI Foundry. For example, the following configuration uses workload identity to request a token for Microsoft Graph. The `scopes` field is a sibling of `explicitConfig`, not a child of it.
+Задайте `scopes`, если бэкенду нужен токен для ресурса, отличного от Azure Cognitive Services или Azure AI Foundry. Например, следующая конфигурация использует удостоверение рабочей нагрузки для запроса токена Microsoft Graph. Поле `scopes` находится на одном уровне с `explicitConfig`, а не внутри него.
 
 ```yaml
 backendAuth:
@@ -113,37 +113,37 @@ backendAuth:
       workloadIdentity: {}
 ```
 
-The configured scopes override hostname-based inference. Use the scope required by the backend, commonly the resource application ID URI followed by `/.default`. The identity must have permission to access the requested resource. Azure managed identity credentials support exactly one scope. Unlike the Kubernetes API server, the standalone binary does not reject a configuration that pairs `managedIdentity` with more than one scope; the request fails later, when Azure refuses to issue the token.
+Заданные области доступа заменяют определение по имени хоста. Используйте область, требуемую бэкендом: обычно это URI идентификатора приложения ресурса с суффиксом `/.default`. Удостоверению нужны разрешения на запрашиваемый ресурс. Управляемые удостоверения Azure поддерживают ровно одну область доступа. В отличие от сервера API Kubernetes, автономный исполняемый файл не отклоняет конфигурацию, сочетающую `managedIdentity` с несколькими областями: запрос завершается ошибкой позже, когда Azure отказывает в выдаче токена.
 {{< /version >}}
 
-## How agentgateway resolves an implicit credential
+## Как agentgateway находит неявные учётные данные {#how-agentgateway-resolves-an-implicit-credential}
 
-With `implicit`, agentgateway tries the following credential sources in order and stops at the first one that returns a token. The chain matches the `DefaultAzureCredential` chain of the Azure SDK.
+При `implicit` agentgateway проверяет следующие источники по порядку до первого, вернувшего токен. Цепочка соответствует `DefaultAzureCredential` из Azure SDK.
 
-1. **Environment credential.** A service principal, used when `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, and `AZURE_CLIENT_SECRET` are all set.
-2. **Workload identity credential.** A federated token, used when `AZURE_FEDERATED_TOKEN_FILE`, `AZURE_TENANT_ID`, and `AZURE_CLIENT_ID` are set.
-3. **Managed identity credential.** The identity of the Azure host, read from the instance metadata service. A user-assigned identity is selected with `AZURE_CLIENT_ID`.
-4. **Developer tools credential.** The cached login of the Azure CLI (`az login`) or the Azure Developer CLI (`azd auth login`).
+1. **Учётные данные окружения.** Субъект-служба, используемый при наличии всех переменных `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` и `AZURE_CLIENT_SECRET`.
+2. **Удостоверение рабочей нагрузки.** Федеративный токен, используемый при наличии `AZURE_FEDERATED_TOKEN_FILE`, `AZURE_TENANT_ID` и `AZURE_CLIENT_ID`.
+3. **Управляемое удостоверение.** Удостоверение хоста Azure, получаемое из сервиса метаданных экземпляра. Назначенное пользователем удостоверение выбирается через `AZURE_CLIENT_ID`.
+4. **Учётные данные инструментов разработки.** Кешированный вход Azure CLI (`az login`) или Azure Developer CLI (`azd auth login`).
 
-Agentgateway caches the source that first returns a token and uses it for every later request. Each `azure` policy keeps its own cache, so two backends that name different service principals do not share a credential.
+Agentgateway кеширует первый источник, вернувший токен, и использует его для всех последующих запросов. У каждой политики `azure` свой кеш, поэтому два бэкенда с разными субъектами-службами не разделяют учётные данные.
 
-Two behaviors of this chain are worth knowing.
+У цепочки есть две особенности.
 
-* **The managed identity step is guarded by a probe.** Before it tries the instance metadata service, agentgateway opens a TCP connection to `169.254.169.254:80` and waits one second. If the connection does not succeed, agentgateway skips the step. Without the probe, the Azure SDK retries for about 99 seconds on a host that is not an Azure virtual machine, which would stall every request on the route. Agentgateway skips the probe when `IDENTITY_ENDPOINT` or `MSI_ENDPOINT` is set, because the SDK then uses that endpoint instead of the metadata service.
-* **The developer tools step needs a command that agentgateway does not bundle.** Agentgateway calls `az` or `azd` when it needs a token. It does not open an interactive flow, and it does not run `az login` or `azd auth login` for you. Mounting a credential directory such as `~/.azure` into a container makes a cached login available, but it does not install the command. In a container, use a service principal, a managed identity, or a workload identity instead.
+* **Перед управляемым удостоверением выполняется проверка доступности.** Перед обращением к сервису метаданных экземпляра agentgateway открывает TCP-соединение с `169.254.169.254:80` и ждёт одну секунду. Если соединение не установлено, шаг пропускается. Без проверки Azure SDK повторяет попытки около 99 секунд на хосте вне Azure VM, задерживая каждый запрос маршрута. Проверка пропускается, если задано `IDENTITY_ENDPOINT` или `MSI_ENDPOINT`: тогда SDK использует указанную конечную точку вместо сервиса метаданных.
+* **Для инструментов разработки нужна команда, не входящая в agentgateway.** При необходимости токена agentgateway вызывает `az` или `azd`. Он не открывает интерактивный процесс и не выполняет `az login` или `azd auth login` за вас. Монтирование каталога учётных данных, например `~/.azure`, в контейнер предоставляет кешированный вход, но не устанавливает команду. В контейнере используйте субъект-службу, управляемое удостоверение или удостоверение рабочей нагрузки.
 
 > [!TIP]
-> To find out which source agentgateway used, run the binary with `RUST_LOG=trace` and look for `DefaultAzureCredential` in the output. Agentgateway records the name of the source that provided the token, and the construction error of every source that failed.
+> Чтобы узнать использованный источник, запустите исполняемый файл с `RUST_LOG=trace` и найдите `DefaultAzureCredential` в выводе. Agentgateway записывает имя источника токена и ошибки создания всех неудачных источников.
 
-## Troubleshoot
+## Устранение неполадок {#troubleshoot}
 
 {{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-A gateway-local authentication failure, such as missing credentials or invalid configuration, returns `500`. A failure contacting an external credential provider or processing its token response returns `502`. The status code change does not automatically retry the authentication flow.
+Локальная ошибка аутентификации шлюза, например отсутствие учётных данных или неверная конфигурация, возвращает `500`. Ошибка обращения к внешнему провайдеру учётных данных или обработки его ответа с токеном возвращает `502`. Изменение кода состояния не вызывает автоматического повторения аутентификации.
 
-For example, a missing credential source returns `500` with the following message.
+Например, отсутствие источника учётных данных возвращает `500` со следующим сообщением.
 {{< /version >}}
 {{< version include-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-A request that agentgateway cannot authenticate returns a `500`.
+Запрос, который agentgateway не может аутентифицировать, возвращает `500`.
 {{< /version >}}
 
 {{< version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
@@ -156,13 +156,13 @@ backend authentication failed: the credential provider was not enabled
 backend authentication failed
 ```
 
-The agentgateway logs record the cause, such as `the credential provider was not enabled`.
+В журналах agentgateway записывается причина, например `the credential provider was not enabled`.
 {{< /version >}}
 
-| Symptom | Cause |
+| Симптом | Причина |
 | -- | -- |
-| `data did not match any variant of untagged enum BackendAuthCompat` | A field name is wrong. Check the `clientSecret` fields for camelCase, and check that `userAssignedIdentity` sets exactly one identifier. |
-| Every request returns a `500`, and the log shows that each credential source failed to construct. | Agentgateway has no identity. Set an explicit credential source, or supply the environment variables that one of the implicit sources needs. |
-| Requests hang for roughly a second before they fail. | The managed identity probe is timing out. Agentgateway is not on an Azure host, so the step is skipped after the one-second probe. Use an explicit credential source to skip it. |
-| The Azure CLI source never runs in a container. | The image does not contain `az` or `azd`. Use a service principal, a managed identity, or a workload identity. |
-| The first request on a route takes several seconds. | Agentgateway is resolving the credential for the first time. The result is cached, so later requests do not pay this cost. |
+| `data did not match any variant of untagged enum BackendAuthCompat` | Неверное имя поля. Проверьте, не записаны ли поля `clientSecret` в camelCase, и убедитесь, что `userAssignedIdentity` задаёт ровно один идентификатор. |
+| Каждый запрос возвращает `500`, а журнал сообщает об ошибке создания каждого источника учётных данных. | У agentgateway нет удостоверения. Задайте источник явно или предоставьте переменные окружения для одного из неявных источников. |
+| Перед ошибкой запросы зависают примерно на секунду. | Истекает время проверки управляемого удостоверения. Agentgateway работает вне хоста Azure, поэтому после секундной проверки этот шаг пропускается. Явный источник учётных данных позволяет обойти проверку. |
+| Источник Azure CLI никогда не запускается в контейнере. | В образе нет `az` или `azd`. Используйте субъект-службу, управляемое удостоверение или удостоверение рабочей нагрузки. |
+| Первый запрос маршрута занимает несколько секунд. | Agentgateway впервые определяет учётные данные. Результат кешируется, поэтому последующие запросы не несут этих затрат. |

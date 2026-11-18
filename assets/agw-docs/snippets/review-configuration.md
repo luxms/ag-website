@@ -1,1 +1,1 @@
-Review the following example configuration.
+Рассмотрите следующий пример конфигурации.

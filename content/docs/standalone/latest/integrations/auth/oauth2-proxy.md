@@ -1,55 +1,55 @@
 ---
 title: OAuth2 Proxy
 weight: 25
-description: Add user authentication with GitHub, Google, Azure AD, and other OAuth providers by integrating agentgateway with OAuth2 Proxy.
+description: Добавьте аутентификацию пользователей через GitHub, Google, Azure AD и других провайдеров OAuth, интегрировав agentgateway с OAuth2 Proxy.
 ---
 
-Agentgateway can integrate with [OAuth2 Proxy](https://oauth2-proxy.github.io/oauth2-proxy/) to add user authentication through GitHub, Google, Azure AD, and other OAuth providers. Agentgateway uses an [external authorization (`extAuthz`)]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}) policy to delegate authentication checks to OAuth2 Proxy, which redirects unauthenticated users to the provider's login page.
+Agentgateway может интегрироваться с [OAuth2 Proxy](https://oauth2-proxy.github.io/oauth2-proxy/) для аутентификации пользователей через GitHub, Google, Azure AD и других провайдеров OAuth. Agentgateway использует политику [внешней авторизации (`extAuthz`)]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}), чтобы делегировать проверки аутентификации OAuth2 Proxy, который перенаправляет неаутентифицированных пользователей на страницу входа провайдера.
 
-This guide uses GitHub as the example provider. For other providers, see [Use other OAuth providers](#other-providers).
+В этом руководстве в качестве примера используется GitHub. Для других провайдеров см. [Использование других провайдеров OAuth](#other-providers).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-- [Install agentgateway]({{< link-hextra path="/documentation/quickstart/" >}}).
-- [Install Docker](https://docs.docker.com/get-started/get-docker/) and make sure it is running.
-- Have a GitHub account so that you can create an OAuth app.
+- [Установите agentgateway]({{< link-hextra path="/documentation/quickstart/" >}}).
+- [Установите Docker](https://docs.docker.com/get-started/get-docker/) и убедитесь, что он работает.
+- Подготовьте учётную запись GitHub, чтобы создать приложение OAuth.
 
-## Step 1: Create a GitHub OAuth application
+## Шаг 1: Создайте приложение GitHub OAuth {#step-1-create-a-github-oauth-application}
 
-1. Go to [GitHub Developer Settings](https://github.com/settings/developers).
-2. Click **OAuth Apps** > **New OAuth App**.
-3. Fill in the application details.
-   - **Application name**: `agentgateway dev`, or any name you choose.
+1. Перейдите в [настройки разработчика GitHub](https://github.com/settings/developers).
+2. Нажмите **OAuth Apps** > **New OAuth App**.
+3. Заполните сведения о приложении.
+   - **Application name**: `agentgateway dev` или любое выбранное имя.
    - **Homepage URL**: `http://localhost:3000`
    - **Authorization callback URL**: `http://localhost:4180/oauth2/callback`
-4. Click **Register application**.
-5. Copy the **Client ID**.
-6. Click **Generate a new client secret** and copy the **Client Secret**.
+4. Нажмите **Register application**.
+5. Скопируйте **Client ID**.
+6. Нажмите **Generate a new client secret** и скопируйте **Client Secret**.
 
-## Step 2: Set up your environment
+## Шаг 2: Подготовьте среду {#step-2-set-up-your-environment}
 
-1. Create a working directory.
+1. Создайте рабочий каталог.
    
    ```bash
    mkdir oauth2-proxy-test && cd oauth2-proxy-test
    ```
 
-2. Save your GitHub OAuth credentials as environment variables.
+2. Сохраните учётные данные GitHub OAuth в переменных среды.
 
    ```bash
    export OAUTH2_PROXY_CLIENT_ID=<your-github-client-id>
    export OAUTH2_PROXY_CLIENT_SECRET=<your-github-client-secret>
    ```
 
-3. Generate a random cookie secret.
+3. Сгенерируйте случайный секрет cookie.
 
    ```bash
    export OAUTH2_PROXY_COOKIE_SECRET=$(python3 -c 'import os,base64; print(base64.b64encode(os.urandom(32)).decode()[:32])')
    ```
 
-## Step 3: Start OAuth2 Proxy
+## Шаг 3: Запустите OAuth2 Proxy {#step-3-start-oauth2-proxy}
 
-1. Run OAuth2 Proxy in Docker.
+1. Запустите OAuth2 Proxy в Docker.
 
    ```bash
    docker run -d --name oauth2-proxy \
@@ -68,21 +68,21 @@ This guide uses GitHub as the example provider. For other providers, see [Use ot
      --reverse-proxy=true
    ```
 
-2. Verify that OAuth2 Proxy is running.
+2. Убедитесь, что OAuth2 Proxy работает.
 
    ```bash
    docker logs oauth2-proxy
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    [2026/08/06 20:34:54] [oauthproxy.go:180] OAuthProxy configured for GitHub Client ID: $OAUTH2_PROXY_CLIENT_ID
    ```
 
-## Step 4: Configure agentgateway
+## Шаг 4: Настройте agentgateway {#step-4-configure-agentgateway}
 
-1. Create a `config.yaml` file. The configuration routes `/oauth2/*` requests to OAuth2 Proxy for login and callback handling, and protects the MCP application with an `extAuthz` policy that checks authentication and extracts the user's identity.
+1. Создайте файл `config.yaml`. Конфигурация направляет запросы `/oauth2/*` в OAuth2 Proxy для обработки входа и обратных вызовов и защищает приложение MCP политикой `extAuthz`, которая проверяет аутентификацию и извлекает удостоверение пользователя.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -145,56 +145,56 @@ This guide uses GitHub as the example provider. For other providers, see [Use ot
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-   | Setting | Description |
+   | Настройка | Описание |
    |---------|-------------|
-   | `frontendPolicies.accessLog.add` | Logs the GitHub username and email from authenticated requests. |
-   | `routes` (`oauth2-proxy`) | Routes `/oauth2/*` requests to OAuth2 Proxy for login and callback handling. |
-   | `routes` (`application`) | The protected MCP endpoint with external authorization. |
-   | `extAuthz.host` | The OAuth2 Proxy address for authentication checks. |
-   | `extAuthz.protocol.http.path` | The endpoint that OAuth2 Proxy uses to validate authentication. |
-   | `extAuthz.protocol.http.redirect` | Where to send unauthenticated users. |
-   | `extAuthz.protocol.http.metadata` | Extracts user information from the OAuth2 Proxy response headers. |
+   | `frontendPolicies.accessLog.add` | Записывает имя пользователя GitHub и адрес электронной почты из аутентифицированных запросов. |
+   | `routes` (`oauth2-proxy`) | Направляет запросы `/oauth2/*` в OAuth2 Proxy для обработки входа и обратных вызовов. |
+   | `routes` (`application`) | Защищённая конечная точка MCP с внешней авторизацией. |
+   | `extAuthz.host` | Адрес OAuth2 Proxy для проверок аутентификации. |
+   | `extAuthz.protocol.http.path` | Конечная точка, которую OAuth2 Proxy использует для проверки аутентификации. |
+   | `extAuthz.protocol.http.redirect` | Адрес перенаправления неаутентифицированных пользователей. |
+   | `extAuthz.protocol.http.metadata` | Извлекает сведения о пользователе из заголовков ответа OAuth2 Proxy. |
 
-2. Start agentgateway
+2. Запустите agentgateway
 
    ```bash
    agentgateway -f config.yaml
    ```
 
-## Step 6: Test the authentication flow
+## Шаг 6: Проверьте процесс аутентификации {#step-6-test-the-authentication-flow}
 
-1. Send an unauthenticated request. Because the request has no session cookie, agentgateway redirects it to the login flow.
+1. Отправьте неаутентифицированный запрос. Поскольку в запросе нет cookie сессии, agentgateway перенаправляет его в процесс входа.
 
    ```bash
    curl -i http://localhost:3000/mcp
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    HTTP/1.1 302 Found
    location: /oauth2/start?rd=/mcp
    ```
 
-2. Test the flow in a browser.
-   1. Open [http://localhost:3000/mcp](http://localhost:3000/mcp).
-   2. You are redirected to GitHub for authentication.
+2. Проверьте процесс в браузере.
+   1. Откройте [http://localhost:3000/mcp](http://localhost:3000/mcp).
+   2. Вы будете перенаправлены в GitHub для аутентификации.
       
       {{< reuse-image src="/img/gh-oauth-app.png" srcDark="/img/gh-oauth-app.png" >}}
 
-   3. After you log in, you are redirected back to the MCP endpoint.
+   3. После входа вы будете перенаправлены обратно к конечной точке MCP.
    
-   4. In the terminal where you are running agentgateway, review the logs. Notice your GitHub username and email in the `github.user` and `github.email` access log fields.
+   4. В терминале, где работает agentgateway, просмотрите журналы. Обратите внимание на имя пользователя GitHub и адрес электронной почты в полях журнала доступа `github.user` и `github.email`.
 
-      Example output:
+      Пример вывода:
 
       ```
       2026-08-06T21:10:58.810727Z     info    request gateway=default/default listener=default route=default/application src.addr=[::1]:52638 http.method=GET http.host=localhost http.path=/ http.version=HTTP/1.1 http.status=406 protocol=mcp error="mcp: client must accept text/event-stream" reason=MCP duration=2ms github.user="<USERNAME>" github.email="<EMAIL@EXAMPLE.COM>"
       ```
 
-## Use other OAuth providers {#other-providers}
+## Использование других провайдеров OAuth {#other-providers}
 
-OAuth2 Proxy supports many providers. To use a different provider, update the Docker command from [Step 3](#step-3-start-oauth2-proxy).
+OAuth2 Proxy поддерживает множество провайдеров. Для использования другого провайдера измените команду Docker из [шага 3](#step-3-start-oauth2-proxy).
 
 {{< tabs >}}
 {{% tab name="Google" %}}
@@ -236,35 +236,35 @@ docker run -d --name oauth2-proxy \
 {{% /tab %}}
 {{< /tabs >}}
 
-## Production considerations
+## Рекомендации для рабочей среды {#production-considerations}
 
-For production deployments, consider the following.
+При развёртывании в рабочей среде учитывайте следующее.
 
-- Set `OAUTH2_PROXY_COOKIE_SECURE=true` and use HTTPS.
-- Restrict `email-domain` to your organization's domain.
-- Use a persistent cookie secret instead of a randomly generated one.
-- See the [OAuth2 Proxy documentation](https://oauth2-proxy.github.io/oauth2-proxy/) for additional security options.
+- Задайте `OAUTH2_PROXY_COOKIE_SECURE=true` и используйте HTTPS.
+- Ограничьте `email-domain` доменом вашей организации.
+- Используйте постоянный секрет cookie вместо случайно генерируемого.
+- Дополнительные параметры безопасности см. в [документации OAuth2 Proxy](https://oauth2-proxy.github.io/oauth2-proxy/).
 
-## Cleanup
+## Очистка {#cleanup}
 
-1. Stop and remove the OAuth2 Proxy container.
+1. Остановите и удалите контейнер OAuth2 Proxy.
 
    ```bash
    docker stop oauth2-proxy && docker rm oauth2-proxy
    ```
 
-2. Remove the working directory with the agentgateway config file.
+2. Удалите рабочий каталог с файлом конфигурации agentgateway.
 
    ```bash
    cd .. && rm -rf oauth2-proxy-test
    ```
 
-3. In your GitHub account's [developer settings](https://github.com/settings/developers), delete the OAuth app.
+3. В [настройках разработчика](https://github.com/settings/developers) своей учётной записи GitHub удалите приложение OAuth.
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
 {{< cards >}}
-  {{< card path="/documentation/configuration/security/external-authz" title="External authorization" subtitle="ExtAuthz configuration reference" >}}
-  {{< card path="/documentation/configuration/security/" title="Security configuration" subtitle="Complete security options" >}}
-  {{< card link="https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-oauth2-proxy" title="traffic-oauth2-proxy example" subtitle="Agentgateway config example to start an OAuth2 proxy with Docker Compose" >}}
+  {{< card path="/documentation/configuration/security/external-authz" title="Внешняя авторизация" subtitle="Справочник конфигурации ExtAuthz" >}}
+  {{< card path="/documentation/configuration/security/" title="Настройка безопасности" subtitle="Все параметры безопасности" >}}
+  {{< card link="https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-oauth2-proxy" title="Пример traffic-oauth2-proxy" subtitle="Пример конфигурации agentgateway для запуска прокси OAuth2 с Docker Compose" >}}
 {{< /cards >}}

@@ -1,20 +1,20 @@
 ---
-title: OIDC browser authentication
+title: Аутентификация браузера OIDC
 weight: 40
-description: Enable browser-based OpenID Connect authentication with encrypted session cookies.
+description: "Включите аутентификацию OpenID Connect в браузере с зашифрованными файлами cookie сеанса."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-OIDC browser authentication provides built-in OpenID Connect login for browser-based clients. By default, unauthenticated browser navigation requests are redirected to the identity provider's login page, and unauthenticated fetch requests receive a `401 Unauthorized` response. Additionally, you can send browser navigation requests to a local login page before the identity provider flow starts, and add a local logout endpoint that clears the gateway session. After successful authentication, the user's session is maintained with encrypted cookies. To let non-browser clients call the same routes, the policy can also accept bearer tokens.
+Аутентификация браузера OIDC предоставляет встроенный вход OpenID Connect для браузерных клиентов. По умолчанию неаутентифицированные переходы по страницам направляются на страницу входа провайдера удостоверений, а запросы fetch получают `401 Unauthorized`. Вы также можете сначала направлять переходы на локальную страницу входа и добавить локальную конечную точку выхода для очистки сеанса шлюза. После успешной аутентификации сеанс поддерживается зашифрованными файлами cookie. Для доступа небраузерных клиентов к тем же маршрутам политика также может принимать bearer-токены.
 
-The OIDC policy uses the OAuth 2.0 Authorization Code Flow with PKCE (Proof Key for Code Exchange) for secure browser-based authentication without requiring a separate proxy like oauth2-proxy.
+Политика OIDC использует OAuth 2.0 Authorization Code Flow с PKCE (Proof Key for Code Exchange) для безопасной аутентификации браузеров без отдельного прокси вроде oauth2-proxy.
 
-## About
+## Обзор {#about}
 
-The following diagram shows the OIDC browser authentication flow between the browser, agentgateway, and identity provider.
+Следующая диаграмма показывает процесс аутентификации OIDC между браузером, agentgateway и провайдером удостоверений.
 
 ```mermaid
 sequenceDiagram
@@ -40,53 +40,53 @@ sequenceDiagram
     AGW->>Browser: Return protected resource
 ```
 
-* **Steps 1-3: Unauthenticated request**. When a browser navigation arrives without a valid session cookie, the gateway redirects the user to the identity provider's login page.
-* **Steps 4-6: Login**. The user authenticates with the identity provider.
-* **Steps 7-8: Callback**. After login, the identity provider redirects back to the `redirectURI` with an authorization code.
-* **Steps 9-11: Token exchange**. The gateway exchanges the authorization code for an ID token using PKCE.
-* **Steps 12-15: Session cookie**. The gateway sets an encrypted session cookie containing the ID token claims. Subsequent requests use this cookie.
+* **Шаги 1–3: неаутентифицированный запрос**. Если переход браузера не содержит действительного cookie сеанса, шлюз перенаправляет пользователя на страницу входа провайдера.
+* **Шаги 4–6: вход**. Пользователь проходит аутентификацию у провайдера удостоверений.
+* **Шаги 7–8: обратный вызов**. После входа провайдер перенаправляет пользователя на `redirectURI` с кодом авторизации.
+* **Шаги 9–11: обмен токенами**. Шлюз обменивает код авторизации на ID-токен с помощью PKCE.
+* **Шаги 12–15: cookie сеанса**. Шлюз устанавливает зашифрованный cookie сеанса с утверждениями ID-токена. Последующие запросы используют его.
 
-### Navigation and fetch requests {#navigation-and-fetch-requests}
+### Переходы и запросы fetch {#navigation-and-fetch-requests}
 
-The gateway reads the `Sec-Fetch-Mode` request header that browsers send to tell a page navigation apart from a script request.
+Шлюз читает отправленный браузером заголовок `Sec-Fetch-Mode`, чтобы отличать переход по странице от запроса скрипта.
 
-- Requests with `Sec-Fetch-Mode` set to `cors`, `no-cors`, `same-origin`, or `websocket`, such as `fetch()` calls, receive `401 Unauthorized` instead of a redirect to the identity provider.
-- If you set `login.redirect`, the `401` response also includes a `Location` header with that page, so that your application can send the user there. For more information, see [Custom login page and logout](#custom-login-page-and-logout).
-- Requests without a `Sec-Fetch-Mode` header, such as `curl` requests, are treated as navigation requests and redirected.
+- Запросы с `Sec-Fetch-Mode`, равным `cors`, `no-cors`, `same-origin` или `websocket`, например вызовы `fetch()`, получают `401 Unauthorized` вместо перенаправления к провайдеру.
+- Если задано `login.redirect`, ответ `401` также содержит заголовок `Location` с этой страницей, позволяя приложению направить туда пользователя. Подробнее см. [Собственная страница входа и выход](#custom-login-page-and-logout).
+- Запросы без `Sec-Fetch-Mode`, например `curl`, считаются переходами и перенаправляются.
 
-The `permissive` value of the `credentials` field changes these rules. Unauthenticated requests that are not navigations continue to the next policies instead of receiving a `401` response. A request without a `Sec-Fetch-Mode` header counts as a navigation only when its `Accept` header includes `text/html`. For more information, see [Bearer tokens for API clients](#bearer-id-tokens).
+Значение `permissive` поля `credentials` меняет эти правила. Неаутентифицированные запросы, не являющиеся переходами, проходят к следующим политикам вместо ответа `401`. Запрос без `Sec-Fetch-Mode` считается переходом только при наличии `text/html` в `Accept`. Подробнее см. [Bearer-токены для API-клиентов](#bearer-id-tokens).
 
-### Session cookies {#session-cookies}
+### Файлы cookie сеанса {#session-cookies}
 
-Review the following details about session cookies.
+Учитывайте следующие особенности файлов cookie сеанса.
 
-- Session cookies are encrypted and tamper-proof.
-- Session cookie payloads are compressed only when the result is smaller. Compression helps ID tokens with large claim sets fit in browser cookie limits.
-- Session cookies written before compression continue to decode.
-- A protected response can include its own cookies and the OIDC session cookie.
-- The gateway always requests the `openid` scope to obtain an ID token.
-- A session cookie lasts 7 days by default. To change the lifetime, set `sessionTtl` to a duration such as `12h`. The session never outlives the expiry of the ID token.
-- If the identity provider returns a refresh token, a separate encrypted cookie stores it. The browser session refreshes when the ID token expires. Add the `offline_access` scope when your provider requires that scope to issue refresh tokens.
-- The refresh response must include a new ID token for the same `sub` claim. If the provider omits the ID token, the user must sign in again. If the provider returns an ID token for a different subject, the user must sign in again.
-- The gateway uses PKCE automatically to protect against authorization code interception.
+- Файлы cookie сеанса зашифрованы и защищены от изменения.
+- Данные cookie сеанса сжимаются только при уменьшении размера. Это помогает ID-токенам с большим набором утверждений укладываться в ограничения браузера.
+- Файлы cookie, записанные до появления сжатия, продолжают декодироваться.
+- Защищённый ответ может включать собственные cookie и cookie сеанса OIDC.
+- Шлюз всегда запрашивает область `openid` для получения ID-токена.
+- По умолчанию cookie сеанса действует 7 дней. Измените срок через `sessionTtl`, например `12h`. Сеанс никогда не действует дольше ID-токена.
+- Если провайдер возвращает токен обновления, он сохраняется в отдельном зашифрованном cookie. Сеанс браузера обновляется при истечении ID-токена. Добавьте область `offline_access`, если провайдер требует её для выдачи токенов обновления.
+- Ответ обновления должен содержать новый ID-токен с тем же `sub`. Если провайдер не вернул ID-токен или вернул токен другого субъекта, пользователю нужно войти снова.
+- Шлюз автоматически использует PKCE для защиты от перехвата кода авторизации.
 
-## Configuration
+## Конфигурация {#configuration}
 
-Add the `oidc` policy to a route to protect it with browser-based OIDC authentication.
+Добавьте к маршруту политику `oidc` для защиты браузерной аутентификацией OIDC.
 
-Agentgateway requires the `OIDC_COOKIE_SECRET` environment variable to encrypt session cookies when an `oidc` policy is configured. Set it to a random value before you start the gateway, such as in the following example.
+При настроенной политике `oidc` agentgateway требует переменную среды `OIDC_COOKIE_SECRET` для шифрования cookie сеанса. До запуска шлюза задайте случайное значение, как в следующем примере.
 
 ```bash
 export OIDC_COOKIE_SECRET="$(python3 -c 'import os; print(os.urandom(32).hex())')"
 ```
 
-You can configure the `oidc` policy in the UI or in your configuration file.
+Политику `oidc` можно настроить через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-The following steps add the same `oidc` policy as the **Simplified (LLM)** example in the **Config file** tab.
+Следующие действия добавляют ту же политику `oidc`, что и пример **Упрощённая конфигурация (LLM)** на вкладке **Файл конфигурации**.
 
-1. Create a configuration with an LLM model, but no OIDC policy. You add the policy in the UI.
+1. Создайте конфигурацию с моделью LLM без политики OIDC. Политику вы добавите через веб-интерфейс.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    llm:
@@ -96,28 +96,28 @@ The following steps add the same `oidc` policy as the **Simplified (LLM)** examp
        params:
          apiKey: "$OPENAI_API_KEY"
    ```
-2. Start agentgateway with this configuration, in a shell where `OIDC_COOKIE_SECRET` is set. Otherwise, the save fails with an `OIDC_COOKIE_SECRET is required` error.
-3. Open [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**), and click the **OIDC** tile.
-4. In the **Provider** section, fill out the following fields.
-   1. In the **Issuer** suggestions, click **Keycloak**. The UI fills in `http://localhost:7080/realms/{realm}`. Replace `{realm}` with `agentgateway`.
-   2. Keep **Discovery** for the **Provider metadata**, and keep the default **Discovery override** of **None**.
-5. In the **Client** section, enter the following values.
+2. Запустите agentgateway с этой конфигурацией в оболочке с заданной `OIDC_COOKIE_SECRET`. Иначе сохранение завершится ошибкой `OIDC_COOKIE_SECRET is required`.
+3. Откройте [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**) и нажмите плитку **OIDC**.
+4. В разделе **Provider** заполните следующие поля.
+   1. В подсказках **Issuer** нажмите **Keycloak**. Появится `http://localhost:7080/realms/{realm}`. Замените `{realm}` на `agentgateway`.
+   2. Оставьте **Discovery** в **Provider metadata** и значение **None** по умолчанию в **Discovery override**.
+5. В разделе **Client** введите следующие значения.
    1. **Client ID**: `agentgateway-browser`
    2. **Client secret**: `agentgateway-secret`
    3. **Redirect URI**: `http://localhost:3000/oauth/callback`
-6. In the **Scopes** section, click the `profile` and `email` suggestions.
+6. В разделе **Scopes** нажмите подсказки `profile` и `email`.
 
-   {{< reuse-image src="img/ui-llm-policy-oidc.png" srcDark="img/ui-llm-policy-oidc-dark.png" alt="OIDC policy drawer scrolled to the client ID, client secret, redirect URI, and the profile and email scopes" >}}
+   {{< reuse-image src="img/ui-llm-policy-oidc.png" srcDark="img/ui-llm-policy-oidc-dark.png" alt="Панель политики OIDC с идентификатором и секретом клиента, URI перенаправления и областями profile и email" >}}
 
-7. Click **Save policy**. The identity provider must be running, because agentgateway fetches the discovery document when it loads the policy. If the issuer is unreachable, the save fails with a `failed to decode oidc discovery response` error.
+7. Нажмите **Save policy**. Провайдер удостоверений должен работать: agentgateway получает документ обнаружения при загрузке политики. Если издатель недоступен, сохранение завершится ошибкой `failed to decode oidc discovery response`.
 
-The UI writes the client secret to the configuration as plain text, the same as the **Config file** tab. You can also add an OIDC policy in the **Route policies** section of a route in **Traffic** > **Routes**. The **MCP** > **Policies** page does not list the OIDC policy, so use the **Config file** tab for the **Simplified (MCP)** example.
+Веб-интерфейс записывает секрет клиента открытым текстом, как на вкладке **Файл конфигурации**. Политику OIDC также можно добавить в **Route policies** маршрута в **Traffic** > **Routes**. Страница **MCP** > **Policies** не содержит OIDC, поэтому для примера **Упрощённая конфигурация (MCP)** используйте вкладку **Файл конфигурации**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -137,7 +137,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -158,7 +158,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -185,12 +185,12 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Keycloak example
+### Пример Keycloak {#keycloak-example}
 
-Review the following example for a Keycloak IdP.
+Изучите следующий пример для провайдера удостоверений Keycloak.
 
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -210,7 +210,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -231,7 +231,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -254,16 +254,16 @@ routes:
       - email
 ```
 {{< /tab >}}
-{{< tab name="traffic-oidc example" >}}
-For a complete runnable setup, including a Compose file that starts a preconfigured local Keycloak instance, see the [`traffic-oidc` example](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-oidc) in the agentgateway repository.
+{{< tab name="Пример traffic-oidc" >}}
+Полную рабочую настройку с файлом Compose, запускающим готовый локальный Keycloak, см. в [примере `traffic-oidc`](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-oidc) репозитория agentgateway.
 
 {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/traffic-oidc/config.yaml" %}}
 {{< /tab >}}
 {{< /tabs >}}
 
-## Custom login page and logout {#custom-login-page-and-logout}
+## Собственная страница входа и выход {#custom-login-page-and-logout}
 
-Use `login` to show your application's sign-in page before the identity provider flow, and `logout` to add a sign-out control that clears the gateway session. You can configure either block independently. The following example enables both; see [Fields](#fields) for defaults and path requirements.
+Используйте `login`, чтобы показать страницу входа приложения до обращения к провайдеру, и `logout` для добавления выхода с очисткой сеанса шлюза. Блоки настраиваются независимо. Следующий пример включает оба. Значения по умолчанию и требования к путям см. в разделе [Поля](#fields).
 
 ```yaml
 policies:
@@ -280,9 +280,9 @@ policies:
       redirect: /login
 ```
 
-For this example, serve `/login` and its assets on public routes that bypass OIDC. On that page, link to `/auth/login` and preserve the `returnTo` query parameter. For example, `/login?returnTo=%2Fapp` uses `/auth/login?returnTo=%2Fapp` as its sign-in link.
+Для этого примера предоставьте `/login` и его ресурсы на публичных маршрутах без OIDC. На странице разместите ссылку на `/auth/login`, сохраняя параметр `returnTo`. Например, для `/login?returnTo=%2Fapp` ссылка входа — `/auth/login?returnTo=%2Fapp`.
 
-Use a same-origin `POST` form for logout, such as the following example.
+Для выхода используйте форму `POST` того же источника, как в следующем примере.
 
 ```html
 <form method="post" action="/auth/logout">
@@ -291,23 +291,23 @@ Use a same-origin `POST` form for logout, such as the following example.
 ```
 
 > [!IMPORTANT]
-> Make the logout destination public through a route or a policy that bypasses OIDC. If the destination is protected, the next request starts a new login. The user's identity provider session is still active, so the user can be signed back in without a prompt and logout appears to do nothing.
+> Откройте адрес назначения выхода через маршрут или политику без OIDC. Если он защищён, следующий запрос снова запускает вход. Сеанс пользователя у провайдера всё ещё активен, поэтому вход может выполниться без запроса, создавая впечатление, что выход не сработал.
 
-## Bearer tokens for API clients {#bearer-id-tokens}
+## Bearer-токены для API-клиентов {#bearer-id-tokens}
 
-By default, an OIDC policy accepts only the browser session that its login flow creates. Set the `credentials` field to let non-browser clients, such as a CLI or a script, call the same routes. Use one of the following values.
+По умолчанию политика OIDC принимает только сеанс браузера, созданный её процессом входа. Для небраузерных клиентов, например CLI или скрипта, задайте `credentials`. Используйте одно из следующих значений.
 
-| Value | Behavior |
+| Значение | Поведение |
 |-------|----------|
-| `session` | Default, except for `ui.policies.oidc`. The policy accepts only browser sessions. An `Authorization` header is ignored. |
-| `sessionOrBearer` | Default for `ui.policies.oidc`. The policy also accepts an ID token from its own identity provider in the `Authorization: Bearer <token>` header. An invalid bearer token is rejected with `401 Unauthorized`. |
-| `permissive` | Like `sessionOrBearer`, but requests that the OIDC policy cannot authenticate continue to the next policies, unless they are browser navigations. Use this value when API clients authenticate with another policy, such as `jwtAuth` or `mcpAuthentication`. |
+| `session` | По умолчанию, кроме `ui.policies.oidc`. Политика принимает только сеансы браузера. Заголовок `Authorization` игнорируется. |
+| `sessionOrBearer` | По умолчанию для `ui.policies.oidc`. Политика также принимает ID-токен своего провайдера в заголовке `Authorization: Bearer <token>`. Недействительный bearer-токен отклоняется с `401 Unauthorized`. |
+| `permissive` | Как `sessionOrBearer`, но запросы, которые OIDC не может аутентифицировать, проходят к следующим политикам, если не являются переходами браузера. Используйте, когда API-клиенты аутентифицируются другой политикой, например `jwtAuth` или `mcpAuthentication`. |
 
-### Accept ID tokens from the OIDC provider {#accept-id-tokens}
+### Приём ID-токенов провайдера OIDC {#accept-id-tokens}
 
-Use `sessionOrBearer` when your API clients can get an ID token from the same identity provider and client as your browser users.
+Используйте `sessionOrBearer`, если API-клиенты получают ID-токен от того же провайдера и для того же клиента, что и пользователи браузера.
 
-1. Add `credentials: sessionOrBearer` to the `oidc` policy.
+1. Добавьте `credentials: sessionOrBearer` в политику `oidc`.
 
    ```yaml
    policies:
@@ -319,34 +319,34 @@ Use `sessionOrBearer` when your API clients can get an ID token from the same id
        credentials: sessionOrBearer
    ```
 
-2. Get an ID token for the `clientId` from your identity provider, and send the token in the `Authorization` header. The policy checks the token signature against its JWKS, and checks that the token is not expired. The `iss` claim must match `issuer` and the `aud` claim must include `clientId`. Access tokens usually have a different audience, so send the ID token, not an access token.
+2. Получите у провайдера ID-токен для `clientId` и отправьте в заголовке `Authorization`. Политика проверяет подпись по JWKS и срок действия. Утверждение `iss` должно совпадать с `issuer`, а `aud` — содержать `clientId`. У токенов доступа обычно другая аудитория, поэтому отправляйте ID-токен, а не токен доступа.
 
    ```sh
    curl -i http://localhost:3000/ -H "Authorization: Bearer $ID_TOKEN"
    ```
 
-The policy handles each request according to its `Authorization` header.
+Политика обрабатывает запрос по заголовку `Authorization`.
 
-| Request | Behavior |
+| Запрос | Поведение |
 |---------|----------|
-| Valid token | The request is authenticated without the browser login flow. The token claims are available as `jwt` in authorization rules and access logs, as they are for a browser session. The gateway removes the `Authorization` header before it forwards the request. |
-| Invalid token | The request gets a `401 Unauthorized` response, even if it also carries a valid session cookie. The gateway does not redirect the request to log in. |
-| No `Authorization` header | The request uses the browser session flow. |
-| Any request to the `login.path` endpoint | The policy ignores the `Authorization` header. |
+| Действительный токен | Запрос аутентифицируется без браузерного входа. Утверждения токена доступны как `jwt` в правилах авторизации и журналах доступа, как для сеанса браузера. Шлюз удаляет `Authorization` перед передачей запроса. |
+| Недействительный токен | Запрос получает `401 Unauthorized`, даже если содержит действительный cookie сеанса. Шлюз не перенаправляет его на вход. |
+| Нет заголовка `Authorization` | Используется процесс сеанса браузера. |
+| Любой запрос к `login.path` | Политика игнорирует заголовок `Authorization`. |
 
-### Pass API clients to other authentication policies {#permissive-credentials}
+### Передача API-клиентов другим политикам аутентификации {#permissive-credentials}
 
-Use `permissive` when browsers log in with OIDC, but API clients use other credentials. Examples are tokens from another issuer, API keys, and MCP authentication. In `permissive` mode, the OIDC policy handles requests as follows.
+Используйте `permissive`, когда браузеры входят через OIDC, а API-клиенты используют другие данные: токены другого издателя, API-ключи или аутентификацию MCP. В этом режиме политика OIDC работает следующим образом.
 
-- A browser session or a valid ID token authenticates the request, as with `sessionOrBearer`.
-- An invalid or unrecognized bearer token is not rejected. The policy leaves the `Authorization` header in place for a later policy to validate.
-- A browser navigation without a session starts the login flow, as with the other values. A request is a navigation when its `Sec-Fetch-Mode` header is `navigate`. If the request has no `Sec-Fetch-Mode` header, the `Accept` header decides: a request that accepts `text/html` is a navigation.
-- Any other request without a session continues to the next policies unauthenticated. The OIDC policy does not send a `401` response, so `curl` requests without an `Accept: text/html` header are not redirected to log in.
+- Сеанс браузера или действительный ID-токен аутентифицирует запрос, как при `sessionOrBearer`.
+- Недействительный или нераспознанный bearer-токен не отклоняется. Политика оставляет `Authorization` для проверки следующими политиками.
+- Переход браузера без сеанса запускает вход, как при других значениях. Запрос считается переходом, если `Sec-Fetch-Mode` равен `navigate`. Без этого заголовка решение принимается по `Accept`: запрос, принимающий `text/html`, является переходом.
+- Другие запросы без сеанса проходят к следующим политикам неаутентифицированными. OIDC не возвращает `401`, поэтому запросы `curl` без `Accept: text/html` не перенаправляются на вход.
 
 > [!WARNING]
-> The `permissive` value does not reject unauthenticated requests by itself. Add an `authorization` policy or another policy that rejects them. Otherwise, a request without credentials reaches your backend.
+> Значение `permissive` само не отклоняет неаутентифицированные запросы. Добавьте `authorization` или другую отклоняющую политику. Иначе запрос без учётных данных достигнет бэкенда.
 
-The following example accepts browser sessions through OIDC and CLI tokens from a second issuer through `jwtAuth`. The `jwtAuth` policy uses its default `optional` mode, which validates a token when one is present. The `authorization` rule rejects requests that neither policy authenticated with a `403 Forbidden` response.
+Следующий пример принимает сеансы браузера через OIDC, а токены CLI от второго издателя — через `jwtAuth`. Политика `jwtAuth` использует режим `optional` по умолчанию, проверяя токен при его наличии. Правило `authorization` отклоняет запросы, не аутентифицированные ни одной политикой, ответом `403 Forbidden`.
 
 ```yaml
 policies:
@@ -366,36 +366,36 @@ policies:
     - allow: has(jwt.sub)
 ```
 
-## Fields
+## Поля {#fields}
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-All `login` and `logout` endpoint and redirect values must be safe local paths. The built-in UI manages its own `/ui/login`, `/api/auth/login`, and `/api/auth/logout` endpoints and rejects `login` or `logout` under `ui.policies.oidc`.
+Все значения конечных точек и перенаправлений `login` и `logout` должны быть безопасными локальными путями. Встроенный веб-интерфейс сам управляет `/ui/login`, `/api/auth/login` и `/api/auth/logout` и отклоняет `login` или `logout` в `ui.policies.oidc`.
 
-| Field | Required | Description |
+| Поле | Обязательно | Описание |
 |-------|----------|-------------|
-| `issuer` | Yes | OIDC provider issuer URL. Used for discovery and ID token validation. |
-| `clientId` | Yes | OAuth2 client identifier registered with your identity provider. |
-| `clientSecret` | Yes | OAuth2 client secret for token exchange. |
-| `redirectURI` | Yes | Absolute callback URI handled by the gateway, such as `http://localhost:3000/oauth/callback`. |
-| `scopes` | No | Additional OAuth2 scopes to request. `openid` is always included automatically. Add `offline_access` when your identity provider requires that scope to issue refresh tokens. Returned refresh tokens are used automatically. |
-| `discovery` | No | Override the OIDC discovery document location. If omitted, uses `${issuer}/.well-known/openid-configuration`. |
-| `authorizationEndpoint` | No | Explicit authorization endpoint. Overrides the value from discovery. |
-| `tokenEndpoint` | No | Explicit token endpoint. Overrides the value from discovery. |
-| `tokenEndpointAuth` | No | Client authentication method for the token endpoint. Discovery mode derives this from provider metadata. Explicit mode defaults to `clientSecretBasic`. |
-| `jwks` | No | JWKS source for ID token validation. If omitted, uses the `jwks_uri` from discovery. |
-| `credentials` | No | Credentials that the policy accepts: `session`, `sessionOrBearer`, or `permissive`. Defaults to `session`, or to `sessionOrBearer` for `ui.policies.oidc`. For the behavior of each value, see [Bearer tokens for API clients](#bearer-id-tokens). |
-| `sessionTtl` | No | Lifetime of the browser session cookie, as a duration such as `12h`. Defaults to 7 days. The effective expiry is capped at the `exp` claim of the ID token. |
-| `login` | No | Optional explicit login endpoint and pre-login redirect block. Omit to keep automatic redirects to the identity provider. |
-| `login.path` | Yes, when `login` is set | Endpoint that starts the OIDC flow, handled by the policy without forwarding to your application. The configured path must have no query string and differ from `logout.path` and the callback path. Requests can include `returnTo` to select the destination after login; missing or unsafe values default to `/`. |
-| `login.redirect` | No | Application page shown before authentication, separate from the callback and the destination after login. Serve it and its assets on public routes; this setting does not make them public. Must differ from the login, logout, and callback paths. The gateway appends `returnTo` with the original path and query. Omit to start the identity provider flow directly. For fetch behavior, see [Navigation and fetch requests](#navigation-and-fetch-requests). |
-| `logout` | No | Optional local logout endpoint block. Omit to disable local logout. Does not sign the user out of the identity provider or revoke tokens. |
-| `logout.path` | Yes, when `logout` is set | Endpoint that clears the policy's session and login transaction cookies. Requires a `POST` request with an `Origin` header matching the origin of `redirectURI`. The configured path must have no query string and differ from `login.path` and the callback path. |
-| `logout.redirect` | No | Local destination for the `303` redirect after logout. Defaults to `login.redirect` when set, or `/` when `login.redirect` is omitted. Make this destination public, or the next request starts a new login. |
+| `issuer` | Да | URL издателя провайдера OIDC. Используется для обнаружения и проверки ID-токенов. |
+| `clientId` | Да | Идентификатор клиента OAuth2, зарегистрированный у провайдера удостоверений. |
+| `clientSecret` | Да | Секрет клиента OAuth2 для обмена токенами. |
+| `redirectURI` | Да | Абсолютный URI обратного вызова, обрабатываемый шлюзом, например `http://localhost:3000/oauth/callback`. |
+| `scopes` | Нет | Дополнительные запрашиваемые области OAuth2. `openid` всегда добавляется автоматически. Добавьте `offline_access`, если провайдер требует её для выдачи токенов обновления. Полученные токены обновления используются автоматически. |
+| `discovery` | Нет | Переопределяет расположение документа обнаружения OIDC. По умолчанию `${issuer}/.well-known/openid-configuration`. |
+| `authorizationEndpoint` | Нет | Явная конечная точка авторизации. Переопределяет значение обнаружения. |
+| `tokenEndpoint` | Нет | Явная конечная точка токенов. Переопределяет значение обнаружения. |
+| `tokenEndpointAuth` | Нет | Способ аутентификации клиента на конечной точке токенов. В режиме обнаружения определяется по метаданным провайдера. В явном режиме по умолчанию `clientSecretBasic`. |
+| `jwks` | Нет | Источник JWKS для проверки ID-токена. По умолчанию `jwks_uri` из обнаружения. |
+| `credentials` | Нет | Учётные данные, принимаемые политикой: `session`, `sessionOrBearer` или `permissive`. По умолчанию `session`, а для `ui.policies.oidc` — `sessionOrBearer`. Поведение см. в разделе [Bearer-токены для API-клиентов](#bearer-id-tokens). |
+| `sessionTtl` | Нет | Срок действия cookie сеанса браузера в виде длительности, например `12h`. По умолчанию 7 дней. Фактический срок ограничен `exp` ID-токена. |
+| `login` | Нет | Необязательный блок явной точки входа и перенаправления перед входом. Без него сохраняется автоматическое перенаправление к провайдеру. |
+| `login.path` | Да, если задан `login` | Конечная точка запуска OIDC, обрабатываемая политикой без передачи приложению. Путь не должен содержать строку запроса и должен отличаться от `logout.path` и пути обратного вызова. Запросы могут включать `returnTo` для выбора адреса после входа; отсутствующее или небезопасное значение заменяется на `/`. |
+| `login.redirect` | Нет | Страница приложения перед аутентификацией, отдельная от обратного вызова и адреса после входа. Предоставьте её и ресурсы публичными маршрутами: настройка не открывает их автоматически. Путь должен отличаться от путей входа, выхода и обратного вызова. Шлюз добавляет `returnTo` с исходным путём и запросом. Без поля процесс провайдера начинается сразу. Поведение fetch см. [Переходы и запросы fetch](#navigation-and-fetch-requests). |
+| `logout` | Нет | Необязательный блок локальной точки выхода. Без него локальный выход отключён. Не завершает сеанс у провайдера и не отзывает токены. |
+| `logout.path` | Да, если задан `logout` | Конечная точка очистки cookie сеанса и транзакции входа политики. Требует `POST` с заголовком `Origin`, совпадающим с источником `redirectURI`. Путь не должен содержать строку запроса и должен отличаться от `login.path` и пути обратного вызова. |
+| `logout.redirect` | Нет | Локальный адрес для перенаправления `303` после выхода. По умолчанию `login.redirect`, если он задан, иначе `/`. Откройте этот адрес публично, иначе следующий запрос снова начнёт вход. |
 
-## Access log enrichment
+## Дополнение журналов доступа {#access-log-enrichment}
 
-After setting up OIDC browser authentication, you can use JWT claims from the OIDC session in access logs. Add a frontend policy such as the following example.
+После настройки браузерной аутентификации OIDC можно использовать утверждения JWT сеанса OIDC в журналах доступа. Добавьте политику входящего трафика, как в следующем примере.
 
 ```yaml
 frontendPolicies:
@@ -405,8 +405,8 @@ frontendPolicies:
       user.email: jwt.email
 ```
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
-- [Keycloak integration]({{< link-hextra path="/integrations/auth/keycloak" >}})
-- [Auth0 integration]({{< link-hextra path="/integrations/auth/auth0" >}})
-- [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}) for MCP-specific OAuth flows
+- [Интеграция Keycloak]({{< link-hextra path="/integrations/auth/keycloak" >}})
+- [Интеграция Auth0]({{< link-hextra path="/integrations/auth/auth0" >}})
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}) для процессов OAuth, специфичных для MCP

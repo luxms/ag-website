@@ -1,6 +1,6 @@
-To create the same configuration in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps.
+Чтобы создать такую же конфигурацию в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия.
 
-1. Set your OpenAI API key, create a configuration file with an empty `llm` section, and start agentgateway. The UI checks that the `OPENAI_API_KEY` environment variable exists when you save the model.
+1. Задайте ключ API OpenAI, создайте файл конфигурации с пустым разделом `llm` и запустите agentgateway. При сохранении модели веб-интерфейс проверит наличие переменной окружения `OPENAI_API_KEY`.
 
    ```sh
    export OPENAI_API_KEY='<your-api-key>'
@@ -11,22 +11,22 @@ To create the same configuration in the [UI]({{< link-hextra path="/documentatio
    agentgateway -f config.yaml
    ```
 
-2. Add the model.
-   1. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-   2. From the **Provider** dropdown, select **OpenAI**.
-   3. In the **Incoming model match** field, replace the default `openai/*` with `*`.
-   4. For the **Provider API key**, select **Env var**, and enter `OPENAI_API_KEY`.
+2. Добавьте модель.
+   1. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+   2. В раскрывающемся списке **Provider** выберите **OpenAI**.
+   3. В поле **Incoming model match** замените значение по умолчанию `openai/*` на `*`.
+   4. В поле **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`.
 
-      {{< reuse-image src="img/ui-llm-model-passthrough.png" srcDark="img/ui-llm-model-passthrough-dark.png" alt="Add model drawer with the OpenAI provider, * as the incoming model match, and the provider API key read from the OPENAI_API_KEY environment variable" >}}
+      {{< reuse-image src="img/ui-llm-model-passthrough.png" srcDark="img/ui-llm-model-passthrough-dark.png" alt="Панель добавления модели с провайдером OpenAI, шаблоном * для входящих запросов и ключом API из переменной окружения OPENAI_API_KEY" >}}
 
-   5. Click **Save model**.
-3. Serve LLM traffic on port `3000`.
-   1. Open the **Gateway Overview** page, such as [http://localhost:15000/ui/](http://localhost:15000/ui/).
-   2. On the **LLM** row, click **Settings**.
-   3. Enter `3000` for the **Port**, and click **Save settings**.
+   5. Нажмите **Save model**.
+3. Настройте обслуживание трафика LLM на порту `3000`.
+   1. Откройте страницу **Gateway Overview**, например [http://localhost:15000/ui/](http://localhost:15000/ui/).
+   2. В строке **LLM** нажмите **Settings**.
+   3. Введите `3000` в поле **Port** и нажмите **Save settings**.
 
-      {{< reuse-image src="img/ui-llm-settings-port.png" srcDark="img/ui-llm-settings-port-dark.png" alt="LLM Settings drawer with the Gateway binding port set to 3000 and a Save settings button" >}}
+      {{< reuse-image src="img/ui-llm-settings-port.png" srcDark="img/ui-llm-settings-port-dark.png" alt="Панель LLM Settings с портом привязки шлюза 3000 и кнопкой Save settings" >}}
 
-The UI writes the same deprecated `llm.port` field as the **Config file** tab, plus an empty `llm.gateways` list. If your configuration defines `gateways`, the **Settings** drawer shows a **Gateway** dropdown instead of **Port**, and binds LLM traffic to the gateway that you select. The UI also writes the provider as `openai` instead of `openAI`. Agentgateway accepts both values.
+Веб-интерфейс записывает то же устаревшее поле `llm.port`, что и вкладка **Файл конфигурации**, а также пустой список `llm.gateways`. Если в конфигурации заданы `gateways`, панель **Settings** показывает список **Gateway** вместо **Port** и привязывает трафик LLM к выбранному шлюзу. Веб-интерфейс также записывает провайдера как `openai`, а не `openAI`. Agentgateway принимает оба значения.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).

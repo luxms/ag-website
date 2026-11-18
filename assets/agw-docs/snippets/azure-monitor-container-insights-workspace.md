@@ -30,7 +30,7 @@ kubectl rollout status daemonset/ama-logs \
 printf '%s\n' 'Container Insights workspace and agent verified.'
 ```
 
-Expected final output after the checks pass:
+Ожидаемый итоговый вывод после успешных проверок:
 
 ```text
 Container Insights workspace and agent verified.

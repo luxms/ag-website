@@ -1,9 +1,9 @@
 ---
-title: Architecture
+title: Архитектура
 weight: 30
-description: A visual overview of where agentgateway sits between clients and the MCP servers, agents, and OpenAPI backends it connects.
+description: Схема расположения agentgateway между клиентами и подключёнными MCP-серверами, агентами и бэкендами OpenAPI.
 ---
 
-The following figure shows how agentgateway provides AI connectivity for agents, tools, and LLMs in any environment.
+На следующей схеме показано, как agentgateway обеспечивает взаимодействие агентов, инструментов и LLM в любой среде.
 
-{{< reuse-image src="img/architecture.svg" srcDark="img/architecture-dark.svg" caption="Figure: agentgateway works across compute environments to provide connectivity to various agentic tools, including MCP servers, agents, and OpenAPI endpoints." >}}
+{{< reuse-image src="img/architecture.svg" srcDark="img/architecture-dark.svg" caption="Схема: agentgateway работает в разных вычислительных средах и обеспечивает взаимодействие с агентными инструментами, включая MCP-серверы, агентов и конечные точки OpenAPI." >}}

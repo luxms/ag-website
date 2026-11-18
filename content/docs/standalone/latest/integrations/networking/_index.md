@@ -1,7 +1,7 @@
 ---
-title: Networking
+title: Сетевые инструменты
 weight: 10
-description: Integrate agentgateway with networking tools
+description: Интегрируйте agentgateway с сетевыми инструментами.
 ---
 
-agentgateway integrates with common Kubernetes networking tools for DNS management and TLS certificate automation.
+Agentgateway интегрируется с распространёнными сетевыми инструментами Kubernetes для управления DNS и автоматизации сертификатов TLS.

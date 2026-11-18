@@ -1,23 +1,23 @@
 ---
-title: About guardrails
+title: О защитных проверках
 weight: 5
-description: How agentgateway's content safety controls, such as PII detection and DLP, layer to guard LLM requests and responses.
+description: Как уровни безопасности контента agentgateway, включая обнаружение персональных данных и DLP, защищают запросы и ответы LLM.
 ---
 
-Protect LLM requests and responses from sensitive data exposure and harmful content using layered content safety controls.
+Защитите запросы и ответы LLM от раскрытия конфиденциальных данных и вредоносного контента с помощью многоуровневых средств безопасности.
 
-## About
+## Описание {#about}
 
-In agentgateway, you can use guardrails to help prevent sensitive information from reaching LLM providers and block harmful content in both requests and responses. Guardrails broadly cover a range of content safety techniques including personally identifiable information (PII) detection, PII sanitization, data loss prevention, prompt guards, and other guardrail features.
+Защитные проверки agentgateway помогают предотвращать передачу конфиденциальных сведений провайдерам LLM и блокировать вредоносный контент в запросах и ответах. Они охватывают обнаружение и очистку персональных данных (PII), предотвращение утечек данных (DLP), проверки промптов и другие методы безопасности контента.
 
-You can layer multiple protection mechanisms to create comprehensive guardrail protection:
-- **Regex-based filters**: Fast, deterministic matching for known patterns like credit cards, SSNs, emails, and custom patterns
-- **External moderation**: Leverage built-in model moderation endpoints and cloud provider-specific guardrails for advanced content filtering
-- **Custom webhooks**: Integrate your own content safety logic for specialized requirements
+Для комплексной защиты объединяйте несколько механизмов:
+- **Фильтры регулярных выражений**: быстрый детерминированный поиск известных шаблонов банковских карт, номеров SSN, почтовых адресов и собственных шаблонов.
+- **Внешняя модерация**: встроенные конечные точки модерации моделей и защитные сервисы облачных провайдеров для расширенной фильтрации.
+- **Собственные вебхуки**: своя логика безопасности контента для специальных требований.
 
-## How guardrails works
+## Как работают защитные проверки {#how-guardrails-works}
 
-Agentgateway checks for content safety in the request and response paths. You can configure multiple prompt guards that run in sequence, allowing you to combine different detection methods.
+Agentgateway проверяет безопасность контента при обработке запросов и ответов. Настройте несколько последовательных проверок промптов, чтобы объединить разные методы обнаружения.
 
 ```mermaid
 sequenceDiagram
@@ -51,42 +51,42 @@ sequenceDiagram
     end
 ```
 
-The diagram shows content flowing through multiple guard layers. Each layer can:
-- **Pass**: Allow content to proceed to the next layer
-- **Reject**: Block the request and return an error message
-- **Mask**: Replace sensitive patterns with placeholders and continue
-- **Audit**: Record what the guard detected, and let the content continue unchanged
+Диаграмма показывает прохождение контента через несколько уровней. Каждый уровень может:
+- **Пропустить**: передать контент следующему уровню.
+- **Отклонить**: заблокировать запрос и вернуть ошибку.
+- **Замаскировать**: заменить конфиденциальные данные заполнителями и продолжить.
+- **Провести аудит**: записать обнаруженное и передать контент без изменений.
 
-Every action is available on the request path and the response path. A response guard can reject a response as well as mask it. The exception is streamed traffic: the `mask` action does not apply to a streamed response or to OpenAI Realtime WebSocket traffic.
+Все действия доступны для запросов и ответов. Проверка ответа может и отклонять, и маскировать его. Исключение — потоковый трафик: `mask` не применяется к потоковым ответам и трафику OpenAI Realtime по WebSocket.
 
-## Supported route types {#route-types}
+## Поддерживаемые типы маршрутов {#route-types}
 
-Request and response guards run only on route types that carry an LLM conversation. Use this table to check whether your guardrails apply before you route traffic through a route type that skips them, such as embeddings or passthrough traffic.
+Проверки запросов и ответов работают только для типов маршрутов, несущих диалог LLM. Проверьте применимость защитных проверок по таблице перед использованием типов, пропускающих их, например векторизации или сквозной передачи.
 
-| Route type | Request and response guards |
+| Тип маршрута | Проверки запросов и ответов |
 | -- | -- |
-| `completions` | Yes |
-| `messages` | Yes |
-| `responses` | Yes |
-| `generateContent` | Yes |
-| `realtime` | Only when streaming guardrails are enabled. The `reject` action applies, but `mask` does not, because WebSocket frames cannot be rewritten. |
-| `systemOne` | No |
-| `embeddings` | No |
-| `rerank` | No |
-| `decisions` | No |
-| `anthropicTokenCount` | No |
-| `geminiCountTokens` | No |
-| `models` | No |
-| `passthrough` | No |
-| `detect` | No |
+| `completions` | Да |
+| `messages` | Да |
+| `responses` | Да |
+| `generateContent` | Да |
+| `realtime` | Только при включении потоковых проверок. Действует `reject`, но не `mask`, поскольку кадры WebSocket нельзя переписать. |
+| `systemOne` | Нет |
+| `embeddings` | Нет |
+| `rerank` | Нет |
+| `decisions` | Нет |
+| `anthropicTokenCount` | Нет |
+| `geminiCountTokens` | Нет |
+| `models` | Нет |
+| `passthrough` | Нет |
+| `detect` | Нет |
 
-On the route types that run guards, a streamed response is checked only when streaming guardrails are enabled. For more information, see [Streaming guardrails](#streaming-guardrails). To configure route types, see [API types]({{< link-hextra path="/documentation/llm/api-types/" >}}).
+Даже для поддерживаемых типов маршрутов потоковый ответ проверяется только при включённых потоковых проверках. Подробнее см. [Потоковые защитные проверки](#streaming-guardrails). Настройку типов маршрутов см. в разделе [Типы API]({{< link-hextra path="/documentation/llm/api-types/" >}}).
 
-## Possible actions {#actions}
+## Доступные действия {#actions}
 
-The values that `action` takes depend on the guard, because a regex guard can mask content and an external guard cannot.
+Допустимые значения `action` зависят от типа проверки: регулярные выражения могут маскировать контент, а внешние проверки — нет.
 
-| Guard | `action` values | Default |
+| Проверка | Значения `action` | По умолчанию |
 | -- | -- | -- |
 | `regex` | `mask`, `reject`, `audit` | `mask` |
 | `openAIModeration` | `reject`, `audit` | `reject` |
@@ -95,11 +95,11 @@ The values that `action` takes depend on the guard, because a regex guard can ma
 | `googleModelArmor` | `reject`, `audit` | `reject` |
 | `azureContentSafety` | `reject`, `audit` | `reject` |
 
-## Customize rejection responses
+## Настройка ответов об отклонении {#customize-rejection-responses}
 
-When a guard rejects content, agentgateway returns a `403` response with the body `The request was rejected due to inappropriate content` by default. Set `rejection.body` to change the response body, `rejection.status` to change the status code, and `rejection.headers` to add, set, or remove response headers. You can set the `rejection` field on any request or response guard except a `webhook` guard, which ignores it. A webhook sets the status code and body of its own rejections. For more information, see [Reject content from a webhook]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/#reject" >}}).
+При отклонении контента agentgateway по умолчанию возвращает `403` с телом `The request was rejected due to inappropriate content`. Задайте `rejection.body` для изменения тела, `rejection.status` — статуса, `rejection.headers` — добавления, задания или удаления заголовков. Поле `rejection` доступно всем проверкам запросов и ответов, кроме `webhook`, который игнорирует его. Вебхук сам задаёт статус и тело отклонения. Подробнее см. [Отклонение контента вебхуком]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/#reject" >}}).
 
-For example, the following request guard returns a JSON `422` response when it detects a credit card number.
+Например, следующая проверка запроса возвращает JSON со статусом `422` при обнаружении номера банковской карты.
 
 ```yaml
 llm:
@@ -118,18 +118,18 @@ llm:
           body: '{"error":"Request contains sensitive information."}'
 ```
 
-The `rejection` settings apply only when the guard rejects content. They do not apply to a guard in `audit` mode or to a regex guard that masks content. This syntax applies to the standalone configuration; Kubernetes resources use `response.message` and `response.statusCode` instead.
+Настройки `rejection` действуют только при отклонении контента. Они не применяются в режиме `audit` или при маскировании регулярными выражениями. Этот синтаксис относится к автономной конфигурации; ресурсы Kubernetes используют `response.message` и `response.statusCode`.
 
-## Audit mode {#audit}
+## Режим аудита {#audit}
 
-By default, a guard enforces the verdict that it reaches. A regex guard masks the content that matches, and an external guard rejects the request that its provider flags. Set `action: audit` to make a guard observe instead. The guard still runs, and it still records what it detected in metrics and in the structured access log, but the content always passes through unchanged.
+По умолчанию результат проверки применяется: регулярные выражения маскируют совпадения, а внешняя проверка отклоняет запрос, отмеченный провайдером. Для наблюдения задайте `action: audit`. Проверка продолжает выполняться и записывает обнаруженное в метрики и структурированный журнал доступа, но всегда передаёт контент без изменений.
 
-Audit mode is how you measure a guard before you enforce it. Start a new guard in audit mode, review what it flags in real traffic, tune the patterns or the provider policy, then change the action to enforce the verdict.
+Режим аудита позволяет оценить проверку до её применения. Начните с аудита, изучите срабатывания на реальном трафике, настройте шаблоны или политику провайдера, затем включите применение результата.
 
-The following guardrail runs a credit card detector and OpenAI moderation, both in audit mode, so that the gateway logs what each guard finds and then forwards the request.
+Следующая конфигурация запускает детектор банковских карт и модерацию OpenAI в режиме аудита: шлюз записывает результаты обеих проверок и передаёт запрос.
 
 > [!NOTE]
-> Audit mode changes only whether the gateway acts on the verdict. The guard still calls its provider, so an external guard in audit mode adds the same latency and the same provider cost as an enforcing guard.
+> Аудит меняет только применение результата шлюзом. Проверка по-прежнему вызывает провайдера, поэтому внешняя проверка в режиме аудита добавляет ту же задержку и стоимость, что и применяющая результат.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -151,22 +151,22 @@ llm:
           action: audit
 ```
 
-## Provider failures
+## Ошибки провайдеров {#provider-failures}
 
-Set `failureMode` on a `webhook`, `openAIModeration`, `bedrockGuardrails`, `googleModelArmor`, or `azureContentSafety` guard to choose what happens when the provider is unreachable or returns an error. The default, `failClosed`, rejects the request or response. Set `failureMode: failOpen` to let the content continue unchanged instead.
+Задайте `failureMode` проверки `webhook`, `openAIModeration`, `bedrockGuardrails`, `googleModelArmor` или `azureContentSafety`, чтобы выбрать поведение при недоступности или ошибке провайдера. Стандартный `failClosed` отклоняет запрос или ответ. Режим `failureMode: failOpen` пропускает контент без изменений.
 
-A provider error is not a verdict, so `action: audit` does not change how an error is handled. An audit guard with the default `failureMode` still rejects traffic when the provider call fails.
+Ошибка провайдера не является результатом проверки, поэтому `action: audit` не меняет её обработку. Проверка аудита со стандартным `failureMode` всё равно отклоняет трафик при ошибке вызова провайдера.
 
-## Guard scope {#scope}
+## Область проверки {#scope}
 
-By default, guards inspect the following content:
+По умолчанию проверки анализируют следующее:
 
-- **Request guards:** The system prompt, regular user and assistant message text, and tool call results.
-- **Response guards:** Regular message text, including plaintext reasoning blocks.
+- **Проверки запросов:** системный промпт, обычный текст сообщений пользователя и ассистента, результаты вызовов инструментов.
+- **Проверки ответов:** обычный текст сообщений, включая незашифрованные блоки рассуждений.
 
-Guards do not scan tool call arguments by default. Sensitive data in those arguments can pass through unmasked.
+По умолчанию аргументы вызовов инструментов не проверяются. Конфиденциальные данные в них могут пройти без маскирования.
 
-Set the `scope` field on a request or response guard to choose what the guard reads.
+Поле `scope` проверки запроса или ответа выбирает анализируемое содержимое.
 
 ```yaml
 llm:
@@ -190,47 +190,47 @@ llm:
           - pattern: "(?i)internal-only"
 ```
 
-| Value | What the guard reads |
+| Значение | Что читает проверка |
 | -- | -- |
-| `systemPrompt` | The system or developer prompt. |
-| `messages` | Regular user and assistant message text, including plaintext reasoning blocks in responses. |
-| `toolInput` | Tool call arguments, which the model usually produces. |
-| `toolOutput` | Tool call results that are fed back to the model, including results from server-side tools. |
+| `systemPrompt` | Системный промпт или промпт разработчика. |
+| `messages` | Обычный текст сообщений пользователя и ассистента, включая незашифрованные рассуждения в ответах. |
+| `toolInput` | Аргументы вызовов инструментов, обычно генерируемые моделью. |
+| `toolOutput` | Результаты вызовов, возвращаемые модели, включая результаты серверных инструментов. |
 
 > [!WARNING]
-> Setting `scope` **replaces** the default. For example, `scope: [toolInput]` scans only tool call arguments. The guard no longer checks the system prompt, messages, or tool results. To include `toolInput` alongside the request defaults, list all four values as shown in the previous example.
+> Задание `scope` **заменяет** область по умолчанию. Например, `scope: [toolInput]` проверяет только аргументы инструментов, исключая системный промпт, сообщения и результаты. Для добавления `toolInput` к стандартной области запроса перечислите все четыре значения, как в примере выше.
 
-These rules govern the field:
+Для поля действуют следующие правила:
 
-- **Omit `scope` to keep the default.** The request default is `systemPrompt`, `messages`, and `toolOutput`. The response default is `messages`. An empty list is rejected with `scope must not be empty; omit it to use the default (systemPrompt + messages + toolOutput)`.
-- **Supported guards:** `regex`, `openAIModeration`, `bedrockGuardrails`, `googleModelArmor`, and `azureContentSafety` accept `scope`.
-- **Provider calls use only text in scope.** If a request has no text in scope, the guard skips the provider call.
-- **Streaming response guards support only message scope.** If `streaming: Enabled` and a response guard sets `scope`, every value must be `messages`.
-- **Encrypted payloads are excluded.** Signed response payloads are scanned, but a `mask` action that would change signed content rejects the response instead.
-- **Masking `toolInput` can produce invalid JSON.** In APIs that carry tool arguments as opaque JSON, such as chat completions, the whole argument string is treated as one piece of text. A rule that matches across the JSON punctuation rewrites the arguments into something the provider cannot parse. Prefer `toolOutput`, or write a `toolInput` pattern that matches only a value.
+- **Не задавайте `scope`, чтобы сохранить стандартную область.** Для запроса это `systemPrompt`, `messages` и `toolOutput`, для ответа — `messages`. Пустой список отклоняется с `scope must not be empty; omit it to use the default (systemPrompt + messages + toolOutput)`.
+- **Поддерживаемые проверки:** `regex`, `openAIModeration`, `bedrockGuardrails`, `googleModelArmor` и `azureContentSafety` принимают `scope`.
+- **Вызовы провайдеров используют только текст в области проверки.** При его отсутствии вызов пропускается.
+- **Проверки потоковых ответов поддерживают только сообщения.** При `streaming: Enabled` все заданные значения `scope` проверки ответа должны быть `messages`.
+- **Зашифрованные данные исключены.** Подписанные данные ответа проверяются, но действие `mask`, меняющее подписанное содержимое, вместо этого отклоняет ответ.
+- **Маскирование `toolInput` может нарушить JSON.** В API с аргументами инструментов как непрозрачным JSON, например Chat Completions, вся строка аргументов считается единым текстом. Совпадение, захватывающее пунктуацию JSON, может сделать аргументы неразбираемыми для провайдера. Предпочитайте `toolOutput` или шаблон `toolInput`, совпадающий только со значением.
 
-For a worked example, see [Regex filters]({{< link-hextra path="/documentation/llm/prompt-guards/regex/#scope" >}}).
+Практический пример см. в разделе [Фильтры регулярных выражений]({{< link-hextra path="/documentation/llm/prompt-guards/regex/#scope" >}}).
 
-### Webhook scope {#webhook-scope}
+### Область вебхука {#webhook-scope}
 
-A webhook always receives the request messages or response choices. You cannot change this content with `scope`. See [Webhooks]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/" >}}).
+Вебхук всегда получает сообщения запроса или варианты ответа. Изменить это содержимое через `scope` нельзя. См. [Вебхуки]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/" >}}).
 
-- **Request webhook:** Omit `scope`, or set it to exactly `[systemPrompt, messages]` or `[systemPrompt, messages, toolOutput]`. Either value is accepted, and the webhook receives the same content.
-- **Response webhook:** Omit `scope` or set only `[messages]`.
+- **Вебхук запроса:** не задавайте `scope` либо укажите ровно `[systemPrompt, messages]` или `[systemPrompt, messages, toolOutput]`. Оба значения допустимы, и вебхук получает одинаковое содержимое.
+- **Вебхук ответа:** не задавайте `scope` либо укажите только `[messages]`.
 
-Other values prevent the configuration from loading.
+Другие значения не позволяют загрузить конфигурацию.
 
-## Shared and model-specific guardrails
+## Общие проверки и проверки моделей {#shared-and-model-specific-guardrails}
 
-Use `llm.policies.guardrails` to define a shared baseline for every LLM model. You can then add extra guardrails on an individual model with `llm.models[].guardrails`.
+Задайте общие проверки для всех моделей LLM в `llm.policies.guardrails`. Дополнительные проверки отдельной модели добавьте через `llm.models[].guardrails`.
 
-When both are configured, agentgateway merges the shared and model-specific guardrails for the selected model. In practice, that means a model can inherit organization-wide checks and still add stricter request or response filters for a specific use case.
+Если настроены оба уровня, agentgateway объединяет их для выбранной модели. Модель наследует общие проверки организации и может добавлять более строгие фильтры запросов или ответов для конкретного сценария.
 
-## Streaming guardrails
+## Потоковые защитные проверки {#streaming-guardrails}
 
-By default, guardrails run only on buffered LLM traffic. When a client sets `"stream": true`, the LLM response is streamed to the client, and response guards do not run at all.
+По умолчанию проверки работают только с буферизованным трафиком LLM. При `"stream": true` ответ передаётся потоком, а проверки ответов вообще не запускаются.
 
-To run guardrails on streamed content, set the `streaming` field on the guardrails that you want to apply. Set `llm.policies.guardrails.streaming` for the shared baseline, or `llm.models[].guardrails.streaming` for a single model.
+Для проверки потокового контента задайте `streaming` в нужной конфигурации проверок: `llm.policies.guardrails.streaming` для общего уровня или `llm.models[].guardrails.streaming` для отдельной модели.
 
 ```yaml
 llm:
@@ -249,83 +249,83 @@ llm:
           - builtin: email
 ```
 
-| Value | Description |
+| Значение | Описание |
 | -- | -- |
-| `Disabled` | The default. Guardrails run only on buffered LLM traffic. |
-| `Enabled` | Guardrails also run on streamed content, including server-sent events (SSE) responses and OpenAI Realtime WebSocket traffic. |
+| `Disabled` | По умолчанию. Проверки работают только с буферизованным трафиком LLM. |
+| `Enabled` | Проверки работают и с потоковым контентом, включая ответы Server-Sent Events (SSE) и трафик OpenAI Realtime по WebSocket. |
 
 > [!WARNING]
-> **The `mask` action does not apply to a streamed response.** Agentgateway can block a streamed response, but it cannot rewrite content that is already on its way to the client. A response guard that matches content and uses `action: mask` passes that content through unmodified. The client receives no error, and the proxy records no guardrail event. The same limit applies to every response guard that modifies content, such as a webhook guard that returns a mask action, or AWS Bedrock Guardrails anonymization.
+> **Действие `mask` не применяется к потоковому ответу.** Agentgateway может заблокировать потоковый ответ, но не переписать уже отправляемый клиенту контент. Проверка с совпадением и `action: mask` передаёт содержимое без изменений. Клиент не получает ошибки, а прокси не записывает событие проверки. Ограничение относится ко всем проверкам, изменяющим ответ, например маскирующему вебхуку или анонимизации AWS Bedrock Guardrails.
 >
-> To protect a streamed response, use `action: reject`. When the guard matches, agentgateway ends the stream and sends a `guardrail_blocked` error event to the client.
+> Для защиты потокового ответа используйте `action: reject`. При совпадении agentgateway завершает поток и отправляет клиенту событие ошибки `guardrail_blocked`.
 
-Request guards do not have this limit. A request is buffered before it reaches the LLM provider, so both `mask` and `reject` apply to requests whether or not the client asks for a streamed response.
+У проверок запросов этого ограничения нет. Запрос буферизуется до отправки провайдеру, поэтому и `mask`, и `reject` применяются независимо от требования потокового ответа.
 
-### Streaming latency {#streaming-latency}
+### Задержка потоковой передачи {#streaming-latency}
 
-When you set `streaming: Enabled` and configure at least one response guard, agentgateway does not forward each streamed chunk when it arrives. Instead, the proxy repeats the following cycle until the response ends:
+При `streaming: Enabled` и хотя бы одной проверке ответа agentgateway не пересылает каждый фрагмент сразу. До завершения ответа прокси повторяет следующий цикл:
 
-1. The proxy holds chunks until it collects 1024 bytes of response text, including reasoning text, or until the response ends.
-2. The response guards check that text.
-3. If the guards pass, the proxy sends the held chunks to the client. If a guard blocks the text, the proxy drops the held chunks and ends the stream. Text that the proxy sent in an earlier cycle already reached the client.
+1. Прокси удерживает фрагменты до накопления 1024 байт текста ответа, включая рассуждения, или до завершения ответа.
+2. Проверки ответа анализируют этот текст.
+3. Если проверки пройдены, прокси отправляет удержанные фрагменты клиенту. При блокировке текста фрагменты удаляются, и поток завершается. Текст предыдущих циклов уже доставлен клиенту.
 
-This behavior applies to SSE responses and to the text deltas of OpenAI Realtime WebSocket traffic.
+Это поведение относится к ответам SSE и текстовым дельтам OpenAI Realtime по WebSocket.
 
-Response guards change how a streamed response reaches the client in the following ways:
+Проверки ответов меняют доставку потока следующим образом:
 
-- **A short response arrives as one chunk.** If the response has less than 1024 bytes of text, the client receives the full response at once when the response ends. This is expected behavior, not a bug.
-- **The time to first byte increases, and the rest of the response arrives in bursts.** The client gets the first chunk only after the LLM generates 1024 bytes of text and the guards check it. After that, the response arrives in bursts of about 1024 bytes of text. Each check adds the latency of the guard, such as a call to an external moderation service or a webhook.
-- **You cannot change the threshold.** No setting or environment variable changes the 1024-byte value. If your clients need the first tokens immediately, leave `streaming` unset or set it to `Disabled`. Streamed responses then reach the client without delay, but the response guards do not check them. The guards still check buffered responses.
+- **Короткий ответ приходит одним фрагментом.** При объёме текста меньше 1024 байт клиент получает полный ответ только после его завершения. Это ожидаемое поведение.
+- **Время до первого байта растёт, остальной ответ приходит порциями.** Первый фрагмент доставляется только после генерации 1024 байт текста и его проверки. Затем ответ поступает порциями примерно по 1024 байта. Каждая проверка добавляет свою задержку, например вызова внешней модерации или вебхука.
+- **Порог изменить нельзя.** Ни настройка, ни переменная окружения не меняет значение 1024 байта. Если клиентам нужны первые токены сразу, не задавайте `streaming` или укажите `Disabled`. Потоковые ответы будут доставляться без задержки, но без проверки ответов. Буферизованные ответы по-прежнему проверяются.
 
-## Choosing the right approach
+## Выбор подхода {#choosing-the-right-approach}
 
-Use this table to decide which content safety layer to use for your requirements:
+Выберите подходящий уровень безопасности контента по таблице:
 
-| Requirement | Recommended Approach | Reason |
+| Требование | Рекомендуемый подход | Причина |
 |-------------|---------------------|--------|
-| Detect known PII formats (SSN, credit cards, emails) | Regex with builtins | Fast, deterministic, no external dependencies |
-| Block hate speech, violence, harmful content | External moderation (OpenAI, Bedrock) | ML-based detection trained for content safety |
-| Organization-specific restricted terms | Regex with custom patterns | Simple pattern matching for known strings |
-| Named entity recognition (people, orgs, places) | Custom webhook | Requires NER models not available in built-in options |
-| HIPAA, PCI-DSS, or other compliance requirements | Layered approach | Combine regex + external moderation + custom validation |
-| Jailbreak - DAN & Role Hijacking | Regex with custom patterns | Pattern-match known jailbreak phrases and role-injection strings before they reach the LLM |
-| Credentials & Secrets (API keys, tokens, passwords) | Regex with custom patterns | Deterministic pattern matching for structured credential formats with no external dependencies |
-| System prompt extraction | Regex with custom patterns | Detect phrases that attempt to reveal or override system instructions before the request is forwarded |
-| Encoding Evasion & Delimiter Injection | Regex with custom patterns | Match encoded or delimiter-based bypass patterns to block evasion attempts early in the pipeline |
-| Integration with existing DLP tools | Custom webhook | Allows reuse of existing security infrastructure |
-| Fastest performance with minimal latency | Regex only | No external API calls |
-| Most comprehensive protection | All three layers | Defense-in-depth with multiple detection methods |
+| Выявление известных форматов PII (SSN, карты, почта) | Встроенные регулярные выражения | Быстро, детерминированно, без внешних зависимостей |
+| Блокировка ненависти, насилия и вредоносного контента | Внешняя модерация (OpenAI, Bedrock) | ML-модели, обученные безопасности контента |
+| Запрещённые термины организации | Собственные регулярные выражения | Простое сопоставление известных строк |
+| Распознавание сущностей (люди, организации, места) | Собственный вебхук | Нужны NER-модели, отсутствующие во встроенных вариантах |
+| HIPAA, PCI-DSS и другие требования соответствия | Многоуровневый подход | Сочетание регулярных выражений, внешней модерации и своей проверки |
+| Обход защиты: DAN и перехват роли | Собственные регулярные выражения | Поиск известных фраз обхода защиты и внедрения роли до отправки LLM |
+| Учётные данные и секреты (ключи API, токены, пароли) | Собственные регулярные выражения | Детерминированный поиск структурированных учётных данных без внешних зависимостей |
+| Извлечение системного промпта | Собственные регулярные выражения | Обнаружение фраз, пытающихся раскрыть или переопределить системные инструкции, до пересылки запроса |
+| Обход кодированием и внедрение разделителей | Собственные регулярные выражения | Поиск шаблонов обхода с кодированием или разделителями для ранней блокировки |
+| Интеграция с существующими средствами DLP | Собственный вебхук | Повторное использование инфраструктуры безопасности |
+| Максимальная скорость и минимальная задержка | Только регулярные выражения | Нет внешних вызовов API |
+| Наиболее полная защита | Все три уровня | Эшелонированная защита несколькими методами обнаружения |
 
-## Performance considerations
+## Влияние на производительность {#performance-considerations}
 
-Each content safety layer adds latency to requests. Plan your configuration accordingly:
+Каждый уровень безопасности добавляет задержку. Учитывайте это при настройке:
 
-- **Regex guards**: < 1ms per check, negligible latency impact
-- **External moderation**: 50-200ms depending on provider and network latency
-- **Custom webhooks**: Varies based on webhook implementation and location
+- **Регулярные выражения**: < 1 мс на проверку, незначительное влияние на задержку.
+- **Внешняя модерация**: 50–200 мс в зависимости от провайдера и сети.
+- **Собственные вебхуки**: зависит от реализации и расположения сервера.
 
-To optimize performance:
-- Use regex for fast, deterministic checks before slower external checks
-- Deploy webhook servers in the same region as agentgateway
-- Configure appropriate timeouts for external moderation endpoints
-- Consider request size limits to avoid processing very large prompts
+Для оптимизации производительности:
+- Выполняйте быстрые детерминированные проверки регулярными выражениями перед медленными внешними.
+- Размещайте серверы вебхуков в том же регионе, что и agentgateway.
+- Задавайте подходящие тайм-ауты конечным точкам внешней модерации.
+- Ограничивайте размер запросов, чтобы не обрабатывать чрезмерно большие промпты.
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-Check out the following guides to build your guardrail system. 
+Постройте систему защитных проверок по следующим руководствам.
 
 {{< cards >}}
-  {{< card link="../regex" title="Regex filters" description="Use custom regex patterns and built-in PII detectors to filter LLM requests and responses." >}}
-  {{< card link="../moderation" title="OpenAI moderation" description="Use the OpenAI Moderation API to detect harmful content across categories including hate, harassment, and violence." >}}
-  {{< card link="../bedrock-guardrails" title="AWS Bedrock Guardrails" description="Apply AWS Bedrock Guardrails to filter LLM requests and responses for policy-violating content." >}}
-  {{< card link="../google-model-armor" title="Google Model Armor" description="Apply Google Cloud Model Armor templates to sanitize LLM requests and responses." >}}
-  {{< card path="/integrations/llm/guardrails/deepkeep/" title="DeepKeep" description="Use DeepKeep AI Firewall as an external guardrail through the Guardrail Webhook API." >}}
-  {{< card path="/documentation/llm/prompt-guards/webhooks/" title="Custom webhooks" description="Integrate your own content safety logic by forwarding requests and responses to a custom webhook." >}}
-  {{< card link="../multi-layer" title="Multi-layered guardrails" description="Run prompt guards in sequence, creating defense-in-depth protection." >}}
+  {{< card link="../regex" title="Фильтры регулярных выражений" description="Фильтруйте запросы и ответы LLM своими регулярными выражениями и встроенными детекторами персональных данных." >}}
+  {{< card link="../moderation" title="Модерация OpenAI" description="Выявляйте вредоносный контент, включая ненависть, травлю и насилие, через OpenAI Moderation API." >}}
+  {{< card link="../bedrock-guardrails" title="AWS Bedrock Guardrails" description="Фильтруйте нарушающий политики контент запросов и ответов LLM с помощью AWS Bedrock Guardrails." >}}
+  {{< card link="../google-model-armor" title="Google Model Armor" description="Очищайте запросы и ответы LLM с помощью шаблонов Google Cloud Model Armor." >}}
+  {{< card path="/integrations/llm/guardrails/deepkeep/" title="DeepKeep" description="Используйте DeepKeep AI Firewall как внешний сервис проверок через Guardrail Webhook API." >}}
+  {{< card path="/documentation/llm/prompt-guards/webhooks/" title="Собственные вебхуки" description="Подключите свою логику безопасности, передавая запросы и ответы собственному вебхуку." >}}
+  {{< card link="../multi-layer" title="Многоуровневые защитные проверки" description="Запускайте проверки промптов последовательно для эшелонированной защиты." >}}
 {{< /cards >}}
 
-To track guardrails and content safety, see the following guide. 
+Отслеживание защитных проверок и безопасности контента описано в следующем руководстве.
 
 {{< cards >}}
-  {{< card link="../../observability" title="Observe LLM traffic" description="Track content safety metrics and blocked requests." >}}
+  {{< card link="../../observability" title="Наблюдение за трафиком LLM" description="Отслеживайте метрики безопасности контента и заблокированные запросы." >}}
 {{< /cards >}}

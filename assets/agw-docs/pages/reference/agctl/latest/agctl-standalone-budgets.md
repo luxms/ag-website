@@ -1,17 +1,17 @@
-Show API key budget usage
+Просмотр использования бюджета ключа API
 
 ```
 agctl standalone budgets [flags]
 ```
 
-### Options
+### Параметры {#options}
 
 ```
   -h, --help         help for budgets
       --key string   Only show budgets for this API key name
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
       --address string      Standalone agentgateway admin address
@@ -19,7 +19,7 @@ agctl standalone budgets [flags]
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl standalone](../agctl-standalone/)	 - Manage a standalone agentgateway
+* [agctl standalone](../agctl-standalone/)	 - Управление agentgateway в автономном режиме
 

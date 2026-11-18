@@ -1,7 +1,7 @@
 ---
-title: Observability
+title: Наблюдаемость
 weight: 67
-description: Monitor agentgateway with metrics, distributed traces, and access logs.
+description: "Наблюдайте за agentgateway с помощью метрик, распределённых трассировок и журналов доступа."
 prev: /docs/integrations
 next: /docs/operations
 disableCards: true
@@ -10,21 +10,21 @@ aliases:
   - ../reference/observability/
 ---
 
-Agentgateway exposes three observability signals out of the box: **metrics**, **distributed traces**, and **access logs**. You can use these signals individually or together with tools like Prometheus and Grafana to monitor traffic health, LLM performance, and MCP tool usage.
+Agentgateway предоставляет три вида данных наблюдаемости: **метрики**, **распределённые трассировки** и **журналы доступа**. Используйте их отдельно или совместно с такими инструментами, как Prometheus и Grafana, чтобы отслеживать состояние трафика, производительность LLM и использование инструментов MCP.
 
 {{< cards >}}
-  {{< card path="/documentation/observability/metrics/" title="Metrics" subtitle="Prometheus-compatible endpoint for request, LLM, MCP, and connection metrics" >}}
-  {{< card path="/documentation/observability/traces/" title="Traces" subtitle="OTLP distributed tracing with OpenTelemetry semantic conventions for LLM and MCP traffic" >}}
-  {{< card path="/documentation/observability/access-logs/" title="Access logs" subtitle="Per-request structured logs with CEL-based filtering, enrichment, and OTLP export" >}}
+  {{< card path="/documentation/observability/metrics/" title="Метрики" subtitle="Совместимая с Prometheus конечная точка метрик запросов, LLM, MCP и соединений" >}}
+  {{< card path="/documentation/observability/traces/" title="Трассировки" subtitle="Распределённая трассировка OTLP с семантическими соглашениями OpenTelemetry для трафика LLM и MCP" >}}
+  {{< card path="/documentation/observability/access-logs/" title="Журналы доступа" subtitle="Структурированные журналы запросов с фильтрацией CEL, дополнительными полями и экспортом OTLP" >}}
 {{< /cards >}}
 
-## Observability by traffic type
+## Наблюдаемость по типам трафика {#observability-by-traffic-type}
 
-Different traffic types expose additional signal-specific fields.
+Для разных типов трафика доступны дополнительные поля в соответствующих видах данных наблюдаемости.
 
-- **LLM traffic**: token counts, model names, provider, cost, time to first token, and time per output token are available in all three signals. See [Observe LLM traffic]({{< link-hextra path="/documentation/llm/observability/" >}}).
-- **MCP traffic**: session ID, method, server, and resource are available in traces and metrics. See [Observe MCP traffic]({{< link-hextra path="/documentation/mcp/mcp-observability/" >}}).
+- **Трафик LLM**: число токенов, имена моделей, провайдер, стоимость, время до первого токена и время на выходной токен доступны во всех трёх видах данных. См. [Наблюдение за трафиком LLM]({{< link-hextra path="/documentation/llm/observability/" >}}).
+- **Трафик MCP**: идентификатор сеанса, метод, сервер и ресурс доступны в трассировках и метриках. См. [Наблюдение за трафиком MCP]({{< link-hextra path="/documentation/mcp/mcp-observability/" >}}).
 
-## External LLM observability platforms
+## Внешние платформы наблюдаемости LLM {#external-llm-observability-platforms}
 
-For specialized LLM observability platforms with prompt logging, cost tracking, and evaluation capabilities, such as Langfuse, Langsmith, or Phoenix, see the [LLM Observability integrations]({{< link-hextra path="/integrations/llm/observability/" >}}).
+Специализированные платформы наблюдаемости LLM с журналированием промптов, отслеживанием стоимости и оценкой, например Langfuse, Langsmith и Phoenix, описаны в разделе [Интеграции наблюдаемости LLM]({{< link-hextra path="/integrations/llm/observability/" >}}).

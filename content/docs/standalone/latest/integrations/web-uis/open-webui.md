@@ -1,17 +1,17 @@
 ---
 title: Open WebUI
-description: Front Open WebUI with agentgateway to centralize auth, audit, and rate limits for LLM traffic.
+description: Разместите agentgateway перед Open WebUI, чтобы централизовать аутентификацию, аудит и ограничения частоты трафика LLM.
 ---
 
-[Open WebUI](https://github.com/open-webui/open-webui) is a self-hosted, ChatGPT-style interface that supports any OpenAI-compatible backend. By pointing Open WebUI at agentgateway instead of directly at an LLM provider, you keep API keys server-side and gain a single place to enforce policies and capture audit logs for every chat.
+[Open WebUI](https://github.com/open-webui/open-webui) — самостоятельно размещаемый интерфейс в стиле ChatGPT, поддерживающий любой OpenAI-совместимый бэкенд. Направляя Open WebUI на agentgateway вместо прямого обращения к провайдеру LLM, вы храните ключи API на сервере и получаете единое место для применения политик и сбора журналов аудита каждого чата.
 
-## What you get
+## Что вы получите {#what-you-get}
 
-- A single OpenAI-compatible endpoint that fronts one or more upstream providers (OpenAI, Anthropic, Gemini, xAI, and others).
-- API keys held by agentgateway, not exposed to the browser or to Open WebUI's `.env`.
-- Per-request metrics, traces, and access logs for every LLM call made from the chat UI.
+- Единая OpenAI-совместимая конечная точка перед одним или несколькими вышестоящими провайдерами (OpenAI, Anthropic, Gemini, xAI и другими).
+- Ключи API хранятся в agentgateway и не раскрываются браузеру или файлу `.env` Open WebUI.
+- Метрики, трассировки и журналы доступа для каждого вызова LLM из интерфейса чата.
 
-## Architecture
+## Архитектура {#architecture}
 
 ```
 ┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
@@ -20,28 +20,28 @@ description: Front Open WebUI with agentgateway to centralize auth, audit, and r
 └─────────────────┘     └─────────────────┘     └─────────────────┘
 ```
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-1. [Install the agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}) or have a container image available.
-2. Get an API key from your LLM provider, such as an [OpenAI API key](https://platform.openai.com/api-keys).
-3. Install [Docker](https://docs.docker.com/get-started/get-docker/) for running Open WebUI.
+1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}) или подготовьте образ контейнера.
+2. Получите ключ API своего провайдера LLM, например [ключ API OpenAI](https://platform.openai.com/api-keys).
+3. Установите [Docker](https://docs.docker.com/get-started/get-docker/) для запуска Open WebUI.
 
-## Steps
+## Шаги {#steps}
 
 {{% steps %}}
 
-### Step 1: Configure agentgateway
+### Шаг 1: Настройте agentgateway {#step-1-configure-agentgateway}
 
-You can configure agentgateway in the UI or in your configuration file.
+Agentgateway можно настроить в веб-интерфейсе или в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
+{{% tab name="Веб-интерфейс" %}}
 {{< reuse "agw-docs/standalone/llm/clients/ui-openai-port-3000.md" >}}
 
-Agentgateway is already running with the new configuration, so skip Step 2.
+Agentgateway уже работает с новой конфигурацией, поэтому пропустите шаг 2.
 {{% /tab %}}
-{{% tab name="Config file" %}}
-Create a `config.yaml` that exposes an OpenAI-compatible endpoint on port 3000 and forwards requests to OpenAI.
+{{% tab name="Файл конфигурации" %}}
+Создайте `config.yaml`, который предоставляет OpenAI-совместимую конечную точку на порту 3000 и пересылает запросы в OpenAI.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -54,18 +54,18 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 
-For other providers, see the [LLM providers guide]({{< link-hextra path="/integrations/llm/providers/" >}}).
+Для других провайдеров см. [руководство по провайдерам LLM]({{< link-hextra path="/integrations/llm/providers/" >}}).
 {{% /tab %}}
 {{< /tabs >}}
 
-### Step 2: Start agentgateway
+### Шаг 2: Запустите agentgateway {#step-2-start-agentgateway}
 
 ```sh
 export OPENAI_API_KEY='<your-api-key>'
 agentgateway -f config.yaml
 ```
 
-Example output:
+Пример вывода:
 
 ```
 info  state_manager  loaded config from File("config.yaml")
@@ -73,9 +73,9 @@ info  app            serving UI at http://localhost:15000/ui
 info  proxy::gateway started bind  bind="bind/3000"
 ```
 
-### Step 3: Run Open WebUI pointing at agentgateway
+### Шаг 3: Запустите Open WebUI с обращением к agentgateway {#step-3-run-open-webui-pointing-at-agentgateway}
 
-Start Open WebUI with `OPENAI_API_BASE_URL` set to the agentgateway endpoint. Use `host.docker.internal` so the container can reach agentgateway running on your host.
+Запустите Open WebUI, задав `OPENAI_API_BASE_URL` равным конечной точке agentgateway. Используйте `host.docker.internal`, чтобы контейнер мог обращаться к agentgateway на хост-машине.
 
 ```sh
 docker run -d \
@@ -87,22 +87,22 @@ docker run -d \
   ghcr.io/open-webui/open-webui:main
 ```
 
-The following table describes each environment variable:
+В следующей таблице описаны переменные среды:
 
-| Variable | Description |
+| Переменная | Описание |
 |---|---|
-| `OPENAI_API_BASE_URL` | The base URL of the agentgateway proxy. |
-| `OPENAI_API_KEY` | Required by Open WebUI but is not used to call the upstream provider; agentgateway holds the real key. Set it to any non-empty value. |
+| `OPENAI_API_BASE_URL` | Базовый URL прокси agentgateway. |
+| `OPENAI_API_KEY` | Требуется Open WebUI, но не используется для вызова вышестоящего провайдера; настоящий ключ хранится в agentgateway. Задайте любое непустое значение. |
 
-### Step 4: Send a chat from Open WebUI
+### Шаг 4: Отправьте сообщение из Open WebUI {#step-4-send-a-chat-from-open-webui}
 
-1. Open [http://localhost:3080](http://localhost:3080) and create the initial admin account.
-2. Open a new chat. The model dropdown is populated from agentgateway's `/v1/models` response.
-3. Send a message. The request flows to agentgateway, which forwards it to OpenAI.
+1. Откройте [http://localhost:3080](http://localhost:3080) и создайте начальную учётную запись администратора.
+2. Откройте новый чат. Список моделей заполняется из ответа `/v1/models` agentgateway.
+3. Отправьте сообщение. Запрос поступает в agentgateway, который пересылает его в OpenAI.
 
-### Step 5: Verify the request reached agentgateway
+### Шаг 5: Убедитесь, что запрос дошёл до agentgateway {#step-5-verify-the-request-reached-agentgateway}
 
-Watch the agentgateway logs as you send chat messages, or open the [agentgateway UI](http://localhost:15000/ui) to review live traffic. You should see a log entry similar to:
+Следите за журналами agentgateway при отправке сообщений в чат или откройте [веб-интерфейс agentgateway](http://localhost:15000/ui) для просмотра текущего трафика. Должна появиться запись, похожая на следующую:
 
 ```
 info  request gateway=default/default listener=llm route=internal/model:* endpoint=api.openai.com:443 http.method=POST http.path=/v1/chat/completions http.status=200 protocol=llm gen_ai.operation.name=chat gen_ai.provider.name=openai gen_ai.request.model=gpt-4o gen_ai.usage.input_tokens=4419 gen_ai.usage.output_tokens=10 duration=2195ms
@@ -110,9 +110,9 @@ info  request gateway=default/default listener=llm route=internal/model:* endpoi
 
 {{% /steps %}}
 
-## Run both with Docker Compose
+## Запуск обоих компонентов с Docker Compose {#run-both-with-docker-compose}
 
-To run agentgateway and Open WebUI together, use the following `docker-compose.yml`. Place your `config.yaml` next to it.
+Чтобы запустить agentgateway и Open WebUI вместе, используйте следующий `docker-compose.yml`. Разместите рядом с ним свой `config.yaml`.
 
 ```yaml
 services:
@@ -143,12 +143,12 @@ volumes:
   open-webui:
 ```
 
-## Next steps
+## Следующие шаги {#next-steps}
 
-Layer policies and observability on top of the basic setup.
+Добавьте политики и средства наблюдаемости к базовой настройке.
 
 {{< cards >}}
-  {{< card path="/documentation/llm/cost-controls/virtual-keys/" title="Virtual key management" subtitle="Apply rate limits and token budgets to LLM traffic." >}}
-  {{< card path="/documentation/llm/observability/" title="LLM observability" subtitle="Metrics, traces, and access logs for every LLM call." >}}
-  {{< card path="/integrations/llm/providers/" title="LLM providers" subtitle="Configure additional upstream providers." >}}
+  {{< card path="/documentation/llm/cost-controls/virtual-keys/" title="Управление виртуальными ключами" subtitle="Применяйте ограничения частоты и бюджеты токенов к трафику LLM." >}}
+  {{< card path="/documentation/llm/observability/" title="Наблюдаемость LLM" subtitle="Метрики, трассировки и журналы доступа для каждого вызова LLM." >}}
+  {{< card path="/integrations/llm/providers/" title="Провайдеры LLM" subtitle="Настройте дополнительных провайдеров." >}}
 {{< /cards >}}

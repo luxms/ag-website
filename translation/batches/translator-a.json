@@ -1,0 +1,626 @@
+[
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/routing/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/mcp/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/observability/axiom.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/observability/arize.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/observability/azure-monitor.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/observability/datadog.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/curl.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/codex.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/cursor.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/claude-code.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/claude-desktop.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/github-copilot.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/opencode.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/continue.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/devin.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/microsoft-intune.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/openai-sdk.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/clients/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/netbird.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/meta.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/routing/vllm-semantic-router.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/providers.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/cost-controls/virtual-keys.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/cost-controls/attribution.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/networking/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/guardrails/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/auth/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/mcp/servers/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/mcp/clients/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/web-uis/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/cost-controls/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/mcp/clients/devin.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/mcp/clients/cursor.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/mcp/clients/antigravity.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/mcp/clients/vscode.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/mcp/clients/opencode.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/mcp/clients/claude.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/standalone/prereq-mcp-clients.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/snippets/prereq-docker.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/standalone/cost-catalog-configure.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/standalone/llm/providers/ui-add-model-notes.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/standalone/llm/providers/ui-start-empty-llm.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-code-anthropic-config.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-code-openai-config.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/codex-config.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/llm/providers/ollama-standalone-config.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/llm/providers/ollama-standalone-config-1.6-earlier.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/standalone/llm/providers/meta-config.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/standalone/llm/providers/meta-config-1.6-earlier.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/continue-config.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/curl-config.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/cursor-config.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/github-copilot-config.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/openai-sdk-config.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/snippets/llm-provider-key-flow.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/snippets/openai-model.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/standalone/cost-catalog-override.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/standalone/llm/model-patterns/catch-all-config.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/standalone/llm/model-patterns/custom-model-name-config.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/standalone/llm/model-patterns/exact-model-name-config.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/standalone/llm/model-patterns/prefix-without-provider-config.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/standalone/llm/model-patterns/provider-prefix-config.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/versions/agctl-catalog-cmd.md",
+    "state": "code_only_reviewed"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/continue.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/curl.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/cursor.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/github-copilot.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/standalone/llm/clients/ui-openai-port-3000.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/snippets/llm-client-setup-callout.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/llm-clients-index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/audio.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/embeddings.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/rerank.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/completions.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/token-count.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/passthrough.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/gemini.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/models.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/realtime.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/guardrails/deepkeep.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/snippets/chat-completions-streamed-usage.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/snippets/claude-desktop-3p.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/snippets/claude-desktop-id-token-warning.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/snippets/claude-desktop-sso-overview.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/codex.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/responses.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/decisions.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-types/messages.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/claude-code.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/opencode.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/baseten.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/cerebras.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/cohere.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/deepinfra.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/deepseek.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/fireworks.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/mistral.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/togetherai.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/xai.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/groq.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/huggingface.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/perplexity.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/openrouter.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/copilot.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/typesafe.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/standalone/llm/providers/meta.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/llm/providers/ollama-standalone.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/ollama.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/devin.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/benchmarking/standalone.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/benchmarking/results-notes.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/benchmarking/latency-caveat.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/benchmarking/methodology.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/benchmarking/environment.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/inference/benchmarking.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/inference/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/mcp/servers/stdio.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/mcp/servers/http.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/gemini.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/openai.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/vertex.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/custom.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/multiple-llms.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/playground.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/configuration-modes.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/multi-layer.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/bedrock-guardrails.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/google-model-armor.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/azure-content-safety.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/about.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/snippets/about-llm.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/anthropic.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/llm/providers/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/integrations/cloud-providers/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/api-keys.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/snippets/llm-client-setup-index-standalone.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/_index.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/rate-limit.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/moderation.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/integrations/llm-clients/openai-sdk.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/regex.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/webhooks.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/overview.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/observability.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/transformations.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/llm/virtual-models.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/agentgateway/llm/model-exposure-patterns.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/integrations/netbird-standalone.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "assets/agw-docs/pages/integrations/vllm-semantic-router.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/matching.md",
+    "state": "prose_translated"
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/configuration/resiliency/rate-limits.md",
+    "state": "prose_translated"
+  }
+]

@@ -1,7 +1,7 @@
 ---
-title: Providers
+title: Провайдеры
 weight: 20
-description: See the Integrations tab for providers.
+description: Сведения о провайдерах приведены на вкладке «Интеграции».
 ---
 
 {{< redirect path="/integrations/llm/providers/" >}}

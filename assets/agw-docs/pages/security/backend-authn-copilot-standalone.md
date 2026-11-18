@@ -1,15 +1,15 @@
-## About
+## О методе {#about}
 
-The `copilot` backend authentication method sends a GitHub Copilot token and the request headers that the Copilot API expects. Agentgateway finds the token itself, from an environment variable or from the configuration that the GitHub Copilot tools and the GitHub CLI already wrote to disk, so no credential appears in the configuration file.
+Метод аутентификации в бэкенде `copilot` отправляет токен GitHub Copilot и заголовки запроса, ожидаемые API Copilot. Agentgateway самостоятельно находит токен в переменной окружения или конфигурации, уже записанной инструментами GitHub Copilot и GitHub CLI на диск, поэтому учётные данные не появляются в файле конфигурации.
 
 {{% version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" %}}
 > [!IMPORTANT]
-> The `copilot` method is available in the standalone binary only. The method reads its token from the environment of the agentgateway process, which has no Kubernetes equivalent, so the field does not exist in the custom resources.
+> Метод `copilot` доступен только в автономном исполняемом файле. Он читает токен из окружения процесса agentgateway, чему нет эквивалента в Kubernetes, поэтому поле отсутствует в пользовательских ресурсах.
 {{% /version %}}
 
-## Configuration example
+## Пример конфигурации {#configuration-example}
 
-The `copilot` method takes no settings. Write the method name on its own, as a string rather than a map.
+Метод `copilot` не принимает настроек. Запишите только его имя в виде строки, а не отображения.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -24,24 +24,24 @@ routes:
 ```
 
 > [!WARNING]
-> Write `backendAuth: copilot`, not `backendAuth: {copilot: {}}`. The method is the only one that is a bare string, and the map form is rejected when the configuration loads.
+> Используйте `backendAuth: copilot`, а не `backendAuth: {copilot: {}}`. Это единственный метод, задаваемый простой строкой; форма отображения отклоняется при загрузке конфигурации.
 >
 > ```
 > Error: routes[0]: data did not match any variant of untagged enum BackendAuthCompat
 > ```
 
-## Where agentgateway finds the token
+## Где agentgateway ищет токен {#where-agentgateway-finds-the-token}
 
-Agentgateway tries the following sources in order and stops at the first one that yields a token.
+Agentgateway проверяет следующие источники по порядку и останавливается на первом, вернувшем токен.
 
-1. The `GH_COPILOT_TOKEN` environment variable.
-2. The `COPILOT_GITHUB_TOKEN` environment variable.
-3. The `github-copilot/hosts.json` file in your configuration directory, then `github-copilot/apps.json`. The GitHub Copilot editor extensions write these files.
-4. The `gh/hosts.yml` file in your configuration directory. The [GitHub CLI](https://cli.github.com/) writes this file when you run `gh auth login`.
+1. Переменная окружения `GH_COPILOT_TOKEN`.
+2. Переменная окружения `COPILOT_GITHUB_TOKEN`.
+3. Файл `github-copilot/hosts.json` в каталоге конфигурации, затем `github-copilot/apps.json`. Эти файлы записывают расширения GitHub Copilot для редакторов.
+4. Файл `gh/hosts.yml` в каталоге конфигурации. [GitHub CLI](https://cli.github.com/) записывает его при выполнении `gh auth login`.
 
-The configuration directory is `$XDG_CONFIG_HOME` when that variable is set. Otherwise it is `%APPDATA%` on Windows and `$HOME/.config` everywhere else. Agentgateway reads the `github.com` entry from each file, so a token for a GitHub Enterprise host is not used.
+Каталог конфигурации определяется переменной `$XDG_CONFIG_HOME`, если она задана. Иначе используется `%APPDATA%` в Windows и `$HOME/.config` в остальных системах. Agentgateway читает запись `github.com` из каждого файла, поэтому токен хоста GitHub Enterprise не используется.
 
-In practice this means that a workstation where you already use GitHub Copilot or the GitHub CLI needs no extra setup. Set `GH_COPILOT_TOKEN` when you run agentgateway somewhere that has neither, such as a container.
+На практике рабочей станции, где уже используется GitHub Copilot или GitHub CLI, дополнительные настройки не нужны. Задайте `GH_COPILOT_TOKEN` при запуске agentgateway там, где нет ни того ни другого, например в контейнере.
 
 ```sh
 export GH_COPILOT_TOKEN="<your-token>"
@@ -49,28 +49,28 @@ agentgateway -f config.yaml
 ```
 
 > [!NOTE]
-> Agentgateway does not cache a token that it read from a file, because the GitHub tools rotate those tokens on their own. Agentgateway reads the file again on each request, so a rotation is picked up without a restart.
+> Agentgateway не кеширует токен из файла, поскольку инструменты GitHub самостоятельно обновляют эти токены. Файл перечитывается при каждом запросе, поэтому обновлённый токен подхватывается без перезапуска.
 
-## What agentgateway sends
+## Что отправляет agentgateway {#what-agentgateway-sends}
 
-The method writes the token to the `Authorization` header, and adds the headers that identify the caller to the Copilot API.
+Метод записывает токен в заголовок `Authorization` и добавляет заголовки, идентифицирующие вызывающую сторону для API Copilot.
 
-| Header | Value |
+| Заголовок | Значение |
 | -- | -- |
-| `authorization` | `Bearer` followed by the token. |
+| `authorization` | `Bearer`, за которым следует токен. |
 | `content-type` | `application/json`. |
-| `editor-version` | `agentgateway/` followed by the version of the binary. |
-| `x-github-api-version` | The Copilot API version that this release targets. |
+| `editor-version` | `agentgateway/`, за которым следует версия исполняемого файла. |
+| `x-github-api-version` | Версия API Copilot, на которую рассчитан этот выпуск. |
 | `x-initiator` | `agent`. |
 | `x-interaction-type` | `conversation-agent`. |
 | `openai-intent` | `conversation-agent`. |
 
 > [!WARNING]
-> The method sets `content-type` to `application/json` on every request, and it overwrites the value that the client sent. Do not use the method on a route that carries a body of another type.
+> Метод устанавливает `content-type` в `application/json` для каждого запроса, перезаписывая значение клиента. Не используйте метод на маршруте, передающем тело другого типа.
 
-## Troubleshoot
+## Устранение неполадок {#troubleshoot}
 
-The method needs no token to load a configuration, so `--validate-only` passes on a host with no token available. A missing token surfaces on the first request instead, as a `500`.
+Для загрузки конфигурации токен не нужен, поэтому `--validate-only` проходит и на хосте без токена. Его отсутствие обнаруживается при первом запросе с кодом `500`.
 
 {{< version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
 ```
@@ -82,12 +82,12 @@ backend authentication failed: Copilot token not found; set GH_COPILOT_TOKEN or 
 backend authentication failed
 ```
 
-The agentgateway logs record the cause, such as `Copilot token not found; set GH_COPILOT_TOKEN or authenticate with GitHub Copilot/GitHub CLI`.
+Журналы agentgateway содержат причину, например `Copilot token not found; set GH_COPILOT_TOKEN or authenticate with GitHub Copilot/GitHub CLI`.
 {{< /version >}}
 
-| Symptom | Cause |
+| Симптом | Причина |
 | -- | -- |
-| `Copilot token not found` in the response or the agentgateway logs | None of the four sources yielded a token. Set `GH_COPILOT_TOKEN`, or run `gh auth login`. In a container, check that `HOME` or `XDG_CONFIG_HOME` points at the directory that holds the mounted configuration. |
-| `data did not match any variant of untagged enum BackendAuthCompat` | The configuration uses the map form. Write `backendAuth: copilot`. |
-| The backend rejects the token, although agentgateway found one. | The token belongs to an account with no Copilot subscription, or it came from a `gh` login with too few scopes. Confirm the token separately before you debug the route. |
-| The upstream rejects the request body. | The method overwrote `content-type` with `application/json`. |
+| `Copilot token not found` в ответе или журналах agentgateway | Ни один из четырёх источников не вернул токен. Задайте `GH_COPILOT_TOKEN` или выполните `gh auth login`. В контейнере проверьте, что `HOME` или `XDG_CONFIG_HOME` указывает на каталог со смонтированной конфигурацией. |
+| `data did not match any variant of untagged enum BackendAuthCompat` | В конфигурации используется форма отображения. Запишите `backendAuth: copilot`. |
+| Бэкенд отклоняет токен, хотя agentgateway нашёл его. | Токен принадлежит учётной записи без подписки Copilot или получен через вход `gh` с недостаточными областями доступа. Проверьте токен отдельно перед отладкой маршрута. |
+| Вышестоящий сервис отклоняет тело запроса. | Метод перезаписал `content-type` значением `application/json`. |

@@ -1,13 +1,13 @@
 ---
-title: Standard token exchange (RFC 8693)
+title: Стандартный обмен токенами (RFC 8693)
 weight: 10
-description: Exchange the incoming request credential for a per-backend token with the RFC 8693 token exchange grant.
+description: "Обменивайте учётные данные входящего запроса на токен для конкретного бэкенда с помощью token exchange grant по RFC 8693."
 aliases:
   - ../../../../../security/backend-authn-oauth/
   - ../../backend-authn-oauth/
   - ../oauth-token-exchange/
 ---
 
-Attaches to: {{< badge content="Backend" path="/documentation/configuration/backends/" >}}
+Применяется к: {{< badge content="Бэкенд" path="/documentation/configuration/backends/" >}}
 
 {{< reuse "agw-docs/pages/security/backend-authn-te-standard-standalone.md" >}}

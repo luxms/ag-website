@@ -1,22 +1,22 @@
 ---
-title: Header manipulation
+title: Изменение заголовков
 weight: 10
-description: Add, set, or remove HTTP request and response headers.
+description: "Добавляйте, задавайте или удаляйте заголовки HTTP-запросов и ответов."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}} {{< badge content="Backend" path="/documentation/configuration/backends/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}} {{< badge content="Бэкенд" path="/documentation/configuration/backends/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-There are a few different policies that offer manipulation of HTTP requests and responses.
+Для изменения HTTP-запросов и ответов доступны несколько политик.
 
-The `requestHeaderModifier` and `responseHeaderModifier` modify request and response headers respectively.
-These allow you to `add`, `set`, or `remove` headers.
-`add` and `set` differ in the case the header already exists; `set` will replace it while `add` will append.
-Agentgateway rejects a configuration with a header modifier that contains an invalid HTTP header name or value.
+Политики `requestHeaderModifier` и `responseHeaderModifier` изменяют заголовки запросов и ответов соответственно.
+Они позволяют добавлять (`add`), задавать (`set`) или удалять (`remove`) заголовки.
+Если заголовок уже существует, `set` заменяет его значение, а `add` добавляет ещё одно.
+Agentgateway отклоняет конфигурацию с модификатором заголовков, содержащим недопустимое имя или значение HTTP-заголовка.
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -34,7 +34,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -53,6 +53,6 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-More advanced operations are available with the [`transformation` policy](../transformations).
-Like the `HeaderModifier` policies, this can also `add`, `set`, or `remove` headers, but can also manipulate HTTP bodies.
-Additionally, each modification is based on a [CEL expression]({{< link-hextra path="/documentation/configuration/traffic-management/transformations" >}}) rather than static strings.
+Более сложные операции доступны в [политике `transformation`](../transformations).
+Как и политики `HeaderModifier`, она позволяет добавлять (`add`), задавать (`set`) и удалять (`remove`) заголовки, а также изменять тела HTTP.
+При этом каждое изменение основано на [выражении CEL]({{< link-hextra path="/documentation/configuration/traffic-management/transformations" >}}) вместо статических строк.

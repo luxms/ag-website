@@ -1,33 +1,33 @@
 ---
-title: MCP observability
+title: Наблюдаемость MCP
 weight: 70
-description: Track MCP tool calls with agentgateway metrics, logs, and distributed traces.
+description: "Отслеживайте вызовы инструментов MCP с помощью метрик, журналов и распределённых трассировок agentgateway."
 ---
 
-Review MCP-specific metrics, logs, and traces. 
+Изучите метрики, журналы и трассировки MCP.
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
-Complete an MCP guide, such as the [stdio]({{< link-hextra path="/integrations/mcp/servers/stdio/" >}}) guide. This guide uses the agentgateway playground to interact with an MCP tool server, which generates metrics, logs, and traces.  
+Выполните инструкции одного из руководств MCP, например [stdio]({{< link-hextra path="/integrations/mcp/servers/stdio/" >}}). В этом руководстве используется песочница agentgateway для обращения к серверу инструментов MCP и создания метрик, журналов и трассировок.
 
-## View MCP metrics
+## Просмотр метрик MCP {#view-mcp-metrics}
 
-You can access the agentgateway metrics endpoint to view MCP-specific metrics, such as the number of tool calls that were performed. 
+На конечной точке метрик agentgateway доступны метрики MCP, например число выполненных вызовов инструментов.
 
-1. Open the agentgateway [metrics endpoint](http://localhost:15020/metrics). 
-2. Look for the `mcp_requests_total` metric. This metric counts the MCP requests that agentgateway processed and includes labels that describe each request, such as:
-   * `server`: The MCP server that was used for the request.
-   * `method`: The MCP method that was invoked, such as `tools/call` or `tools/list`.
-   * `resource`: The name of the tool or resource that was accessed.
-   * `resource_type`: The type of resource, such as `tool`, `prompt`, or `resource`.
+1. Откройте [конечную точку метрик](http://localhost:15020/metrics).
+2. Найдите метрику `mcp_requests_total`. Она считает обработанные agentgateway запросы MCP и содержит метки с описанием каждого запроса, например:
+   * `server`: MCP-сервер, использованный для запроса.
+   * `method`: Вызванный метод MCP, например `tools/call` или `tools/list`.
+   * `resource`: Имя вызванного инструмента или запрошенного ресурса.
+   * `resource_type`: Тип ресурса, например `tool`, `prompt` или `resource`.
 
-   To count only tool calls, filter the metric on the `method` label.
+   Для подсчёта только вызовов инструментов отфильтруйте метрику по метке `method`.
 
-## View traces
+## Просмотр трассировок {#view-traces}
 
 1. {{< reuse "agw-docs/snippets/jaeger.md" >}}
 
-2. Configure your agentgateway proxy to emit traces and send them to the built-in OpenTelemetry collector agent. This example uses a frontend tracing policy. For sampling and exporter options, see [Configure tracing]({{< link-hextra path="/documentation/observability/traces/setup/" >}}).
+2. Настройте прокси agentgateway для создания трассировок и их отправки встроенному агенту сбора OpenTelemetry. Пример использует политику трассировки входящего трафика. Параметры выборки и экспорта см. в разделе [Настройка трассировки]({{< link-hextra path="/documentation/observability/traces/setup/" >}}).
    ```yaml
    cat <<EOF > config.yaml
    # yaml-language-server: \$schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -46,39 +46,39 @@ You can access the agentgateway metrics endpoint to view MCP-specific metrics, s
    EOF
    ```
 
-3. Run your agentgateway proxy. 
+3. Запустите прокси agentgateway.
    ```sh
    agentgateway -f config.yaml
    ```
 
-4. Open the [agentgateway playground](http://localhost:15000/ui/mcp/playground/) and click **Connect**. Then, select a tool, such as `echo`, enter any message, and click **Run Tool**. 
+4. Откройте [песочницу agentgateway](http://localhost:15000/ui/mcp/playground/) и нажмите **Connect**. Затем выберите инструмент, например `echo`, введите сообщение и нажмите **Run Tool**.
 
-5. Open the [Jaeger UI](http://localhost:16686/search) and select the `tools/call everything_echo` operation. Then, verify that you can see traces for your MCP tool call. Operation names use the `<method> <target>_<tool>` format.
-   
+5. Откройте [веб-интерфейс Jaeger](http://localhost:16686/search) и выберите операцию `tools/call everything_echo`. Убедитесь, что видны трассировки вызова инструмента MCP. Имена операций имеют формат `<method> <target>_<tool>`.
 
-## View logs
 
-Agentgateway automatically logs information to stdout. When you run agentgateway on your local machine, you can view a log entry for each request that is sent to agentgateway in your CLI output. 
+## Просмотр журналов {#view-logs}
 
-Example for a successful MCP tool call:
+Agentgateway автоматически пишет журналы в stdout. При локальном запуске в выводе командной строки видна запись для каждого запроса к agentgateway.
+
+Пример успешного вызова инструмента MCP:
 ```
 INFO request ... protocol=mcp mcp.method.name=tools/call mcp.target=everything gen_ai.tool.name=echo mcp.session.id=6b497ee9-3710-428a-96d2-31ebeab73dcd trace.id=286cb6c44380a45e1f77f29ce4d146fd span.id=f7f30629c29d9089
 ```
 
-### MCP logging fields
+### Поля журналов MCP {#mcp-logging-fields}
 
-Agentgateway includes the following MCP-specific fields in structured logs:
+Agentgateway добавляет в структурированные журналы следующие поля MCP:
 
-| Field | Description |
+| Поле | Описание |
 |-------|-------------|
-| `mcp.method.name` | The MCP method being invoked, such as `initialize`, `tools/list`, or `tools/call`. |
-| `mcp.session.id` | The unique session identifier for the MCP connection. |
-| `mcp.target` | The target MCP server name. |
-| `mcp.resource.type` | The type of resource, such as `tool`, `prompt`, `resource`, or `templates`. |
-| `mcp.resource.uri` | The URI of the resource being accessed. Emitted for resource requests. |
-| `gen_ai.tool.name` | The name of the tool being called. Emitted for tool-call requests. |
+| `mcp.method.name` | Вызываемый метод MCP, например `initialize`, `tools/list` или `tools/call`. |
+| `mcp.session.id` | Уникальный идентификатор сеанса соединения MCP. |
+| `mcp.target` | Имя целевого MCP-сервера. |
+| `mcp.resource.type` | Тип ресурса, например `tool`, `prompt`, `resource` или `templates`. |
+| `mcp.resource.uri` | URI запрашиваемого ресурса. Добавляется для запросов ресурсов. |
+| `gen_ai.tool.name` | Имя вызываемого инструмента. Добавляется для запросов вызова инструментов. |
 
-These fields are part of default structured logging and are emitted automatically for every MCP request. To customize access logs further, you can use [CEL expressions]({{< link-hextra path="/reference/cel/variables" >}}) to filter which requests are logged and add post-request fields that are not captured by default. For example, the following access log policy filters access log entries to only tool calls and adds the tool arguments and result to each log entry:
+Эти поля входят в стандартные структурированные журналы и автоматически записываются для каждого запроса MCP. Для дополнительной настройки журналов доступа используйте [выражения CEL]({{< link-hextra path="/reference/cel/variables" >}}) для фильтрации записываемых запросов и добавления полей, доступных после запроса и не включённых по умолчанию. Например, следующая политика журналов доступа оставляет только вызовы инструментов и добавляет их аргументы и результат к каждой записи:
 
 ```yaml
 frontendPolicies:
@@ -90,23 +90,23 @@ frontendPolicies:
       tool_error: 'mcp.tool.error'
 ```
 
-The following CEL variables are available in access log policies but are **not** included in default structured logs:
+Следующие переменные CEL доступны в политиках журналов доступа, но **не входят** в стандартные структурированные журналы:
 
-| Variable | Availability | Description |
+| Переменная | Доступность | Описание |
 |----------|-------------|-------------|
-| `mcp.methodName` | Request-time | The MCP JSON-RPC method name, such as `tools/call` or `tools/list`. |
-| `mcp.sessionId` | Post-request | The MCP session ID. |
-| `mcp.tool.name` | Request-time | The name of the tool being called. |
-| `mcp.tool.target` | Request-time | The target backend handling the tool call. |
-| `mcp.tool.arguments` | Post-request | The JSON arguments passed to the tool call. |
-| `mcp.tool.result` | Post-request | The tool call result payload. |
-| `mcp.tool.error` | Post-request | The tool call error payload. |
-| `mcp.toolsList` | Post-request | The `tools/list` result returned to the client. |
-| `mcp.promptsList` | Post-request | The `prompts/list` result returned to the client. |
-| `mcp.resourcesList` | Post-request | The `resources/list` result returned to the client. |
-| `mcp.resourceTemplatesList` | Post-request | The `resources/templates/list` result returned to the client. |
+| `mcp.methodName` | Во время запроса | Имя метода MCP JSON-RPC, например `tools/call` или `tools/list`. |
+| `mcp.sessionId` | После запроса | Идентификатор сеанса MCP. |
+| `mcp.tool.name` | Во время запроса | Имя вызываемого инструмента. |
+| `mcp.tool.target` | Во время запроса | Целевой бэкенд, обрабатывающий вызов инструмента. |
+| `mcp.tool.arguments` | После запроса | Аргументы JSON, переданные вызову инструмента. |
+| `mcp.tool.result` | После запроса | Данные результата вызова инструмента. |
+| `mcp.tool.error` | После запроса | Данные ошибки вызова инструмента. |
+| `mcp.toolsList` | После запроса | Результат `tools/list`, возвращённый клиенту. |
+| `mcp.promptsList` | После запроса | Результат `prompts/list`, возвращённый клиенту. |
+| `mcp.resourcesList` | После запроса | Результат `resources/list`, возвращённый клиенту. |
+| `mcp.resourceTemplatesList` | После запроса | Результат `resources/templates/list`, возвращённый клиенту. |
 
-The list result variables hold the list that the client receives, not the raw response from each MCP server. Entries that MCP authorization policies deny are removed. For a backend with multiple targets, the list is merged across targets, and names can carry a target prefix. For example, the following access log policy adds the tool list to the log entry for each `tools/list` request:
+Переменные результатов списков содержат список, полученный клиентом, а не исходный ответ каждого MCP-сервера. Записи, запрещённые политиками авторизации MCP, удалены. Для бэкенда с несколькими целями списки объединяются, а имена могут содержать префикс цели. Например, следующая политика журналов доступа добавляет список инструментов к записи каждого запроса `tools/list`:
 
 ```yaml
 frontendPolicies:
@@ -117,6 +117,6 @@ frontendPolicies:
 ```
 
 > [!CAUTION]
-> List results can be large, and the whole payload is written to each matching log entry. Filter on the method name so that only the list requests you need are logged.
+> Списки могут быть большими, а всё содержимое записывается в каждую подходящую запись журнала. Фильтруйте по имени метода, чтобы записывать только нужные запросы списков.
 
-For the full list of CEL variables, see the [CEL variables reference]({{< link-hextra path="/reference/cel/variables" >}}).
+Полный список переменных см. в [справочнике переменных CEL]({{< link-hextra path="/reference/cel/variables" >}}).

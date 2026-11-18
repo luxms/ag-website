@@ -1,5 +1,3 @@
-Agentgateway exposes OpenAI-compatible and provider-native APIs for supported clients. Configure
-each client with the gateway address and a model name that agentgateway accepts,
-aliases, rewrites, or routes.
+Agentgateway предоставляет поддерживаемым клиентам API, совместимые с OpenAI, и нативные API провайдеров. Настройте каждый клиент, указав адрес шлюза и имя модели, которое agentgateway принимает, использует как псевдоним, переписывает или маршрутизирует.
 
-## Supported clients
+## Поддерживаемые клиенты {#supported-clients}

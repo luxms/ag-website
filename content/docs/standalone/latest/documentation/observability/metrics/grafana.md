@@ -1,78 +1,78 @@
 ---
 title: Grafana
 weight: 40
-description: Visualize standalone agentgateway metrics in Grafana with the pre-built dashboard for binary, Docker, and Helm deployments.
+description: "Отображайте метрики автономного agentgateway в Grafana с помощью готовой панели для установок из исполняемого файла, Docker и Helm."
 aliases:
   - ../../../integrations/observability/grafana/
 ---
 
-[Grafana](https://grafana.com/) is an open-source visualization platform that turns time-series data into dashboards, graphs, and alerts. It is the standard way to visualize agentgateway metrics that are collected by [Prometheus]({{< link-hextra path="/documentation/observability/metrics/prometheus/" >}}), and supports correlating metrics with traces by adding Jaeger as a second data source in the same Grafana instance.
+[Grafana](https://grafana.com/) — открытая платформа визуализации временных рядов в виде панелей, графиков и оповещений. Это стандартный способ отображения метрик agentgateway, собранных [Prometheus]({{< link-hextra path="/documentation/observability/metrics/prometheus/" >}}), с возможностью сопоставления метрик и трассировок при добавлении Jaeger вторым источником данных в тот же экземпляр Grafana.
 
-Agentgateway ships a pre-built standalone dashboard for binary, Docker, and standalone Helm deployments. It covers requests, latency, LLM traffic, MCP traffic, and runtime statistics without requiring Kubernetes namespace, gateway, or pod labels.
+Agentgateway предоставляет готовую панель автономного режима для установки из исполняемого файла, Docker и Helm. Она отображает запросы, задержки, трафик LLM и MCP и статистику выполнения без меток пространств имён, шлюзов и подов Kubernetes.
 
-Use the [PromQL queries](#common-promql-queries) to add custom panels or alerts.
+Используйте [запросы PromQL](#common-promql-queries) для добавления собственных панелей и оповещений.
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
-[Set up a Prometheus instance]({{< link-hextra path="/documentation/observability/metrics/prometheus/" >}}) so that you can start collecting metrics and feeding them into Grafana. Do not run that guide's cleanup step until you finish this one, if you use the Kubernetes installation steps, because both guides use the `monitoring` namespace.
+[Настройте экземпляр Prometheus]({{< link-hextra path="/documentation/observability/metrics/prometheus/" >}}) для сбора метрик и передачи их в Grafana. При установке в Kubernetes не выполняйте очистку из того руководства до завершения этого: оба используют пространство имён `monitoring`.
 
 > [!NOTE]
-> The `kube-prometheus-stack` chart already installs Grafana as the `kube-prometheus-stack-grafana` service. If you set up Prometheus with that chart, skip steps 1 through 3 and port-forward `svc/kube-prometheus-stack-grafana` instead. Get its admin password with `kubectl get secret -n monitoring kube-prometheus-stack-grafana -o jsonpath="{.data.admin-password}" | base64 --decode`.
+> Чарт `kube-prometheus-stack` уже устанавливает Grafana как сервис `kube-prometheus-stack-grafana`. Если вы настроили Prometheus этим чартом, пропустите шаги 1–3 и перенаправьте порт `svc/kube-prometheus-stack-grafana`. Получите пароль администратора командой `kubectl get secret -n monitoring kube-prometheus-stack-grafana -o jsonpath="{.data.admin-password}" | base64 --decode`.
 
-## Use Grafana in Kubernetes
+## Использование Grafana в Kubernetes {#use-grafana-in-kubernetes}
 
-The standalone dashboard includes request rates by status, route, and reason; request latency; LLM token usage, time to first token, and inter-chunk latency; MCP calls; and runtime statistics. The Kubernetes control-plane dashboard is a separate dashboard that requires Kubernetes labels.
+Панель автономного режима показывает частоту запросов по статусу, маршруту и причине; задержки запросов; использование токенов LLM, время до первого токена и задержки между фрагментами; вызовы MCP и статистику выполнения. Для плоскости управления Kubernetes предусмотрена отдельная панель, требующая меток Kubernetes.
 
-1. Add the Grafana Helm repository and install Grafana.
+1. Добавьте репозиторий Helm Grafana и установите Grafana.
    ```sh
    helm repo add grafana https://grafana.github.io/helm-charts
    helm install grafana grafana/grafana -n monitoring --create-namespace
    ```
 
-2. Verify that the Grafana pod is running.
+2. Убедитесь, что под Grafana работает.
    ```sh
    kubectl get pods -n monitoring
    ```
 
-3. Get the Grafana admin password.
+3. Получите пароль администратора Grafana.
    ```sh
    kubectl get secret -n monitoring grafana -o jsonpath="{.data.admin-password}" | base64 --decode
    ```
 
-4. Forward the Grafana port to access the UI.
+4. Перенаправьте порт Grafana для доступа к веб-интерфейсу.
    ```sh
    kubectl port-forward -n monitoring svc/grafana 3001:80
    ```
 
-5. Access Grafana at [http://localhost:3001](http://localhost:3001). Log in with the `admin` username and the password that you created in the previous step.
+5. Откройте Grafana по адресу [http://localhost:3001](http://localhost:3001). Войдите с именем `admin` и паролем из предыдущего шага.
 
-6. Add a Prometheus data source.
-   1. Go to **Connections** → **Add new connection**.
-   2. Search for and select the **Prometheus** plugin, then click **Add new data source**.
-   3. Set the URL to your in-cluster Prometheus service, such as `http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090`.
-   4. Click **Save & Test**.
+6. Добавьте источник данных Prometheus.
+   1. Откройте **Connections** → **Add new connection**.
+   2. Найдите и выберите плагин **Prometheus**, затем нажмите **Add new data source**.
+   3. Укажите URL сервиса Prometheus в кластере, например `http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090`.
+   4. Нажмите **Save & Test**.
 
-7. Download the agentgateway dashboard JSON.
+7. Скачайте JSON панели agentgateway.
    ```sh
    curl -L "https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/controller/install/helm/agentgateway-standalone/files/agentgateway-dashboard.json" \
      -o agentgateway-dashboard.json
    ```
 
-8. In Grafana, go to **Dashboards** → **New** → **Import**.
+8. В Grafana откройте **Dashboards** → **New** → **Import**.
 
-9. Click **Upload dashboard JSON file** and select the `agentgateway-dashboard.json` file.
+9. Нажмите **Upload dashboard JSON file** и выберите `agentgateway-dashboard.json`.
 
-10. Select your Prometheus data source and click **Import**.
+10. Выберите источник данных Prometheus и нажмите **Import**.
 
-11. When you are done, remove Grafana and the monitoring namespace.
+11. По завершении удалите Grafana и пространство имён мониторинга.
     ```sh
     helm uninstall grafana -n monitoring
     kubectl delete namespace monitoring
     ```
 
-## Use Grafana with binary or Docker
+## Grafana с исполняемым файлом или Docker {#use-grafana-with-binary-or-docker}
 
-1. Run Grafana with Docker.
+1. Запустите Grafana с помощью Docker.
 
    ```bash
    docker run -d --name grafana \
@@ -80,47 +80,47 @@ The standalone dashboard includes request rates by status, route, and reason; re
      grafana/grafana:latest
    ```
 
-2. Access the Grafana UI at [http://localhost:3001](http://localhost:3001). Use the `admin` username and `admin` password to log into Grafana.
+2. Откройте веб-интерфейс Grafana по адресу [http://localhost:3001](http://localhost:3001). Для входа используйте имя `admin` и пароль `admin`.
 
-3. Add a Prometheus data source.
-   1. Go to **Connections** → **Add new connection**.
-   2. Search for and select the **Prometheus** plugin, then click **Add new data source**.
-   3. Set the Prometheus server URL to `http://host.docker.internal:9090`.
-   4. Click **Save & Test**.
+3. Добавьте источник данных Prometheus.
+   1. Откройте **Connections** → **Add new connection**.
+   2. Найдите и выберите плагин **Prometheus**, затем нажмите **Add new data source**.
+   3. Задайте URL сервера Prometheus `http://host.docker.internal:9090`.
+   4. Нажмите **Save & Test**.
 
-4. Download and import the standalone dashboard.
+4. Скачайте и импортируйте панель автономного режима.
 
    ```sh
    curl -L "https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/controller/install/helm/agentgateway-standalone/files/agentgateway-dashboard.json" \
      -o agentgateway-dashboard.json
    ```
 
-   In Grafana, go to **Dashboards** → **New** → **Import**, upload the JSON file, select your Prometheus data source, and click **Import**. The dashboard does not require Kubernetes labels on your metrics.
+   В Grafana откройте **Dashboards** → **New** → **Import**, загрузите JSON-файл, выберите источник данных Prometheus и нажмите **Import**. Панель не требует меток Kubernetes в метриках.
 
-   To add your own panels, select **New dashboard**, add a visualization, and enter one of the [Common PromQL queries](#common-promql-queries) in the query editor's **Code** view.
+   Для добавления собственных панелей выберите **New dashboard**, добавьте визуализацию и введите один из [типовых запросов PromQL](#common-promql-queries) в режиме **Code** редактора запросов.
 
-5. When you are done, remove the Grafana container.
+5. По завершении удалите контейнер Grafana.
    ```sh
    docker rm -f grafana
    ```
 
-## Common PromQL queries
+## Типовые запросы PromQL {#common-promql-queries}
 
-Use these queries to build custom panels or alerts. To enter a raw PromQL query in Grafana, switch the query editor from **Builder** to **Code** mode by using the toggle in the query section.
+Используйте эти запросы для создания собственных панелей и оповещений. Для ввода PromQL в Grafana переключите редактор запросов из **Builder** в **Code** переключателем в разделе запроса.
 
-| Use case | PromQL query |
+| Назначение | Запрос PromQL |
 |----------|-------------|
-| Request rate | `rate(agentgateway_requests_total[5m])` |
-| Error rate | `rate(agentgateway_requests_total{status=~"5.."}[5m]) / rate(agentgateway_requests_total[5m])` |
-| LLM token usage (input) | `sum by (gen_ai_system, gen_ai_request_model) (rate(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input"}[5m]))` |
-| Time to first token (p95) | `histogram_quantile(0.95, rate(agentgateway_gen_ai_server_time_to_first_token_bucket[5m]))` |
-| MCP tool call rate by tool | `sum by (server, resource) (rate(agentgateway_mcp_requests_total{method="tools/call"}[5m]))` |
+| Частота запросов | `rate(agentgateway_requests_total[5m])` |
+| Доля ошибок | `rate(agentgateway_requests_total{status=~"5.."}[5m]) / rate(agentgateway_requests_total[5m])` |
+| Использование входных токенов LLM | `sum by (gen_ai_system, gen_ai_request_model) (rate(agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input"}[5m]))` |
+| Время до первого токена (p95) | `histogram_quantile(0.95, rate(agentgateway_gen_ai_server_time_to_first_token_bucket[5m]))` |
+| Частота вызовов MCP по инструментам | `sum by (server, resource) (rate(agentgateway_mcp_requests_total{method="tools/call"}[5m]))` |
 
-## Add a Jaeger data source for traces
+## Источник данных Jaeger для трассировок {#add-a-jaeger-data-source-for-traces}
 
-To correlate metrics with traces in the same Grafana instance:
+Чтобы сопоставлять метрики с трассировками в одном экземпляре Grafana:
 
-1. Go to **Connections** → **Add new connection**.
-2. Search for and select the **Jaeger** plugin, then click **Add new data source**.
-3. Set the URL to your Jaeger instance, such as `http://jaeger:16686`.
-4. Click **Save & Test**.
+1. Откройте **Connections** → **Add new connection**.
+2. Найдите и выберите плагин **Jaeger**, затем нажмите **Add new data source**.
+3. Укажите URL экземпляра Jaeger, например `http://jaeger:16686`.
+4. Нажмите **Save & Test**.

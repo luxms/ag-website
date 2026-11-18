@@ -1,15 +1,15 @@
-Download and install the agentgateway binary. Alternatively, you can manually download the binary from the [agentgateway releases page](https://github.com/agentgateway/agentgateway/releases/latest).
+Скачайте и установите исполняемый файл agentgateway. Вы также можете скачать его вручную со [страницы релизов agentgateway](https://github.com/agentgateway/agentgateway/releases/latest).
 
 {{< tabs >}}
-{{% tab name="Latest" %}}
+{{% tab name="Последний релиз" %}}
 
-To install the latest release:
+Чтобы установить последний релиз:
 
 ```sh
 curl -sL {{< reuse "agw-docs/standalone/install-url.md" >}} | bash
 ```
 
-Example output:
+Пример вывода:
 
 ```console
   % Total    % Received % Xferd  Average Speed   Time    Time     Time     Current
@@ -24,40 +24,40 @@ agentgateway installed into /usr/local/bin/agentgateway
 ```
 
 {{% /tab %}}
-{{% tab name="Specific version" %}}
+{{% tab name="Определённая версия" %}}
 
-To install a specific version, pass the `--version` flag. Use any release tag from the [agentgateway releases page](https://github.com/agentgateway/agentgateway/releases), such as `v{{< reuse "agw-docs/versions/release-tag.md" >}}`. The version must start with `v` (the script adds the `v` if you omit it).
+Чтобы установить определённую версию, передайте флаг `--version`. Используйте любой тег релиза со [страницы релизов agentgateway](https://github.com/agentgateway/agentgateway/releases), например `v{{< reuse "agw-docs/versions/release-tag.md" >}}`. Версия должна начинаться с `v` (скрипт добавит `v`, если вы его пропустите).
 
 ```sh
 curl -sL {{< reuse "agw-docs/standalone/install-url.md" >}} | bash -s -- --version v{{< reuse "agw-docs/versions/release-tag.md" >}}
 ```
 
 {{% /tab %}}
-{{% tab name="Nightly build" %}}
-A nightly build has no release tag and is not listed on the releases page. Instead, each nightly build is a run of the nightly GitHub Actions workflow, and you download the binary from that run's artifacts.
+{{% tab name="Ночная сборка" %}}
+У ночной сборки нет тега релиза, и она не отображается на странице релизов. Каждая ночная сборка соответствует запуску ночного рабочего процесса GitHub Actions. Исполняемый файл нужно скачать из артефактов этого запуска.
 
-1. Go to the [nightly builds in GitHub Actions](https://github.com/agentgateway/agentgateway/actions/workflows/nightly.yml) and click the run that you want to install from.
-2. Copy the run ID from the end of that run's URL, such as `24873456345` in `https://github.com/agentgateway/agentgateway/actions/runs/24873456345`.
-3. Using the `gh` CLI, download the binary artifact for your OS. The following example uses macOS. For other operating systems, replace `release-binary-mac` with `release-binary-linux`, `release-binary-linux-arm`, or `release-binary-windows`.
+1. Откройте [ночные сборки в GitHub Actions](https://github.com/agentgateway/agentgateway/actions/workflows/nightly.yml) и выберите нужный запуск.
+2. Скопируйте идентификатор запуска из конца его URL, например `24873456345` из `https://github.com/agentgateway/agentgateway/actions/runs/24873456345`.
+3. С помощью CLI `gh` скачайте артефакт с исполняемым файлом для вашей ОС. В примере используется macOS. Для других операционных систем замените `release-binary-mac` на `release-binary-linux`, `release-binary-linux-arm` или `release-binary-windows`.
 
    ```sh
    gh run download 24873456345 -R agentgateway/agentgateway -n release-binary-mac
    ```
 
-4. Make the binary file executable and move it to your binary location, such as in the following example.
+4. Сделайте файл исполняемым и переместите его в каталог исполняемых файлов, как в следующем примере.
    
    ```sh
    chmod +x agentgateway
    sudo mv agentgateway /usr/local/bin/agentgateway
    ```
 
-5. Verify that you have the nightly build. The version string of a nightly build is `0.0.0-alpha.<commit>`, not a release tag.
+5. Убедитесь, что установлена ночная сборка. Строка версии ночной сборки имеет вид `0.0.0-alpha.<commit>`, а не тег релиза.
 
    ```sh
    agentgateway --version
    ```
 
-   Example output:
+   Пример вывода:
    ```json
    {
      "version": "0.0.0-alpha.813d7d0",

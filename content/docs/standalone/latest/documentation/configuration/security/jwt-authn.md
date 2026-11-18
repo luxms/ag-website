@@ -1,48 +1,48 @@
 ---
-title: JWT authentication
+title: Аутентификация JWT
 weight: 15
-description: Verify JWT tokens from incoming requests using JWKS and configured issuers.
+description: "Проверяйте JWT входящих запросов с помощью JWKS и настроенных издателей."
 ---
 
-Attaches to: {{< badge content="Listener" path="/documentation/configuration/listeners/">}} {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Слушатель" path="/documentation/configuration/listeners/">}} {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-{{< gloss "JWT (JSON Web Token)" >}}JWT tokens{{< /gloss >}} from incoming requests can be verified.
+{{< gloss "JWT (JSON Web Token)" >}}Токены JWT{{< /gloss >}} во входящих запросах можно проверять.
 
-JWT authentication requires a few parameters:
+Для аутентификации JWT нужны следующие параметры:
 
-* The **issuer** verifies that tokens come from the specified issuer (`iss`). Agentgateway rejects a token from another issuer, and it also rejects a token that has no `iss` claim.
-* The **audiences** lists allowed audience values (`aud`). The token's `aud` claim must contain at least one of these values. Omit the field to accept any audience. An empty list also accepts any audience, and a non-empty list rejects a token that has no `aud` claim.
-* The **jwks** defines the list of public keys to verify against.
+* **issuer** проверяет, что токен выдан указанным издателем (`iss`). Agentgateway отклоняет токены другого издателя и токены без утверждения `iss`.
+* **audiences** содержит разрешённые значения аудитории (`aud`). Утверждение `aud` токена должно содержать хотя бы одно из этих значений. Не задавайте поле для приёма любой аудитории. Пустой список также разрешает любую аудиторию; непустой отклоняет токены без `aud`.
+* **jwks** задаёт список открытых ключей для проверки.
 
-When a `jwtAuth` policy lists more than one entry under `providers`, agentgateway tries each provider whose `issuer` matches the token's `iss` claim and whose JWKS contains the token's `kid`, in the listed order. The first provider that validates the signature and claims accepts the token. As a result, multiple issuers can publish the same `kid` value, and several providers can share one issuer, such as providers with different `audiences`.
+Если политика `jwtAuth` содержит несколько записей `providers`, agentgateway по порядку проверяет провайдеров, чей `issuer` совпадает с `iss` токена, а JWKS содержит его `kid`. Токен принимается первым провайдером, успешно проверившим подпись и утверждения. Поэтому разные издатели могут публиковать одинаковый `kid`, а несколько провайдеров могут использовать одного издателя, например с разными `audiences`.
 
-If a token includes a not-before claim (`nbf`), agentgateway rejects the token when the `nbf` value is more than 60 seconds in the future. The `nbf` claim is optional by default. To require it, add `nbf` to `requiredClaims`.
+Если токен содержит утверждение начала действия (`nbf`), agentgateway отклоняет его, когда `nbf` более чем на 60 секунд в будущем. По умолчанию `nbf` необязательно. Для обязательной проверки наличия добавьте `nbf` в `requiredClaims`.
 
 > [!IMPORTANT]
-> In version 1.4 and earlier, a configured issuer matched only when the `iss` claim was present, and a non-empty `audiences` list matched only when the `aud` claim was present. A token that omitted the claim passed. From version 1.5, each claim is required, so a token that omits it is rejected. Setting `requiredClaims: []` does not restore the earlier behavior, because it removes only the claim requirements that you add yourself, not the ones that the configured `issuer` and `audiences` imply. If a client sends tokens without an `aud` claim, remove the `audiences` field instead of emptying `requiredClaims`.
+> В версии 1.4 и ранее настроенный издатель проверялся только при наличии `iss`, а непустой список `audiences` — только при наличии `aud`. Токены без этих утверждений проходили проверку. Начиная с версии 1.5 соответствующие утверждения обязательны, и токены без них отклоняются. Настройка `requiredClaims: []` не возвращает прежнее поведение: она убирает только добавленные вами требования, а не требования из `issuer` и `audiences`. Если клиент отправляет токены без `aud`, удалите поле `audiences`, а не очищайте `requiredClaims`.
 
-Additionally, authentication can run in three different modes:
-* **Strict**: A valid token, issued by a configured issuer, must be present.
-* **Optional** (default): If a token exists, validate it.  
-  *Warning*: This allows requests without a JWT token!
-* **Permissive**: Requests are never rejected. This is useful for usage of claims in later steps (authorization, logging, etc).  
-  *Warning*: This allows requests without a JWT token!
+Аутентификация поддерживает три режима:
+* **Strict**: требуется действительный токен, выданный настроенным издателем.
+* **Optional** (по умолчанию): если токен присутствует, он проверяется.
+  *Внимание*: этот режим разрешает запросы без токена JWT!
+* **Permissive**: запросы никогда не отклоняются. Это полезно для использования утверждений на следующих этапах: авторизации, журналировании и других.
+  *Внимание*: этот режим разрешает запросы без токена JWT!
 
-After it validates a token, agentgateway removes the token from the location that it was read from, so that the backend never receives the client's credential. Two settings change that.
+После проверки agentgateway удаляет токен из места, откуда он был прочитан, чтобы бэкенд не получил учётные данные клиента. Две настройки меняют это поведение.
 
-* Set `preserveToken: true` on the `jwtAuth` policy to leave the validated token where it was found. Use this setting when another policy on the same route reads the token from the request, such as an [OAuth token exchange]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}) that takes it as the subject token. In an MCP route, this setting also lets `mcpAuthentication` validate the same token after `jwtAuth` validates the token.
-* Set the `passthrough` [backend authentication]({{< link-hextra path="/documentation/configuration/security/backend-authn/" >}}) method to forward the validated token to one backend. Prefer this form when only the backend needs the token, because it does not expose the credential to every policy that runs later.
+* Задайте `preserveToken: true` в политике `jwtAuth`, чтобы оставить проверенный токен на исходном месте. Это нужно, когда другая политика того же маршрута читает токен из запроса, например [обмен токенами OAuth]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}), использующий его как токен субъекта. В маршруте MCP настройка также позволяет `mcpAuthentication` проверить тот же токен после `jwtAuth`.
+* Задайте метод `passthrough` для [аутентификации в бэкенде]({{< link-hextra path="/documentation/configuration/security/backend-authn/" >}}) для передачи проверенного токена одному бэкенду. Предпочитайте этот способ, если токен нужен только бэкенду: учётные данные не становятся доступны всем последующим политикам.
 
-You can configure JWT authentication in the UI or in your configuration file.
+Аутентификацию JWT можно настроить через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-The following steps add the same `jwtAuth` policy as the **Simplified (LLM)** example in the **Config file** tab.
+Следующие действия добавляют ту же политику `jwtAuth`, что и пример **Упрощённая конфигурация (LLM)** на вкладке **Файл конфигурации**.
 
-1. Save your JWKS to a file on the gateway host, such as `./manifests/jwt/pub-key`. The file must exist before you save the policy. Otherwise, the save fails with a `failed to load JWKS` error.
-2. Create a configuration with an LLM model, but no JWT policy. You add the policy in the UI.
+1. Сохраните JWKS в файл на хосте шлюза, например `./manifests/jwt/pub-key`. Создайте файл до сохранения политики. Иначе сохранение завершится ошибкой `failed to load JWKS`.
+2. Создайте конфигурацию с моделью LLM без политики JWT. Политику вы добавите через веб-интерфейс.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    llm:
@@ -52,28 +52,28 @@ The following steps add the same `jwtAuth` policy as the **Simplified (LLM)** ex
        params:
          apiKey: "$OPENAI_API_KEY"
    ```
-3. Start agentgateway with this configuration.
-4. Open [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**), and click the **JWT auth** tile.
-5. In the **Enforcement** section, select **Strict** for the **Validation mode**.
-6. In the **Signing keys** section, select **Local file** for the **JWKS source**. Then, enter `./manifests/jwt/pub-key` for the **JWKS file**. A relative path is resolved from the folder that agentgateway runs from.
-7. In the **Token validation** section, fill out the following fields.
-   1. Enter `agentgateway.dev` for the **Issuer**.
-   2. In **Audiences**, enter `test.agentgateway.dev`, and click **Add**.
-   3. Keep the default **Required claims** selection, `exp`.
+3. Запустите agentgateway с этой конфигурацией.
+4. Откройте [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**) и нажмите плитку **JWT auth**.
+5. В разделе **Enforcement** выберите **Strict** в **Validation mode**.
+6. В разделе **Signing keys** выберите **Local file** в **JWKS source**. Затем введите `./manifests/jwt/pub-key` в **JWKS file**. Относительный путь отсчитывается от рабочего каталога agentgateway.
+7. В разделе **Token validation** заполните следующие поля.
+   1. Введите `agentgateway.dev` в **Issuer**.
+   2. В **Audiences** введите `test.agentgateway.dev` и нажмите **Add**.
+   3. Оставьте значение **Required claims** по умолчанию: `exp`.
 
-   {{< reuse-image src="img/ui-llm-policy-jwt-auth.png" srcDark="img/ui-llm-policy-jwt-auth-dark.png" alt="JWT authentication drawer with a local JWKS file, the agentgateway.dev issuer, and the test.agentgateway.dev audience" >}}
+   {{< reuse-image src="img/ui-llm-policy-jwt-auth.png" srcDark="img/ui-llm-policy-jwt-auth-dark.png" alt="Панель аутентификации JWT с локальным файлом JWKS, издателем agentgateway.dev и аудиторией test.agentgateway.dev" >}}
 
-8. Click **Save policy**.
+8. Нажмите **Save policy**.
 
-The UI also writes an empty `jwtValidationOptions` field, which keeps the default required claims. The form supports one issuer. To configure more than one entry under `providers`, use the **Raw** icon (`<>`) in the drawer header or the **Config file** tab.
+Веб-интерфейс также записывает пустое поле `jwtValidationOptions`, сохраняя обязательные утверждения по умолчанию. Форма поддерживает одного издателя. Для нескольких записей `providers` используйте значок **Raw** (`<>`) в заголовке панели или вкладку **Файл конфигурации**.
 
-You can also add a JWT policy in **MCP** > **Policies**, or in the **Gateway policies** section of a gateway in **Traffic** > **Gateways**.
+Политику JWT также можно добавить в **MCP** > **Policies** или в разделе **Gateway policies** шлюза в **Traffic** > **Gateways**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -92,7 +92,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -112,7 +112,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -134,26 +134,26 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-It is common to pair `jwtAuth` with `authorization`, using the `claims` from the verified JWT.
-For example:
+Часто `jwtAuth` используют вместе с `authorization`, передавая `claims` проверенного JWT.
+Например:
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-The following steps add the `authorization` policy from the **Simplified (LLM)** example in the **Config file** tab. First, add the `jwtAuth` policy with the **JWT auth** tile. For the steps, see the **UI** tab that adds the `jwtAuth` policy on this page.
+Следующие действия добавляют политику `authorization` из примера **Упрощённая конфигурация (LLM)** на вкладке **Файл конфигурации**. Сначала добавьте `jwtAuth` через плитку **JWT auth**. Инструкции см. на вкладке **UI** выше на этой странице.
 
-1. Open [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**), and click the **Authorization** tile.
-2. Click **Add rule**. Keep the **Allow** effect.
-3. Replace the example expression with `request.path == "/admin" && jwt.groups.contains("admins")`.
+1. Откройте [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**) и нажмите плитку **Authorization**.
+2. Нажмите **Add rule**. Оставьте действие **Allow**.
+3. Замените пример выражением `request.path == "/admin" && jwt.groups.contains("admins")`.
 
-   {{< reuse-image src="img/ui-llm-policy-jwt-authorization.png" srcDark="img/ui-llm-policy-jwt-authorization-dark.png" alt="Authorization policy drawer with one allow rule for the /admin path and the admins group" >}}
+   {{< reuse-image src="img/ui-llm-policy-jwt-authorization.png" srcDark="img/ui-llm-policy-jwt-authorization-dark.png" alt="Панель политики авторизации с одним правилом allow для пути /admin и группы admins" >}}
 
-4. Click **Save policy**.
+4. Нажмите **Save policy**.
 
-In **MCP** > **Policies**, add the same two policies. For the **Routing-based** example, add the **JWT auth** policy in the gateway's **Gateway policies** section. Then, add the **Authorization** policy in the **Route policies** section of a named route.
+В **MCP** > **Policies** добавьте те же две политики. Для примера **На основе маршрутов** добавьте **JWT auth** в раздел **Gateway policies** шлюза. Затем добавьте **Authorization** в раздел **Route policies** именованного маршрута.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -174,7 +174,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -196,7 +196,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:

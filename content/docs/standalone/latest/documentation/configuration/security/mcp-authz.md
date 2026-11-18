@@ -1,31 +1,31 @@
 ---
-title: MCP authorization
+title: Авторизация MCP
 weight: 40
-description: Define authorization rules for MCP method invocations using CEL expressions.
+description: "Задавайте правила авторизации вызовов методов MCP с помощью выражений CEL."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}} {{< badge content="Backend" path="/documentation/configuration/backends/">}} (MCP Backends only)
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}} {{< badge content="Бэкенд" path="/documentation/configuration/backends/">}} (только MCP-бэкенды)
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-The MCP {{< gloss "Authorization (AuthZ)" >}}authorization{{< /gloss >}} policy works similarly to [HTTP authorization]({{< link-hextra path="/documentation/configuration/security/http-authz" >}}), but runs in the context of an MCP request.
+Политика {{< gloss "Authorization (AuthZ)" >}}авторизации{{< /gloss >}} MCP работает аналогично [авторизации HTTP]({{< link-hextra path="/documentation/configuration/security/http-authz" >}}), но выполняется в контексте запроса MCP.
 
 > [!NOTE]
 > {{< reuse "agw-docs/snippets/mcp-policy-note.md" >}}
 
-Instead of running against an HTTP request, MCP authorization policies run against specific MCP method invocations such as `list_tools` and `call_tools`.
+Политики авторизации MCP проверяют конкретные вызовы методов MCP, например `list_tools` и `call_tools`, вместо HTTP-запроса.
 
-If a tool or other resource is not allowed, the gateway automatically filters it from the `list` response, so unauthorized clients never see it.
+Если инструмент или другой ресурс запрещён, шлюз автоматически исключает его из ответа `list`, скрывая от неавторизованных клиентов.
 
-You can attach `mcpAuthorization` at the route level or directly to an MCP backend. A backend-level policy applies to every MCP target in that backend. To vary the rules per target instead, keep one route-level policy and match on the `mcp.tool.target` variable, as shown in [Different rules per target](#different-rules-per-target). For the other policies that you can scope to an individual target, see [MCP target policies]({{< link-hextra path="/documentation/mcp/mcp-target-policies" >}}).
+Применяйте `mcpAuthorization` на уровне маршрута или непосредственно к MCP-бэкенду. Политика бэкенда действует на все его цели MCP. Для разных правил по целям используйте одну политику маршрута с проверкой `mcp.tool.target`, как в разделе [Разные правила для целей](#different-rules-per-target). Другие политики отдельных целей см. в разделе [Политики целей MCP]({{< link-hextra path="/documentation/mcp/mcp-target-policies" >}}).
 
-You can configure MCP authorization rules in the UI or in your configuration file.
+Правила авторизации MCP можно настроить через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-The following steps add the same `mcpAuthorization` policy as the **Simplified (MCP)** example in the **Config file** tab.
+Следующие действия добавляют ту же политику `mcpAuthorization`, что и пример **Упрощённая конфигурация (MCP)** на вкладке **Файл конфигурации**.
 
-1. Create a configuration with an MCP target, but no authorization policy. You add the policy in the UI.
+1. Создайте конфигурацию с целью MCP без политики авторизации. Политику вы добавите через веб-интерфейс.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    mcp:
@@ -36,26 +36,26 @@ The following steps add the same `mcpAuthorization` policy as the **Simplified (
          cmd: npx
          args: ["@modelcontextprotocol/server-everything"]
    ```
-2. Start agentgateway with this configuration.
-3. Open [http://localhost:15000/ui/mcp/policies](http://localhost:15000/ui/mcp/policies) (**MCP** > **Policies**), and click the **MCP authorization** tile.
-4. Add each of the following rules. For each rule, click **Add rule**, keep the **Allow** effect, and replace the example expression in the editor.
-   1. `mcp.tool.name == "echo"` allows anyone to call the `echo` tool.
-   2. `jwt.sub == "test-user" && mcp.tool.name == "add"` allows only `test-user` to call the `add` tool.
-   3. `mcp.tool.name == "printEnv" && jwt.nested.key == "value"` allows users with the claim `nested.key == value` to call the `printEnv` tool.
+2. Запустите agentgateway с этой конфигурацией.
+3. Откройте [http://localhost:15000/ui/mcp/policies](http://localhost:15000/ui/mcp/policies) (**MCP** > **Policies**) и нажмите плитку **MCP authorization**.
+4. Добавьте каждое из следующих правил. Для каждого нажмите **Add rule**, оставьте действие **Allow** и замените пример выражения в редакторе.
+   1. `mcp.tool.name == "echo"` разрешает всем вызывать `echo`.
+   2. `jwt.sub == "test-user" && mcp.tool.name == "add"` разрешает только `test-user` вызывать `add`.
+   3. `mcp.tool.name == "printEnv" && jwt.nested.key == "value"` разрешает пользователям с утверждением `nested.key == value` вызывать `printEnv`.
 
-   {{< reuse-image src="img/ui-mcp-policy-authorization.png" srcDark="img/ui-mcp-policy-authorization-dark.png" alt="MCP authorization drawer with three allow rules for the echo, add, and printEnv tools" >}}
+   {{< reuse-image src="img/ui-mcp-policy-authorization.png" srcDark="img/ui-mcp-policy-authorization-dark.png" alt="Панель авторизации MCP с тремя правилами allow для инструментов echo, add и printEnv" >}}
 
-5. Click **Save policy**.
+5. Нажмите **Save policy**.
 
-The UI saves each rule as an object with an `allow` key, such as `- allow: mcp.tool.name == "echo"`, instead of the legacy string form in the **Config file** tab. Both forms behave the same.
+Веб-интерфейс сохраняет правила объектами с ключом `allow`, например `- allow: mcp.tool.name == "echo"`, вместо устаревших строк на вкладке **Файл конфигурации**. Обе формы работают одинаково.
 
-You can also add an MCP authorization policy in the **Route policies** section of a route in **Traffic** > **Routes**. The **Routing-based** example uses an inline `mcp` backend, which the UI edits only as raw YAML. For that example, use the **Config file** tab.
+Политику авторизации MCP также можно добавить в **Route policies** маршрута в **Traffic** > **Routes**. Пример **На основе маршрутов** использует встроенный бэкенд `mcp`, который веб-интерфейс редактирует только как YAML. Для этого примера используйте вкладку **Файл конфигурации**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -76,7 +76,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -106,20 +106,20 @@ routes:
 {{< /tabs >}}
 
 > [!NOTE]
-> Try out CEL expressions in the built-in [CEL playground]({{< link-hextra path="/reference/cel/playground/" >}}) in the agentgateway UI before using them in your configuration.
+> Проверяйте выражения CEL во встроенной [песочнице CEL]({{< link-hextra path="/reference/cel/playground/" >}}) веб-интерфейса agentgateway перед использованием в конфигурации.
 
-## Role-based access with JWT claims
+## Ролевой доступ с утверждениями JWT {#role-based-access-with-jwt-claims}
 
-When you combine MCP authorization with [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}), you can write rules that reference JWT claims. The following configuration restricts tools based on the authenticated user's identity and role:
+При сочетании авторизации MCP с [аутентификацией MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}) правила могут ссылаться на утверждения JWT. Следующая конфигурация ограничивает инструменты по удостоверению и роли аутентифицированного пользователя:
 
-- The MCP authentication policy validates JWTs against a local authorization server, such as Keycloak, running on port 9000.
-- Any authenticated user can call the `echo` tool.
-- Only the user `test-user` can call the `add` tool.
-- Only users with the nested claim `nested.key == "value"` can call the `printEnv` tool.
+- Политика аутентификации MCP проверяет JWT через локальный сервер авторизации, например Keycloak на порту 9000.
+- Любой аутентифицированный пользователь может вызвать `echo`.
+- Только `test-user` может вызвать `add`.
+- Только пользователи с вложенным утверждением `nested.key == "value"` могут вызвать `printEnv`.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Start agentgateway with a configuration that has an MCP target, but no policies. You add the policies in the UI.
+1. Запустите agentgateway с конфигурацией цели MCP без политик. Политики вы добавите через веб-интерфейс.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    mcp:
@@ -130,11 +130,11 @@ When you combine MCP authorization with [MCP authentication]({{< link-hextra pat
          cmd: npx
          args: ["@modelcontextprotocol/server-everything"]
    ```
-2. Open [http://localhost:15000/ui/mcp/policies](http://localhost:15000/ui/mcp/policies) (**MCP** > **Policies**), and click the **MCP authentication** tile.
-   1. In the **Signing keys** section, select **Remote URL**, and enter `http://localhost:9000/.well-known/jwks.json` for the **JWKS URL**.
-   2. Enter `http://localhost:9000` for the **Issuer**.
-   3. In **Audiences**, enter `http://localhost:3000/mcp`, and click **Add**.
-   4. In **Resource metadata YAML**, enter the following YAML.
+2. Откройте [http://localhost:15000/ui/mcp/policies](http://localhost:15000/ui/mcp/policies) (**MCP** > **Policies**) и нажмите плитку **MCP authentication**.
+   1. В разделе **Signing keys** выберите **Remote URL** и введите `http://localhost:9000/.well-known/jwks.json` в **JWKS URL**.
+   2. Введите `http://localhost:9000` в **Issuer**.
+   3. В **Audiences** введите `http://localhost:3000/mcp` и нажмите **Add**.
+   4. В **Resource metadata YAML** введите следующий YAML.
       ```yaml
       resource: http://localhost:3000/mcp
       scopesSupported:
@@ -142,16 +142,16 @@ When you combine MCP authorization with [MCP authentication]({{< link-hextra pat
       bearerMethodsSupported:
       - header
       ```
-   5. Click **Save policy**. The authorization server must be running, because agentgateway fetches the JWKS when it loads the policy.
-3. Click the **MCP authorization** tile, and add each of the following rules. For each rule, click **Add rule**, keep the **Allow** effect, and replace the example expression in the editor.
+   5. Нажмите **Save policy**. Сервер авторизации должен работать: agentgateway загружает JWKS при загрузке политики.
+3. Нажмите плитку **MCP authorization** и добавьте следующие правила. Для каждого нажмите **Add rule**, оставьте **Allow** и замените пример выражения в редакторе.
    1. `mcp.tool.name == "echo"`
    2. `jwt.sub == "test-user" && mcp.tool.name == "add"`
    3. `mcp.tool.name == "printEnv" && jwt.nested.key == "value"`
-4. Click **Save policy**.
+4. Нажмите **Save policy**.
 
-For more information about the authentication form, see [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Подробнее о форме аутентификации см. [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -186,16 +186,16 @@ mcp:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Different rules per target
+## Разные правила для целей {#different-rules-per-target}
 
-When you multiplex several MCP servers behind a single agentgateway listener, you can apply different authorization rules to each target by matching on the `mcp.tool.target` variable in a single policy. In the following configuration:
+При объединении нескольких MCP-серверов за одним слушателем agentgateway задавайте отдельные правила для каждой цели через `mcp.tool.target` в одной политике. В следующей конфигурации:
 
-- Any user can access tools on the `public-tools` target.
-- Only users with `admin` in the JWT `roles` claim can access tools on the `admin-tools` target.
-- The JWT is validated against a local authorization server running on port 9000.
+- Любой пользователь может обращаться к инструментам цели `public-tools`.
+- Только пользователи с `admin` в утверждении JWT `roles` могут обращаться к инструментам цели `admin-tools`.
+- JWT проверяется через локальный сервер авторизации на порту 9000.
 
 > [!NOTE]
-> Per-target rules filter tools after each target responds. Agentgateway still initializes `admin-tools` and lists its tools for clients without the admin role. Add a [target condition]({{< link-hextra path="/integrations/mcp/servers/virtual/#target-conditions" >}}) to exclude the target for those clients. See [About MCP guardrails]({{< link-hextra path="/documentation/mcp/guardrails/about" >}}) to compare the options.
+> Правила целей фильтруют инструменты после ответа каждой цели. Agentgateway всё ещё инициализирует `admin-tools` и получает её список для клиентов без роли администратора. Добавьте [условие цели]({{< link-hextra path="/integrations/mcp/servers/virtual/#target-conditions" >}}) для её исключения для этих клиентов. Сравнение вариантов см. в разделе [О защитных правилах MCP]({{< link-hextra path="/documentation/mcp/guardrails/about" >}}).
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -238,37 +238,37 @@ mcp:
       args: ["@mycompany/admin-server"]
 ```
 
-## CEL variables
+## Переменные CEL {#cel-variables}
 
-The following MCP-specific CEL variables are available in authorization rules:
+В правилах авторизации доступны следующие переменные CEL для MCP:
 
-| Variable | Type | Availability | Description |
+| Переменная | Тип | Доступность | Описание |
 |----------|------|-------------|-------------|
-| `mcp.tool.name` | `string` | Request-time | The name of the tool being called. |
-| `mcp.tool.target` | `string` | Request-time | The target backend handling the tool call. |
-| `mcp.tool.arguments` | `map` | Post-request | The JSON arguments passed to the tool call (not set in `mcpAuthorization` rules). |
-| `mcp.tool.result` | `any` | Post-request | The tool call result payload (access logs only). |
-| `mcp.tool.error` | `any` | Post-request | The tool call error payload (access logs only). |
-| `mcp.prompt.name` | `string` | Request-time | The name of the prompt being accessed. |
-| `mcp.resource.name` | `string` | Request-time | The name of the resource being accessed. |
-| `mcp.methodName` | `string` | Request-time | The MCP JSON-RPC method name, such as `tools/call` or `tools/list`. |
-| `mcp.sessionId` | `string` | Post-request | The MCP session ID. |
+| `mcp.tool.name` | `string` | Во время запроса | Имя вызываемого инструмента. |
+| `mcp.tool.target` | `string` | Во время запроса | Целевой бэкенд, обрабатывающий вызов инструмента. |
+| `mcp.tool.arguments` | `map` | После запроса | Аргументы JSON вызова инструмента (не заданы в правилах `mcpAuthorization`). |
+| `mcp.tool.result` | `any` | После запроса | Данные результата вызова инструмента (только журналы доступа). |
+| `mcp.tool.error` | `any` | После запроса | Данные ошибки вызова инструмента (только журналы доступа). |
+| `mcp.prompt.name` | `string` | Во время запроса | Имя запрашиваемого промпта. |
+| `mcp.resource.name` | `string` | Во время запроса | Имя запрашиваемого ресурса. |
+| `mcp.methodName` | `string` | Во время запроса | Имя метода MCP JSON-RPC, например `tools/call` или `tools/list`. |
+| `mcp.sessionId` | `string` | После запроса | Идентификатор сеанса MCP. |
 
-Request-time variables are available during authorization and can be used in `mcpAuthorization` rules. Post-request variables are available in access log CEL expressions. Route-level HTTP policies, such as `authorization` and `localRateLimit`, can also read `mcp.sessionId` and `mcp.tool.arguments` when the request arrives. For more information, see the [CEL variables reference]({{< link-hextra path="/reference/cel/variables" >}}).
+Переменные времени запроса доступны при авторизации и в правилах `mcpAuthorization`. Переменные после запроса доступны выражениям CEL журналов доступа. Политики HTTP маршрута, например `authorization` и `localRateLimit`, также могут читать `mcp.sessionId` и `mcp.tool.arguments` при поступлении запроса. Подробнее см. [Справочник переменных CEL]({{< link-hextra path="/reference/cel/variables" >}}).
 
-When you also configure [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}), claims from the validated JWT are available to your rules as well:
+Если также настроена [аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}), правилам доступны утверждения проверенного JWT:
 
-| Variable | Type | Availability | Description |
+| Переменная | Тип | Доступность | Описание |
 |----------|------|-------------|-------------|
-| `jwt.sub` | `string` | Request-time | The `sub` (subject) claim from the JWT. |
-| `jwt.<claim>` | `any` | Request-time | Any top-level or nested JWT claim, such as `jwt.roles` or `jwt.nested.key`. |
-| `has(jwt.<claim>)` | `bool` | Request-time | Whether a JWT claim is present. |
+| `jwt.sub` | `string` | Во время запроса | Утверждение `sub` (субъект) JWT. |
+| `jwt.<claim>` | `any` | Во время запроса | Любое верхнеуровневое или вложенное утверждение JWT, например `jwt.roles` или `jwt.nested.key`. |
+| `has(jwt.<claim>)` | `bool` | Во время запроса | Наличие утверждения JWT. |
 
-### Tool arguments are not available during authorization
+### Аргументы инструментов недоступны при авторизации {#tool-arguments-are-not-available-during-authorization}
 
-`mcp.tool.arguments` isn't set when `mcpAuthorization` rules run, so the rules can't reference it. Base authorization decisions on `mcp.tool.name` and `mcp.tool.target` instead. To allow or deny a call based on its arguments, use a route-level `authorization` policy, which can read `mcp.tool.arguments`.
+При выполнении `mcpAuthorization` переменная `mcp.tool.arguments` не задана, и правила не могут на неё ссылаться. Основывайте решения на `mcp.tool.name` и `mcp.tool.target`. Для разрешения или запрета вызова по аргументам используйте политику маршрута `authorization`, которая может читать `mcp.tool.arguments`.
 
-To inspect tool arguments, use an access log policy, which evaluates post-request:
+Для просмотра аргументов используйте политику журналов доступа, вычисляемую после запроса:
 
 ```yaml
 frontendPolicies:
@@ -277,4 +277,4 @@ frontendPolicies:
       tool_args: 'mcp.tool.arguments'
 ```
 
-See [MCP observability]({{< link-hextra path="/documentation/mcp/mcp-observability" >}}) for the full example, and the [CEL reference]({{< link-hextra path="/reference/cel/" >}}) for additional variables.
+Полный пример см. в разделе [Наблюдаемость MCP]({{< link-hextra path="/documentation/mcp/mcp-observability" >}}), а дополнительные переменные — в [справочнике CEL]({{< link-hextra path="/reference/cel/" >}}).

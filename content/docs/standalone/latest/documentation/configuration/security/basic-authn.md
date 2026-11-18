@@ -1,29 +1,29 @@
 ---
-title: Basic authentication
+title: Базовая аутентификация
 weight: 16
-description: Configure simple username and password authentication for your routes.
+description: "Настройте простую аутентификацию по имени пользователя и паролю для маршрутов."
 ---
 
-Attaches to: {{< badge content="Listener" path="/documentation/configuration/listeners/">}} {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Слушатель" path="/documentation/configuration/listeners/">}} {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-[Basic authentication](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication#basic_authentication_scheme) enables a simple username/password authentication mechanism.
+[Базовая аутентификация](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication#basic_authentication_scheme) предоставляет простой механизм аутентификации по имени пользователя и паролю.
 
 > [!WARNING]
-> Basic authentication is not generally recommended for production use.
-> At a minimum, use basic authentication along with TLS encryption.
+> Базовая аутентификация обычно не рекомендуется для промышленной эксплуатации.
+> Как минимум используйте базовую аутентификацию вместе с шифрованием TLS.
 
-The **htpasswd** field specifies the username/password pairs. See the [htpasswd](https://httpd.apache.org/docs/current/programs/htpasswd.html) documentation. If you set it to `{file: <path>}`, agentgateway watches the file and reloads the configuration when the file changes, so you can add users or rotate passwords without a restart.
-The **realm** field, optionally, specifies the [realm name](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication#www-authenticate_and_proxy-authenticate_headers) returned in error responses.
+Поле **htpasswd** задаёт пары имени пользователя и пароля. См. документацию [htpasswd](https://httpd.apache.org/docs/current/programs/htpasswd.html). Если задать `{file: <path>}`, agentgateway отслеживает файл и перечитывает конфигурацию при его изменении. Это позволяет добавлять пользователей и менять пароли без перезапуска.
+Необязательное поле **realm** задаёт [имя области аутентификации](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Authentication#www-authenticate_and_proxy-authenticate_headers) в ответах об ошибках.
 
-Additionally, authentication can run in two different modes:
-* **Strict**: A valid username/password pair must be present.
-* **Optional** (default): If a username/password pair exists, validate it.  
-  *Warning*: This allows requests without a username/password pair!
+Аутентификация также поддерживает два режима:
+* **Strict**: запрос должен содержать действительную пару имени пользователя и пароля.
+* **Optional** (по умолчанию): если пара имени пользователя и пароля присутствует, она проверяется.
+  *Внимание*: этот режим разрешает запросы без имени пользователя и пароля!
 
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -45,7 +45,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -68,7 +68,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -91,7 +91,7 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-Now to send requests, include the username and password.
+Теперь добавляйте имя пользователя и пароль при отправке запросов.
 
 ```shell
 curl http://user1:agentgateway@localhost:3000

@@ -1,4 +1,4 @@
-Create a configuration file with an empty `llm` section, and start agentgateway in the same terminal. Without an `llm` section, the UI does not show the **LLM** > **Models** page.
+Создайте файл конфигурации с пустым разделом `llm` и запустите agentgateway в том же терминале. Без раздела `llm` веб-интерфейс не показывает страницу **LLM** > **Models**.
 
 ```sh
 cat > config.yaml <<'EOF'

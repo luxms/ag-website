@@ -1,19 +1,19 @@
 ---
-title: Direct Response
+title: Прямой ответ
 weight: 14
-description: Serve a fixed status code and response body directly from agentgateway instead of forwarding to a backend.
+description: "Возвращайте фиксированный код состояния и тело ответа напрямую из agentgateway без передачи запроса бэкенду."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-Directly respond to a request with a custom response using {{< gloss "Direct Response" >}}direct response{{< /gloss >}}, without forwarding to any backend.
+Возвращайте собственный ответ на запрос с помощью политики {{< gloss "Direct Response" >}}прямого ответа{{< /gloss >}}, не передавая запрос бэкенду.
 
-For example, the following configuration returns a `404 Not found!` response.
+Например, следующая конфигурация возвращает ответ `404 Not found!`.
 
 {{< tabs >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -29,7 +29,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -44,8 +44,8 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-Set either `body` or `bodyExpression`, not both. Agentgateway rejects a configuration with a direct response policy that sets both fields.
+Задайте либо `body`, либо `bodyExpression`. Agentgateway отклоняет конфигурацию, в которой политика прямого ответа задаёт оба поля.
 
-## Conditional execution
+## Условное выполнение {#conditional-execution}
 
-To return a direct response only when a CEL expression matches, use the `conditional` field. For example, you can return `410 Gone` on deprecated paths and let every other request reach the backend. For details, see [Conditional policies]({{< link-hextra path="/documentation/configuration/policies/conditional-policies" >}}).
+Чтобы возвращать прямой ответ только при выполнении условия CEL, используйте поле `conditional`. Например, возвращайте `410 Gone` для устаревших путей, пропуская остальные запросы к бэкенду. Подробнее см. в разделе [Условные политики]({{< link-hextra path="/documentation/configuration/policies/conditional-policies" >}}).

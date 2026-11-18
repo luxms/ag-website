@@ -1,4 +1,4 @@
-1. Add the rules to the `ui.policies` section that has your authentication policy. In a Helm installation, the section is `config.ui.policies` in your values file.
+1. Добавьте правила в раздел `ui.policies`, содержащий политику аутентификации. При установке Helm это раздел `config.ui.policies` файла значений.
 
    ```yaml
    ui:
@@ -10,6 +10,6 @@
          - allow: 'request.path.startsWith("/api/logs/") || request.path == "/api/cel"'
    ```
 
-2. Apply the change. Agentgateway reloads the `ui` section of your configuration file without a restart. In a Helm installation, upgrade the release with your values file.
+2. Примените изменение. Agentgateway перечитывает раздел `ui` файла конфигурации без перезапуска. При установке Helm обновите релиз с вашим файлом значений.
 
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}

@@ -1,4 +1,4 @@
-A model catalog is JSON with the following high-level structure. Field names are camelCase, and unknown fields are rejected.
+Каталог моделей — JSON следующей общей структуры. Имена полей используют camelCase, неизвестные поля отклоняются.
 
 {{% version include-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
 ```json
@@ -68,7 +68,7 @@ A model catalog is JSON with the following high-level structure. Field names are
 {{% /version %}}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" %}}
-For page-billed document models, set `perPage` instead of token rates. The following example charges `$0.005` for each page that the Mistral OCR model processes. The provider id must match the provider that serves the model, such as `mistral` for the native Mistral provider.
+Для моделей обработки документов с оплатой за страницу задайте `perPage` вместо тарифов за токены. Следующий пример задаёт стоимость `$0.005` за каждую страницу, обработанную Mistral OCR. Идентификатор провайдера должен соответствовать провайдеру модели, например `mistral` для нативного провайдера Mistral.
 
 ```json
 {
@@ -86,7 +86,7 @@ For page-billed document models, set `perPage` instead of token rates. The follo
 {{% /version %}}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-For audio models that bill by duration, set `perAudioMinute`. The following example charges `$0.006` for each minute of audio that the OpenAI `whisper-1` model transcribes or translates.
+Для аудиомоделей с оплатой по длительности задайте `perAudioMinute`. Следующий пример задаёт стоимость `$0.006` за минуту аудио, транскрибируемого или переводимого моделью OpenAI `whisper-1`.
 
 ```json
 {
@@ -103,29 +103,29 @@ For audio models that bill by duration, set `perAudioMinute`. The following exam
 ```
 {{% /version %}}
 
-Key points:
+Основные правила:
 
-- Lookups are by **provider id** (such as `openai`, `anthropic`, or `gcp.gemini`) and **model name** (such as `gpt-4o-mini`).
-- Rates are **strings** (exact decimals), in **USD per 1,000,000 tokens**.
-{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}- `perPage` is **USD per page** for document or OCR models that report page usage, not USD per 1,000,000 tokens.{{< /version >}}
-{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}- `perAudioMinute` is **USD per minute of audio** for transcription and translation models that report the audio duration, not USD per 1,000,000 tokens.{{< /version >}}
-- If a rate is omitted, that token type is not priced for the model.
-- `tiers[]` is optional. Each tier selects alternate `rates` when the request context length is **over** the tier's `contextOver` value. Tiers must be ordered by strictly increasing `contextOver`.
-{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}- Set `serviceTier` to `standard`, `flex`, `priority`, or `reserved` to select rates by served tier. Omit it to match any tier. Omit `contextOver` to apply the rule from zero context tokens. See [Service tiers](#service-tiers) for tier detection.
-- Within each `serviceTier` group, `contextOver` values must strictly increase. Entries without `serviceTier` form a separate group. Different groups can reuse `contextOver` values.
-- A `serviceTier` tier overlays the rates for the request's context length. A rate that the `serviceTier` tier omits falls back to the standard rate for that context length.{{< /version >}}
-{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}- To price prompt-cache writes with an extended time to live (TTL) separately, add a `cacheWriteDetails` map beside `cacheWrite` in a model's `rates` or a tier's `rates`. The keys are `1h` for Anthropic 1-hour writes and `12h` for OpenAI 12-hour writes, such as `"cacheWriteDetails": {"1h": "10"}`. Writes for a TTL that you omit use the `cacheWrite` rate. For more information, see [Cache writes by TTL](#cache-write-details).{{< /version >}}
+- Поиск выполняется по **идентификатору провайдера** (например `openai`, `anthropic` или `gcp.gemini`) и **имени модели** (например `gpt-4o-mini`).
+- Тарифы задаются **строками** (точные десятичные значения) в **долларах США за 1 000 000 токенов**.
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}- `perPage` задаётся в **долларах США за страницу** для моделей документов или OCR, сообщающих число страниц, а не за 1 000 000 токенов.{{< /version >}}
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}- `perAudioMinute` задаётся в **долларах США за минуту аудио** для моделей транскрипции и перевода, сообщающих длительность аудио, а не за 1 000 000 токенов.{{< /version >}}
+- Если тариф не указан, стоимость этого типа токенов для модели не определена.
+- `tiers[]` необязателен. Каждый уровень выбирает альтернативные `rates`, когда длина контекста запроса **превышает** значение `contextOver` уровня. Уровни должны идти в строго возрастающем порядке `contextOver`.
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}- Задайте `serviceTier` как `standard`, `flex`, `priority` или `reserved` для выбора тарифов по уровню обслуживания. Не задавайте поле для совпадения с любым уровнем. Не задавайте `contextOver`, чтобы правило действовало начиная с нулевой длины контекста. Об определении уровня см. [Уровни обслуживания](#service-tiers).
+- В каждой группе `serviceTier` значения `contextOver` должны строго возрастать. Записи без `serviceTier` образуют отдельную группу. Разные группы могут повторно использовать значения `contextOver`.
+- Уровень `serviceTier` накладывает свои тарифы на тарифы для длины контекста запроса. Если тариф не указан в уровне `serviceTier`, используется стандартный тариф для этой длины контекста.{{< /version >}}
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}- Для отдельной тарификации записи в кеш промптов с увеличенным временем жизни (TTL) добавьте карту `cacheWriteDetails` рядом с `cacheWrite` в `rates` модели или `rates` уровня. Ключи: `1h` для записей Anthropic на 1 час и `12h` для записей OpenAI на 12 часов, например `"cacheWriteDetails": {"1h": "10"}`. Запись с неуказанным TTL использует тариф `cacheWrite`. Подробнее см. [Запись в кеш по TTL](#cache-write-details).{{< /version >}}
 {{% version exclude-if="1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-- `tags[]` is optional. Tags describe a model instead of pricing it, so a model entry can carry tags with no rates at all.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,2.2.x" >}} For more information, see [Model tags](#model-tags).{{< /version >}}
+- `tags[]` необязателен. Теги описывают модель, а не её стоимость, поэтому запись может содержать теги без тарифов.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,2.2.x" >}} Подробнее см. [Теги моделей](#model-tags).{{< /version >}}
 {{% /version %}}
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-- A model entry can also carry descriptive metadata. Use `name` for the display name. Use `status` for `alpha`, `beta`, or `deprecated`. If `status` is omitted, the model is generally available.
-- Use `released` for a `YYYY-MM-DD` or `YYYY-MM` release date.
-- Use `limits` for token limits and `modalities` for accepted input and output types.
-- Use `capabilities` for supported features. In `capabilities`, omitted fields are unknown.
-- Use `reasoning` for accepted reasoning controls.
+- Запись модели также может содержать описательные метаданные. Для отображаемого имени используйте `name`. Для `alpha`, `beta` или `deprecated` используйте `status`. Если `status` не указан, модель считается общедоступной.
+- Используйте `released` для даты выпуска в формате `YYYY-MM-DD` или `YYYY-MM`.
+- Используйте `limits` для ограничений числа токенов и `modalities` для поддерживаемых типов входа и выхода.
+- Используйте `capabilities` для поддерживаемых возможностей. В `capabilities` неуказанные поля означают неизвестное значение.
+- Используйте `reasoning` для поддерживаемых параметров управления рассуждениями.
 
-For example, the following model entry carries pricing and descriptive metadata:
+Например, следующая запись модели содержит цены и описательные метаданные:
 
 ```json
 {
@@ -156,7 +156,7 @@ For example, the following model entry carries pricing and descriptive metadata:
 {{% /version %}}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-The following example adds a Flex tier that applies from zero context tokens, plus a second Flex tier for requests over 200,000 context tokens:
+Следующий пример добавляет уровень Flex, действующий от нулевой длины контекста, и второй уровень Flex для запросов с контекстом свыше 200 000 токенов:
 
 ```json
 {
@@ -175,7 +175,7 @@ The following example adds a Flex tier that applies from zero context tokens, pl
 ```
 {{% /version %}}
 
-The following minimal example prices two OpenAI models and one tiered Gemini model:
+Следующий минимальный пример задаёт цены двух моделей OpenAI и одной модели Gemini с уровнями цен:
 
 ```json
 {

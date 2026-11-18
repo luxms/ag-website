@@ -1,27 +1,27 @@
 ---
-title: Rate limit token budgets
+title: Бюджеты токенов через ограничение частоты
 weight: 20
-description: Cap LLM token usage with a token bucket, per user with a rate limit server or gateway-wide.
+description: "Ограничьте токены LLM корзиной токенов: отдельно для пользователей через сервер ограничений или для всего шлюза."
 ---
 
-Cap LLM token usage with a token bucket, per user or gateway-wide.
+Ограничьте токены LLM корзиной токенов для пользователя или всего шлюза.
 
-## About rate limit token budgets
+## О бюджетах токенов через ограничение частоты {#about-rate-limit-token-budgets}
 
-A rate limit token budget caps token usage with a token bucket rather than a fixed window. Each user or API key draws down its own bucket, and the bucket refills at a configured interval. While a bucket is empty, agentgateway rejects that user's requests with a `429`.
+Бюджет через ограничение частоты использует корзину токенов вместо фиксированного окна. Каждый пользователь или ключ API расходует собственную корзину, которая пополняется с заданным интервалом. Пока корзина пуста, agentgateway отклоняет запросы пользователя с `429`.
 
-Unlike a [per-key budget]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}), a rate limit token budget needs no database, and it works in both standalone and Kubernetes mode. It counts tokens only, so it caps spend as an estimate rather than as a true dollar cap.
+В отличие от [бюджета ключа]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}), такой бюджет не требует базы данных и работает в автономном режиме и Kubernetes. Он считает только токены, поэтому ограничение расходов является оценочным, а не точным лимитом в долларах.
 
 > [!NOTE]
-> Agentgateway checks a token-based rate limit in two phases, at request time and at response time. The provider reports the completion token count only in the response. For details, see [Token-based rate limits]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#token-based-rate-limits" >}}).
+> Agentgateway проверяет лимит токенов в два этапа: при запросе и ответе. Провайдер сообщает число токенов генерации только в ответе. Подробнее см. [Ограничения по токенам]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#token-based-rate-limits" >}}).
 >
-> The input count that a request debits includes the tokens that the provider read from or wrote to its prompt cache. Anthropic and Amazon Bedrock exclude cached tokens from the count that they report. A cache-heavy request against those providers therefore debits more than their reported input count. For more information, see [Token usage fields]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}).
+> Списываемое число входных токенов включает чтение из кэша промптов и запись в него. Anthropic и Amazon Bedrock исключают кэшированные токены из своих счётчиков. Поэтому запрос с большой долей кэша списывает больше, чем сообщаемое ими число входных токенов. Подробнее см. [Поля использования токенов]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}).
 
-## Set a per-user token budget
+## Бюджет токенов пользователя {#set-a-per-user-token-budget}
 
-To give every user a separate budget, use `remoteRateLimit` with a descriptor that keys on the API key identity. The rate limit server then holds the per-user counters. To deploy the server, see [Deploy a rate limit server]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#deploy-a-rate-limit-server" >}}). The following examples assume that the server is reachable at `localhost:8081`.
+Для отдельного бюджета каждому пользователю используйте `remoteRateLimit` с дескриптором идентичности ключа API. Сервер ограничений хранит пользовательские счётчики. О развёртывании см. [Развёртывание сервера ограничений частоты]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#deploy-a-rate-limit-server" >}}). В следующих примерах сервер доступен по адресу `localhost:8081`.
 
-1. Configure agentgateway to send a per-user descriptor to the rate limit server. The `apiKey.user` value comes from the API key `metadata`, so agentgateway counts each user independently. To count LLM tokens rather than requests, set `type: tokens`.
+1. Настройте agentgateway на отправку пользовательского дескриптора серверу ограничений. Значение `apiKey.user` берётся из `metadata` ключа API, поэтому каждый пользователь учитывается отдельно. Для подсчёта токенов LLM вместо запросов задайте `type: tokens`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -51,7 +51,7 @@ To give every user a separate budget, use `remoteRateLimit` with a descriptor th
          apiKey: "$OPENAI_API_KEY"
    ```
 
-2. Configure the rate limit server with a per-user daily token budget. The `key` matches the descriptor entry key that agentgateway sends.
+2. Настройте на сервере ограничений суточный бюджет токенов для пользователя. Поле `key` соответствует ключу записи дескриптора, отправляемого agentgateway.
 
    ```yaml
    # ratelimit-config/config.yaml
@@ -63,11 +63,11 @@ To give every user a separate budget, use `remoteRateLimit` with a descriptor th
          requests_per_unit: 100000  # 100,000 tokens per user per day
    ```
 
-When a user reaches their daily budget, agentgateway rejects further requests with a `429` until the bucket refills.
+При достижении суточного бюджета agentgateway отклоняет дальнейшие запросы пользователя с `429` до пополнения корзины.
 
-## Set a gateway-wide token budget
+## Бюджет токенов шлюза {#set-a-gateway-wide-token-budget}
 
-For setups that do not need shared state across replicas, use `localRateLimit` instead of a remote server. A local limit is gateway-wide rather than per user, and it supports only `Seconds`, `Minutes`, and `Hours` intervals, so it cannot express a daily budget.
+Если общее состояние между репликами не требуется, используйте `localRateLimit` вместо удалённого сервера. Локальный лимит относится ко всему шлюзу, а не к пользователю, и поддерживает только интервалы `Seconds`, `Minutes` и `Hours`, поэтому суточный бюджет задать нельзя.
 
 ```yaml
 llm:
@@ -79,11 +79,11 @@ llm:
       type: tokens
 ```
 
-For the full local rate limit walkthrough, see [Virtual key management]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#configure-token-budgets" >}}).
+Полное руководство по локальным ограничениям см. в разделе [Управление виртуальными ключами]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#configure-token-budgets" >}}).
 
-## Convert a token budget to cost
+## Пересчёт бюджета токенов в стоимость {#convert-a-token-budget-to-cost}
 
-To estimate the dollar value of a token budget, multiply the budget by your provider's prices. For example, take a model that charges $30 per 1M input tokens and $60 per 1M output tokens. A 100,000-token budget with an even split between input and output costs about $4.50 per day.
+Для оценки стоимости бюджета токенов умножьте его на цены провайдера. Например, модель стоит $30 за 1 млн входных токенов и $60 за 1 млн выходных. Бюджет в 100,000 токенов с равным делением входа и выхода стоит примерно $4.50 в день.
 
 ```
 cost = (50,000 / 1,000,000 x $30) + (50,000 / 1,000,000 x $60)
@@ -91,23 +91,23 @@ cost = (50,000 / 1,000,000 x $30) + (50,000 / 1,000,000 x $60)
      = $4.50 per day
 ```
 
-A token budget approximates spend, but it drifts as prices or the model mix change. To cap spend in dollars directly, use a [per-key dollar budget]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}) instead.
+Бюджет токенов оценивает расходы, но оценка меняется вместе с ценами и набором моделей. Для прямого ограничения в долларах используйте [бюджет ключа в долларах]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}).
 
-## Monitor token usage
+## Наблюдение за использованием токенов {#monitor-token-usage}
 
-To track how much of each budget a user has consumed, query the Prometheus metrics that agentgateway exposes.
+Для отслеживания израсходованной пользователем части бюджета запрашивайте метрики Prometheus, предоставляемые agentgateway.
 
 ```sh
 curl http://localhost:15020/metrics
 ```
 
-Query token usage by user with the `agentgateway_gen_ai_client_token_usage_sum` metric, or realized cost with `agw.ai.usage.cost.total`. For per-key spending queries and cost tracking, see [Virtual key management]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#monitor-per-key-spending" >}}) and [Model costs]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}). The `agctl standalone budgets` command reports [per-key budgets]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}), not the token buckets on this page.
+Запрашивайте использование токенов по пользователям через `agentgateway_gen_ai_client_token_usage_sum`, а фактическую стоимость — через `agw.ai.usage.cost.total`. О запросах расходов по ключам и учёте стоимости см. [Управление виртуальными ключами]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#monitor-per-key-spending" >}}) и [Стоимость моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}). Команда `agctl standalone budgets` показывает [бюджеты ключей]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}), а не описанные здесь корзины токенов.
 
 > [!WARNING]
-> When you sum token usage, do not add the `input_cache_read` or `input_cache_write` token types to the `input` type. The `input` series already includes the cached tokens, so adding them double counts.
+> При суммировании токенов не добавляйте типы `input_cache_read` или `input_cache_write` к `input`. Ряд `input` уже включает кэшированные токены, поэтому сложение учитывает их дважды.
 
-## What's next
+## Дальнейшие действия {#whats-next}
 
-- Cap spend in dollars with [per-key dollar or token budgets]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}).
-- Attribute usage to teams and keys with [Virtual key management]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}).
-- Review the rate limit policy fields in [Rate limits]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/" >}}).
+- Ограничьте расходы в долларах с помощью [бюджетов ключей в долларах или токенах]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}).
+- Свяжите использование с командами и ключами через [Управление виртуальными ключами]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}).
+- Поля политик ограничений описаны в разделе [Ограничение частоты запросов]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/" >}}).

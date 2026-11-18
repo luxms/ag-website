@@ -1,36 +1,36 @@
-Exchange the incoming token for a backend-scoped token with the [RFC 7523](https://datatracker.ietf.org/doc/html/rfc7523) JWT bearer grant.
+Обменивайте входящий токен на токен с областью доступа бэкенда через разрешение JWT bearer [RFC 7523](https://datatracker.ietf.org/doc/html/rfc7523).
 
-## About
+## Об обмене {#about}
 
-The `jwtBearer` grant sends the incoming token to the authorization server as the `assertion` rather than as the `subject_token`. Use it when the incoming token is a JWT issued by an identity provider that the authorization server trusts, but that did not itself issue the backend token.
+Разрешение `jwtBearer` отправляет входящий токен серверу авторизации как `assertion` вместо `subject_token`. Используйте, когда входящий токен — JWT, выданный провайдером удостоверений, которому доверяет сервер авторизации, но который сам не выдавал токен бэкенда.
 
-For the default RFC 8693 exchange, see [Standard token exchange]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}). For an exchange that crosses a trust boundary between two authorization servers, see [Cross App Access]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/cross-app-access/" >}}).
+Об обмене RFC 8693 по умолчанию см. [Стандартный обмен токенами]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}). Об обмене через границу доверия между двумя серверами авторизации см. [Cross App Access]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/cross-app-access/" >}}).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/oauth-te-prereq-standalone.md" >}}
 
-## Exchange a token
+## Обмен токена {#exchange-a-token}
 
-Set `grantType: jwtBearer` to use the RFC 7523 JWT bearer grant, which sends the incoming token as the `assertion` instead of the `subject_token`. This grant requires the authorization server to trust the issuer that signed the incoming token. The following example uses a two-realm Keycloak stack, where realm `idp` issues the assertion and realm `backend-oauth` trusts it and mints the upstream token.
+Задайте `grantType: jwtBearer` для использования разрешения JWT bearer RFC 7523, отправляющего входящий токен как `assertion` вместо `subject_token`. Сервер авторизации должен доверять издателю, подписавшему входящий токен. В примере используется стек Keycloak с двумя областями: `idp` выдаёт утверждение, а `backend-oauth` доверяет ему и создаёт токен вышестоящего сервиса.
 
-1. Start the example stack. It runs Keycloak 26.5 with two realms and an echo upstream on port `18080`.
+1. Запустите стек примера: Keycloak 26.5 с двумя областями и эхо-сервис на порту `18080`.
 
    ```sh
    docker compose -f examples/traffic-token-exchange/jwt-authz-grant/docker-compose.yaml up -d
    ```
 
-2. Review the gateway configuration. The `/jwt-bearer-kc` route runs a full exchange against real Keycloak; the `/jwt-bearer` and `/obo` routes point at a mock token endpoint that logs the exact request the gateway sends. For the full set of fields, see the [configuration reference]({{< link-hextra path="/reference/configuration/" >}}).
+2. Изучите конфигурацию шлюза. Маршрут `/jwt-bearer-kc` выполняет полный обмен с настоящим Keycloak; маршруты `/jwt-bearer` и `/obo` указывают на имитируемую конечную точку токенов, записывающую точный запрос шлюза. Полный набор полей см. в [справочнике конфигурации]({{< link-hextra path="/reference/configuration/" >}}).
 
    {{% github-yaml url="https://agentgateway.dev/examples/traffic-token-exchange/jwt-authz-grant/config.yaml" %}}
 
-3. Save the configuration to a file and run agentgateway.
+3. Сохраните конфигурацию в файл и запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-4. Mint an assertion from realm `idp`.
+4. Получите утверждение из области `idp`.
 
    ```sh
    ASSERTION="$(curl -s http://localhost:7080/realms/idp/protocol/openid-connect/token \
@@ -38,27 +38,27 @@ Set `grantType: jwtBearer` to use the RFC 7523 JWT bearer grant, which sends the
      -d username=idpuser -d password=idppass | jq -r .access_token)"
    ```
 
-5. Send a request to the `/jwt-bearer-kc` route. The gateway presents the assertion to realm `backend-oauth` with the JWT bearer grant and forwards the minted token upstream.
+5. Отправьте запрос на маршрут `/jwt-bearer-kc`. Шлюз предъявит утверждение области `backend-oauth` через разрешение JWT bearer и передаст созданный токен вышестоящему сервису.
 
    ```sh
    curl -s http://localhost:3000/jwt-bearer-kc -H "authorization: Bearer $ASSERTION"
    ```
 
-   In the response, note that the `Authorization` header forwarded to the upstream contains a *different* token than the assertion you sent.
+   Обратите внимание: в ответе заголовок `Authorization`, переданный вышестоящему сервису, содержит *другой* токен, а не отправленное утверждение.
 
-6. Copy the exchanged token from the `Authorization` header in the previous response, and save it to an environment variable.
+6. Скопируйте полученный токен из заголовка `Authorization` предыдущего ответа и сохраните в переменную окружения.
 
    ```sh
    export FORWARDED_TOKEN=eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUI...
    ```
 
-7. Decode the token's payload to confirm the exchange. This command splits off the JWT payload segment and decodes it with `jq`.
+7. Декодируйте полезную нагрузку токена, чтобы подтвердить обмен. Команда выделяет сегмент полезной нагрузки JWT и декодирует его с помощью `jq`.
 
    ```sh
    echo "$FORWARDED_TOKEN" | cut -d. -f2 | jq -R 'gsub("-";"+") | gsub("_";"/") | . + ("=" * ((4 - (length % 4)) % 4)) | @base64d | fromjson'
    ```
 
-   The assertion was issued by realm `idp`, but the exchanged token is issued by realm `backend-oauth` for `aud=target-client`.
+   Утверждение выдано областью `idp`, а полученный токен — областью `backend-oauth` для `aud=target-client`.
 
    ```json
    {
@@ -76,7 +76,7 @@ Set `grantType: jwtBearer` to use the RFC 7523 JWT bearer grant, which sends the
 
 ## Microsoft Entra on-behalf-of {#entra-obo}
 
-The JWT bearer grant is also the shape used by the [Microsoft Entra on-behalf-of flow](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow). Use `clientSecretPost` to send the client credentials in the request body, and `additionalParams` for the vendor-specific `requested_token_use` parameter. Values in `additionalParams` are CEL expressions, so a literal string requires inner quotes.
+Разрешение JWT bearer используется и в [потоке Microsoft Entra on-behalf-of](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow). Используйте `clientSecretPost` для отправки учётных данных клиента в теле запроса и `additionalParams` для параметра провайдера `requested_token_use`. Значения в `additionalParams` — выражения CEL, поэтому строковый литерал требует внутренних кавычек.
 
 ```yaml
 backendAuth:
@@ -96,24 +96,24 @@ backendAuth:
       requested_token_use: '"on_behalf_of"'
 ```
 
-The `jwt-authz-grant` example includes an `/obo` route and a mock token endpoint so that you can inspect the exact on-behalf-of request the gateway sends. For details, see the [example README](https://github.com/agentgateway/agentgateway/tree/main/examples/traffic-token-exchange/jwt-authz-grant).
+Пример `jwt-authz-grant` содержит маршрут `/obo` и имитируемую конечную точку токенов для просмотра точного запроса on-behalf-of, отправляемого шлюзом. Подробнее см. [README примера](https://github.com/agentgateway/agentgateway/tree/main/examples/traffic-token-exchange/jwt-authz-grant).
 
-## Authenticate the gateway to the token endpoint
+## Аутентификация шлюза на конечной точке токенов {#authenticate-the-gateway-to-the-token-endpoint}
 
 {{< reuse "agw-docs/snippets/oauth-te-client-auth-standalone.md" >}}
 
-## Configuration reference
+## Справочник конфигурации {#configuration-reference}
 
 {{< reuse "agw-docs/snippets/oauth-te-fields-standalone.md" >}}
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-- Read the [Shielding AI agents from sensitive credentials](https://agentgateway.dev/blog/2026-07-12-agentgateway-token-exchange-jwt-assertion-entra-obo/) blog post for a walkthrough of token exchange, JWT assertion, and Entra on-behalf-of.
-- Validate incoming JWTs with the {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT authentication]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT authentication]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}} policy.
+- В статье [Защита агентов ИИ от доступа к конфиденциальным учётным данным](https://agentgateway.dev/blog/2026-07-12-agentgateway-token-exchange-jwt-assertion-entra-obo/) описаны обмен токенами, утверждение JWT и Entra on-behalf-of.
+- Проверяйте входящие JWT политикой {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[аутентификации JWT]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[аутентификации JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}.
 
-## Cleanup
+## Очистка {#cleanup}
 
-Stop the gateway with `Ctrl+C`, then remove the example stack.
+Остановите шлюз с помощью `Ctrl+C`, затем удалите стек примера.
 
 ```sh
 docker compose -f examples/traffic-token-exchange/jwt-authz-grant/docker-compose.yaml down

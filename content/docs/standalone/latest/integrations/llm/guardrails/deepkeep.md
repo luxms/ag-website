@@ -1,14 +1,14 @@
 ---
 title: DeepKeep
 weight: 20
-description: Use the DeepKeep AI Firewall as an external guardrail through the Guardrail Webhook API.
+description: Используйте DeepKeep AI Firewall как внешний сервис защитных проверок через Guardrail Webhook API.
 ---
 
-You can use [DeepKeep](https://www.deepkeep.ai/) as an external guardrail provider by running the [DeepKeep agentgateway webhook adapter](https://github.com/Deepkeepai/deepkeep-integrations/tree/main/integrations/agentgateway). The adapter exposes the default Guardrail Webhook API paths that agentgateway calls and forwards checks to DeepKeep's pre-model and post-model moderation endpoints.
+Чтобы использовать [DeepKeep](https://www.deepkeep.ai/) как внешний сервис защитных проверок, запустите [адаптер вебхуков DeepKeep для agentgateway](https://github.com/Deepkeepai/deepkeep-integrations/tree/main/integrations/agentgateway). Адаптер предоставляет стандартные пути Guardrail Webhook API, вызываемые agentgateway, и передаёт проверки конечным точкам модерации DeepKeep до и после обращения к модели.
 
-## Run the adapter {#run}
+## Запуск адаптера {#run}
 
-Run the adapter with the DeepKeep connection settings for your environment.
+Запустите адаптер с настройками подключения к DeepKeep для вашего окружения.
 
 ```sh
 docker run --rm -p 8000:8000 \
@@ -18,9 +18,9 @@ docker run --rm -p 8000:8000 \
   ghcr.io/deepkeepai/agentgateway-deepkeep-webhook:latest
 ```
 
-## Configure agentgateway {#configure}
+## Настройка agentgateway {#configure}
 
-Configure agentgateway to send request and response guardrail checks to the adapter.
+Настройте agentgateway для отправки проверок запросов и ответов адаптеру.
 
 ```yaml
 llm:
@@ -41,9 +41,9 @@ llm:
             host: localhost:8000
 ```
 
-The adapter maps DeepKeep `block`, `redact`, `modify`, and `alert` actions to the Guardrail Webhook API actions that agentgateway understands.
+Адаптер сопоставляет действия DeepKeep `block`, `redact`, `modify` и `alert` с действиями Guardrail Webhook API, поддерживаемыми agentgateway.
 
-## More information {#more-information}
+## Дополнительная информация {#more-information}
 
-- [Custom webhooks]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/" >}}) for the webhook contract, the timeout, and the `failureMode` setting.
-- [Prompt guards]({{< link-hextra path="/documentation/llm/prompt-guards/overview/" >}}) for the built-in guards that you can run alongside a webhook.
+- [Собственные вебхуки]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/" >}}) — контракт вебхука, тайм-аут и настройка `failureMode`.
+- [Защита промптов]({{< link-hextra path="/documentation/llm/prompt-guards/overview/" >}}) — встроенные проверки, которые можно запускать вместе с вебхуком.

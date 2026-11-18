@@ -1,7 +1,7 @@
 ---
-title: Database
+title: База данных
 weight: 25
-description: Set up the SQLite or PostgreSQL database that the Analytics page, the Logs page, hybrid storage, and API key budgets need.
+description: "Настройте SQLite или PostgreSQL для страниц Analytics и Logs, гибридного хранения и бюджетов API-ключей."
 ---
 
 {{< reuse "agw-docs/standalone/setup/database.md" >}}

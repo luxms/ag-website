@@ -1,47 +1,34 @@
-## Test environment
+## Тестовое окружение {#test-environment}
 
-This {{< gloss "Benchmark campaign" >}}campaign{{< /gloss >}} compares EPP-based agentgateway routing with a plain Kubernetes Service across eight vLLM model servers. The Kubernetes Service baseline uses Service load-balancing, with no [EPP](https://llm-d.ai/docs/architecture/router#llm-d-endpoint-picker-epp) or [scoring](https://llm-d.ai/docs/architecture/router/configuration#plugins) to route inference requests to a model server endpoint.
+Эта {{< gloss "Benchmark campaign" >}}серия тестов{{< /gloss >}} сравнивает маршрутизацию agentgateway на основе EPP с обычным Kubernetes Service на восьми серверах моделей vLLM. Базовый Kubernetes Service использует балансировку Service без [EPP](https://llm-d.ai/docs/architecture/router#llm-d-endpoint-picker-epp) или [оценки](https://llm-d.ai/docs/architecture/router/configuration#plugins) для маршрутизации запросов инференса к конечной точке сервера моделей.
 
-The `optimized-baseline-qwen3-32b-h100-v0.9` [reference profile](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/suites/llm-d-benchmark/references/optimized-baseline-qwen3-32b-h100-v0.9.yaml) is used for the campaign,
-based on llm-d's [Optimized Baseline](https://llm-d.ai/docs/well-lit-paths/foundations/optimized-baseline).
-The agentgateway {{< gloss "Benchmark treatment" >}}treatments{{< /gloss >}} use approximate prefix-cache affinity and token-load
-scoring to select model-server endpoints.
+Используется [эталонный профиль] (https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/suites/llm-d-benchmark/references/optimized-baseline-qwen3-32b-h100-v0.9.yaml) `optimized-baseline-qwen3-32b-h100-v0.9`, основанный на [Optimized Baseline](https://llm-d.ai/docs/well-lit-paths/foundations/optimized-baseline) llm-d. {{< gloss "Benchmark treatment" >}}Варианты{{< /gloss >}} agentgateway выбирают конечные точки серверов моделей с помощью приблизительного учёта близости кэша префиксов и оценки токенной нагрузки.
 
-If you are interested in benchmarks for other llm-d [well-lit paths](https://llm-d.ai/docs/well-lit-paths)
-or inference topologies, [create an issue](https://github.com/agentgateway/benchmarks/issues)
-that explains your use case.
+Если вас интересуют тесты для других [рекомендованных сценариев llm-d](https://llm-d.ai/docs/well-lit-paths) или топологий инференса, [создайте задачу](https://github.com/agentgateway/benchmarks/issues) с описанием вашего сценария.
 
-**Prefill/decode (P/D) disaggregation is not used.** Each vLLM replica handles both
-prefill and decode. The [comparison configuration](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/suites/llm-d-benchmark/scenarios/defaults/agentgateway-comparison.yaml)
-disables separate prefill replicas and the P/D routing sidecar, so all treatments
-use the same model-server topology. These results compare routing within that
-topology, rather than measuring the effects of P/D disaggregation.
+**Разделение prefill/decode (P/D) не используется.** Каждая реплика vLLM выполняет и prefill, и decode. [Конфигурация сравнения](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/suites/llm-d-benchmark/scenarios/defaults/agentgateway-comparison.yaml) отключает отдельные реплики prefill и sidecar маршрутизации P/D, поэтому все варианты используют одинаковую топологию серверов моделей. Результаты сравнивают маршрутизацию внутри этой топологии, а не влияние разделения P/D.
 
-The table summarizes the published campaign. See the [campaign manifest](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/campaign-manifest.yaml)
-for configuration details and the [campaign provenance](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/campaign-provenance.yaml)
-for execution times and shared configuration hashes.
+Таблица обобщает опубликованную серию тестов. Сведения о конфигурации см. в [манифесте серии тестов](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/campaign-manifest.yaml), а время выполнения и хеши общей конфигурации — в [данных происхождения серии тестов](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/campaign-provenance.yaml).
 
-| Setting | Value |
+| Параметр | Значение |
 | --- | --- |
-| Cluster provider | `gke` (Google Kubernetes Engine) |
-| Accelerator type and model | NVIDIA H100 GPU (`gpu`, `h100`) |
-| Total accelerators | 16 GPUs (8 replicas × 2 GPUs per replica) |
-| Backend type | `vllm` |
-| Model | `Qwen/Qwen3-32B` |
+| Провайдер кластера | `gke` (Google Kubernetes Engine) |
+| Тип и модель ускорителя | NVIDIA H100 GPU (`gpu`, `h100`) |
+| Всего ускорителей | 16 GPU (8 реплик × 2 GPU на реплику) |
+| Тип бэкенда | `vllm` |
+| Модель | `Qwen/Qwen3-32B` |
 
 > [!NOTE]
-> These are published results for agentgateway **v1.4.1**, regardless of the docs
-> version selected.
+> Это опубликованные результаты для agentgateway **v1.4.1**, независимо от выбранной версии документации.
 
-### Workload
+### Нагрузка {#workload}
 
-The [workload configuration](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/suites/llm-d-benchmark/workloads/upstream-optimized-baseline.yaml.in)
-uses streaming completion requests with the following settings:
+[Конфигурация нагрузки](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/suites/llm-d-benchmark/workloads/upstream-optimized-baseline.yaml.in) использует потоковые запросы генерации со следующими настройками:
 
-- **Arrival pattern:** Randomized (Poisson).
-- **Request timeout:** 300 seconds.
-- **Shared-prefix groups:** 150 groups with five prompts per group.
-- **Prompt lengths:** 6,000 tokens for the shared system prompt and 1,200 tokens for the user prompt.
-- **Target output length:** 1,000 tokens.
-- **Multi-turn chat:** Disabled.
-- **Requested rates:** 3–60 requests/s across the measured stages, after warm-up.
+- **Поступление запросов:** случайное (пуассоновское).
+- **Тайм-аут запроса:** 300 секунд.
+- **Группы с общим префиксом:** 150 групп по пять промптов.
+- **Длина промптов:** 6,000 токенов для общего системного промпта и 1,200 токенов для пользовательского.
+- **Целевая длина вывода:** 1,000 токенов.
+- **Многоходовый диалог:** отключён.
+- **Заданная частота:** 3–60 запросов/с на измеряемых этапах после прогрева.

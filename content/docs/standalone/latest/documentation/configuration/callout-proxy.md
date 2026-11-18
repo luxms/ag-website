@@ -1,36 +1,36 @@
 ---
-title: Callout proxy
+title: Прокси служебных запросов
 weight: 38
-description: Send the requests that agentgateway makes on its own behalf, such as JWKS fetches and external authorization calls, through a forward proxy.
+description: "Направляйте запросы, которые agentgateway выполняет от своего имени, например получение JWKS и вызовы внешней авторизации, через прямой прокси."
 ---
 
-In networks where outbound traffic must leave through a corporate HTTP proxy, you can send the requests that agentgateway makes on its own behalf through that forward proxy. These requests are called callouts. Callouts that use TLS go through the forward proxy in an HTTP CONNECT tunnel, and plaintext callouts go to the forward proxy as standard forward-proxy requests.
+В сетях с обязательным корпоративным HTTP-прокси вы можете направлять через него запросы, которые agentgateway выполняет от собственного имени. Такие запросы называются служебными (callouts). Служебные запросы с TLS проходят через прокси в туннеле HTTP CONNECT, а незашифрованные — как обычные запросы прямому прокси.
 
-## About callouts
+## О служебных запросах {#about-callouts}
 
-A callout is any request that agentgateway sends for itself rather than for a client. Callouts include the following requests.
+Служебный запрос agentgateway отправляет для себя, а не для клиента. К ним относятся следующие запросы.
 
-* Remote JSON Web Key Set (JWKS) fetches for JSON Web Token (JWT) authentication.
-* OpenID Connect (OIDC) discovery, including for MCP authentication.
-* [External authorization]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}), external processing, and remote rate limit requests.
-* Guardrail requests, such as webhooks, OpenAI moderation, AWS Bedrock Guardrails, Google Model Armor, and Azure AI Content Safety.
-* Virtual model callout routing requests.
-* Credential fetches from cloud providers, such as AWS, Azure, and Google Cloud Platform (GCP).
+* Получение удалённого набора ключей JSON Web Key Set (JWKS) для аутентификации JSON Web Token (JWT).
+* Обнаружение OpenID Connect (OIDC), в том числе для аутентификации MCP.
+* [Внешняя авторизация]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}), внешняя обработка и запросы удалённого ограничения частоты.
+* Запросы защитных правил: вебхуки, модерация OpenAI, AWS Bedrock Guardrails, Google Model Armor и Azure AI Content Safety.
+* Служебные запросы маршрутизации виртуальных моделей.
+* Получение учётных данных облачных провайдеров, например AWS, Azure и Google Cloud Platform (GCP).
 
-Client traffic to your primary backends is not a callout, so the callout proxy does not apply to it. To send backend traffic through a forward proxy, set the `backendTunnel` policy on the backend instead. To proxy CONNECT requests from your clients instead, see [Egress proxy]({{< link-hextra path="/documentation/configuration/egress-proxy/" >}}).
+Клиентский трафик к основным бэкендам не относится к служебным запросам и не использует их прокси. Для передачи трафика бэкенда через прямой прокси задайте на бэкенде политику `backendTunnel`. Проксирование клиентских запросов CONNECT описано в разделе [Исходящий прокси]({{< link-hextra path="/documentation/configuration/egress-proxy/" >}}).
 
-## Configure the callout proxy
+## Настройка прокси служебных запросов {#configure-the-callout-proxy}
 
-You can configure the callout proxy in either of the following ways.
+Прокси служебных запросов настраивается одним из следующих способов.
 
-* **[In the configuration file](#configuration-file)**: Set `config.callouts.tunnel`. Use this method to keep the forward proxy settings with the rest of your configuration.
-* **[With environment variables](#environment-variables)**: Set the standard proxy environment variables, such as `HTTPS_PROXY`. Use this method to send GCP credential fetches through the forward proxy, or to reuse variables that your environment already sets.
+* **[В файле конфигурации](#configuration-file)**: задайте `config.callouts.tunnel`, чтобы хранить параметры прямого прокси вместе с остальной конфигурацией.
+* **[Через переменные среды](#environment-variables)**: задайте стандартные переменные прокси, например `HTTPS_PROXY`. Это позволяет направлять через прокси получение учётных данных GCP или использовать уже настроенные переменные среды.
 
-If you use both, `config.callouts.tunnel` takes precedence, and agentgateway ignores the proxy environment variables for most callouts. GCP credential fetches are the exception. These fetches never use `config.callouts.tunnel`, and they still use the proxy environment variables if you set them.
+При использовании обоих способов приоритет имеет `config.callouts.tunnel`: для большинства служебных запросов agentgateway игнорирует переменные прокси. Исключение — получение учётных данных GCP. Оно никогда не использует `config.callouts.tunnel`, но учитывает заданные переменные среды.
 
-### Option 1: Configuration file {#configuration-file}
+### Вариант 1: файл конфигурации {#configuration-file}
 
-Set `config.callouts.tunnel` in your configuration file to configure the forward proxy that you want to route requests through. Settings in the `config` section take effect at startup, so restart agentgateway after you change this setting. For more information, see [Static configuration]({{< link-hextra path="/documentation/configuration/static-configuration/" >}}).
+Задайте `config.callouts.tunnel` в файле конфигурации, указав прямой прокси для запросов. Параметры раздела `config` применяются при запуске, поэтому после изменения перезапустите agentgateway. Подробнее см. [Статическая конфигурация]({{< link-hextra path="/documentation/configuration/static-configuration/" >}}).
 
 ```yaml
 config:
@@ -42,23 +42,23 @@ config:
       - 10.0.0.0/8
 ```
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `config.callouts.tunnel.url` | The URL and port of the forward proxy. This forward proxy handles every callout, whether the callout uses Transport Layer Security (TLS) or plaintext. The scheme must be `http` or `https`. With `https`, the connection to the forward proxy uses TLS, and the forward proxy certificate is verified against the system trust bundle. If you omit the port, the default is `80` for `http` and `443` for `https`. To authenticate to the forward proxy with basic authentication, include the credentials in the URL, such as `http://user:password@proxy.example.com:3128`. The `agentgateway --validate-only` command, which checks a configuration file without starting agentgateway, does not check the scheme. A URL with an unsupported scheme, such as `socks5://`, passes validation, and then agentgateway fails to start with an `invalid callouts config` error. |
-| `config.callouts.tunnel.noProxy` | Optional. Destinations that bypass the forward proxy. Each entry is a hostname, an IP address, a Classless Inter-Domain Routing (CIDR) range, or `*` for every destination. A hostname also matches its subdomains. |
+| `config.callouts.tunnel.url` | URL и порт прямого прокси для всех служебных запросов, зашифрованных TLS и открытых. Схема должна быть `http` или `https`. При `https` соединение с прокси использует TLS, а сертификат прокси проверяется по системному набору доверенных сертификатов. Порт по умолчанию — `80` для `http` и `443` для `https`. Для базовой аутентификации включите учётные данные в URL, например `http://user:password@proxy.example.com:3128`. Команда `agentgateway --validate-only` проверяет файл без запуска agentgateway, но не проверяет схему. URL с неподдерживаемой схемой, например `socks5://`, проходит проверку, после чего agentgateway не запускается с ошибкой `invalid callouts config`. |
+| `config.callouts.tunnel.noProxy` | Необязательно. Адреса назначения, обходящие прямой прокси. Запись может быть именем хоста, IP-адресом, диапазоном бесклассовой междоменной маршрутизации (CIDR) или `*` для всех адресов. Имя хоста также соответствует его поддоменам. |
 
-### Option 2: Environment variables {#environment-variables}
+### Вариант 2: переменные среды {#environment-variables}
 
-Set the following variables in the environment that runs agentgateway. Agentgateway reads them at startup. Uppercase names take precedence over lowercase names, such as `HTTPS_PROXY` over `https_proxy`.
+Задайте следующие переменные в среде запуска agentgateway. Они читаются при запуске. Имена в верхнем регистре имеют приоритет над нижним, например `HTTPS_PROXY` над `https_proxy`.
 
-| Variable | Description |
+| Переменная | Описание |
 | -- | -- |
-| `HTTPS_PROXY` | The forward proxy for callouts that use TLS. |
-| `HTTP_PROXY` | The forward proxy for plaintext callouts. |
-| `ALL_PROXY` | The forward proxy for callouts when you omit `HTTPS_PROXY` or `HTTP_PROXY`. |
-| `NO_PROXY` | A comma-separated list of destinations that bypass the forward proxy, in the same syntax as `noProxy`. |
+| `HTTPS_PROXY` | Прямой прокси для служебных запросов с TLS. |
+| `HTTP_PROXY` | Прямой прокси для незашифрованных служебных запросов. |
+| `ALL_PROXY` | Прямой прокси для служебных запросов, если `HTTPS_PROXY` или `HTTP_PROXY` не заданы. |
+| `NO_PROXY` | Разделённый запятыми список адресов назначения, обходящих прокси, с тем же синтаксисом, что и `noProxy`. |
 
-You can set `NO_PROXY` together with the other variables. The following example sends TLS and plaintext callouts through the same forward proxy, and keeps callouts to `internal.example.com`, its subdomains, and the `10.0.0.0/8` range direct.
+`NO_PROXY` можно задавать вместе с другими переменными. Следующий пример отправляет служебные запросы с TLS и без него через один прокси, сохраняя прямые обращения к `internal.example.com`, его поддоменам и диапазону `10.0.0.0/8`.
 
 ```sh
 export HTTPS_PROXY=http://proxy.example.com:3128
@@ -68,23 +68,23 @@ agentgateway -f config.yaml
 ```
 
 > [!IMPORTANT]
-> The proxy environment variables apply to callouts even when you set the variables for another purpose. If the environment that runs agentgateway exports `HTTPS_PROXY` for other tools, callouts also go through that forward proxy. To keep callouts direct, unset the variables for the agentgateway process, or set `NO_PROXY` to `*`.
+> Переменные среды прокси действуют для служебных запросов, даже если заданы для других целей. Если среда запуска agentgateway экспортирует `HTTPS_PROXY` для других инструментов, служебные запросы тоже используют этот прокси. Для прямых обращений уберите переменные из среды процесса agentgateway или задайте `NO_PROXY` равным `*`.
 
-## Destinations that bypass the forward proxy {#destinations-that-bypass-the-proxy}
+## Адреса назначения, обходящие прямой прокси {#destinations-that-bypass-the-proxy}
 
-The following callouts go directly to their destination, even when you configure a forward proxy.
+Следующие служебные запросы идут напрямую, даже если настроен прямой прокси.
 
-* Destinations that match `noProxy` or `NO_PROXY`.
-* Loopback and link-local IP addresses, such as `127.0.0.1` and the cloud metadata server at `169.254.169.254`. A remote forward proxy cannot reach these addresses. This rule applies to IP addresses only. A callout to the hostname `localhost` goes through the forward proxy, so add `localhost` to `noProxy` or `NO_PROXY` if your callout targets use it.
-* Callouts to a backend that has its own `backendTunnel` policy. These callouts use that tunnel instead.
-* Callouts to a service from the top-level `services` list, and to Unix domain sockets.
-* GCP credential fetches, when you configure the proxy with `config.callouts.tunnel`. To send these fetches through a forward proxy, use the environment variables instead.
+* Адреса назначения, соответствующие `noProxy` или `NO_PROXY`.
+* IP-адреса обратной петли и локального канала, например `127.0.0.1` и сервер облачных метаданных `169.254.169.254`. Удалённый прокси не может к ним обращаться. Правило действует только для IP-адресов. Запрос к имени `localhost` проходит через прокси; добавьте `localhost` в `noProxy` или `NO_PROXY`, если цели используют это имя.
+* Запросы к бэкенду с собственной политикой `backendTunnel`: они используют её туннель.
+* Запросы к сервисам списка верхнего уровня `services` и доменным сокетам Unix.
+* Получение учётных данных GCP при настройке прокси через `config.callouts.tunnel`. Для передачи этих запросов через прокси используйте переменные среды.
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Set up a forward proxy that supports the CONNECT method and logs the requests that it receives. The following steps assume that the forward proxy listens on `http://127.0.0.1:3128`. If you do not have a forward proxy, run Squid in Docker as a test forward proxy.
-   1. Create a Squid configuration file that allows requests from any client. The default Squid configuration rejects requests from the Docker bridge network with a `403` response.
+2. Настройте прямой прокси с поддержкой CONNECT и журналированием запросов. Следующие шаги предполагают адрес `http://127.0.0.1:3128`. Если прокси нет, запустите Squid в Docker для тестирования.
+   1. Создайте файл конфигурации Squid, разрешающий запросы любых клиентов. Конфигурация по умолчанию отклоняет запросы из мостовой сети Docker ответом `403`.
       ```sh
       cat <<EOF > squid.conf
       http_port 3128
@@ -92,17 +92,17 @@ The following callouts go directly to their destination, even when you configure
       http_access allow all
       EOF
       ```
-   2. Start Squid with this configuration file, and publish port `3128` on your machine.
+   2. Запустите Squid с этим файлом и опубликуйте порт `3128` на компьютере.
       ```sh
       docker run -d --name squid -p 3128:3128 \
         -v "$(pwd)/squid.conf:/etc/squid/squid.conf" ubuntu/squid:latest
       ```
 
-## Send a JWKS fetch through the forward proxy {#send-a-jwks-fetch-through-the-proxy}
+## Получение JWKS через прямой прокси {#send-a-jwks-fetch-through-the-proxy}
 
-Configure JWT authentication with a remote JWKS, and send callouts through the forward proxy with `config.callouts.tunnel`. Then confirm in the forward proxy log that the JWKS fetch goes through the forward proxy. The last step shows the same test with environment variables instead. A JWKS fetch is a good test because agentgateway makes it at startup, before any client traffic arrives.
+Настройте аутентификацию JWT с удалённым JWKS и передачу служебных запросов через `config.callouts.tunnel`. Затем проверьте по журналу прокси, что получение JWKS проходит через него. Последний шаг повторяет проверку с переменными среды. Получение JWKS удобно для проверки: оно происходит при запуске до поступления клиентского трафика.
 
-1. Create a configuration file that fetches a remote JWKS and sends callouts through the forward proxy.
+1. Создайте конфигурацию получения удалённого JWKS с передачей служебных запросов через прокси.
    ```yaml
    cat <<EOF > callout-proxy.yaml
    # yaml-language-server: \$schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -127,49 +127,49 @@ Configure JWT authentication with a remote JWKS, and send callouts through the f
 
    {{% reuse "agw-docs/snippets/review-table.md" %}}
 
-   | Setting | Description |
+   | Параметр | Описание |
    | -- | -- |
-   | `config.callouts.tunnel.url` | The address of the forward proxy. The loopback bypass applies to callout destinations, not to the forward proxy. A forward proxy on `127.0.0.1` still receives the callouts. |
-   | `jwtAuth.jwks.url` | The remote JWKS. The JWKS fetch is a callout and goes through the forward proxy. |
-   | `backends[].host` | The primary backend. Client requests to this backend are not callouts and do not use the forward proxy. |
+   | `config.callouts.tunnel.url` | Адрес прямого прокси. Исключение для обратной петли относится к адресам назначения запросов, а не к прокси. Прокси на `127.0.0.1` по-прежнему получает служебные запросы. |
+   | `jwtAuth.jwks.url` | Удалённый JWKS. Его получение — служебный запрос, проходящий через прокси. |
+   | `backends[].host` | Основной бэкенд. Клиентские запросы к нему не служебные и не используют прямой прокси. |
 
-2. Validate the configuration.
+2. Проверьте конфигурацию.
    ```sh
    agentgateway --validate-only -f callout-proxy.yaml
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    Configuration is valid!
    ```
 
-3. Start agentgateway. The JWKS fetch happens at startup. If the forward proxy is unreachable, the fetch fails and agentgateway exits with a `failed to load JWKS` error.
+3. Запустите agentgateway. JWKS загружается при запуске. Если прокси недоступен, загрузка не удаётся и agentgateway завершается с ошибкой `failed to load JWKS`.
    ```sh
    agentgateway -f callout-proxy.yaml
    ```
 
-   The startup logs include a line that names the forward proxy.
+   Журналы запуска содержат строку с адресом прямого прокси.
    ```console
    info	client::callout	callouts will use proxy Matcher { http: Intercept { uri: http://127.0.0.1:3128/ }, https: Intercept { uri: http://127.0.0.1:3128/ } }
    ```
 
-4. In a second terminal, check the access log of your forward proxy for a CONNECT request to `www.googleapis.com:443`, the JWKS host. If you use the Squid container from [Before you begin](#before-you-begin), run the following command. For another forward proxy, the log location and format differ.
+4. Во втором терминале найдите в журнале доступа прокси запрос CONNECT к хосту JWKS `www.googleapis.com:443`. Для контейнера Squid из раздела [Перед началом](#before-you-begin) выполните следующую команду. У других прокси расположение и формат журнала отличаются.
    ```sh
    docker exec squid cat /var/log/squid/access.log
    ```
 
-   Example output:
+   Пример вывода:
    ```console
    1791983992.466   1203 172.17.0.1 TCP_TUNNEL/200 6287 CONNECT www.googleapis.com:443 - HIER_DIRECT/142.250.80.74 -
    ```
 
-   If the log has no CONNECT entry, stop agentgateway with Ctrl+C, and then check the log again. Squid writes the entry only when the tunnel closes, and agentgateway keeps the tunnel open to reuse it.
+   Если записи CONNECT нет, остановите agentgateway сочетанием Ctrl+C и проверьте журнал снова. Squid записывает запрос только после закрытия туннеля, а agentgateway сохраняет его для повторного использования.
 
-5. Optional: To use environment variables instead, remove the `config.callouts` section from the configuration file. Then, start agentgateway with the `HTTPS_PROXY` variable set. The forward proxy log shows the same CONNECT request.
+5. Необязательно: для проверки переменных среды удалите `config.callouts` из файла. Запустите agentgateway с заданной `HTTPS_PROXY`. В журнале прокси появится такой же CONNECT-запрос.
    ```sh
    HTTPS_PROXY=http://127.0.0.1:3128 agentgateway -f callout-proxy.yaml
    ```
 
-## Configuration reference
+## Справочник конфигурации {#configuration-reference}
 
-For every field in the `config.callouts` section, see the [configuration schema]({{< link-hextra path="/reference/configuration/schema/" >}}).
+Все поля раздела `config.callouts` см. в [схеме конфигурации]({{< link-hextra path="/reference/configuration/schema/" >}}).

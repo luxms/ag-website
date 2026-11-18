@@ -1,18 +1,12 @@
-## Methodology and metric definitions
+## Методика и определения метрик {#methodology-and-metric-definitions}
 
-Each treatment ran independently with the same workload and model-server
-topology. The provenance records the execution times and shared configuration
-hashes. These reports compare each agentgateway deployment mode with the Kubernetes Service baseline.
+Каждый вариант запускался независимо с одинаковой нагрузкой и топологией серверов моделей. Данные происхождения фиксируют время выполнения и хеши общей конфигурации. Отчёты сравнивают каждый режим развёртывания agentgateway с базовым Kubernetes Service.
 
-- **Requested rate (QPS)** is the load offered by the generator.
-- **Requests/s** is the achieved request throughput, which can be lower under load.
-- **Output tokens/s** measures output throughput; higher is better. The summary
-  reports each treatment's peak across the tested request rates.
-- **TTFT** (time to first token) includes waiting for the first response token;
-  lower is better. p50 is the median, and p90 is the 90th percentile.
-- **ITL** (inter-token latency) measures token cadence after the first token;
-  lower is better, but it must be considered together with TTFT and throughput.
-- **NTPOT** (normalized time per output token), used in the latency chart, is
-  end-to-end latency divided by output tokens.
+- **Заданная частота (QPS)** — нагрузка, создаваемая генератором.
+- **Запросов/с** — достигнутая пропускная способность запросов, которая может быть ниже под нагрузкой.
+- **Выходных токенов/с** — пропускная способность вывода; больше — лучше. Сводка показывает пик каждого варианта среди исследованных частот запросов.
+- **TTFT** (time to first token, время до первого токена) включает ожидание первого токена ответа; меньше — лучше. p50 — медиана, p90 — 90-й перцентиль.
+- **ITL** (inter-token latency, задержка между токенами) характеризует темп поступления токенов после первого; меньше — лучше, но её нужно оценивать вместе с TTFT и пропускной способностью.
+- **NTPOT** (normalized time per output token, нормализованное время на выходной токен), используемое на графике задержки, равно полной задержке, делённой на число выходных токенов.
 
-Warm-up stages whose requested rate repeats in the measured ladder are excluded.
+Этапы прогрева, частота которых повторяется в измеренной последовательности, исключены.

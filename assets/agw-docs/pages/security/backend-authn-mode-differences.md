@@ -1,39 +1,39 @@
-## Method availability and field differences
+## Доступность методов и различия полей {#method-availability-and-field-differences}
 
-The standalone binary and Kubernetes configure the same features, but they do not use the same field names, and in several places they do not use the same shape either. Expand the following section before you copy a configuration block from one mode to the other.
+Автономный исполняемый файл и Kubernetes настраивают одни и те же возможности, но используют разные имена полей, а в ряде случаев — и разную структуру. Раскройте следующий раздел перед копированием конфигурации из одного режима в другой.
 
-{{% details title="Compare the standalone binary and Kubernetes" closed="true" %}}
+{{% details title="Сравнение автономного бинарного файла и Kubernetes" closed="true" %}}
 
-Which methods each mode supports:
+Поддержка методов в каждом режиме:
 
-| Method | Standalone | Kubernetes |
+| Метод | Автономный режим | Kubernetes |
 | -- | -- | -- |
-| Static key | `key` | `key` or `secretRef` |
-| Passthrough | `passthrough` | `passthrough` |
+| Статический ключ | `key` | `key` или `secretRef` |
+| Сквозная передача | `passthrough` | `passthrough` |
 | AWS | `aws` | `aws` |
 | Azure | `azure` | `azure` |
 | Google Cloud | `gcp` | `gcp` |
-| GitHub Copilot | `backendAuth: copilot` | {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}`ai.provider.copilot` with `policies.auth.secretRef`{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}Not available{{< /version >}} |
-| Signed JWT | `jwtSign`, in 1.5.x and later | `jwtSign`, in 1.5.x and later |
-| OAuth token exchange | `oauthTokenExchange` | `oauthTokenExchange` |
+| GitHub Copilot | `backendAuth: copilot` | {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}`ai.provider.copilot` с `policies.auth.secretRef`{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}Недоступно{{< /version >}} |
+| Подписанный JWT | `jwtSign`, начиная с 1.5.x | `jwtSign`, начиная с 1.5.x |
+| Обмен токенами OAuth | `oauthTokenExchange` | `oauthTokenExchange` |
 | Cross App Access | `crossAppAccess` | `crossAppAccess` |
-| Extra credentials | `credentials` | `credentials` |
+| Дополнительные учётные данные | `credentials` | `credentials` |
 
-Where the two differ in shape:
+Различия структуры:
 
-| Concern | Standalone | Kubernetes |
+| Параметр | Автономный режим | Kubernetes |
 | -- | -- | -- |
-| Field that holds the settings | `policies.backendAuth` | `spec.backend.auth` or `spec.policies.auth` |
-| Static key | `key.value`, either inline or `{file: <path>}` | `key`, an inline string |
-| Credential from a Secret | Not available. Read the value from a file instead. | `secretRef` |
-| Credential location | Nested under the method, such as `key.location` | A sibling field, `auth.location` |
-| Methods that accept `location` | Every method that writes a credential | `key`, `secretRef`, and `passthrough` only |
-| Entry in the `credentials` list | `location` and `key` | `location` and `secretRef` |
-| Google token type | `accessToken` and `idToken` | `AccessToken` and `IdToken` |
-| Azure credential source | Nested under `explicitConfig`, plus an `implicit` and a `developerImplicit` method | Set directly on `azure`, with no `developerImplicit` method |
-| OAuth client authentication method | `clientSecretBasic`, `clientSecretPost`, and `privateKeyJwt` | `ClientSecretBasic`, `ClientSecretPost`, and `PrivateKeyJwt` |
-| Signing key for `jwtSign` | `signingKey`, either the PEM text or `{file: <path>}` | `signingKeyRef`, a Secret reference |
+| Поле настроек | `policies.backendAuth` | `spec.backend.auth` или `spec.policies.auth` |
+| Статический ключ | `key.value`, непосредственно или `{file: <path>}` | `key`, строка непосредственно в конфигурации |
+| Учётные данные из Secret | Недоступно. Читайте значение из файла. | `secretRef` |
+| Место записи учётных данных | Вложено в метод, например `key.location` | Соседнее поле `auth.location` |
+| Методы, принимающие `location` | Все методы, записывающие учётные данные | Только `key`, `secretRef` и `passthrough` |
+| Элемент списка `credentials` | `location` и `key` | `location` и `secretRef` |
+| Тип токена Google | `accessToken` и `idToken` | `AccessToken` и `IdToken` |
+| Источник учётных данных Azure | Вложен в `explicitConfig`; также есть методы `implicit` и `developerImplicit` | Задаётся непосредственно в `azure`; метода `developerImplicit` нет |
+| Метод аутентификации клиента OAuth | `clientSecretBasic`, `clientSecretPost` и `privateKeyJwt` | `ClientSecretBasic`, `ClientSecretPost` и `PrivateKeyJwt` |
+| Ключ подписи для `jwtSign` | `signingKey`, текст PEM или `{file: <path>}` | `signingKeyRef`, ссылка на Secret |
 
-The capitalization differences are enforced, not cosmetic. The standalone binary rejects `AccessToken`, and the custom resources reject `accessToken`. A wrong case fails validation rather than falling back to a default.
+Регистр символов проверяется и влияет на работу. Автономный исполняемый файл отклоняет `AccessToken`, а пользовательские ресурсы — `accessToken`. Неверный регистр приводит к ошибке проверки, а не к использованию значения по умолчанию.
 
 {{% /details %}}

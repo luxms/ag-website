@@ -1,18 +1,18 @@
 ---
-title: Virtual MCP
+title: Виртуальный MCP
 weight: 20
-description: Federate multiple MCP servers into a unified virtual MCP backend
+description: Объедините несколько серверов MCP в единый виртуальный бэкенд MCP
 ---
 
-Federate tools of multiple MCP servers on the agentgateway by using MCP {{< gloss "Multiplex" >}}multiplexing{{< /gloss >}}.
+Объедините инструменты нескольких серверов MCP на agentgateway с помощью {{< gloss "Multiplex" >}}мультиплексирования{{< /gloss >}} MCP.
 
-## About multiplexing {#about}
+## О мультиплексировании {#about}
 
-Multiplexing combines multiple MCP servers (targets) within a single backend into one unified MCP server. All targets are exposed together so that clients can access tools from all targets simultaneously. By default, when a backend has more than one target, tool names are prefixed with the target name (e.g., `time_get_current_time`, `everything_echo`) to avoid collisions. You can change this behavior with the `prefixMode` field, described in [Tool name prefixing](#tool-name-prefixing).
+Мультиплексирование объединяет несколько серверов MCP (целей) внутри одного бэкенда в единый сервер MCP. Все цели предоставляются вместе, поэтому клиенты могут одновременно обращаться к инструментам всех целей. По умолчанию, если у бэкенда несколько целей, к именам инструментов добавляется префикс имени цели (например, `time_get_current_time`, `everything_echo`), чтобы избежать конфликтов. Это поведение можно изменить полем `prefixMode`, описанным в разделе [Префиксы имён инструментов](#tool-name-prefixing).
 
-Multiplexing is a property of putting several targets in one backend, not of the top-level `mcp` section. You get the same result from `routes[].backends[].mcp`. To expose each MCP server on its own path instead, give each one its own backend. For help choosing, and for how the choice affects authentication, see [MCP configuration modes]({{< link-hextra path="/documentation/mcp/configuration-modes" >}}).
+Мультиплексирование возникает при размещении нескольких целей в одном бэкенде и не является свойством раздела верхнего уровня `mcp`. Тот же результат получается с `routes[].backends[].mcp`. Чтобы предоставить каждый сервер MCP по собственному пути, создайте для каждого отдельный бэкенд. О выборе варианта и его влиянии на аутентификацию см. [Режимы конфигурации MCP]({{< link-hextra path="/documentation/mcp/configuration-modes" >}}).
 
-{{% details title="Example multiplexing configuration" closed="false" %}}
+{{% details title="Пример конфигурации мультиплексирования" closed="false" %}}
 
 ```yaml
 mcp:
@@ -29,9 +29,9 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{% /details %}}
-**Multiplexing vs. load balancing**
-Although configured similarly, multiplexing is different than load balancing. Load balancing distributes requests across multiple backends. Each request goes to one backend, selected based on weight. You configure load balancing with multiple backends in a route (instead of multiple targets). For more information, see [Backend routing]({{< link-hextra path="/documentation/configuration/traffic-management/matching/#backend-routing" >}}).
-{{% details title="Example load balancing configuration" closed="true" %}}
+**Мультиплексирование и балансировка нагрузки**
+Хотя настраиваются они похоже, мультиплексирование отличается от балансировки нагрузки. Балансировка распределяет запросы между несколькими бэкендами. Каждый запрос направляется в один бэкенд, выбранный по весу. Балансировка настраивается несколькими бэкендами маршрута, а не несколькими целями. Подробнее см. [Маршрутизация к бэкендам]({{< link-hextra path="/documentation/configuration/traffic-management/matching/#backend-routing" >}}).
+{{% details title="Пример конфигурации балансировки нагрузки" closed="true" %}}
 ```yaml
 routes:
   - backends:           # Multiple backends = load balancing
@@ -52,20 +52,20 @@ routes:
 ```
 {{% /details %}}
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 2. {{< reuse "agw-docs/snippets/prereq-uv.md" >}}
 
-## Configure the agentgateway
+## Настройка agentgateway {#configure-the-agentgateway}
 
-You can add the MCP servers in the UI or in a configuration file.
+Серверы MCP можно добавить в веб-интерфейсе или файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-The UI adds both targets to the top-level `mcp` section, as in the [example multiplexing configuration](#about). The downloaded configuration in the **Config file** tab puts the same targets in a route backend instead. Both setups multiplex the targets in the same way.
+{{% tab name="Веб-интерфейс" %}}
+Веб-интерфейс добавляет обе цели в раздел верхнего уровня `mcp`, как в [примере конфигурации мультиплексирования](#about). Загружаемая конфигурация на вкладке **Файл конфигурации** вместо этого помещает те же цели в бэкенд маршрута. Оба варианта мультиплексируют цели одинаково.
 
-1. Create a configuration with an empty `mcp` section, and start agentgateway. You add the MCP servers in the UI.
+1. Создайте конфигурацию с пустым разделом `mcp` и запустите agentgateway. Серверы MCP вы добавите в веб-интерфейсе.
    ```sh
    cat <<'EOF' > config.yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -75,34 +75,34 @@ The UI adds both targets to the top-level `mcp` section, as in the [example mult
    EOF
    agentgateway -f config.yaml
    ```
-2. Open [http://localhost:15000/ui/mcp/servers](http://localhost:15000/ui/mcp/servers) (**MCP** > **Servers**), and add the `time` server.
-   1. Click **Add server**.
-   2. Enter `time` for the **Server name**, and select the **Command Line** transport. Target names cannot include underscores (`_`).
-   3. Enter `uvx` for the **Command** and `--with mcp<2 mcp-server-time` for the **Arguments**.
+2. Откройте [http://localhost:15000/ui/mcp/servers](http://localhost:15000/ui/mcp/servers) (**MCP** > **Servers**) и добавьте сервер `time`.
+   1. Нажмите **Add server**.
+   2. Введите `time` в **Server name** и выберите транспорт **Command Line**. Имена целей не могут содержать символы подчёркивания (`_`).
+   3. Введите `uvx` в **Command** и `--with mcp<2 mcp-server-time` в **Arguments**.
 
-      {{< reuse-image src="img/ui-mcp-servers-add-time.png" srcDark="img/ui-mcp-servers-add-time-dark.png" alt="Add MCP server drawer for the time target with the uvx command and the mcp-server-time arguments" >}}
+      {{< reuse-image src="img/ui-mcp-servers-add-time.png" srcDark="img/ui-mcp-servers-add-time-dark.png" alt="Панель Add MCP server для цели time с командой uvx и аргументами mcp-server-time" >}}
 
-   4. Click **Save server**.
-3. Add the `everything` server.
-   1. Click **Add server**.
-   2. Enter `everything` for the **Server name**, and select the **Command Line** transport.
-   3. Enter `npx` for the **Command** and `@modelcontextprotocol/server-everything` for the **Arguments**.
-   4. Click **Save server**.
+   4. Нажмите **Save server**.
+3. Добавьте сервер `everything`.
+   1. Нажмите **Add server**.
+   2. Введите `everything` в **Server name** и выберите транспорт **Command Line**.
+   3. Введите `npx` в **Command** и `@modelcontextprotocol/server-everything` в **Arguments**.
+   4. Нажмите **Save server**.
 
-The **MCP Servers** page lists both servers. The UI writes each target with an empty `env` map and `clear_env: false`.
+Страница **MCP Servers** показывает оба сервера. Веб-интерфейс записывает каждую цель с пустой картой `env` и `clear_env: false`.
 
-To use the UI playground, you also need a CORS policy. In the UI, you add it with **Apply CORS** when you verify the setup in the next section.
+Для использования песочницы веб-интерфейса также нужна политика CORS. В веб-интерфейсе вы добавите её с помощью **Apply CORS** при проверке настройки в следующем разделе.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
-1. Download a multiplex configuration for your agentgateway.
+{{% tab name="Файл конфигурации" %}}
+1. Загрузите конфигурацию мультиплексирования для agentgateway.
 
    ```yaml
    curl -L https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/mcp-multiplex/config.yaml -o config.yaml
    ```
 
-2. Review the configuration file. 
+2. Изучите файл конфигурации.
 
    ```sh
    cat config.yaml
@@ -110,10 +110,10 @@ Whether the UI can save depends on your storage mode. For more information, see 
 
    {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/mcp-multiplex/config.yaml" %}}
 
-   * **Listener**: An HTTP listener is configured and bound on port 3000. It includes a basic route that matches all traffic to an MCP backend.
-   * **Backend**: The MCP backend defines two **targets**: `time` and `everything`. Note that the target names cannot include underscores (`_`). These targets are multiplexed together and exposed as a single unified MCP server to clients. All tools from both targets are available, prefixed with their target name.
+   * **Слушатель**: HTTP-слушатель настроен и привязан к порту 3000. Он включает базовый маршрут, направляющий весь трафик в бэкенд MCP.
+   * **Бэкенд**: Бэкенд MCP определяет две **цели**: `time` и `everything`. Учтите, что имена целей не могут содержать символы подчёркивания (`_`). Эти цели мультиплексируются и предоставляются клиентам как единый сервер MCP. Доступны все инструменты обеих целей с префиксом имени цели.
 
-3. Optional: To use the agentgateway UI playground later, add a `cors` policy to the route. Replace the contents of your `config.yaml` file with the following complete example, which keeps both targets and adds the policy. The config automatically reloads when you save the file.
+3. Необязательно: чтобы позднее использовать песочницу веб-интерфейса agentgateway, добавьте к маршруту политику `cors`. Замените содержимое `config.yaml` следующим полным примером, сохраняющим обе цели и добавляющим политику. Конфигурация автоматически перезагружается при сохранении файла.
 
       ```yaml
       # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -140,71 +140,71 @@ Whether the UI can save depends on your storage mode. For more information, see 
                 args: ["@modelcontextprotocol/server-everything"]
       ```
 
-4. Run the agentgateway. 
+4. Запустите agentgateway.
    ```sh
    agentgateway -f config.yaml
    ```
 {{% /tab %}}
 {{< /tabs >}}
 
-## Verify access to tools
+## Проверка доступа к инструментам {#verify-access-to-tools}
 
-1. Open the [agentgateway UI](http://localhost:15000/ui/) to view your listener and target configuration.
+1. Откройте [веб-интерфейс agentgateway](http://localhost:15000/ui/) для просмотра конфигурации слушателя и целей.
 
-2. From the navigation menu under **MCP**, click **Tool Playground**.
+2. В меню навигации в разделе **MCP** нажмите **Tool Playground**.
 
-3. If you see a banner prompting you to allow browser access, click **Apply CORS**. This adds the UI's origin to the MCP CORS policy so the playground can open a session, and the configuration reloads automatically.
+3. Если появится баннер с предложением разрешить доступ из браузера, нажмите **Apply CORS**. Это добавит источник веб-интерфейса в политику CORS MCP, чтобы песочница могла открыть сессию; конфигурация перезагрузится автоматически.
 
-4. Click **Initialize**. The agentgateway UI opens an MCP session and lists the tools that are exposed across all targets in the backend.
+4. Нажмите **Initialize**. Веб-интерфейс agentgateway откроет сессию MCP и выведет инструменты, предоставляемые всеми целями бэкенда.
 
-5. Verify that the **Result** panel reports the discovered tools and that each tool name is prefixed with its target name, such as `everything_echo` and `time_get_current_time`. You now have a federated view of the tools from every target in the backend.
+5. Убедитесь, что панель **Result** показывает обнаруженные инструменты и каждое имя имеет префикс цели, например `everything_echo` и `time_get_current_time`. Теперь вы видите объединённый набор инструментов всех целей бэкенда.
 
    {{< reuse-image-light src="img/ui-playground-multi-tools.png" >}}
    {{< reuse-image-dark srcDark="img/ui-playground-multi-tools-dark.png" >}}
 
-6. Verify access to a tool from the `everything` target.
-   1. From the **Tool** dropdown, select the `everything_echo` tool.
-   2. In the **Message** field, enter any string, such as `hello world`, and click **Call tool**.
-   3. Verify that the **Result** panel returns `HTTP 200` and that your message is echoed in the **Tool output**.
+6. Проверьте доступ к инструменту цели `everything`.
+   1. В списке **Tool** выберите инструмент `everything_echo`.
+   2. В поле **Message** введите любую строку, например `hello world`, и нажмите **Call tool**.
+   3. Убедитесь, что панель **Result** возвращает `HTTP 200`, а **Tool output** повторяет ваше сообщение.
 
       {{< reuse-image-light src="img/agentgateway-ui-tool-echo-hello.png" >}}
       {{< reuse-image-dark srcDark="img/agentgateway-ui-tool-echo-hello-dark.png" >}}
 
-7. Verify access to a tool from the `time` target.
-   1. From the **Tool** dropdown, select the `time_get_current_time` tool.
-   2. In the **timezone** field, enter a timezone, such as `America/New_York`, and click **Call tool**.
-   3. Verify that the **Result** panel returns `HTTP 200` with the current time in the **Tool output**.
+7. Проверьте доступ к инструменту цели `time`.
+   1. В списке **Tool** выберите инструмент `time_get_current_time`.
+   2. В поле **timezone** введите часовой пояс, например `America/New_York`, и нажмите **Call tool**.
+   3. Убедитесь, что панель **Result** возвращает `HTTP 200` с текущим временем в **Tool output**.
 
       {{< reuse-image-light src="img/ui-tool-time-current.png" >}}
       {{< reuse-image-dark srcDark="img/ui-tool-time-current-dark.png" >}}
 
-## Tool name prefixing {#tool-name-prefixing}
+## Префиксы имён инструментов {#tool-name-prefixing}
 
-When you multiplex multiple targets, agentgateway namespaces tool and prompt names with the target name so that identical names from different servers do not collide. Resource URIs retain target routing information and are unaffected. Control this behavior with the `prefixMode` field on the MCP configuration.
+При мультиплексировании нескольких целей agentgateway добавляет имя цели к именам инструментов и промптов, чтобы одинаковые имена разных серверов не конфликтовали. URI ресурсов сохраняют сведения о маршрутизации к цели и не затрагиваются. Управляйте этим поведением полем `prefixMode` конфигурации MCP.
 
-| `prefixMode` | Behavior |
+| `prefixMode` | Поведение |
 |--------------|----------|
-| `conditional` (default) | Prefix tool and prompt names only when the backend has more than one target. |
-| `always` | Always prefix names, even when the backend has a single target. |
-| `never` | Never prefix names. Calls are routed by looking up which target serves the name, so names must be unique across all targets. |
+| `conditional` (по умолчанию) | Добавлять префикс к именам инструментов и промптов только при наличии более одной цели у бэкенда. |
+| `always` | Всегда добавлять префикс, даже если у бэкенда одна цель. |
+| `never` | Никогда не добавлять префикс. Вызовы маршрутизируются поиском цели, обслуживающей имя, поэтому имена должны быть уникальны среди всех целей. |
 
-Use `never` when clients need to call tools by their plain names, such as for [MCP Apps]({{< link-hextra path="/documentation/mcp/apps" >}}) that issue tool calls from a rendered UI. Because unprefixed names must be unique, agentgateway fails to start if two targets expose the same tool name in this mode.
+Используйте `never`, когда клиентам нужно вызывать инструменты по исходным именам, например для [MCP Apps]({{< link-hextra path="/documentation/mcp/apps" >}}), вызывающих инструменты из отображённого веб-интерфейса. Поскольку имена без префиксов должны быть уникальны, agentgateway не запускается, если в этом режиме две цели предоставляют инструмент с одинаковым именем.
 
-You can set the prefix mode in the UI or in your configuration file.
+Режим префиксов можно задать в веб-интерфейсе или файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open [http://localhost:15000/ui/mcp/servers](http://localhost:15000/ui/mcp/servers) (**MCP** > **Servers**), and click **Settings**. Expand **MCP behavior**.
-2. For **Prefix mode**, select **Never**.
-3. Check **State mode**. If `statefulMode` is not set in your configuration, the drawer still shows **Stateless** and saves it, so select **Stateful** to keep the default session behavior.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте [http://localhost:15000/ui/mcp/servers](http://localhost:15000/ui/mcp/servers) (**MCP** > **Servers**) и нажмите **Settings**. Разверните **MCP behavior**.
+2. В **Prefix mode** выберите **Never**.
+3. Проверьте **State mode**. Если `statefulMode` не задан в конфигурации, панель всё равно показывает **Stateless** и сохраняет его, поэтому выберите **Stateful**, чтобы сохранить стандартное поведение сессий.
 
-   {{< reuse-image src="img/ui-mcp-settings-prefix-never.png" srcDark="img/ui-mcp-settings-prefix-never-dark.png" alt="MCP servers settings drawer with the prefix mode set to Never and the state mode set to Stateful" >}}
+   {{< reuse-image src="img/ui-mcp-settings-prefix-never.png" srcDark="img/ui-mcp-settings-prefix-never-dark.png" alt="Панель настроек серверов MCP с режимом префиксов Never и режимом состояния Stateful" >}}
 
-4. Click **Save settings**.
+4. Нажмите **Save settings**.
 
-The UI sets `prefixMode` to `never`, as in the **Config file** tab. It also writes the selected state mode, sets `failureMode` to `failClosed`, and writes an empty `gateways` list. The **None** option removes `prefixMode`, so the default `conditional` behavior applies, and names are still prefixed when the backend has more than one target.
+Веб-интерфейс задаёт `prefixMode` равным `never`, как на вкладке **Файл конфигурации**. Он также записывает выбранный режим состояния, задаёт `failureMode` равным `failClosed` и записывает пустой список `gateways`. Вариант **None** удаляет `prefixMode`, поэтому применяется стандартное поведение `conditional` и имена по-прежнему получают префикс, если у бэкенда несколько целей.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -224,19 +224,19 @@ mcp:
 {{< /tabs >}}
 
 > [!NOTE]
-> The `time` target pins the MCP Python SDK with `--with mcp<2` because `mcp-server-time` does not yet support version 2.x of the SDK. Without the constraint, the target fails to start. Drop the constraint after `mcp-server-time` adds support.
+> Цель `time` фиксирует MCP Python SDK с помощью `--with mcp<2`, поскольку `mcp-server-time` ещё не поддерживает версию 2.x SDK. Без этого ограничения цель не запускается. Удалите ограничение, когда `mcp-server-time` добавит поддержку.
 
-## Target conditions {#target-conditions}
+## Условия целей {#target-conditions}
 
-Set `condition` on an MCP target to include it only when a CEL expression returns `true`. Omit `condition` to always include the target. A condition requires at least two configured targets.
+Задайте `condition` для цели MCP, чтобы включать её только тогда, когда выражение CEL возвращает `true`. Не задавайте `condition`, чтобы всегда включать цель. Для условия требуется не менее двух настроенных целей.
 
-The expression can read request attributes, such as headers, and `mcp.target.name`, the target under evaluation. With authentication configured, it can also read the authenticated identity.
+Выражение может читать атрибуты запроса, например заголовки, и `mcp.target.name` — проверяемую цель. При настроенной аутентификации оно также может читать удостоверение прошедшего аутентификацию субъекта.
 
-Agentgateway evaluates conditions before contacting targets. The `mcpAuthorization` policy filters list responses after agentgateway contacts the targets. See [About MCP guardrails]({{< link-hextra path="/documentation/mcp/guardrails/about" >}}) to compare the filtering options.
+Agentgateway вычисляет условия до обращения к целям. Политика `mcpAuthorization` фильтрует ответы со списками после обращения agentgateway к целям. Сравнение вариантов фильтрации см. в разделе [О защитных проверках MCP]({{< link-hextra path="/documentation/mcp/guardrails/about" >}}).
 
-If every condition returns `false`, clients see an empty virtual MCP server.
+Если все условия возвращают `false`, клиенты видят пустой виртуальный сервер MCP.
 
-The following example always includes the `everything` target and includes the `time` target only when the request has the header `x-include-time: true`.
+Следующий пример всегда включает цель `everything`, а цель `time` — только если запрос содержит заголовок `x-include-time: true`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -254,38 +254,38 @@ mcp:
       args: ["--with", "mcp<2", "mcp-server-time"]
 ```
 
-Configure your MCP client to send `x-include-time: true` on its requests, including initialization, to expose tools such as `time_get_current_time` alongside `everything_echo`. Without that header, or with a different value, only the `everything` target participates.
+Настройте клиент MCP на отправку `x-include-time: true` в запросах, включая инициализацию, чтобы предоставить инструменты вроде `time_get_current_time` наряду с `everything_echo`. Без этого заголовка или при другом значении участвует только цель `everything`.
 
-Conditions run on every request. Keep these behaviors in mind:
+Условия выполняются при каждом запросе. Учитывайте следующее поведение:
 
-* **Stateful sessions (default)**: Each request must select the same targets as at initialization. A change, such as dropping the `x-include-time` header, returns `404` with `session not found`.
-* **Session recovery**: After a session `404`, the MCP specification requires the client to start a new session. Its requests determine the new target selection.
-* **Stateless sessions**: In stateless mode, each request uses the targets its conditions select.
-* **Stable names**: Tool and prompt names keep their target-name prefix even when only one target remains.
-* **Excluded targets**: Their tools are absent from lists. Calls to those tools fail because the target is not part of the session.
-* **Evaluation errors**: Agentgateway excludes the target if its condition fails to evaluate, such as when it reads a missing JWT claim.
+* **Сессии с сохранением состояния (по умолчанию)**: Каждый запрос должен выбирать те же цели, что и при инициализации. Изменение, например удаление заголовка `x-include-time`, приводит к `404` с `session not found`.
+* **Восстановление сессии**: После `404` сессии спецификация MCP требует от клиента начать новую сессию. Её запросы определяют новый набор целей.
+* **Сессии без сохранения состояния**: В режиме без сохранения состояния каждый запрос использует цели, выбранные его условиями.
+* **Стабильные имена**: Имена инструментов и промптов сохраняют префикс имени цели, даже если осталась только одна цель.
+* **Исключённые цели**: Их инструменты отсутствуют в списках. Вызовы этих инструментов завершаются сбоем, поскольку цель не входит в сессию.
+* **Ошибки вычисления**: Agentgateway исключает цель, если её условие не удаётся вычислить, например при чтении отсутствующего утверждения JWT.
 
-| Field | Description |
+| Поле | Описание |
 | ----- | ----------- |
-| `mcp.targets[].condition` | Optional CEL expression that controls whether the target participates in the virtual MCP request. The expression must return a boolean value. |
-| `mcp.target.name` | Name of the MCP target for the current target-scoped operation, including condition evaluation. |
+| `mcp.targets[].condition` | Необязательное выражение CEL, определяющее участие цели в виртуальном запросе MCP. Выражение должно возвращать логическое значение. |
+| `mcp.target.name` | Имя цели MCP для текущей операции в области цели, включая вычисление условия. |
 
-## Server information overrides {#server-information-overrides}
+## Переопределение сведений о сервере {#server-information-overrides}
 
-When you multiplex multiple targets, the client receives the gateway MCP `serverInfo` values and instructions. To customize that metadata, set the `server` block on the MCP configuration. The override applies only to multiplexed targets. A backend with one target keeps the target server's normal metadata.
+При мультиплексировании нескольких целей клиент получает значения `serverInfo` MCP шлюза и инструкции. Для настройки этих метаданных задайте блок `server` в конфигурации MCP. Переопределение применяется только к мультиплексируемым целям. Бэкенд с одной целью сохраняет обычные метаданные целевого сервера.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open [http://localhost:15000/ui/mcp/servers](http://localhost:15000/ui/mcp/servers) (**MCP** > **Servers**), and click **Settings**. Expand **Server info**.
-2. For **Name** and **Version**, enter `company-mcp-gateway` and `2026.09`. Set both fields or leave both empty.
-3. For **Title**, enter `Company MCP Gateway`.
-4. For **Instructions**, enter `Use this gateway to access approved internal MCP tools.`
-5. Expand **MCP behavior**. Check **State mode**. If `statefulMode` is not set in your configuration, the drawer still shows **Stateless** and saves it, so select **Stateful** to keep the default session behavior.
-6. Click **Save settings**.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте [http://localhost:15000/ui/mcp/servers](http://localhost:15000/ui/mcp/servers) (**MCP** > **Servers**) и нажмите **Settings**. Разверните **Server info**.
+2. В **Name** и **Version** введите `company-mcp-gateway` и `2026.09`. Задайте оба поля или оставьте оба пустыми.
+3. В **Title** введите `Company MCP Gateway`.
+4. В **Instructions** введите `Use this gateway to access approved internal MCP tools.`
+5. Разверните **MCP behavior**. Проверьте **State mode**. Если `statefulMode` не задан в конфигурации, панель всё равно показывает **Stateless** и сохраняет его, поэтому выберите **Stateful**, чтобы сохранить стандартное поведение сессий.
+6. Нажмите **Save settings**.
 
-The UI sets the `server` block, as in the **Config file** tab. The UI also writes the other drawer values: the selected state mode, `failureMode` (`failClosed` if it was not set), and an empty `gateways` list with the port if no gateway is bound. To remove the overrides, clear all four fields and save.
+Веб-интерфейс задаёт блок `server`, как на вкладке **Файл конфигурации**. Он также записывает другие значения панели: выбранный режим состояния, `failureMode` (`failClosed`, если значение не задано) и пустой список `gateways` с портом, если шлюз не привязан. Чтобы удалить переопределения, очистите все четыре поля и сохраните.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -308,36 +308,36 @@ mcp:
 {{% /tab %}}
 {{< /tabs >}}
 
-| Field | Description |
+| Поле | Описание |
 | ----- | ----------- |
-| `mcp.server` | Optional overrides for the MCP `serverInfo` response and gateway instructions in `initialize` and `server/discover` responses. Omit this block to keep the default values. |
-| `mcp.server.name` | Value to report in `serverInfo.name`. Set this field together with `mcp.server.version`. The configuration is invalid when only one of the two fields is set. |
-| `mcp.server.version` | Value to report in `serverInfo.version`. Set this field together with `mcp.server.name`. The configuration is invalid when only one of the two fields is set. |
-| `mcp.server.title` | Optional value to report in `serverInfo.title`. You can set this field without `mcp.server.name` or `mcp.server.version`. |
-| `mcp.server.instructions` | Gateway instructions preamble to report to clients. When upstream targets also return instructions, the merged target instructions start with this value. |
+| `mcp.server` | Необязательные переопределения ответа MCP `serverInfo` и инструкций шлюза в ответах `initialize` и `server/discover`. Не задавайте этот блок, чтобы сохранить значения по умолчанию. |
+| `mcp.server.name` | Значение, сообщаемое в `serverInfo.name`. Задавайте вместе с `mcp.server.version`. Если задано только одно из двух полей, конфигурация некорректна. |
+| `mcp.server.version` | Значение, сообщаемое в `serverInfo.version`. Задавайте вместе с `mcp.server.name`. Если задано только одно из двух полей, конфигурация некорректна. |
+| `mcp.server.title` | Необязательное значение, сообщаемое в `serverInfo.title`. Это поле можно задать без `mcp.server.name` или `mcp.server.version`. |
+| `mcp.server.instructions` | Вступительные инструкции шлюза, передаваемые клиентам. Если вышестоящие цели тоже возвращают инструкции, объединённые инструкции целей начинаются с этого значения. |
 
-## Capabilities and change notifications {#capabilities}
+## Возможности и уведомления об изменениях {#capabilities}
 
-For sessions with multiple targets, agentgateway merges their capabilities into one `initialize` result. Tools, prompts, and resources are always enabled.
+Для сессий с несколькими целями agentgateway объединяет их возможности в один результат `initialize`. Инструменты, промпты и ресурсы всегда включены.
 
-Each of the following capabilities is advertised only if at least one session target offers it:
+Каждая из следующих возможностей сообщается только в том случае, если её предоставляет хотя бы одна цель сессии:
 
 - `tools.listChanged`
 - `prompts.listChanged`
 - `resources.listChanged`
 - `resources.subscribe`
 
-When you set `statefulMode: stateless`, `initialize` omits these capabilities, even for a single target. Stateless sessions have no notification stream.
+При заданном `statefulMode: stateless` результат `initialize` не включает эти возможности даже для одной цели. У сессий без сохранения состояния нет потока уведомлений.
 
-Clients using `server/discover` get the same merged capabilities, regardless of `statefulMode`. They receive notifications through `subscriptions/listen`.
+Клиенты, использующие `server/discover`, получают те же объединённые возможности независимо от `statefulMode`. Они получают уведомления через `subscriptions/listen`.
 
-Agentgateway skips targets that do not support `subscriptions/listen` without failing the stream.
+Agentgateway пропускает цели, не поддерживающие `subscriptions/listen`, не прерывая поток.
 
-If no target offers a capability, the result omits it. For example, a backend whose targets offer none of these capabilities returns `"tools": {}`, `"prompts": {}`, and `"resources": {}`.
+Если ни одна цель не предоставляет возможность, результат её не включает. Например, бэкенд, цели которого не предоставляют ни одной из этих возможностей, возвращает `"tools": {}`, `"prompts": {}` и `"resources": {}`.
 
-In this guide, the `everything` target advertises all of these capabilities, and the `time` target advertises none.
+В этом руководстве цель `everything` сообщает все эти возможности, а цель `time` — ни одной.
 
-Run the configuration from [Configure the agentgateway](#configure-the-agentgateway). Initialize a session and review the returned capabilities.
+Запустите конфигурацию из раздела [Настройка agentgateway](#configure-the-agentgateway). Инициализируйте сессию и изучите возвращённые возможности.
 
 ```sh
 curl -s http://localhost:3000/mcp \
@@ -347,9 +347,9 @@ curl -s http://localhost:3000/mcp \
   | sed -n 's/^data: //p' | jq '.result.capabilities'
 ```
 
-The capabilities come from the `everything` target.
+Возможности получены от цели `everything`.
 
-Example output:
+Пример вывода:
 
 ```json
 {
@@ -367,6 +367,6 @@ Example output:
 ```
 
 
-## Next steps
+## Следующие шаги {#next-steps}
 
-- Apply different policies to different MCP targets with [MCP target policies]({{< link-hextra path="/documentation/mcp/mcp-target-policies/" >}}).
+- Применяйте разные политики к разным целям MCP с помощью [политик целей MCP]({{< link-hextra path="/documentation/mcp/mcp-target-policies/" >}}).

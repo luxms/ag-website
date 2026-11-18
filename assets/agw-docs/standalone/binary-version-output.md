@@ -1,4 +1,4 @@
-Example output with the latest release, {{< reuse "agw-docs/versions/release-tag.md" >}}:
+Пример вывода для последнего релиза, {{< reuse "agw-docs/versions/release-tag.md" >}}:
 
 ```json
 {

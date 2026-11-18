@@ -1,8 +1,8 @@
 ---
-title: Configuration
+title: Конфигурация
 weight: 22
-description: Entry point to configuring gateways, listeners, routes, backends, and policies in agentgateway.
+description: "Настройте шлюзы, слушатели, маршруты, бэкенды и политики agentgateway."
 ---
 
-Learn how to configure agentgateway proxies to achieve intelligent routing, security, and resilience for your agentic workloads. 
+Узнайте, как настроить прокси agentgateway для интеллектуальной маршрутизации, защиты и отказоустойчивости агентных нагрузок.
 

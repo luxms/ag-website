@@ -1,17 +1,17 @@
-Display request logs
+Просмотр журналов запросов
 
-### Synopsis
+### Описание {#synopsis}
 
-Display request logs from the standalone agentgateway request log database.
+Просмотр журналов запросов из базы данных автономного экземпляра agentgateway.
 
-With no ID, prints the most recent requests, oldest first. With an ID, prints
-that request including its stored prompt and completion.
+Без ID выводятся последние запросы, начиная с самого раннего. Если ID указан, выводится
+соответствующий запрос, включая сохранённые промпт и ответ модели.
 
 ```
 agctl standalone logs [ID] [flags]
 ```
 
-### Examples
+### Примеры {#examples}
 
 ```
   agctl standalone logs
@@ -20,7 +20,7 @@ agctl standalone logs [ID] [flags]
   agctl standalone logs 0198f5c2-...
 ```
 
-### Options
+### Параметры {#options}
 
 ```
       --attributes               Include all logged attributes
@@ -36,7 +36,7 @@ agctl standalone logs [ID] [flags]
       --trace-id string          Filter by trace ID
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
       --address string      Standalone agentgateway admin address
@@ -44,7 +44,7 @@ agctl standalone logs [ID] [flags]
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl standalone](../agctl-standalone/)	 - Manage a standalone agentgateway
+* [agctl standalone](../agctl-standalone/)	 - Управление agentgateway в автономном режиме
 

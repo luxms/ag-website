@@ -1,6 +1,6 @@
-1. Create a Secret for the database credentials. PostgreSQL and the proxy use the same Secret, keeping the password out of your Helm values.
+1. Создайте Secret с учётными данными базы данных. PostgreSQL и прокси используют один Secret, поэтому пароль не попадает в значения Helm.
 
-   This testing example creates the `agw` user with the password `password`. For a custom password, use only letters and numbers. The password becomes part of a connection URL, where characters such as `@`, `:`, and `/` have special meanings.
+   Этот тестовый пример создаёт пользователя `agw` с паролем `password`. В собственном пароле используйте только буквы и цифры. Пароль входит в URL подключения, где символы `@`, `:` и `/` имеют специальное значение.
 
    ```sh
    kubectl create secret generic agentgateway-postgres \
@@ -10,7 +10,7 @@
      --from-literal=POSTGRES_DB=agw
    ```
 
-2. Deploy PostgreSQL with a PersistentVolumeClaim that uses your cluster's default StorageClass. The volume preserves request logs and saved UI configuration when the PostgreSQL pod restarts.
+2. Разверните PostgreSQL с PersistentVolumeClaim, использующим StorageClass кластера по умолчанию. Том сохраняет журналы запросов и конфигурацию веб-интерфейса при перезапуске пода PostgreSQL.
 
    ```sh
    kubectl apply -n {{< reuse "agw-docs/snippets/namespace.md" >}} -f - <<'EOF'
@@ -77,14 +77,14 @@
    EOF
    ```
 
-3. Verify that PostgreSQL is ready and its PersistentVolumeClaim is `Bound`. The pod becomes ready when PostgreSQL accepts connections.
+3. Убедитесь, что PostgreSQL готов, а его PersistentVolumeClaim имеет состояние `Bound`. Под становится готовым, когда PostgreSQL начинает принимать подключения.
 
    ```sh
    kubectl rollout status deploy/postgres -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    kubectl get pvc postgres-data -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    deployment "postgres" successfully rolled out
@@ -92,4 +92,4 @@
    postgres-data   Bound    pvc-32a0dca7-4ddd-458c-85a4-1b1b9d37140c   1Gi        RWO            standard       13s
    ```
 
-   If the claim stays `Pending`, check whether your cluster has a default StorageClass. To select a StorageClass, set `spec.storageClassName` in the PersistentVolumeClaim. Alternatively, use a managed PostgreSQL service.
+   Если заявка остаётся в состоянии `Pending`, проверьте наличие StorageClass по умолчанию в кластере. Для выбора StorageClass задайте `spec.storageClassName` в PersistentVolumeClaim. Также можно использовать управляемый сервис PostgreSQL.

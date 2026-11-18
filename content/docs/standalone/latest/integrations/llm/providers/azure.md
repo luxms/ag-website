@@ -2,63 +2,63 @@
 title: Azure
 weight: 15
 icon: /integrations/providers/bw/azure.svg
-description: Route agentgateway LLM traffic to models hosted on Microsoft Azure AI.
+description: Направляйте LLM-трафик agentgateway к моделям в Microsoft Azure AI.
 ---
 
-Configure Microsoft Azure AI as an LLM provider in agentgateway.
+Настройте Microsoft Azure AI как провайдера LLM в agentgateway.
 
-## Authentication
+## Аутентификация {#authentication}
 
-Before you can use Azure as an LLM provider, you must authenticate by using one of the standard [Azure authentication methods](https://learn.microsoft.com/en-us/azure/ai-services/authentication). In standalone mode, this authentication is configured with `llm.models[]` fields (for example, `params.apiKey` or `auth.azure`). In routing-based configurations, use `policies.backendAuth.azure`.
+Прежде чем использовать Azure как провайдера LLM, необходимо пройти аутентификацию одним из стандартных [способов аутентификации Azure](https://learn.microsoft.com/en-us/azure/ai-services/authentication). В автономном режиме (standalone) аутентификация настраивается полями `llm.models[]` (например, `params.apiKey` или `auth.azure`). В конфигурациях на основе маршрутов используйте `policies.backendAuth.azure`.
 
 > [!IMPORTANT]
-> Azure CLI authentication requires `az` or `azd` to be installed and signed in. Agentgateway calls the CLI when it needs a token. It does not open an interactive flow or run `az login` or `azd auth login` for you. Agentgateway does not bundle either command. Mounting a credential directory such as `~/.azure` makes cached login state available inside the container, but it does not install the CLI. Use Azure CLI authentication only when running agentgateway directly on your local machine. If agentgateway runs in a container, use an API key, client secret, managed identity, or workload identity.
+> Для аутентификации через Azure CLI требуется установить `az` или `azd` и выполнить вход. Agentgateway вызывает CLI, когда ему нужен токен. Он не запускает интерактивную процедуру и не выполняет за вас `az login` или `azd auth login`. Ни одна из этих команд не входит в комплект agentgateway. Монтирование каталога учётных данных, например `~/.azure`, делает кешированное состояние входа доступным внутри контейнера, но не устанавливает CLI. Используйте аутентификацию через Azure CLI только при запуске agentgateway непосредственно на локальном компьютере. Если agentgateway работает в контейнере, используйте ключ API, секрет клиента, управляемую идентичность или идентичность рабочей нагрузки.
 
-## Configuration
+## Конфигурация {#configuration}
 
-Azure supports two endpoint types:
+Azure поддерживает два типа конечных точек:
 
-- **Azure AI Foundry** (`foundry`): Connect to Azure AI Foundry project endpoints at `{resourceName}-resource.services.ai.azure.com`.
-- **Azure OpenAI** (`openAI`): Connect directly to Azure OpenAI Service deployments at `{resourceName}.openai.azure.com`.
+- **Azure AI Foundry** (`foundry`): подключение к конечным точкам проектов Azure AI Foundry по адресу `{resourceName}-resource.services.ai.azure.com`.
+- **Azure OpenAI** (`openAI`): прямое подключение к развёртываниям Azure OpenAI Service по адресу `{resourceName}.openai.azure.com`.
 
-You can add the model in the UI or in your configuration file.
+Модель можно добавить в веб-интерфейсе или в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To add the model in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same models as the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы добавить модель в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают те же модели, что и на вкладке **Файл конфигурации**.
 
-1. Optional: To authenticate with an API key, set your API key in the `AZURE_API_KEY` environment variable. The UI checks that the variable exists when you save the model.
+1. Необязательно: для аутентификации с ключом API задайте ключ в переменной окружения `AZURE_API_KEY`. При сохранении модели веб-интерфейс проверяет, что переменная существует.
 
    ```sh
    export AZURE_API_KEY='<your-api-key>'
    ```
 
 2. {{< reuse "agw-docs/standalone/llm/providers/ui-start-empty-llm.md" >}}
-3. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-4. From the **Provider** dropdown, select **Azure**.
-5. In the **Incoming model match** field, replace the default `azure/*` with the model name to match, such as `*` or `gpt-4.1`.
-6. For the **Azure credentials**, select one of the following options.
-   * **Default**: Uses implicit Entra ID authentication.
-   * **Managed**: Uses a managed identity. Optionally, enter the client ID of a user-assigned identity.
-   * **API key**: Select **Env var**, and enter `AZURE_API_KEY`.
-7. Enter the **Azure resource name**, such as `your-resource-name`.
-8. For the **Azure resource type**, select **Foundry** or **OpenAI**. For **Foundry**, also enter the **Azure project name**, such as `your-project-name`.
-9. Optional: Enter an **Azure API version**. Leave the field empty to use the default.
+3. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+4. В раскрывающемся списке **Provider** выберите **Azure**.
+5. В поле **Incoming model match** замените значение по умолчанию `azure/*` именем модели для сопоставления, например `*` или `gpt-4.1`.
+6. В разделе **Azure credentials** выберите один из следующих вариантов.
+   * **Default**: неявная аутентификация Entra ID.
+   * **Managed**: управляемая идентичность. При необходимости введите идентификатор клиента назначаемой пользователем идентичности.
+   * **API key**: выберите **Env var** и введите `AZURE_API_KEY`.
+7. Введите **Azure resource name**, например `your-resource-name`.
+8. В поле **Azure resource type** выберите **Foundry** или **OpenAI**. Для **Foundry** также введите **Azure project name**, например `your-project-name`.
+9. Необязательно: укажите **Azure API version**. Чтобы использовать значение по умолчанию, оставьте поле пустым.
 
-   {{< reuse-image src="img/ui-llm-add-model-azure-foundry.png" srcDark="img/ui-llm-add-model-azure-foundry-dark.png" alt="Add model drawer with Azure selected as the provider, Default as the Azure credentials, your-resource-name as the Azure resource name, Foundry as the Azure resource type, and your-project-name as the Azure project name" >}}
+   {{< reuse-image src="img/ui-llm-add-model-azure-foundry.png" srcDark="img/ui-llm-add-model-azure-foundry-dark.png" alt="Панель Add model: провайдер Azure, учётные данные Default, имя ресурса Azure your-resource-name, тип ресурса Foundry и имя проекта Azure your-project-name" >}}
 
-10. Click **Save model**.
+10. Нажмите **Save model**.
 
-The **API key** option saves the key in `params.apiKey`. The **Foundry (API key)** example in the **Config file** tab uses an `auth.key` block instead, which sends the key in the `api-key` header. To write that block, click the **Raw** icon (`<>`) in the drawer header, or use the **Config file** tab.
+Вариант **API key** сохраняет ключ в `params.apiKey`. Пример **Foundry (ключ API)** на вкладке **Файл конфигурации** вместо этого использует блок `auth.key`, который отправляет ключ в заголовке `api-key`. Чтобы записать этот блок, нажмите значок **Raw** (`<>`) в заголовке панели или воспользуйтесь вкладкой **Файл конфигурации**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 {{< tabs >}}
 
-{{% tab name="Foundry (implicit auth)" %}}
+{{% tab name="Foundry (неявная аутентификация)" %}}
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -73,7 +73,7 @@ llm:
 ```
 
 {{% /tab %}}
-{{% tab name="Foundry (API key)" %}}
+{{% tab name="Foundry (ключ API)" %}}
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -94,7 +94,7 @@ llm:
 ```
 
 {{% /tab %}}
-{{% tab name="Azure OpenAI (implicit auth)" %}}
+{{% tab name="Azure OpenAI (неявная аутентификация)" %}}
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -112,27 +112,27 @@ llm:
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | The model name to match in incoming requests. When a client sends `"model": "<name>"`, the request is routed to this provider. Use `*` to match any model name. |
-| `provider` | The LLM provider, set to `azure` for Azure AI models. |
-| `params.azureResourceName` | The Azure resource name used to construct the endpoint hostname. |
-| `params.azureResourceType` | The endpoint type: `foundry` for Azure AI Foundry, or `openAI` for Azure OpenAI Service. |
-| `params.azureProjectName` | The Foundry project name. Required for `foundry` type. If omitted, defaults to `azureResourceName`. |
-| `params.azureApiVersion` | Optional API version override. Defaults to `v1`. For legacy deployments, use a dated version like `2024-04-01-preview`. |
-| `params.model` | The specific Azure model to use. If set, this model is used for all requests. If not set, the request must include the model to use. |
-| `params.apiKey` | The Azure API key for authentication. If unset, implicit Entra ID authentication is used. You can reference environment variables using the `$VAR_NAME` syntax. |
+| `name` | Имя модели для сопоставления во входящих запросах. Когда клиент отправляет `"model": "<name>"`, запрос направляется этому провайдеру. Используйте `*` для сопоставления с любым именем модели. |
+| `provider` | Провайдер LLM; для моделей Azure AI задайте `azure`. |
+| `params.azureResourceName` | Имя ресурса Azure, используемое для построения имени хоста конечной точки. |
+| `params.azureResourceType` | Тип конечной точки: `foundry` для Azure AI Foundry или `openAI` для Azure OpenAI Service. |
+| `params.azureProjectName` | Имя проекта Foundry. Обязательно для типа `foundry`. Если не указано, по умолчанию используется `azureResourceName`. |
+| `params.azureApiVersion` | Необязательное переопределение версии API. По умолчанию — `v1`. Для устаревших развёртываний используйте версию с датой, например `2024-04-01-preview`. |
+| `params.model` | Конкретная модель Azure. Если задана, используется для всех запросов. Если не задана, запрос должен содержать модель для использования. |
+| `params.apiKey` | Ключ API Azure для аутентификации. Если не задан, используется неявная аутентификация Entra ID. На переменные окружения можно ссылаться с помощью синтаксиса `$VAR_NAME`. |
 {{% /tab %}}
 {{< /tabs >}}
 
-## Advanced configuration
+## Расширенная конфигурация {#advanced-configuration}
 
-For advanced Azure AI scenarios, use the traditional listener/route configuration format. The following tabs show examples for different authentication methods.
+Для сложных сценариев Azure AI используйте традиционный формат конфигурации с прослушивателями и маршрутами. На следующих вкладках показаны примеры для разных способов аутентификации.
 
 {{< tabs >}}
 
-{{% tab name="Foundry (implicit auth)" %}}
-**Azure AI Foundry with implicit auth**: Use `DefaultAzureCredential` to automatically detect credentials from the environment (Azure CLI, managed identity, workload identity, or environment variables).
+{{% tab name="Foundry (неявная аутентификация)" %}}
+**Azure AI Foundry с неявной аутентификацией**: используйте `DefaultAzureCredential` для автоматического обнаружения учётных данных в окружении (Azure CLI, управляемая идентичность, идентичность рабочей нагрузки или переменные окружения).
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -156,12 +156,12 @@ routes:
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 {{< reuse-append "agw-docs/snippets/provider-azure-base-configuration.md" >}}
-| `backendAuth.azure.implicit` | Use implicit authentication via `DefaultAzureCredential`, which automatically detects credentials from the environment. |
+| `backendAuth.azure.implicit` | Неявная аутентификация через `DefaultAzureCredential`, который автоматически обнаруживает учётные данные в окружении. |
 {{< /reuse-append >}}
 
 {{% /tab %}}
-{{% tab name="Foundry (client secret)" %}}
-**Azure AI Foundry with client secret**: Use Azure service principal credentials to authenticate agentgateway with an Azure AI Foundry endpoint.
+{{% tab name="Foundry (секрет клиента)" %}}
+**Azure AI Foundry с секретом клиента**: используйте учётные данные субъекта-службы Azure для аутентификации agentgateway на конечной точке Azure AI Foundry.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -193,12 +193,12 @@ routes:
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 {{< reuse-append "agw-docs/snippets/provider-azure-base-configuration.md" >}}
-| `backendAuth.azure.explicitConfig.clientSecret` | Use Azure service principal authentication with tenant ID, client ID, and client secret. |
+| `backendAuth.azure.explicitConfig.clientSecret` | Аутентификация субъекта-службы Azure с идентификатором арендатора, идентификатором клиента и секретом клиента. |
 {{< /reuse-append >}}
 
 {{% /tab %}}
-{{% tab name="Client secret" %}}
-**Client secret authentication**
+{{% tab name="Секрет клиента" %}}
+**Аутентификация с секретом клиента**
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -225,19 +225,19 @@ routes:
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 {{< reuse-append "agw-docs/snippets/provider-azure-base-configuration.md" >}}
-| `backendAuth.azure.explicitConfig.clientSecret` | Use Azure service principal authentication with tenant ID, client ID, and client secret. |
+| `backendAuth.azure.explicitConfig.clientSecret` | Аутентификация субъекта-службы Azure с идентификатором арендатора, идентификатором клиента и секретом клиента. |
 {{< /reuse-append >}}
 
 {{% /tab %}}
-{{% tab name="System-assigned managed identity" %}}
-**System-assigned managed identity**: Let the Azure Instance Metadata Service automatically issue agentgateway an access token to use to call Azure AI services.
+{{% tab name="Идентичность, назначаемая системой" %}}
+**Управляемая идентичность, назначаемая системой**: служба Azure Instance Metadata Service автоматически выдаёт agentgateway токен доступа для вызова служб Azure AI.
 
-To use system-assigned managed identity:
-* Agentgateway must run in an Azure resource, such as a VM or container instance.
-* The Azure resource must have managed identity enabled.
-* The Azure resource identity must have permissions to and the network ability to access the Azure AI services.
+Для использования управляемой идентичности, назначаемой системой:
+* Agentgateway должен работать на ресурсе Azure, например виртуальной машине или экземпляре контейнера.
+* Для ресурса Azure должна быть включена управляемая идентичность.
+* Идентичность ресурса Azure должна иметь права и сетевую возможность доступа к службам Azure AI.
 
-Leave `managedIdentity` empty to use the identity of the Azure resource that runs agentgateway.
+Оставьте `managedIdentity` пустым, чтобы использовать идентичность ресурса Azure, на котором работает agentgateway.
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -261,19 +261,19 @@ routes:
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 {{< reuse-append "agw-docs/snippets/provider-azure-base-configuration.md" >}}
-| `backendAuth.azure.explicitConfig.managedIdentity` | Use Azure managed identity. Leave the object empty to use the system-assigned identity. |
+| `backendAuth.azure.explicitConfig.managedIdentity` | Использование управляемой идентичности Azure. Оставьте объект пустым для использования идентичности, назначаемой системой. |
 {{< /reuse-append >}}
 
 {{% /tab %}}
-{{% tab name="User-assigned managed identity" %}}
-**User-assigned managed identity**: Manually assign a managed identity for agentgateway to use to call Azure AI services. Unlike system-assigned managed identity, you manage the identity's lifecycle. This way, the identity is not tied to the underlying Azure resource and can be shared across other Azure resources.
+{{% tab name="Идентичность, назначаемая пользователем" %}}
+**Управляемая идентичность, назначаемая пользователем**: вручную назначьте управляемую идентичность, которую agentgateway будет использовать для вызова служб Azure AI. В отличие от идентичности, назначаемой системой, её жизненным циклом управляете вы. Поэтому она не привязана к базовому ресурсу Azure и может совместно использоваться другими ресурсами Azure.
 
-To use user-assigned managed identity:
-* Agentgateway must run in an Azure resource, such as a VM or container instance.
-* Create a user-assigned identity and attach it to the Azure resource.
-* The selected identity must have permissions to and the network ability to access the Azure AI services.
+Для использования управляемой идентичности, назначаемой пользователем:
+* Agentgateway должен работать на ресурсе Azure, например виртуальной машине или экземпляре контейнера.
+* Создайте идентичность, назначаемую пользователем, и присоедините её к ресурсу Azure.
+* Выбранная идентичность должна иметь права и сетевую возможность доступа к службам Azure AI.
 
-Specify the client ID of the user-assigned managed identity to use. You can also specify the object ID or resource ID instead.
+Укажите идентификатор клиента используемой управляемой идентичности, назначаемой пользователем. Вместо него можно также указать идентификатор объекта или ресурса.
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -302,31 +302,31 @@ routes:
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 {{< reuse-append "agw-docs/snippets/provider-azure-base-configuration.md" >}}
-| `backendAuth.azure.explicitConfig.managedIdentity.userAssignedIdentity` | Use a user-assigned managed identity. Specify exactly one of `clientId`, `objectId`, or `resourceId`. |
+| `backendAuth.azure.explicitConfig.managedIdentity.userAssignedIdentity` | Использование управляемой идентичности, назначаемой пользователем. Укажите ровно одно из полей: `clientId`, `objectId` или `resourceId`. |
 {{< /reuse-append >}}
 
 {{% /tab %}}
-{{% tab name="Workload identity" %}}
-**Workload identity**: Authenticate from Kubernetes without storing Azure credentials in the cluster.
+{{% tab name="Идентичность рабочей нагрузки" %}}
+**Идентичность рабочей нагрузки**: аутентификация из Kubernetes без хранения учётных данных Azure в кластере.
 
-To use workload identity:
-* Agentgateway must run in a Kubernetes cluster.
-* The cluster must use federated OIDC for authentication.
-* The federated identity must link the Kubernetes service account to an Azure identity that can access the Azure AI services.
+Для использования идентичности рабочей нагрузки:
+* Agentgateway должен работать в кластере Kubernetes.
+* Кластер должен использовать федеративный OIDC для аутентификации.
+* Федеративная идентичность должна связывать учётную запись службы Kubernetes с идентичностью Azure, имеющей доступ к службам Azure AI.
 
-On AKS, complete the following steps to prepare the cluster.
+В AKS выполните следующие действия для подготовки кластера.
 
-1. [Enable Microsoft Entra Workload ID on the cluster](https://learn.microsoft.com/azure/aks/workload-identity-deploy-cluster).
+1. [Включите Microsoft Entra Workload ID в кластере](https://learn.microsoft.com/azure/aks/workload-identity-deploy-cluster).
 
-2. Create a user-assigned managed identity. Then, grant that identity the least-privilege role that the Azure AI resource requires. For example, the `Azure AI User` role grants access to Azure AI Foundry.
+2. Создайте управляемую идентичность, назначаемую пользователем. Затем предоставьте ей роль с минимальными привилегиями, необходимыми ресурсу Azure AI. Например, роль `Azure AI User` предоставляет доступ к Azure AI Foundry.
 
-3. Create a federated credential that trusts the service account that agentgateway uses. By default, the standalone Helm chart names the service account after the Helm release. For a release named `agentgateway` in the `agentgateway` namespace, use the following subject. The subject must match the namespace and the service account name exactly.
+3. Создайте федеративные учётные данные, доверяющие учётной записи службы, которую использует agentgateway. По умолчанию Helm-чарт для автономного режима называет учётную запись службы по имени релиза Helm. Для релиза `agentgateway` в пространстве имён `agentgateway` используйте следующий субъект. Субъект должен точно соответствовать пространству имён и имени учётной записи службы.
 
    ```txt
    system:serviceaccount:agentgateway:agentgateway
    ```
 
-4. Configure the Helm chart to annotate that service account, and to label the pod for the Azure workload identity webhook.
+4. Настройте Helm-чарт так, чтобы он добавлял аннотацию к этой учётной записи службы и метку к поду для вебхука идентичности рабочей нагрузки Azure.
 
    ```yaml
    serviceAccount:
@@ -338,7 +338,7 @@ On AKS, complete the following steps to prepare the cluster.
      azure.workload.identity/use: "true"
    ```
 
-Then, select workload identity in the agentgateway configuration.
+Затем выберите идентичность рабочей нагрузки в конфигурации agentgateway.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -364,18 +364,18 @@ routes:
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 {{< reuse-append "agw-docs/snippets/provider-azure-base-configuration.md" >}}
-| `backendAuth.azure.explicitConfig.workloadIdentity` | Use Azure workload identity for Kubernetes environments. |
+| `backendAuth.azure.explicitConfig.workloadIdentity` | Использование идентичности рабочей нагрузки Azure в средах Kubernetes. |
 {{< /reuse-append >}}
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## Use Claude models on Azure AI Foundry
+## Использование моделей Claude в Azure AI Foundry {#use-claude-models-on-azure-ai-foundry}
 
-[Azure AI Foundry](https://ai.azure.com/) hosts Anthropic Claude models at native Anthropic endpoints. When you set `azureResourceType: foundry` and a model name that starts with `claude-`, agentgateway automatically routes requests to the Anthropic-native path (`/anthropic/v1/messages`) instead of the OpenAI-compatible path, and injects the required `anthropic-version` header. No extra configuration is needed beyond specifying a Claude model name.
+[Azure AI Foundry](https://ai.azure.com/) размещает модели Anthropic Claude на нативных конечных точках Anthropic. Если задать `azureResourceType: foundry` и имя модели, начинающееся с `claude-`, agentgateway автоматически направляет запросы по нативному пути Anthropic (`/anthropic/v1/messages`) вместо пути, совместимого с OpenAI, и добавляет обязательный заголовок `anthropic-version`. Помимо указания имени модели Claude дополнительная конфигурация не требуется.
 
 > [!NOTE]
-> For more information about Claude models on Azure AI Foundry, see the [Microsoft documentation](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-claude).
+> Подробнее о моделях Claude в Azure AI Foundry см. [документацию Microsoft](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-claude).
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
@@ -406,16 +406,16 @@ routes:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | The exact Claude model name to match in incoming requests, such as `claude-3-5-haiku-20241022`. Use `*` to match any model name. |
-| `provider` | Set to `azure` for Azure AI Foundry. |
-| `backendAuth.key.value` | The Azure AI Foundry API key. You can reference environment variables using the `$VAR_NAME` syntax. The key is automatically sent in the `Authorization` header. Other auth method can be applied [Backend authentication]({{< link-hextra path="/documentation/configuration/security/backend-authn/" >}})|
-| `params.azureResourceName` | The Azure AI Foundry resource name used to construct the endpoint hostname. |
-| `params.azureResourceType` | Set to `foundry` to use Azure AI Foundry endpoints. |
-| `params.azureProjectName` | The Foundry project name.|
+| `name` | Точное имя модели Claude для сопоставления во входящих запросах, например `claude-3-5-haiku-20241022`. Используйте `*` для сопоставления с любым именем модели. |
+| `provider` | Задайте `azure` для Azure AI Foundry. |
+| `backendAuth.key.value` | Ключ API Azure AI Foundry. На переменные окружения можно ссылаться с помощью синтаксиса `$VAR_NAME`. Ключ автоматически отправляется в заголовке `Authorization`. Другие способы аутентификации описаны в разделе [Аутентификация бэкенда]({{< link-hextra path="/documentation/configuration/security/backend-authn/" >}})|
+| `params.azureResourceName` | Имя ресурса Azure AI Foundry, используемое для построения имени хоста конечной точки. |
+| `params.azureResourceType` | Задайте `foundry` для использования конечных точек Azure AI Foundry. |
+| `params.azureProjectName` | Имя проекта Foundry.|
 
-After running agentgateway with this configuration, send a request to verify:
+Запустив agentgateway с этой конфигурацией, отправьте запрос для проверки:
 
 ```sh
 curl -X POST http://localhost:4000/azure-anthropic \
@@ -426,18 +426,18 @@ curl -X POST http://localhost:4000/azure-anthropic \
   }'
 ```
 
-## Use Microsoft Decision models on Azure AI Foundry
+## Использование моделей Microsoft Decision в Azure AI Foundry {#use-microsoft-decision-models-on-azure-ai-foundry}
 
-[Azure AI Foundry](https://ai.azure.com/) hosts Microsoft Decision models, which answer classification questions about a text, such as which of several choices fits best or how likely a statement is true. {{< reuse "agw-docs/snippets/agentgateway.md" >}} accepts two request formats for these models:
+[Azure AI Foundry](https://ai.azure.com/) размещает модели Microsoft Decision, которые отвечают на вопросы классификации текста: например, какой из нескольких вариантов подходит лучше или насколько вероятна истинность утверждения. {{< reuse "agw-docs/snippets/agentgateway.md" >}} принимает два формата запросов для этих моделей:
 
-- **Decisions API** (`/v1/decisions`): The OpenAI-compatible format. {{< reuse "agw-docs/snippets/agentgateway.md" >}} converts the request and the response to and from the native SystemOne format. For another example of this API, see the [Jev guardrail guide]({{< link-hextra path="/integrations/llm/guardrails/jev/" >}}).
-- **SystemOne** (`/v1/systemone`): The native format of the model. {{< reuse "agw-docs/snippets/agentgateway.md" >}} forwards the request unchanged.
+- **Decisions API** (`/v1/decisions`): формат, совместимый с OpenAI. {{< reuse "agw-docs/snippets/agentgateway.md" >}} преобразует запрос и ответ в нативный формат SystemOne и обратно. Другой пример этого API см. в [руководстве по защитной проверке Jev]({{< link-hextra path="/integrations/llm/guardrails/jev/" >}}).
+- **SystemOne** (`/v1/systemone`): нативный формат модели. {{< reuse "agw-docs/snippets/agentgateway.md" >}} пересылает запрос без изменений.
 
-Both formats use the Foundry resource endpoint, `https://{resourceName}.cognitiveservices.azure.com/providers/microsoft/v1/systemone`. In SystemOne, a question of type `noul` returns the probability that a statement is true. The Decisions API calls this question type `predicate`.
+Оба формата используют конечную точку ресурса Foundry `https://{resourceName}.cognitiveservices.azure.com/providers/microsoft/v1/systemone`. В SystemOne вопрос типа `noul` возвращает вероятность истинности утверждения. В Decisions API этот тип вопроса называется `predicate`.
 
-Before you begin, deploy Microsoft-Decision-1 in your Foundry resource. Then sign in with the Azure CLI or the Azure Developer CLI as an identity that has inference access to the Foundry resource.
+Перед началом разверните Microsoft-Decision-1 в своём ресурсе Foundry. Затем выполните вход через Azure CLI или Azure Developer CLI с идентичностью, имеющей доступ к выполнению инференса в ресурсе Foundry.
 
-1. Save the following configuration as `config-decisions.yaml`. Replace the resource name and deployment name with your own values.
+1. Сохраните следующую конфигурацию в `config-decisions.yaml`. Замените имя ресурса и имя развёртывания собственными значениями.
 
    {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
@@ -459,25 +459,25 @@ Before you begin, deploy Microsoft-Decision-1 in your Foundry resource. Then sig
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-   | Setting | Description |
+   | Параметр | Описание |
    |---------|-------------|
-   | `name` | The model name that clients send in the `model` field. This name is not the deployment name. A request with any other model name returns a `404` error. |
-   | `provider` | Set to `azure` for Azure AI Foundry. |
-   | `auth.azure.developerImplicit` | Authenticate with the credentials from your Azure CLI or Azure Developer CLI sign-in. |
-   | `params.azureResourceName` | The Azure AI Foundry resource name used to construct the endpoint hostname. |
-   | `params.azureResourceType` | Set to `foundry` to use Azure AI Foundry endpoints. |
-   | `params.model` | The name of your Foundry deployment. {{< reuse "agw-docs/snippets/agentgateway.md" >}} sends this name upstream and replaces the `model` value in the client request. |
+   | `name` | Имя модели, которое клиенты отправляют в поле `model`. Это не имя развёртывания. Запрос с любым другим именем модели возвращает ошибку `404`. |
+   | `provider` | Задайте `azure` для Azure AI Foundry. |
+   | `auth.azure.developerImplicit` | Аутентификация с учётными данными, полученными при входе через Azure CLI или Azure Developer CLI. |
+   | `params.azureResourceName` | Имя ресурса Azure AI Foundry, используемое для построения имени хоста конечной точки. |
+   | `params.azureResourceType` | Задайте `foundry` для использования конечных точек Azure AI Foundry. |
+   | `params.model` | Имя развёртывания Foundry. {{< reuse "agw-docs/snippets/agentgateway.md" >}} отправляет это имя вышестоящему сервису и заменяет значение `model` в запросе клиента. |
 
-   Both request paths are served from the same model. You do not need to configure a route for each path.
+   Оба пути запросов обслуживаются одной моделью. Настраивать маршрут для каждого пути не требуется.
 
-2. Validate the configuration, then start agentgateway.
+2. Проверьте конфигурацию, затем запустите agentgateway.
 
    ```sh
    agentgateway --validate-only -f config-decisions.yaml
    agentgateway -f config-decisions.yaml
    ```
 
-3. In another terminal, send a choice question through the Decisions API.
+3. В другом терминале отправьте вопрос с выбором ответа через Decisions API.
 
    ```sh
    curl --fail-with-body --max-time 120 http://localhost:3000/v1/decisions \
@@ -497,9 +497,9 @@ Before you begin, deploy Microsoft-Decision-1 in your Foundry resource. Then sig
      }'
    ```
 
-   The response includes a `department` choice with a probability for each value, and token usage. The Decisions API also supports `predicate` and `score` questions.
+   Ответ включает выбор `department` с вероятностью каждого значения и данные об использовании токенов. Decisions API также поддерживает вопросы `predicate` и `score`.
 
-4. Send the same question in the native SystemOne format. SystemOne takes the text in `state` and the questions as a map keyed by name, and returns an `answers` map. Its question types are `noul`, `choice`, and `score`.
+4. Отправьте тот же вопрос в нативном формате SystemOne. SystemOne принимает текст в `state`, вопросы — в виде отображения с именами в качестве ключей и возвращает отображение `answers`. Типы вопросов: `noul`, `choice` и `score`.
 
    ```sh
    curl --fail-with-body --max-time 120 http://localhost:3000/v1/systemone \
@@ -521,6 +521,6 @@ Before you begin, deploy Microsoft-Decision-1 in your Foundry resource. Then sig
    ```
 
    > [!NOTE]
-   > Prompt guards are disabled for requests in the native SystemOne format.
+   > Для запросов в нативном формате SystemOne проверки промптов отключены.
 
-5. When you finish, stop agentgateway with Ctrl+C.
+5. По завершении остановите agentgateway сочетанием Ctrl+C.

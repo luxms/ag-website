@@ -1,20 +1,20 @@
 ---
-title: MCP authorization
+title: Авторизация MCP
 weight: 40
-description: Control access to MCP tools and resources with CEL-based authorization rules
+description: "Управляйте доступом к инструментам и ресурсам MCP с помощью правил авторизации на основе CEL."
 ---
 
-MCP authorization controls which tools, prompts, and resources a client can reach, by using [CEL expressions]({{< link-hextra path="/reference/cel" >}}) that evaluate against MCP method invocations rather than against an HTTP request.
+Авторизация MCP управляет доступом клиента к инструментам, промптам и ресурсам с помощью [выражений CEL]({{< link-hextra path="/reference/cel" >}}), которые вычисляются для вызовов методов MCP, а не для HTTP-запроса.
 
-For the policy reference, including rule syntax, the CEL variables available at request time and in access logs, role-based access with JWT claims, and per-target rules, see [MCP authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}).
+Справочник политики, включая синтаксис правил, переменные CEL в запросах и журналах доступа, ролевой доступ с утверждениями JWT и правила для отдельных целей, см. в разделе [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}).
 
-## Related
+## Связанные материалы {#related}
 
 {{< cards >}}
-  {{< card path="/documentation/mcp/mcp-authn" title="MCP authentication" subtitle="Validate tokens so that authorization rules can match on JWT claims." >}}
-  {{< card path="/documentation/mcp/guardrails/about" title="MCP guardrails" subtitle="Compare MCP authorization with guardrail processors and target conditions." >}}
-  {{< card path="/documentation/mcp/mcp-target-policies" title="MCP target policies" subtitle="Review the other policies that you can scope to an individual target." >}}
-  {{< card path="/documentation/mcp/mcp-observability" title="MCP observability" subtitle="Log tool calls and their arguments after a request completes." >}}
-  {{< card path="/reference/cel" title="CEL reference" subtitle="Look up the full list of supported variables and functions." >}}
-  {{< card link="https://learncloudnative.com/blog/2026-08-14-7-practical-mcp-policies-agentgateway" title="7 practical MCP policies" subtitle="Community blog post with worked authorization, authentication, and guardrail recipes." icon="external-link" >}}
+  {{< card path="/documentation/mcp/mcp-authn" title="Аутентификация MCP" subtitle="Проверяйте токены, чтобы правила авторизации могли использовать утверждения JWT." >}}
+  {{< card path="/documentation/mcp/guardrails/about" title="Защитные правила MCP" subtitle="Сравните авторизацию MCP с процессорами защитных правил и условиями целей." >}}
+  {{< card path="/documentation/mcp/mcp-target-policies" title="Политики целей MCP" subtitle="Изучите другие политики, применяемые к отдельной цели." >}}
+  {{< card path="/documentation/mcp/mcp-observability" title="Наблюдаемость MCP" subtitle="Записывайте вызовы инструментов и их аргументы после завершения запроса." >}}
+  {{< card path="/reference/cel" title="Справочник CEL" subtitle="Ознакомьтесь с полным списком поддерживаемых переменных и функций." >}}
+  {{< card link="https://learncloudnative.com/blog/2026-08-14-7-practical-mcp-policies-agentgateway" title="7 практических политик MCP" subtitle="Статья сообщества с готовыми примерами авторизации, аутентификации и защитных правил." icon="external-link" >}}
 {{< /cards >}}

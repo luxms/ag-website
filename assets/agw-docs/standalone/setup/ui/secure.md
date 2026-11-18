@@ -1,34 +1,34 @@
-## About
+## Обзор {#about}
 
-To require users to authenticate, apply a browser {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[OIDC]({{< link-hextra path="/documentation/configuration/security/authentication/oidc/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[OIDC]({{< link-hextra path="/documentation/configuration/security/oidc/" >}}){{< /version >}} policy to the gateway that serves the UI. Unauthenticated requests are redirected to your identity provider (IdP) to log in, and only requests that pass the policies in `ui.policies` reach the UI.
+Чтобы требовать аутентификацию пользователей, примените браузерную политику {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[OIDC]({{< link-hextra path="/documentation/configuration/security/authentication/oidc/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[OIDC]({{< link-hextra path="/documentation/configuration/security/oidc/" >}}){{< /version >}} к шлюзу, обслуживающему интерфейс. Неаутентифицированные запросы перенаправляются к поставщику удостоверений (IdP) для входа, а до интерфейса доходят только запросы, прошедшие политики из `ui.policies`.
 
-The `ui.policies` section takes the same policies that a route takes, so you can also use {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}, {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[basic]({{< link-hextra path="/documentation/configuration/security/authentication/basic-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[basic]({{< link-hextra path="/documentation/configuration/security/basic-authn/" >}}){{< /version >}}, or {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[API key]({{< link-hextra path="/documentation/configuration/security/authentication/apikey-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[API key]({{< link-hextra path="/documentation/configuration/security/apikey-authn/" >}}){{< /version >}} authentication for programmatic access. To restrict which authenticated users get in, add an {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[authorization policy]({{< link-hextra path="/documentation/configuration/security/authorization/http-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[authorization policy]({{< link-hextra path="/documentation/configuration/security/http-authz/" >}}){{< /version >}} alongside the authentication policy. To send the access decision to your own policy service, such as Open Policy Agent (OPA), use an {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[external authorization]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[external authorization]({{< link-hextra path="/documentation/configuration/security/external-authz/" >}}){{< /version >}} (`extAuthz`) policy. The `ui.policies` section also accepts [cross-origin resource sharing (CORS)]({{< link-hextra path="/documentation/configuration/security/cors/" >}}) and [cross-site request forgery (CSRF)]({{< link-hextra path="/documentation/configuration/security/csrf/" >}}) policies.
+Раздел `ui.policies` принимает те же политики, что и маршрут, поэтому для программного доступа можно также использовать аутентификацию {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}, {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[базовую]({{< link-hextra path="/documentation/configuration/security/authentication/basic-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[базовую]({{< link-hextra path="/documentation/configuration/security/basic-authn/" >}}){{< /version >}} или {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[по ключу API]({{< link-hextra path="/documentation/configuration/security/authentication/apikey-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[по ключу API]({{< link-hextra path="/documentation/configuration/security/apikey-authn/" >}}){{< /version >}}. Чтобы ограничить круг допущенных аутентифицированных пользователей, добавьте {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[политику авторизации]({{< link-hextra path="/documentation/configuration/security/authorization/http-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[политику авторизации]({{< link-hextra path="/documentation/configuration/security/http-authz/" >}}){{< /version >}} рядом с политикой аутентификации. Чтобы передать решение о доступе собственному сервису политик, например Open Policy Agent (OPA), используйте политику {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[внешней авторизации]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[внешней авторизации]({{< link-hextra path="/documentation/configuration/security/external-authz/" >}}){{< /version >}} (`extAuthz`). Раздел `ui.policies` также принимает политики [совместного использования ресурсов между источниками (CORS)]({{< link-hextra path="/documentation/configuration/security/cors/" >}}) и [защиты от подделки межсайтовых запросов (CSRF)]({{< link-hextra path="/documentation/configuration/security/csrf/" >}}).
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
-The `oidc` policy in `ui.policies` also accepts bearer ID tokens, so CLI clients can call the UI's API without a browser session. The client sends an ID token from the same identity provider and client in the `Authorization: Bearer <token>` header. This default is `credentials: sessionOrBearer`. To accept only browser sessions, set `credentials: session`. For more information, see {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Bearer tokens for API clients]({{< link-hextra path="/documentation/configuration/security/authentication/oidc/#bearer-id-tokens" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Bearer tokens for API clients]({{< link-hextra path="/documentation/configuration/security/oidc/#bearer-id-tokens" >}}){{< /version >}}.
+Политика `oidc` в `ui.policies` также принимает ID-токены Bearer, поэтому клиенты CLI могут обращаться к API интерфейса без браузерной сессии. Клиент отправляет ID-токен от того же поставщика удостоверений и клиента в заголовке `Authorization: Bearer <token>`. По умолчанию используется `credentials: sessionOrBearer`. Чтобы принимать только браузерные сессии, задайте `credentials: session`. Подробнее см. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Токены Bearer для клиентов API]({{< link-hextra path="/documentation/configuration/security/authentication/oidc/#bearer-id-tokens" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Токены Bearer для клиентов API]({{< link-hextra path="/documentation/configuration/security/oidc/#bearer-id-tokens" >}}){{< /version >}}.
 {{< /version >}}
 
 > [!NOTE]
-> A policy in `ui.policies` applies only to the gateways that the `ui` section lists. It does not apply to the copy of the UI on the admin interface, which stays unauthenticated. That is safe by default, because the admin address is loopback-only, but it is a reason not to move it. For more information, see [The UI and the admin interface are not the same thing]({{< link-hextra path="/documentation/setup/ui/#admin-interface" >}}).
+> Политика в `ui.policies` применяется только к шлюзам из раздела `ui`. Она не распространяется на копию веб-интерфейса через административный интерфейс, которая остаётся без аутентификации. По умолчанию это безопасно, поскольку административный адрес ограничен loopback, но это ещё одна причина не менять его. Подробнее см. [Веб-интерфейс и административный интерфейс — разные вещи]({{< link-hextra path="/documentation/setup/ui/#admin-interface" >}}).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-1. [Install standalone agentgateway]({{< link-hextra path="/documentation/setup/install/" >}}).
-2. [Serve the UI on its own gateway]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}). The examples on this page apply the OIDC policy to the `ui-gateway` on port `4001` that you created in that guide.
-3. Set up an IdP, such as Keycloak or Microsoft Entra ID. Consider creating a client specifically for the UI, such as `agentgateway-ui`. For provider-specific setup instructions, see the [identity provider integrations]({{< link-hextra path="/integrations/auth/" >}}).
+1. [Установите автономный agentgateway]({{< link-hextra path="/documentation/setup/install/" >}}).
+2. [Разместите интерфейс на отдельном шлюзе]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}). Примеры на этой странице применяют политику OIDC к `ui-gateway` на порту `4001`, созданному в том руководстве.
+3. Настройте IdP, например Keycloak или Microsoft Entra ID. Рассмотрите создание отдельного клиента для интерфейса, например `agentgateway-ui`. Инструкции для отдельных поставщиков приведены в разделе [Интеграции с поставщиками удостоверений]({{< link-hextra path="/integrations/auth/" >}}).
 
-## Binary and Docker {#secure-binary-docker}
+## Бинарный файл и Docker {#secure-binary-docker}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-You can add the policies in the UI or in your configuration file.
+Политики можно добавить через интерфейс или в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}). UI access policies also require the UI to be on a gateway, such as the `ui-gateway` from [Serve the UI on its own gateway]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}).
+{{% tab name="Интерфейс" %}}
+Возможность сохранения из интерфейса зависит от режима хранения. Подробнее см. [Сохранение изменений из интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}). Политики доступа также требуют размещения интерфейса на шлюзе, например `ui-gateway` из руководства [Размещение интерфейса на отдельном шлюзе]({{< link-hextra path="/documentation/setup/ui/gateway-ui/" >}}).
 
-1. Set the environment variables for the session cookie key and the UI client that you created in your IdP.
-   * `OIDC_COOKIE_SECRET` is an AES-256-GCM key that agentgateway uses to encrypt session cookies. Generate 32 random bytes, encoded as 64 hexadecimal characters. If this key is missing, agentgateway does not start with an `oidc` policy.
-   * `REDIRECT_URI` must match the address that you serve the UI on, and it must be registered as a valid redirect URI in your IdP.
+1. Задайте переменные окружения для ключа cookie сессии и клиента интерфейса, созданного в IdP.
+   * `OIDC_COOKIE_SECRET` — ключ AES-256-GCM, которым agentgateway шифрует cookie сессии. Сгенерируйте 32 случайных байта в виде 64 шестнадцатеричных символов. Без этого ключа agentgateway не запускается с политикой `oidc`.
+   * `REDIRECT_URI` должен соответствовать адресу интерфейса и быть зарегистрирован в IdP как допустимый URI перенаправления.
 
    ```sh
    export OIDC_COOKIE_SECRET="$(openssl rand -hex 32)"
@@ -38,30 +38,30 @@ Whether the UI can save depends on your storage mode. For more information, see 
    export REDIRECT_URI=http://localhost:4001/oauth/callback
    ```
 
-2. Restart agentgateway from the same shell, so that agentgateway has these variables in its environment. In `hybrid` storage mode, agentgateway needs only `OIDC_COOKIE_SECRET`, because you enter the other values in the UI as literals in a later step. In Docker, add `-e OIDC_COOKIE_SECRET -e ISSUER_URL -e UI_CLIENT_ID -e UI_CLIENT_SECRET -e REDIRECT_URI` to your `docker run` command. For the full command, see the **Docker** tab in the **Config file** tab.
-3. Open the **Settings** > **UI** page on the admin interface, such as [http://localhost:15000/ui/settings/ui](http://localhost:15000/ui/settings/ui). The policies do not apply to the admin interface, so you keep access while you edit them. Confirm that the **Public gateway** dropdown shows `ui-gateway`.
-4. In the **UI access policies** section, click the **OIDC** card, and configure the following fields. In `file` storage mode, you can enter environment variable references, which agentgateway expands when it loads the configuration. This way, the client secret is not written into the file.
+2. Перезапустите agentgateway из той же оболочки, чтобы переменные присутствовали в его окружении. В режиме хранения `hybrid` agentgateway нужен только `OIDC_COOKIE_SECRET`: остальные значения вы введёте в интерфейсе как литералы позже. В Docker добавьте `-e OIDC_COOKIE_SECRET -e ISSUER_URL -e UI_CLIENT_ID -e UI_CLIENT_SECRET -e REDIRECT_URI` к команде `docker run`. Полная команда приведена на вкладке **Docker** внутри вкладки **Файл конфигурации**.
+3. Откройте страницу **Settings** > **UI** через административный интерфейс, например [http://localhost:15000/ui/settings/ui](http://localhost:15000/ui/settings/ui). Политики не применяются к административному интерфейсу, поэтому во время редактирования вы сохраняете доступ. Убедитесь, что в списке **Public gateway** указан `ui-gateway`.
+4. В разделе **UI access policies** нажмите карточку **OIDC** и настройте следующие поля. В режиме хранения `file` можно вводить ссылки на переменные окружения, которые agentgateway подставляет при загрузке конфигурации. Так секрет клиента не записывается в файл.
 
-   In `hybrid` storage mode, agentgateway stores the values as you enter them and does not expand environment variable references, so the screenshots and the following references do not apply. Enter the literal values instead, which also stores the client secret in the database. To keep the client secret out of the database, set the OIDC policy in your configuration file as shown in the **Config file** tab. A reference in the **Issuer** field fails the save with an error such as `invalid discovery uri derived from issuer '${ISSUER_URL}'`. For more information, see [`hybrid` mode]({{< link-hextra path="/documentation/setup/storage/#binary-hybrid" >}}).
+   В режиме хранения `hybrid` agentgateway сохраняет значения как введено и не подставляет переменные окружения, поэтому снимки экрана и следующие ссылки на переменные неприменимы. Введите буквальные значения; при этом секрет клиента также попадёт в базу данных. Чтобы не хранить секрет в базе, задайте политику OIDC в файле конфигурации, как показано на вкладке **Файл конфигурации**. Ссылка на переменную в поле **Issuer** приводит к ошибке сохранения, например `invalid discovery uri derived from issuer '${ISSUER_URL}'`. Подробнее см. [Режим `hybrid`]({{< link-hextra path="/documentation/setup/storage/#binary-hybrid" >}}).
 
-   1. **Issuer**: `${ISSUER_URL}`, or in `hybrid` mode, your issuer URL
-   2. **Client ID**: `${UI_CLIENT_ID}`, or in `hybrid` mode, your client ID
-   3. **Client secret**: `${UI_CLIENT_SECRET}`, or in `hybrid` mode, your client secret
-   4. **Redirect URI**: `${REDIRECT_URI}`, or in `hybrid` mode, your redirect URI
-   5. **Additional scopes**: Click the `profile` and `email` suggestions.
+   1. **Issuer**: `${ISSUER_URL}` или URL издателя в режиме `hybrid`
+   2. **Client ID**: `${UI_CLIENT_ID}` или идентификатор клиента в режиме `hybrid`
+   3. **Client secret**: `${UI_CLIENT_SECRET}` или секрет клиента в режиме `hybrid`
+   4. **Redirect URI**: `${REDIRECT_URI}` или URI перенаправления в режиме `hybrid`
+   5. **Additional scopes**: нажмите предложенные значения `profile` и `email`.
 
-   {{< reuse-image src="img/ui-settings-oidc.png" srcDark="img/ui-settings-oidc-dark.png" alt="UI OIDC settings drawer with the issuer URL from the ISSUER_URL environment variable" >}}
+   {{< reuse-image src="img/ui-settings-oidc.png" srcDark="img/ui-settings-oidc-dark.png" alt="Панель настроек OIDC интерфейса с URL издателя из переменной окружения ISSUER_URL" >}}
 
-   {{< reuse-image src="img/ui-settings-oidc-client.png" srcDark="img/ui-settings-oidc-client-dark.png" alt="UI OIDC settings drawer scrolled to the client ID, client secret, and redirect URI environment variables and the profile and email scopes" >}}
+   {{< reuse-image src="img/ui-settings-oidc-client.png" srcDark="img/ui-settings-oidc-client-dark.png" alt="Панель настроек OIDC интерфейса, прокрученная к переменным окружения идентификатора и секрета клиента, URI перенаправления и областям profile и email" >}}
 
-5. Click **Save policy**. The save fails if agentgateway cannot fetch the OIDC discovery document from the issuer. In `file` storage mode, the save also fails if a referenced environment variable is not set.
-6. Optional: Restrict access to users whose email address ends in `@example.com`.
-   1. Click the **Authorization** card, and click **Add rule**.
-   2. Keep **Allow** as the effect, and replace the example expression with `jwt.email.endsWith("@example.com")`.
-   3. Click **Save policy**.
-7. Open the UI at the gateway's address, such as [http://localhost:4001/ui/](http://localhost:4001/ui/). Instead of loading the UI, agentgateway shows a **Sign in** page. Click **Sign in with SSO** to log in with your OIDC provider. After you authenticate, you are returned to the UI.
+5. Нажмите **Save policy**. Сохранение завершается ошибкой, если agentgateway не может получить документ обнаружения OIDC от издателя. В режиме хранения `file` сохранение также завершается ошибкой, если переменная окружения, на которую есть ссылка, не задана.
+6. Необязательно: ограничьте доступ пользователями с адресом электронной почты, заканчивающимся на `@example.com`.
+   1. Нажмите карточку **Authorization**, затем **Add rule**.
+   2. Оставьте действие **Allow** и замените пример выражения на `jwt.email.endsWith("@example.com")`.
+   3. Нажмите **Save policy**.
+7. Откройте интерфейс по адресу шлюза, например [http://localhost:4001/ui/](http://localhost:4001/ui/). Вместо интерфейса agentgateway показывает страницу **Sign in**. Нажмите **Sign in with SSO**, чтобы войти через поставщика OIDC. После аутентификации вы вернётесь в интерфейс.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/standalone/setup/ui/secure-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -72,7 +72,7 @@ Whether the UI can save depends on your storage mode. For more information, see 
 
 ## Helm {#secure-helm}
 
-1. Save the details of the UI client that you created in your IdP as environment variables. The redirect URI must match the address that you expose the UI on, and it must be registered as a valid redirect URI in your IdP. If you plan to [expose the UI]({{< link-hextra path="/documentation/setup/ui/expose-ui/" >}}) on a hostname, use that hostname now so that you do not have to register a second redirect URI later.
+1. Сохраните сведения о клиенте интерфейса из IdP в переменных окружения. URI перенаправления должен соответствовать адресу, на котором опубликован интерфейс, и быть зарегистрирован в IdP как допустимый. Если планируете [опубликовать интерфейс]({{< link-hextra path="/documentation/setup/ui/expose-ui/" >}}) на имени хоста, используйте его сразу, чтобы позднее не регистрировать второй URI перенаправления.
 
    ```sh
    export ISSUER_URL=https://keycloak.example.com/realms/agentgateway
@@ -81,9 +81,9 @@ Whether the UI can save depends on your storage mode. For more information, see 
    export REDIRECT_URI=https://agentgateway.example.com/oauth/callback
    ```
 
-2. Create a Secret that holds the session cookie encryption key and the OIDC client secret.
+2. Создайте Secret с ключом шифрования cookie сессии и секретом клиента OIDC.
 
-   After a user logs in, agentgateway keeps the session in a browser cookie that it encrypts with the session cookie encryption key. The key is a random value that you generate, not a value that your IdP gives you. Agentgateway requires an AES-256-GCM key, which is 32 random bytes that are encoded as 64 hexadecimal characters. Agentgateway refuses to start when an `oidc` policy is set and this key is missing or is not that length.
+   После входа пользователя agentgateway хранит сессию в браузерном cookie, зашифрованном ключом шифрования cookie сессии. Ключ — случайное значение, которое генерируете вы, а не получаете от IdP. Agentgateway требует ключ AES-256-GCM: 32 случайных байта, представленных 64 шестнадцатеричными символами. При заданной политике `oidc` agentgateway отказывается запускаться, если ключ отсутствует или имеет другую длину.
 
    ```sh
    kubectl create secret generic agentgateway-ui-secrets \
@@ -93,15 +93,15 @@ Whether the UI can save depends on your storage mode. For more information, see 
    ```
 
    > [!NOTE]
-   > You choose the Secret's name, and you pass it to the chart in the `oidc.cookieSecretName` value in the next step. However, the key within the Secret must be named `OIDC_COOKIE_SECRET`, because the chart reads that exact key. The client secret key can have any name, as long as the `extraEnv` entry that you add in the next step refers to the same name. This example keeps both values in one Secret, but you can also keep them in separate Secrets. In that case, set `oidc.cookieSecretName` to the Secret that holds the cookie key, and point the `extraEnv` entry at the Secret that holds the client secret.
+   > Имя Secret выбираете вы и передаёте чарту через значение `oidc.cookieSecretName` на следующем шаге. Однако ключ внутри Secret должен называться `OIDC_COOKIE_SECRET`: чарт читает именно его. Ключ секрета клиента может иметь любое имя, если запись `extraEnv`, добавленная на следующем шаге, ссылается на то же имя. Здесь оба значения хранятся в одном Secret, но их можно разделить. Тогда задайте `oidc.cookieSecretName` равным имени Secret с ключом cookie, а запись `extraEnv` направьте на Secret с секретом клиента.
 
-3. Add the OIDC policy to the `ui` section, point the chart at the Secret, and pass the client secret to the pod as an environment variable.
+3. Добавьте политику OIDC в раздел `ui`, укажите чарту Secret и передайте секрет клиента в под через переменную окружения.
 
    {{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-   Set the chart value `oidc.enabled: true` to inject `OIDC_COOKIE_SECRET` from the named Secret. Setting only `oidc.cookieSecretName` does not inject the key, and agentgateway cannot start with an OIDC policy without it.
+   Задайте значение чарта `oidc.enabled: true` для передачи `OIDC_COOKIE_SECRET` из указанного Secret. Одного `oidc.cookieSecretName` недостаточно для передачи ключа, а без него agentgateway не может запуститься с политикой OIDC.
    {{< /version >}}
 
-   The heredoc in this step is unquoted, so your shell substitutes the issuer, client ID, and redirect URI as it writes the file. The `\$UI_CLIENT_SECRET` reference is escaped, so it stays in the file as a literal `$UI_CLIENT_SECRET` that agentgateway resolves from the pod environment at startup. This way, the client secret stays in the Secret instead of the ConfigMap.
+   Heredoc на этом шаге не заключён в кавычки, поэтому оболочка подставляет издателя, идентификатор клиента и URI перенаправления при записи файла. Ссылка `\$UI_CLIENT_SECRET` экранирована и остаётся в файле как литерал `$UI_CLIENT_SECRET`, который agentgateway разрешает из окружения пода при запуске. Так секрет клиента остаётся в Secret и не попадает в ConfigMap.
 
    ```yaml
    cat <<EOF > values.yaml
@@ -140,18 +140,18 @@ Whether the UI can save depends on your storage mode. For more information, see 
    EOF
    ```
 
-4. Upgrade the release with your values file.
+4. Обновите релиз с вашим файлом значений.
 
    {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
-5. Confirm that the pod is running.
+5. Убедитесь, что под работает.
 
    ```sh
    kubectl get pods -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
      -l app.kubernetes.io/name={{< reuse "agw-docs/standalone/helm-standalone-chart-name.md" >}}
    ```
 
-6. Port-forward the UI port again, and confirm that an unauthenticated request is redirected to your IdP.
+6. Снова настройте перенаправление порта интерфейса и убедитесь, что неаутентифицированный запрос перенаправляется к IdP.
 
    ```sh
    kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
@@ -162,56 +162,56 @@ Whether the UI can save depends on your storage mode. For more information, see 
    curl -s -o /dev/null -D- http://localhost:4001/ui | grep -i location
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    location: https://keycloak.example.com/realms/agentgateway/protocol/openid-connect/auth?response_type=code&client_id=agentgateway-ui&...
    ```
 
 > [!IMPORTANT]
-> Agentgateway fetches the OIDC discovery document at startup, so the issuer must be reachable from the pod. When the fetch fails, the pod does not start, and the logs report `failed to decode oidc discovery response from uri`. If the pod enters `CrashLoopBackOff` after you add the policy, check the issuer URL and any egress restrictions.
+> Agentgateway получает документ обнаружения OIDC при запуске, поэтому издатель должен быть доступен из пода. Если получить документ не удаётся, под не запускается, а журналы сообщают `failed to decode oidc discovery response from uri`. Если после добавления политики под переходит в `CrashLoopBackOff`, проверьте URL издателя и ограничения исходящего трафика.
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}
-## Choose what users can do {#access-model}
+## Выбор прав пользователей {#access-model}
 
-The policies in `ui.policies` decide what users can do after they log in, so you can match UI access to the teams in your IdP. Each request to a UI page or the UI API passes through the policies. By default, a user who logs in gets full access, which suits a small team of administrators. Full access includes saving configuration changes, managing all virtual keys, and editing `ui.policies`.
+Политики в `ui.policies` определяют действия, доступные пользователям после входа, что позволяет согласовать доступ к интерфейсу с командами в IdP. Каждый запрос к странице интерфейса или его API проходит через политики. По умолчанию вошедший пользователь получает полный доступ, что подходит небольшой команде администраторов. Он включает сохранение изменений конфигурации, управление всеми виртуальными ключами и редактирование `ui.policies`.
 
-To give different users different access, choose one of the following options.
+Чтобы предоставить пользователям разные права, выберите один из следующих вариантов.
 
-| Option | Effect |
+| Вариант | Результат |
 | -- | -- |
-| Authorization rules | Define your own roles from IdP claims, the request method, and the request path. For example, one group can save changes, and every other user can view. For more information, see [Set up an admin group](#admin-group). |
-| `extAuthz` policy | Your own authorization service, such as OPA, decides each UI request with any per-user rules that you write. For more information, see {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[External authorization]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[External authorization]({{< link-hextra path="/documentation/configuration/security/external-authz/" >}}){{< /version >}}. |
-| `readOnly` storage mode | Every user can view the UI and all configuration changes go through your configuration file. For more information, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/#binary-readonly" >}}). |
+| Правила авторизации | Определяют ваши роли по утверждениям IdP, методу и пути запроса. Например, одна группа может сохранять изменения, а все остальные — только просматривать. Подробнее см. [Настройка группы администраторов](#admin-group). |
+| Политика `extAuthz` | Ваш сервис авторизации, например OPA, принимает решение для каждого запроса интерфейса по любым заданным вами правилам для пользователей. Подробнее см. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Внешняя авторизация]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Внешняя авторизация]({{< link-hextra path="/documentation/configuration/security/external-authz/" >}}){{< /version >}}. |
+| Режим хранения `readOnly` | Все пользователи могут просматривать интерфейс, а все изменения конфигурации вносятся через файл конфигурации. Подробнее см. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/#binary-readonly" >}}). |
 
-### Set up an admin group {#admin-group}
+### Настройка группы администраторов {#admin-group}
 
-Add `allow` rules to the `authorization` policy in `ui.policies` to let one group of users save changes while every other user can view. The following example gives members of the `agentgateway-admins` group full access. Before you add the rules, check that your IdP adds a `groups` claim to the ID token. Without the claim, the group rule does not match, and saves from the UI on the gateway return a `403` response. The claim name and the group names depend on your IdP configuration.
+Добавьте правила `allow` в политику `authorization` раздела `ui.policies`, чтобы одна группа пользователей могла сохранять изменения, а остальные — только просматривать. Следующий пример предоставляет полный доступ участникам группы `agentgateway-admins`. Перед добавлением правил убедитесь, что IdP добавляет утверждение `groups` в ID-токен. Без него правило группы не совпадает, и сохранение через интерфейс на шлюзе возвращает `403`. Имена утверждения и групп зависят от конфигурации IdP.
 
-The example uses the following rules.
+В примере используются следующие правила.
 
-| Rule | Effect |
+| Правило | Результат |
 | -- | -- |
-| `"agentgateway-admins" in jwt.groups` | Members of the group have full access, including saving changes. |
-| `request.method == "GET"` | Every other user can open the UI pages and read the configuration, including any secrets that the configuration file stores inline, such as virtual keys, provider API keys, and OIDC client secrets. To hide secrets, narrow this rule to the paths that users need, or use an `extAuthz` policy. |
-| `request.path.startsWith("/api/logs/") \|\| request.path == "/api/cel"` | Every other user can also search and stream request logs, view analytics, and use the Common Expression Language (CEL) playground. These pages query data with `POST` requests, so this rule includes them in view access. |
+| `"agentgateway-admins" in jwt.groups` | Участники группы имеют полный доступ, включая сохранение изменений. |
+| `request.method == "GET"` | Все остальные пользователи могут открывать страницы интерфейса и читать конфигурацию, включая секреты, записанные непосредственно в файле: виртуальные ключи, ключи API поставщиков и секреты клиентов OIDC. Чтобы скрыть секреты, ограничьте это правило нужными пользователям путями или используйте политику `extAuthz`. |
+| `request.path.startsWith("/api/logs/") \|\| request.path == "/api/cel"` | Все остальные пользователи также могут искать и просматривать поток журналов запросов, смотреть аналитику и использовать площадку Common Expression Language (CEL). Эти страницы запрашивают данные через `POST`, поэтому правило включает их в права просмотра. |
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. In a Helm installation, port-forward the admin port.
+{{% tab name="Интерфейс" %}}
+1. При установке через Helm настройте перенаправление административного порта.
 
    ```sh
    kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
      deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} 15000:15000
    ```
 
-2. Open the **Settings** > **UI** page on the admin interface, such as [http://localhost:15000/ui/settings/ui](http://localhost:15000/ui/settings/ui).
-3. In the **UI access policies** section, click the **Authorization** card.
-4. For each rule in the table, click **Add rule**, keep **Allow** as the effect, and enter the expression.
-5. Click **Save policy**.
+2. Откройте страницу **Settings** > **UI** через административный интерфейс, например [http://localhost:15000/ui/settings/ui](http://localhost:15000/ui/settings/ui).
+3. В разделе **UI access policies** нажмите карточку **Authorization**.
+4. Для каждого правила из таблицы нажмите **Add rule**, оставьте действие **Allow** и введите выражение.
+5. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/standalone/setup/ui/secure-admin-group-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -220,36 +220,36 @@ The example uses the following rules.
 {{< reuse "agw-docs/standalone/setup/ui/secure-admin-group-config.md" >}}
 {{% /version %}}
 
-#### Verify the rules
+#### Проверка правил {#verify-the-rules}
 
-1. Log in to the UI on the gateway as a member of the `agentgateway-admins` group, and save a change to verify that the group rule matches. If the save returns a `403` response, check the name and values of the `groups` claim in your IdP, and update the rule.
-2. Log in to the UI as a user outside the group, and verify that you can browse the UI. When you save a change, the gateway returns a `403` response, because only members of the group can save changes, including changes to `ui.policies`.
+1. Войдите в интерфейс на шлюзе как участник группы `agentgateway-admins` и сохраните изменение, чтобы проверить срабатывание правила группы. Если сохранение возвращает `403`, проверьте имя и значения утверждения `groups` в IdP и обновите правило.
+2. Войдите как пользователь вне группы и убедитесь, что можете просматривать интерфейс. При сохранении изменения шлюз возвращает `403`: сохранять изменения, включая изменения `ui.policies`, могут только участники группы.
 
-## Choose how users are identified {#signed-in-user}
+## Выбор способа идентификации пользователей {#signed-in-user}
 
-Agentgateway identifies the user of each request with the `agentgateway.user` attribute. Request logs, analytics, and [virtual key owners]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#key-owners" >}}) record this value. By default, the value comes from the first of the following sources that has a value:
+Agentgateway идентифицирует пользователя каждого запроса атрибутом `agentgateway.user`. Это значение записывается в журналы запросов, аналитику и сведения о [владельцах виртуальных ключей]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#key-owners" >}}). По умолчанию берётся значение из первого непустого источника в следующем порядке:
 
-1. The metadata of a virtual key, in this order: `agentgateway.dev/owner`, `user`, `name`, then `owner`
-2. The `sub` claim, then the `email` claim, of a JWT or an OIDC session
-3. The username of a basic authentication request
-4. The client identity of a mutual TLS (mTLS) connection, such as the workload identity or the common name of the client certificate
+1. Метаданные виртуального ключа в порядке: `agentgateway.dev/owner`, `user`, `name`, затем `owner`
+2. Утверждение `sub`, затем `email` из JWT или сессии OIDC
+3. Имя пользователя из запроса с базовой аутентификацией
+4. Удостоверение клиента из соединения с взаимной TLS-аутентификацией (mTLS), например удостоверение рабочей нагрузки или общее имя сертификата клиента
 
-You choose which value identifies your users. Many IdPs set the `sub` claim to a stable ID, such as the UUID `1ed4bac1-9a81-4867-a81f-04cfc58bf0b2` in Keycloak. To record email addresses instead, set the user attribute to the following CEL expression.
+Вы выбираете, какое значение идентифицирует пользователей. Многие IdP задают утверждению `sub` стабильный идентификатор, например UUID `1ed4bac1-9a81-4867-a81f-04cfc58bf0b2` в Keycloak. Чтобы вместо него записывать адреса электронной почты, задайте атрибуту пользователя следующее выражение CEL.
 
-Your expression replaces the whole default order, not only the JWT part. For example, if you set the attribute to `jwt.email` alone, requests that use a virtual key no longer record a user. Key owners then stop appearing in request logs. The following expression keeps the default order and checks the `email` claim before the `sub` claim.
+Выражение заменяет весь порядок по умолчанию, а не только часть JWT. Например, если задать атрибут только как `jwt.email`, запросы с виртуальным ключом перестанут записывать пользователя и владельцы ключей исчезнут из журналов запросов. Следующее выражение сохраняет порядок по умолчанию и проверяет утверждение `email` перед `sub`.
 
 ```txt
 coalesce(apiKey["agentgateway.dev/owner"], apiKey.user, apiKey.name, apiKey.owner, jwt.email, jwt.sub, basicAuth.username, source.identity.namespace + "/" + source.identity.serviceAccount, source.subjectCn, null)
 ```
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open the **Logs** page, and click **Settings**.
-2. In the **Request log identity** section of the **Log settings** drawer, enter the expression in the **User attribute** field.
-3. Click **Save settings**.
+{{% tab name="Интерфейс" %}}
+1. Откройте страницу **Logs** и нажмите **Settings**.
+2. В разделе **Request log identity** панели **Log settings** введите выражение в поле **User attribute**.
+3. Нажмите **Save settings**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
-Set the `standardAttributes.user` field in the `config` section of your configuration file to the expression. In a Helm installation, the field is `config.config.standardAttributes.user` in your values file, because the `config` value holds the whole configuration file.
+{{% tab name="Файл конфигурации" %}}
+Задайте выражение в поле `standardAttributes.user` раздела `config` файла конфигурации. При установке через Helm это поле `config.config.standardAttributes.user` файла значений, поскольку значение `config` содержит весь файл конфигурации.
 
 ```yaml
 config:
@@ -259,11 +259,11 @@ config:
 {{% /tab %}}
 {{< /tabs >}}
 
-You can set the field to any CEL expression that returns a string. The account menu shows the user's name and email address from the `name` (or `preferred_username`) and `email` claims, so your expression changes the menu only when the token has neither. For an OIDC session, if your expression returns no value, agentgateway uses the `sub` claim instead, so the account menu and **Sign out** stay available.
+Можно использовать любое выражение CEL, возвращающее строку. Меню учётной записи показывает имя и адрес электронной почты из утверждений `name` (или `preferred_username`) и `email`, поэтому выражение меняет меню только при отсутствии обоих значений в токене. Для сессии OIDC, если выражение не возвращает значение, agentgateway использует утверждение `sub`, чтобы меню учётной записи и **Sign out** оставались доступны.
 
 
-#### Verify the changes
-Open the `/api/runtime` endpoint in the browser where you are logged in to the UI, such as [http://localhost:4001/api/runtime](http://localhost:4001/api/runtime). The `subject` field of the `user` object shows the value that agentgateway records for your requests.
+#### Проверка изменений {#verify-the-changes}
+Откройте конечную точку `/api/runtime` в браузере, в котором вы вошли в интерфейс, например [http://localhost:4001/api/runtime](http://localhost:4001/api/runtime). Поле `subject` объекта `user` показывает значение, записываемое agentgateway для ваших запросов.
 
 ```json
 "user": {
@@ -277,17 +277,17 @@ Open the `/api/runtime` endpoint in the browser where you are logged in to the U
 {{< /version >}}
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-## Authenticate CLI access {#agctl}
+## Аутентификация доступа из CLI {#agctl}
 
-To call the resource API of the UI from the command line, configure an [agctl connection profile]({{< link-hextra path="/documentation/operations/config-resources/#save-connection-profiles" >}}) with an exec credential plugin. The authentication policy of the API must accept the credential that the plugin returns, such as a JWT bearer token. A browser OIDC session does not authenticate CLI requests.
+Чтобы обращаться к API ресурсов интерфейса из командной строки, настройте [профиль подключения agctl]({{< link-hextra path="/documentation/operations/config-resources/#save-connection-profiles" >}}) с плагином учётных данных exec. Политика аутентификации API должна принимать учётные данные, возвращаемые плагином, например токен JWT Bearer. Браузерная сессия OIDC не аутентифицирует запросы CLI.
 
-To verify the connection, run `agctl standalone --gateway <profile-name> get all`. Set the URL of the profile to the authenticated gateway, without `/ui` or `/api`. The admin address remains a separate access path without authentication, as described earlier on this page.
+Для проверки подключения выполните `agctl standalone --gateway <profile-name> get all`. Задайте URL профиля равным адресу шлюза с аутентификацией, без `/ui` и `/api`. Административный адрес остаётся отдельным способом доступа без аутентификации, как описано выше.
 {{< /version >}}
 
-## Next steps
+## Следующие шаги {#next-steps}
 
-* [Expose the UI]({{< link-hextra path="/documentation/setup/ui/expose-ui/" >}}) on your own HTTPS hostname, now that a login is required.
-* [Choose where configuration is stored]({{< link-hextra path="/documentation/setup/storage/" >}}) so that the UI can save your changes.
+* [Опубликуйте интерфейс]({{< link-hextra path="/documentation/setup/ui/expose-ui/" >}}) на собственном имени хоста с HTTPS теперь, когда требуется вход.
+* [Выберите место хранения конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}), чтобы интерфейс мог сохранять изменения.
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}
-* [See who owns each virtual key]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#key-owners" >}}) and how the owner affects request logs.
+* [Узнайте владельца каждого виртуального ключа]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#key-owners" >}}) и его влияние на журналы запросов.
 {{< /version >}}

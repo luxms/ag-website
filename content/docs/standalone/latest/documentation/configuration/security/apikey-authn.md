@@ -1,33 +1,33 @@
 ---
-title: API Key authentication
+title: Аутентификация по API-ключу
 weight: 17
-description: Authenticate requests using API keys with configurable validation modes.
+description: "Аутентифицируйте запросы по API-ключам с настраиваемыми режимами проверки."
 ---
 
-Attaches to: {{< badge content="Listener" path="/documentation/configuration/listeners/">}} {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Слушатель" path="/documentation/configuration/listeners/">}} {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-{{< gloss "API Key" >}}API key{{< /gloss >}} {{< gloss "Authentication (AuthN)" >}}authentication{{< /gloss >}} enables authenticating requests based on a user-provided API key.
+{{< gloss "API Key" >}}API-ключ{{< /gloss >}} позволяет выполнять {{< gloss "Authentication (AuthN)" >}}аутентификацию{{< /gloss >}} запросов на основе ключа, предоставленного пользователем.
 
 > [!TIP]
-> This policy is about authenticating incoming requests. For attaching API keys to outgoing requests, see [Backend Authentication](../backend-authn).
+> Эта политика проверяет входящие запросы. Добавление API-ключей в исходящие запросы описано в разделе [Аутентификация в бэкендах](../backend-authn).
 >
-> Agentgateway removes validated API keys before forwarding requests. For LLM traffic, give clients virtual keys and keep provider keys on the gateway. See [Virtual keys]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}).
+> Agentgateway удаляет проверенные API-ключи перед передачей запросов. Для трафика LLM выдавайте клиентам виртуальные ключи, а ключи провайдеров храните на шлюзе. См. [Виртуальные ключи]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}).
 
-## Configure API key authentication
+## Настройка аутентификации по API-ключу {#configure-api-key-authentication}
 
-API Key authentication involves configuring a list of valid API keys, with associated metadata about the key (optional).
+Для аутентификации по API-ключу настройте список действительных ключей и при необходимости связанные с ними метаданные.
 
-Additionally, authentication can run in three different modes:
-* **Strict**: A valid API key must be present.
-* **Optional** (default): If an API key exists, validate it.  
-  *Warning*: This allows requests without an API key!
-* **Permissive**: Requests are never rejected. This setting is useful for usage of claims in later steps such as authorization or logging.  
-  *Warning*: This allows requests without an API key!
+Аутентификация поддерживает три режима:
+* **Strict**: запрос должен содержать действительный API-ключ.
+* **Optional** (по умолчанию): если API-ключ присутствует, он проверяется.
+  *Внимание*: этот режим разрешает запросы без API-ключа!
+* **Permissive**: запросы никогда не отклоняются. Режим полезен для использования утверждений на следующих этапах, например авторизации или журналирования.
+  *Внимание*: этот режим разрешает запросы без API-ключа!
 
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -46,7 +46,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -66,7 +66,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -86,10 +86,10 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-Later policies can now operate on the metadata associated with the API key. For example, you can set a custom `x-authenticated-user` header with the authenticated user from the API key metadata by adding a route-level transformation.
+Последующие политики могут использовать метаданные API-ключа. Например, преобразование на уровне маршрута может задать заголовок `x-authenticated-user` с аутентифицированным пользователем из метаданных ключа.
 
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -112,7 +112,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -136,7 +136,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -161,11 +161,11 @@ routes:
 {{< /tab >}}
 {{< /tabs >}}
 
-## LLM budgets and model access
+## Бюджеты LLM и доступ к моделям {#llm-budgets-and-model-access}
 
-To generate hashed LLM keys and manage their restrictions at runtime, see [Set up virtual keys (agctl)]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#agctl" >}}). The `agctl standalone keys` command manages the keys in `llm.policies.apiKey.keys`. An API key policy that you attach directly to an HTTP route or to the MCP configuration stays part of the resource that contains it.
+Создание хешированных ключей LLM и управление их ограничениями во время работы описаны в разделе [Настройка виртуальных ключей (agctl)]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#agctl" >}}). Команда `agctl standalone keys` управляет ключами в `llm.policies.apiKey.keys`. Политика API-ключей, применённая непосредственно к HTTP-маршруту или конфигурации MCP, остаётся частью содержащего её ресурса.
 
-An API key entry can carry two fields that apply to LLM traffic. The `budgets` field sets a per-key budget that caps what the key spends. The `allowedModels` field limits the top-level model that the key can request. Provider server-side tools, such as the Anthropic advisor tool, can use models outside the list. Both fields work with a `key` entry and with a `keyHash` entry.
+Запись API-ключа может содержать два поля для трафика LLM. Поле `budgets` задаёт бюджет расходов для ключа. Поле `allowedModels` ограничивает модели верхнего уровня, которые ключ может запрашивать. Серверные инструменты провайдера, например Anthropic advisor, могут использовать модели вне списка. Оба поля работают с записями `key` и `keyHash`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -199,22 +199,22 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `allowedModels` | Model name patterns that can match the request's top-level model. Each entry is an exact name or a pattern with one `*` wildcard. Omit the field to leave the key unconstrained, or set an empty list to deny every model. The field does not check models that provider server-side tools use. You cannot combine `*` with another pattern. |
-| `budgets` | List of budgets that are charged independently after each LLM response. |
-| `budgets[].name` | Names the budget within its key. The name must be unique among that key's budgets. |
-| `budgets[].limit.unit` | `USD` to cap realized cost, or `Tokens` to cap token usage. |
-| `budgets[].limit.amount` | The maximum usage for the budget. A `Tokens` amount must be a whole number. A `USD` amount takes up to nine decimal places. |
-| `budgets[].window` | Optional rolling-window block. Omit this block when the budget must keep accumulating usage and never reset. |
-| `budgets[].window.rolling` | Length of the fixed usage window, such as `1h`, `24h`, or `30d`. Windows are aligned to the Unix epoch rather than to the key's first request. |
-| `budgets[].onBudgetExceeded` | `Block` to reject requests with a `429` after the limit is passed, or `Audit` to record the overage and allow the request. |
+| `allowedModels` | Шаблоны имён моделей для сопоставления с моделью верхнего уровня в запросе. Каждая запись — точное имя или шаблон с одним символом подстановки `*`. Не задавайте поле, чтобы не ограничивать ключ, или задайте пустой список для запрета всех моделей. Поле не проверяет модели, используемые серверными инструментами провайдера. Нельзя сочетать `*` с другим шаблоном. |
+| `budgets` | Список бюджетов, которые учитываются независимо после каждого ответа LLM. |
+| `budgets[].name` | Имя бюджета внутри ключа. Оно должно быть уникальным среди бюджетов этого ключа. |
+| `budgets[].limit.unit` | `USD` ограничивает фактическую стоимость, `Tokens` — использование токенов. |
+| `budgets[].limit.amount` | Максимальное использование бюджета. Для `Tokens` требуется целое число. Для `USD` допускается до девяти знаков после запятой. |
+| `budgets[].window` | Необязательный блок окна учёта. Не задавайте его, если использование должно накапливаться без сброса. |
+| `budgets[].window.rolling` | Длина фиксированного окна учёта, например `1h`, `24h` или `30d`. Окна отсчитываются от эпохи Unix, а не от первого запроса ключа. |
+| `budgets[].onBudgetExceeded` | `Block` отклоняет запросы с `429` после превышения лимита; `Audit` фиксирует превышение и разрешает запрос. |
 
-Two requirements apply to `budgets` only, and agentgateway refuses to start if either is unmet:
+Только для `budgets` действуют два требования. Если любое не выполнено, agentgateway не запускается:
 
-- The configuration must set `config.database.url`, because agentgateway stores budget counts in a database. Setting `config.logging.database.url` instead does not satisfy this requirement, because that field configures request logging only. For more information, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).
-- Every key that has a budget must set `metadata.name`, which identifies the key in budget counts, logs, and the admin API.
+- Конфигурация должна задавать `config.database.url`: agentgateway хранит счётчики бюджетов в базе данных. Одного `config.logging.database.url` недостаточно: это поле настраивает только журналирование запросов. Подробнее см. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
+- Для каждого ключа с бюджетом нужно задать `metadata.name`, идентифицирующее ключ в счётчиках бюджетов, журналах и административном API.
 
-The `allowedModels` field has neither requirement, so you can use it without a database.
+Для `allowedModels` эти требования не действуют, поэтому поле можно использовать без базы данных.
 
-For a walkthrough that enforces both fields and checks the results, see [Per-key dollar or token budgets]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}).
+Пошаговый пример применения обоих полей и проверки результатов см. в разделе [Бюджеты в долларах или токенах для отдельных ключей]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}).

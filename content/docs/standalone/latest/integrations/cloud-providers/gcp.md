@@ -1,16 +1,16 @@
 ---
 title: Google Cloud
 weight: 20
-description: Run agentgateway on Google Cloud and reach Vertex AI with a service account instead of an API key.
+description: Запустите agentgateway в Google Cloud и обращайтесь к Vertex AI с сервисной учётной записью вместо ключа API.
 aliases:
   - ../platforms/gcp/
 ---
 
-Run agentgateway on Cloud Run or GKE, and reach [Vertex AI]({{< link-hextra path="/integrations/llm/providers/vertex/" >}}) with the service account that Google Cloud already attaches to the workload. No API key goes into your configuration file.
+Запустите agentgateway в Cloud Run или GKE и обращайтесь к [Vertex AI]({{< link-hextra path="/integrations/llm/providers/vertex/" >}}) с сервисной учётной записью, которую Google Cloud уже прикрепляет к рабочей нагрузке. Ключ API не попадает в файл конфигурации.
 
-## Authenticate with a service account
+## Аутентификация с сервисной учётной записью {#authenticate-with-a-service-account}
 
-On Cloud Run and GKE, Google Cloud supplies credentials to the workload through its service account, which agentgateway reads with [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials) (ADC). ADC is the default for the `vertex` provider, so `auth.gcp` only makes that choice explicit.
+В Cloud Run и GKE Google Cloud предоставляет рабочей нагрузке учётные данные через её сервисную учётную запись. Agentgateway читает их через [Application Default Credentials](https://docs.cloud.google.com/docs/authentication/application-default-credentials) (ADC). ADC используется по умолчанию для провайдера `vertex`, поэтому `auth.gcp` лишь делает этот выбор явным.
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
@@ -30,32 +30,32 @@ llm:
         type: accessToken
 ```
 
-Review the following table to understand this configuration.
+Изучите следующую таблицу, чтобы понять эту конфигурацию.
 
-| Setting | Description |
+| Настройка | Описание |
 |---------|-------------|
-| `name` | The model name to match in incoming requests. |
-| `provider` | The LLM provider, set to `vertex` for Vertex AI. |
-| `params.model` | The Vertex AI model to send upstream, which does not have to match `name`. |
-| `params.vertexProject` | The Google Cloud project ID. |
-| `params.vertexRegion` | The Google Cloud region. Defaults to `global` if not set. |
-| `auth.gcp.type` | The token to fetch through ADC. Use `accessToken` for Vertex AI. Use `idToken` when the upstream is a Cloud Run service or another endpoint that verifies an identity token. |
+| `name` | Имя модели для сопоставления во входящих запросах. |
+| `provider` | Провайдер LLM; для Vertex AI задайте `vertex`. |
+| `params.model` | Модель Vertex AI, передаваемая вышестоящему сервису; она не обязана совпадать с `name`. |
+| `params.vertexProject` | Идентификатор проекта Google Cloud. |
+| `params.vertexRegion` | Регион Google Cloud. Если не задан, используется `global`. |
+| `auth.gcp.type` | Токен, получаемый через ADC. Для Vertex AI используйте `accessToken`. Используйте `idToken`, если вышестоящий сервис — Cloud Run или другая конечная точка, проверяющая токен удостоверения. |
 
-For the full list of Vertex AI settings, see [Vertex AI]({{< link-hextra path="/integrations/llm/providers/vertex/" >}}). For direct Gemini API access with an API key instead, see [Google Gemini]({{< link-hextra path="/integrations/llm/providers/gemini/" >}}).
+Полный список настроек Vertex AI см. в разделе [Vertex AI]({{< link-hextra path="/integrations/llm/providers/vertex/" >}}). Для прямого доступа к Gemini API с ключом API см. [Google Gemini]({{< link-hextra path="/integrations/llm/providers/gemini/" >}}).
 
-## Run on Cloud Run
+## Запуск в Cloud Run {#run-on-cloud-run}
 
-Run agentgateway as a serverless container. Cloud Run gives the container an identity through its service account and can mount your configuration file from Secret Manager.
+Запустите agentgateway как бессерверный контейнер. Cloud Run предоставляет контейнеру удостоверение через сервисную учётную запись и может смонтировать файл конфигурации из Secret Manager.
 
 {{% steps %}}
 
-### Store the configuration file as a secret
+### Сохраните файл конфигурации как секрет {#store-the-configuration-file-as-a-secret}
 
 ```bash
 gcloud secrets create agentgateway-config --data-file=config.yaml
 ```
 
-### Deploy the service
+### Разверните сервис {#deploy-the-service}
 
 ```bash
 gcloud run deploy agentgateway \
@@ -69,29 +69,29 @@ gcloud run deploy agentgateway \
 
 {{% /steps %}}
 
-Note the following details.
+Обратите внимание на следующие сведения.
 
-* **Port 4000 carries LLM traffic.** When your configuration file defines no gateway, the implied `default` gateway serves LLM traffic on port `4000` and MCP traffic on port `3000`. Set `--port` to the port that carries the traffic you route. For more information, see [Configuration modes]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
-* **The service account is the credential.** Because `auth.gcp` uses ADC, `--service-account` is what lets agentgateway call Vertex AI. No API key is needed in the deploy command or in the configuration file.
-* **A secret mount is read-only.** Set `config.storage.mode` to `readOnly` so that writes from the UI fail with a clear message instead of a filesystem error. For more information, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).
+* **Порт 4000 обслуживает трафик LLM.** Если файл конфигурации не определяет шлюз, неявный шлюз `default` обслуживает трафик LLM на порту `4000`, а трафик MCP — на порту `3000`. Задайте `--port` равным порту для того трафика, который вы маршрутизируете. Подробнее см. [Режимы конфигурации]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
+* **Сервисная учётная запись служит учётными данными.** Поскольку `auth.gcp` использует ADC, именно `--service-account` позволяет agentgateway вызывать Vertex AI. Ключ API не нужен ни в команде развёртывания, ни в файле конфигурации.
+* **Секрет монтируется только для чтения.** Задайте `config.storage.mode` равным `readOnly`, чтобы попытки записи из веб-интерфейса завершались понятным сообщением, а не ошибкой файловой системы. Подробнее см. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
 
 > [!IMPORTANT]
-> The example uses `--no-allow-unauthenticated`. A gateway that holds Vertex AI access is a credential of its own, so anyone who can reach it can spend against your project. If you do need public access, put an authentication policy in front of it. For more information, see [Authentication and identity]({{< link-hextra path="/integrations/auth/" >}}).
+> В примере используется `--no-allow-unauthenticated`. Шлюз с доступом к Vertex AI сам по себе даёт возможность использовать ресурс, поэтому любой, кто может обратиться к нему, может расходовать средства вашего проекта. Если публичный доступ необходим, установите перед ним политику аутентификации. Подробнее см. [Аутентификация и идентификация]({{< link-hextra path="/integrations/auth/" >}}).
 
-## Run on GKE
+## Запуск в GKE {#run-on-gke}
 
-GKE is an ordinary Kubernetes distribution as far as agentgateway is concerned. Two options are available.
+С точки зрения agentgateway GKE — обычный дистрибутив Kubernetes. Доступны два варианта.
 
-* Run standalone agentgateway as a Deployment with the [Helm chart]({{< link-hextra path="/documentation/setup/install/helm/" >}}). Bind the Kubernetes service account to a Google service account with Workload Identity Federation, and the same `auth.gcp` configuration applies.
-* Run the [Kubernetes control plane]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}}), which manages agentgateway proxies from Kubernetes custom resources and the Kubernetes Gateway API.
+* Запустите автономный agentgateway как Deployment с помощью [Helm-чарта]({{< link-hextra path="/documentation/setup/install/helm/" >}}). Свяжите сервисную учётную запись Kubernetes с сервисной учётной записью Google через Workload Identity Federation; та же конфигурация `auth.gcp` будет работать.
+* Запустите [управляющий компонент Kubernetes]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}}), который управляет прокси agentgateway с помощью пользовательских ресурсов Kubernetes и Kubernetes Gateway API.
 
 {{< cards >}}
-  {{< card link="https://agentgateway.dev/docs/kubernetes/" title="Kubernetes mode docs" icon="external-link" >}}
+  {{< card link="https://agentgateway.dev/docs/kubernetes/" title="Документация по режиму Kubernetes" icon="external-link" >}}
 {{< /cards >}}
 
-## IAM roles
+## Роли IAM {#iam-roles}
 
-Create a service account and grant it the roles that agentgateway needs.
+Создайте сервисную учётную запись и предоставьте ей роли, необходимые agentgateway.
 
 ```bash
 # Create the service account
@@ -109,19 +109,19 @@ gcloud secrets add-iam-policy-binding agentgateway-config \
   --role "roles/secretmanager.secretAccessor"
 ```
 
-## Google Cloud services
+## Сервисы Google Cloud {#google-cloud-services}
 
-| Service | How it is used |
+| Сервис | Применение |
 |-------------|---------|
-| [Vertex AI]({{< link-hextra path="/integrations/llm/providers/vertex/" >}}) | Gemini and other models, reached with the service account |
-| [Google Gemini]({{< link-hextra path="/integrations/llm/providers/gemini/" >}}) | Direct Gemini API access with an API key |
-| [Secret Manager](https://cloud.google.com/security/products/secret-manager) | Storage for the configuration file and for the API keys of non-Google providers |
-| Cloud Load Balancing | Load balancing and TLS termination in front of the gateway port |
-| Cloud Monitoring | Metrics collection, through a [Prometheus]({{< link-hextra path="/documentation/observability/metrics/prometheus/" >}}) scrape |
-| Cloud Trace | Trace collection, through an [OpenTelemetry]({{< link-hextra path="/documentation/observability/traces/configs/otel/" >}}) collector |
+| [Vertex AI]({{< link-hextra path="/integrations/llm/providers/vertex/" >}}) | Gemini и другие модели, доступные через сервисную учётную запись |
+| [Google Gemini]({{< link-hextra path="/integrations/llm/providers/gemini/" >}}) | Прямой доступ к Gemini API с ключом API |
+| [Secret Manager](https://cloud.google.com/security/products/secret-manager) | Хранение файла конфигурации и ключей API провайдеров вне Google |
+| Cloud Load Balancing | Балансировка нагрузки и завершение TLS перед портом шлюза |
+| Cloud Monitoring | Сбор метрик путём опроса [Prometheus]({{< link-hextra path="/documentation/observability/metrics/prometheus/" >}}) |
+| Cloud Trace | Сбор трассировок через коллектор [OpenTelemetry]({{< link-hextra path="/documentation/observability/traces/configs/otel/" >}}) |
 
-## Next steps
+## Следующие шаги {#next-steps}
 
-* [Vertex AI]({{< link-hextra path="/integrations/llm/providers/vertex/" >}}) for the full provider reference.
-* [Set up the UI]({{< link-hextra path="/documentation/setup/ui/" >}}) to serve the web interface on a gateway.
-* [Choose where configuration is stored]({{< link-hextra path="/documentation/setup/storage/" >}}) before you mount a read-only secret.
+* [Vertex AI]({{< link-hextra path="/integrations/llm/providers/vertex/" >}}) — полный справочник провайдера.
+* [Настройте веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/" >}}), чтобы обслуживать его на шлюзе.
+* [Выберите место хранения конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}) перед монтированием секрета только для чтения.

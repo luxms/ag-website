@@ -1,7 +1,7 @@
 ---
-title: Identity providers
+title: Провайдеры удостоверений
 weight: 50
-description: Exchange tokens at a specific identity provider's token endpoint, such as the Google Cloud Security Token Service.
+description: "Обменивайте токены через конечную точку конкретного провайдера удостоверений, например Google Cloud Security Token Service."
 ---
 
 {{< reuse "agw-docs/pages/security/backend-authn-te-idps-index.md" >}}

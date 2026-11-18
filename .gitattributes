@@ -1,0 +1,3 @@
+# Preserve the exact upstream extracts, including terminal blank lines, so their
+# recorded provenance hashes remain valid.
+translation/sources/external/** whitespace=-blank-at-eof

@@ -1,23 +1,23 @@
 ---
-title: Web UIs & agent frameworks
+title: Веб-интерфейсы и фреймворки агентов
 weight: 10
-description: Integrate agentgateway with popular web interfaces and agent frameworks for enterprise governance
+description: Интегрируйте agentgateway с популярными веб-интерфейсами и фреймворками агентов для корпоративного управления.
 ---
 
-Agentgateway provides a unified control plane to secure, observe, and audit all AI communications from web UIs and agent frameworks. By routing LLM, A2A, and MCP traffic through agentgateway, enterprises gain complete visibility and governance over their AI infrastructure.
+Agentgateway предоставляет единую плоскость управления для защиты, наблюдения и аудита всех взаимодействий с ИИ из веб-интерфейсов и фреймворков агентов. Направляя трафик LLM, A2A и MCP через agentgateway, организации получают полную видимость своей инфраструктуры ИИ и средства управления ею.
 
 > [!NOTE]
-> Looking for a UI to review your agentgateway resources such as routes and policies? Check out the [agentgateway UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}) guide.
+> Нужен интерфейс для просмотра ресурсов agentgateway, например маршрутов и политик? См. руководство [Веб-интерфейс agentgateway]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}).
 >
-> On this page, you learn about connecting other AI web UI tools to agentgateway instead of directly to the backing LLM providers.
+> На этой странице описано подключение других веб-интерфейсов ИИ к agentgateway вместо прямого подключения к провайдерам LLM.
 
-## Why Use agentgateway with Web UIs?
+## Зачем использовать agentgateway с веб-интерфейсами? {#why-use-agentgateway-with-web-uis}
 
-Web UIs and agent frameworks typically connect directly to LLM providers and tool servers, creating blind spots for security and compliance teams. Agentgateway sits between these interfaces and your AI backends to provide the following.
+Веб-интерфейсы и фреймворки агентов обычно подключаются напрямую к провайдерам LLM и серверам инструментов, оставляя часть взаимодействий вне контроля служб безопасности и соответствия требованиям. Agentgateway располагается между этими интерфейсами и бэкендами ИИ и предоставляет следующие возможности.
 
-- **Centralized Authentication** - Enforce consistent auth policies across all AI interfaces
-- **Access Control** - Fine-grained RBAC for models, tools, and agent capabilities
-- **Audit Logging** - Complete trace of all LLM prompts, tool calls, and agent interactions
-- **Rate Limiting** - Prevent runaway costs and resource exhaustion
-- **Content Filtering** - Block sensitive data from leaving your environment
-- **Observability** - Metrics, traces, and dashboards for all AI traffic
+- **Централизованная аутентификация** — единые политики аутентификации для всех интерфейсов ИИ.
+- **Контроль доступа** — детальный RBAC для моделей, инструментов и возможностей агентов.
+- **Журналы аудита** — полный след всех промптов LLM, вызовов инструментов и взаимодействий агентов.
+- **Ограничение частоты запросов** — предотвращение неконтролируемых расходов и исчерпания ресурсов.
+- **Фильтрация контента** — блокировка передачи конфиденциальных данных за пределы окружения.
+- **Наблюдаемость** — метрики, трассировки и панели для всего трафика ИИ.

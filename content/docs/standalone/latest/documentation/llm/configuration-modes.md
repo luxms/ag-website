@@ -1,54 +1,54 @@
 ---
-title: Routing-based configuration for LLMs
+title: Конфигурация LLM на основе маршрутов
 weight: 100
-description: Use traditional HTTP routing configuration for advanced use cases like path-based routing and non-LLM backends
+description: "Используйте обычную конфигурацию HTTP-маршрутизации для сложных сценариев: маршрутизации по пути и бэкендов без LLM."
 ---
 
-Agentgateway offers two ways to configure LLM providers, each optimized for different use cases.
+Agentgateway предлагает два способа настройки провайдеров LLM для разных сценариев.
 
-- [LLM-based configuration](#simplified-llm-configuration)
-- [Routing-based configuration](#routing-based-configuration)
+- [Конфигурация на основе LLM](#simplified-llm-configuration)
+- [Конфигурация на основе маршрутов](#routing-based-configuration)
 
-Both modes serve traffic on a [gateway]({{< link-hextra path="/documentation/configuration/gateways/" >}}), which defines the port that agentgateway listens on. The difference is how you describe what the gateway serves: the `llm` section describes models, and the `routes` section describes HTTP routes and backends.
+Оба режима обслуживают трафик на [шлюзе]({{< link-hextra path="/documentation/configuration/gateways/" >}}), определяющем порт прослушивания agentgateway. Различается способ описания обслуживаемого трафика: раздел `llm` описывает модели, а `routes` — маршруты HTTP и бэкенды.
 
-## Choosing between the two
+## Выбор режима {#choosing-between-the-two}
 
-Use this decision tree to choose the right configuration mode.
+Выберите подходящий режим конфигурации с помощью следующей схемы решений.
 
 > [!NOTE]
-> You can use both configuration modes in the same file if needed, but typically one mode is sufficient for most use cases.
+> При необходимости оба режима можно использовать в одном файле, но для большинства сценариев достаточно одного.
 
-| Question | Answer | Recommendation |
+| Вопрос | Ответ | Рекомендация |
 |----------|--------|----------------|
-| Are you only routing to LLM providers? | Yes | LLM-based configuration |
-| Do you need model-based routing with header matching? | Yes | LLM-based configuration |
-| Do you need custom, path-based routing (e.g., `/openai`, `/anthropic`)? | Yes | Routing-based configuration |
-| Do you need to route to non-LLM backends? | Yes | Routing-based configuration |
-| Do you need to serve different content on different ports? | Yes | Routing-based configuration |
+| Вы направляете запросы только провайдерам LLM? | Да | Конфигурация на основе LLM |
+| Нужна маршрутизация по моделям с сопоставлением заголовков? | Да | Конфигурация на основе LLM |
+| Нужна собственная маршрутизация по пути, например `/openai`, `/anthropic`? | Да | Конфигурация на основе маршрутов |
+| Нужна маршрутизация к бэкендам без LLM? | Да | Конфигурация на основе маршрутов |
+| Нужно обслуживать разный контент на разных портах? | Да | Конфигурация на основе маршрутов |
 
-## Simplified LLM configuration
+## Упрощённая конфигурация LLM {#simplified-llm-configuration}
 
-The simplified `llm` configuration is designed specifically for LLM use cases. Use this approach when your primary goal is to route traffic to LLM providers.
+Упрощённая конфигурация `llm` предназначена специально для сценариев LLM. Используйте её, если основная задача — маршрутизация трафика провайдерам LLM.
 
-In general, the docs use the simplified LLM configuration.
+В документации обычно используется упрощённая конфигурация LLM.
 
-### About
+### Описание {#about}
 
-When to use the simplified LLM configuration:
+Когда использовать упрощённую конфигурацию LLM:
 
-- You are building an LLM gateway or AI proxy.
-- You need to route requests to one or more LLM providers.
-- You want model-based routing with header matching.
-- You need LLM-specific policies like JWT authentication or authorization.
+- Вы создаёте шлюз LLM или прокси ИИ.
+- Нужно направлять запросы одному или нескольким провайдерам LLM.
+- Нужна маршрутизация по моделям с сопоставлением заголовков.
+- Нужны политики для LLM, например аутентификация JWT или авторизация.
 
-The benefits of this approach are:
+Преимущества этого подхода:
 
-- **Concise**: Less configuration needed for common LLM scenarios.
-- **Model-centric**: Focus on LLM models rather than HTTP routing.
-- **LLM policies**: Built-in support for JWT auth and authorization rules.
-- **Easy multi-provider**: Simple syntax for routing to multiple providers.
+- **Краткость**: меньше настроек для типичных сценариев LLM.
+- **Ориентация на модели**: основное внимание моделям LLM, а не маршрутизации HTTP.
+- **Политики LLM**: встроенная поддержка аутентификации JWT и правил авторизации.
+- **Несколько провайдеров**: простой синтаксис маршрутизации к нескольким провайдерам.
 
-### Example
+### Пример {#example}
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -61,7 +61,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 
-### Advanced example with policies and matching
+### Расширенный пример с политиками и сопоставлением {#advanced-example-with-policies-and-matching}
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -94,19 +94,19 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 
-### LLM listener ports and TLS
+### Порты слушателя LLM и TLS {#llm-listener-ports-and-tls}
 
-To set the port and TLS settings for LLM traffic, define a gateway and attach the `llm` section to it. When you omit the `gateways` field, the `llm` section attaches to the gateway named `default`. The `mcp` and `ui` sections attach the same way, so all three can share one port.
+Чтобы задать порт и TLS для трафика LLM, определите шлюз и привяжите к нему раздел `llm`. Если поле `gateways` не задано, раздел `llm` привязывается к шлюзу `default`. Разделы `mcp` и `ui` привязываются так же, поэтому все три могут использовать один порт.
 
-When your configuration file defines no gateway at all, such as the earlier basic example, the implied `default` gateway serves LLM traffic on port `4000` and MCP traffic on port `3000`. Requests use the OpenAI-compatible paths, such as `http://localhost:4000/v1/chat/completions`.
+Если в файле вообще нет шлюзов, как в базовом примере выше, неявный шлюз `default` обслуживает LLM на порту `4000`, а MCP — на порту `3000`. Запросы используют совместимые с OpenAI пути, например `http://localhost:4000/v1/chat/completions`.
 
 > [!NOTE]
-> The `llm.port`, `llm.tls`, and `mcp.port` fields are deprecated in favor of gateways. They still work, and setting them overrides these defaults.
+> Поля `llm.port`, `llm.tls` и `mcp.port` устарели в пользу шлюзов. Они продолжают работать и при задании переопределяют эти значения по умолчанию.
 
-Use the gateway's `tls` field to serve LLM traffic over TLS.
-- Most deployments only need `cert` and `key`.
-- Use `root` for a custom trust bundle or mTLS.
-- Other advanced TLS tuning options include `cipherSuites`, `minTLSVersion`, `maxTLSVersion`, and `keyExchangeGroups`.
+Используйте поле шлюза `tls` для обслуживания трафика LLM по TLS.
+- В большинстве развёртываний нужны только `cert` и `key`.
+- Используйте `root` для собственного набора доверенных сертификатов или mTLS.
+- Другие расширенные настройки TLS: `cipherSuites`, `minTLSVersion`, `maxTLSVersion` и `keyExchangeGroups`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -130,28 +130,28 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 
-For more MCP listener context, see [MCP overview]({{< link-hextra path="/documentation/mcp/" >}}).
+Подробнее о слушателе MCP см. [Обзор MCP]({{< link-hextra path="/documentation/mcp/" >}}).
 
-## Routing-based configuration
+## Конфигурация на основе маршрутов {#routing-based-configuration}
 
-The `gateways` and `routes` configuration provides full control over HTTP routing. Use this approach when you need advanced HTTP routing capabilities or non-LLM backends.
+Конфигурация `gateways` и `routes` предоставляет полный контроль маршрутизации HTTP. Используйте её для расширенной HTTP-маршрутизации или бэкендов без LLM.
 
-### About
+### Описание {#about-1}
 
-When to use the routing-based configuration:
+Когда использовать конфигурацию на основе маршрутов:
 
-- You need complex HTTP routing based on paths, methods, or query parameters.
-- You are routing to non-LLM backends alongside LLM providers.
-- You need fine-grained control over listeners and ports.
-- You require advanced HTTP policies like CORS, rate limiting, or transformations.
+- Нужна сложная HTTP-маршрутизация по путям, методам или параметрам запроса.
+- Вы направляете запросы и провайдерам LLM, и бэкендам без LLM.
+- Нужен детальный контроль слушателей и портов.
+- Нужны расширенные политики HTTP, например CORS, ограничение частоты запросов или преобразования.
 
-The benefits of this approach are:
-- **Flexible routing**: Full HTTP routing capabilities with path, method, query, and header matching.
-- **Mixed backends**: Route to both LLM and non-LLM backends in the same configuration.
-- **HTTP policies**: Access to all HTTP-level policies like CORS, rate limiting, and transformations.
-- **Multiple gateways**: Configure different ports and protocols, and serve the same route on more than one of them.
+Преимущества этого подхода:
+- **Гибкая маршрутизация**: все возможности HTTP-маршрутизации с сопоставлением путей, методов, параметров и заголовков.
+- **Разные бэкенды**: маршрутизация к LLM и бэкендам без LLM в одной конфигурации.
+- **Политики HTTP**: доступ ко всем политикам уровня HTTP, включая CORS, ограничение частоты и преобразования.
+- **Несколько шлюзов**: разные порты и протоколы с обслуживанием одного маршрута несколькими шлюзами.
 
-### Example
+### Пример {#example-1}
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -172,7 +172,7 @@ routes:
       key: "$OPENAI_API_KEY"
 ```
 
-### Advanced example with HTTP routing
+### Расширенный пример HTTP-маршрутизации {#advanced-example-with-http-routing}
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}

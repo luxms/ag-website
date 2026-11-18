@@ -1,4 +1,4 @@
-Use the agentgateway binary to route HTTP traffic to a simple backend (httpbin) running locally.
+Направляйте HTTP-трафик простому локальному бэкенду (httpbin) с помощью исполняемого файла agentgateway.
 
 ```mermaid
 flowchart LR
@@ -6,23 +6,23 @@ flowchart LR
     B --> C[httpbin]
 ```
 
-1. The client sends requests to agentgateway on port 3000.
-2. Agentgateway forwards the requests to the httpbin backend based on the route and backend configuration.
-3. Httpbin responds, and agentgateway returns the response back to the client.
+1. Клиент отправляет запросы в agentgateway на порт 3000.
+2. Agentgateway перенаправляет запросы бэкенду httpbin согласно настройкам маршрута и бэкенда.
+3. Httpbin формирует ответ, а agentgateway возвращает его клиенту.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/standalone/quickstart/install-prereq.md" >}}
 
-2. Install [Docker](https://docs.docker.com/get-started/get-docker/) to run httpbin.
+2. Установите [Docker](https://docs.docker.com/get-started/get-docker/) для запуска httpbin.
 
-## Steps
+## Порядок действий {#steps}
 
 {{% steps %}}
 
-### Step 1: Start httpbin in Docker
+### Шаг 1: Запустите httpbin в Docker {#step-1-start-httpbin-in-docker}
 
-Run the httpbin image so it listens on port 80 inside the container. Map it to a host port such as 8000 so that agentgateway can reach it.
+Запустите образ httpbin с прослушиванием порта 80 внутри контейнера. Сопоставьте его с портом хоста, например 8000, чтобы agentgateway мог обращаться к нему.
 
 {{< tabs >}}
 {{% tab name="Linux" %}}
@@ -39,13 +39,13 @@ docker run --rm -d --platform linux/amd64 -p 8000:80 --name httpbin kennethreitz
 {{% /tab %}}
 {{< /tabs >}}
 
-Verify that httpbin responds.
+Убедитесь, что httpbin отвечает.
 
 ```sh
 curl -s http://localhost:8000/headers | head -20 || true
 ```
 
-Example output:
+Пример вывода:
 
 ```json
 {
@@ -57,43 +57,43 @@ Example output:
 }
 ```
 
-### Step 2: Configure agentgateway to route to httpbin
+### Шаг 2: Настройте маршрутизацию в agentgateway к httpbin {#step-2-configure-agentgateway-to-route-to-httpbin}
 
-You can add the gateway and route in the UI, or write them in a configuration file.
+Добавьте шлюз и маршрут через веб-интерфейс или укажите их в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-You add the gateway and route from the UI, so you can start agentgateway without a config file. When you run `agentgateway` without specifying a config, it bootstraps a basic config at `~/.config/agentgateway/config.yaml` and uses it automatically.
+{{% tab name="Интерфейс" %}}
+Поскольку вы добавите шлюз и маршрут через веб-интерфейс, запустите agentgateway без файла конфигурации. При запуске без указания конфигурации `agentgateway` создаёт базовый файл `~/.config/agentgateway/config.yaml` и автоматически использует его.
 
-1. In a separate terminal, start agentgateway.
+1. В отдельном терминале запустите agentgateway.
 
    ```sh
    agentgateway
    ```
 
-2. Open the [agentgateway UI](http://localhost:4000/ui/). 
-   
-   * On the first run of the UI, the welcome wizard already enables the **API** row, because the bootstrap config includes a gateway. Click **Continue**. 
-   * If you already opened the UI, the **Gateway Overview** home page shows the **Traffic** row enabled.
+2. Откройте [веб-интерфейс agentgateway](http://localhost:4000/ui/).
 
-3. Add a gateway.
-   1. In the **Traffic** section of the navigation menu, click **Gateways**.
-   2. Click **Add gateway**, enter `httpbin` for the **Name** and `3000` for the **Port**, and click **Save gateway**.
+   * При первом запуске веб-интерфейса мастер приветствия уже включает строку **API**, поскольку базовая конфигурация содержит шлюз. Нажмите **Continue**.
+   * Если вы уже открывали веб-интерфейс, на главной странице **Gateway Overview** строка **Traffic** уже включена.
 
-      The bootstrap config already created a gateway named `default` on port 4000. The name `default` is reserved for it, so give the new gateway a different name.
+3. Добавьте шлюз.
+   1. В разделе **Traffic** меню навигации нажмите **Gateways**.
+   2. Нажмите **Add gateway**, укажите `httpbin` в поле **Name** и `3000` в поле **Port**, затем нажмите **Save gateway**.
 
-4. Add a route to httpbin.
-   1. Click **Routes**, and then click **Add route**.
-   2. For the **Gateway**, select the `httpbin` gateway you created.
-   3. For the **Name**, enter `httpbin`. **Save route** stays disabled until the route has a name.
-   4. Under **Backends**, click **Add backend**, keep the **Host** target type, and enter `127.0.0.1:8000` for the host.
-   5. Click **Save route**.
+      Базовая конфигурация уже создала шлюз `default` на порту 4000. Имя `default` зарезервировано за ним, поэтому выберите другое имя для нового шлюза.
+
+4. Добавьте маршрут к httpbin.
+   1. Нажмите **Routes**, затем **Add route**.
+   2. В поле **Gateway** выберите созданный шлюз `httpbin`.
+   3. В поле **Name** введите `httpbin`. Кнопка **Save route** недоступна, пока у маршрута нет имени.
+   4. В разделе **Backends** нажмите **Add backend**, оставьте тип назначения **Host** и укажите адрес `127.0.0.1:8000`.
+   5. Нажмите **Save route**.
 
    {{< reuse-image-light src="img/ui-traffic-add-route.png" >}}
    {{< reuse-image-dark srcDark="img/ui-traffic-add-route-dark.png" >}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
-1. Create a configuration file with a gateway on port 3000 and a route to httpbin.
+{{% tab name="Файл конфигурации" %}}
+1. Создайте файл конфигурации со шлюзом на порту 3000 и маршрутом к httpbin.
 
    ```yaml
    cat > config.yaml << 'EOF'
@@ -110,7 +110,7 @@ You add the gateway and route from the UI, so you can start agentgateway without
    EOF
    ```
 
-2. In a separate terminal, start agentgateway with the configuration file.
+2. В отдельном терминале запустите agentgateway с файлом конфигурации.
 
    ```sh
    agentgateway -f config.yaml
@@ -118,15 +118,15 @@ You add the gateway and route from the UI, so you can start agentgateway without
 {{% /tab %}}
 {{< /tabs >}}
 
-### Step 3: Send a request through agentgateway
+### Шаг 3: Отправьте запрос через agentgateway {#step-3-send-a-request-through-agentgateway}
 
-Send a request to agentgateway on port 3000. Agentgateway forwards it to httpbin; the response is returned to you.
+Отправьте запрос в agentgateway на порт 3000. Agentgateway перенаправит его в httpbin и вернёт вам ответ.
 
 ```sh
 curl -i http://localhost:3000/headers
 ```
 
-Example response (status and headers):
+Пример ответа (статус и заголовки):
 
 ```txt
 HTTP/1.1 200 OK
@@ -134,7 +134,7 @@ content-type: application/json
 ...
 ```
 
-Example JSON body:
+Пример тела JSON:
 
 ```json
 {
@@ -146,16 +146,16 @@ Example JSON body:
 }
 ```
 
-You can try other httpbin endpoints through agentgateway, such as the following.
+Попробуйте обратиться через agentgateway к другим конечным точкам httpbin, например следующим.
 
 ```sh
 curl -s http://localhost:3000/get
 curl -s http://localhost:3000/post -X POST -H "Content-Type: application/json" -d '{"key":"value"}'
 ```
 
-### Step 4 (Optional): Stop httpbin
+### Шаг 4 (необязательно): остановите httpbin {#step-4-optional-stop-httpbin}
 
-When you are done, stop and remove the httpbin container.
+После завершения работы остановите и удалите контейнер httpbin.
 
 ```sh
 docker stop httpbin
@@ -163,12 +163,12 @@ docker stop httpbin
 
 {{% /steps %}}
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-Check out more guides for managing your APIs with agentgateway.
+Изучите другие руководства по управлению API с помощью agentgateway.
 
 {{< cards >}}
-  {{< card path="/documentation/configuration/traffic-management/" title="Traffic management" subtitle="Control traffic with matching, redirects, body buffering, rewrites, and transformations." >}}
-  {{< card path="/documentation/configuration/resiliency/" title="Resiliency" subtitle="Configure retries, timeouts, rate limits, and mirroring for fault tolerance." >}}
-  {{< card path="/documentation/configuration/security/" title="Security" subtitle="Secure backends and routes with different types of security, authentication, authorization, and rate limiting policies." >}}
+  {{< card path="/documentation/configuration/traffic-management/" title="Управление трафиком" subtitle="Управляйте трафиком с помощью условий соответствия, перенаправлений, буферизации тела, перезаписи и преобразований." >}}
+  {{< card path="/documentation/configuration/resiliency/" title="Отказоустойчивость" subtitle="Настройте повторные попытки, тайм-ауты, ограничения частоты запросов и зеркалирование для повышения отказоустойчивости." >}}
+  {{< card path="/documentation/configuration/security/" title="Безопасность" subtitle="Защитите бэкенды и маршруты с помощью политик безопасности, аутентификации, авторизации и ограничения частоты запросов." >}}
 {{< /cards >}}

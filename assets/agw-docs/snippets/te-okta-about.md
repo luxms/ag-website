@@ -1,6 +1,6 @@
-Okta implements the RFC 8693 token exchange grant as [on-behalf-of token exchange](https://developer.okta.com/docs/guides/set-up-token-exchange/main/). A service app sends a user's access token from a custom authorization server as the `subject_token`, and Okta returns a new access token for the same user, issued for the audience and scopes that the service app requests. The new token names the user in its `sub` claim and the service app in its `act` claim, so the backend knows both who the request is for and who is acting for them.
+Okta реализует обмен токенами по RFC 8693 как [обмен токенами от имени пользователя](https://developer.okta.com/docs/guides/set-up-token-exchange/main/). Сервисное приложение отправляет токен доступа пользователя, выпущенный пользовательским сервером авторизации, как `subject_token`. Okta возвращает новый токен доступа для того же пользователя, выпущенный для аудитории и областей доступа, запрошенных сервисным приложением. Новый токен указывает пользователя в утверждении `sub`, а сервисное приложение — в утверждении `act`, поэтому бэкенд знает и пользователя, для которого выполняется запрос, и действующую от его имени сторону.
 
-In this guide, agentgateway is the service app. The client sends the user's Okta access token to the gateway, and the gateway exchanges it for each request to the backend. The backend receives a token that was issued for its own audience and scopes, not the token that the client sent.
+В этом руководстве сервисным приложением выступает agentgateway. Клиент отправляет шлюзу токен доступа пользователя Okta, а шлюз обменивает его для каждого запроса к бэкенду. Бэкенд получает токен, выпущенный для его собственной аудитории и областей доступа, а не токен, отправленный клиентом.
 
 ```mermaid
 sequenceDiagram
@@ -17,10 +17,10 @@ sequenceDiagram
     AGW-->>Client: Response
 ```
 
-The guide uses three Okta resources.
+В руководстве используются три ресурса Okta.
 
-- `agentgateway-test-client` is the caller. It signs in the user and gets the user's token, called the incoming token. In this guide, you play this app yourself and use `curl` to get the token.
-- `agentgateway` is the gateway, an API Services app. It sends the incoming token to Okta and gets the exchanged token back.
-- `agentgateway-backend` is the custom authorization server for the backend API. It issues both the incoming token and the exchanged token, with its audience, `api://agentgateway-backend`, in the `aud` claim.
+- `agentgateway-test-client` — вызывающее приложение. Оно выполняет вход пользователя и получает его токен, называемый входящим токеном. Здесь вы сами выступаете этим приложением и получаете токен с помощью `curl`.
+- `agentgateway` — шлюз, приложение типа API Services. Оно отправляет входящий токен в Okta и получает обменённый токен.
+- `agentgateway-backend` — пользовательский сервер авторизации для API бэкенда. Он выпускает и входящий, и обменённый токены со своей аудиторией `api://agentgateway-backend` в утверждении `aud`.
 
-Unlike the Google Security Token Service, Okta authenticates the caller of the exchange. The gateway needs the client ID and client secret of an Okta API Services app that has the Token Exchange grant.
+В отличие от Google Security Token Service, Okta аутентифицирует сторону, запрашивающую обмен. Шлюзу нужны идентификатор и секрет клиента приложения Okta API Services с разрешённым типом предоставления Token Exchange.

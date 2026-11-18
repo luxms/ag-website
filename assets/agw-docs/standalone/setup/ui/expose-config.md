@@ -1,4 +1,4 @@
-1. Add a `tls` section to the gateway that the UI is attached to. Agentgateway reads the certificate and key from the file system, and setting `tls` also switches the gateway protocol to HTTPS. Use the certificate for the hostname that you created a DNS record for.
+1. Добавьте раздел `tls` в шлюз, к которому подключён веб-интерфейс. Agentgateway читает сертификат и ключ из файловой системы. Настройка `tls` также переключает протокол шлюза на HTTPS. Используйте сертификат для имени хоста, для которого вы создали запись DNS.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -12,18 +12,18 @@
          key: /etc/agentgateway/tls/tls.key
    ```
 
-2. Start agentgateway with the updated configuration.
+2. Запустите agentgateway с обновлённой конфигурацией.
 
    {{< tabs >}}
-   {{% tab name="Binary" %}}
-   The `cert` and `key` paths are paths on the host that agentgateway runs on, so put the files at those paths, or change the paths in the configuration to where your files already are. No mount is involved.
+   {{% tab name="Исполняемый файл" %}}
+   Пути `cert` и `key` относятся к хосту, где работает agentgateway. Разместите файлы по этим путям или укажите в конфигурации их фактическое расположение. Монтирование не требуется.
 
    ```sh
    agentgateway -f config.yaml
    ```
    {{% /tab %}}
    {{% tab name="Docker" %}}
-   The `cert` and `key` paths are paths inside the container, so mount the directory that holds the certificate and key at the parent path. The following example mounts a local `tls` directory that holds `tls.crt` and `tls.key` at `/etc/agentgateway/tls`.
+   Пути `cert` и `key` находятся внутри контейнера, поэтому смонтируйте каталог с сертификатом и ключом по родительскому пути. Следующий пример монтирует локальный каталог `tls` с файлами `tls.crt` и `tls.key` в `/etc/agentgateway/tls`.
 
    ```sh
    docker run -d \
@@ -40,14 +40,14 @@
    {{% /tab %}}
    {{< /tabs >}}
 
-3. Confirm that the gateway serves your certificate.
+3. Убедитесь, что шлюз предоставляет ваш сертификат.
 
    ```sh
    echo | openssl s_client -connect agentgateway.example.com:4001 \
      -servername agentgateway.example.com 2>/dev/null | openssl x509 -noout -subject -dates
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    subject=CN=agentgateway.example.com
@@ -55,4 +55,4 @@
    notAfter=Sep 23 17:20:56 2026 GMT
    ```
 
-For more certificate options, see [Gateways]({{< link-hextra path="/documentation/configuration/gateways/" >}}).
+Другие настройки сертификатов см. в разделе [Шлюзы]({{< link-hextra path="/documentation/configuration/gateways/" >}}).

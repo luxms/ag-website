@@ -1,68 +1,68 @@
 ---
-title: Variables and functions
+title: Переменные и функции
 weight: 3
-description: How CEL variables are populated per policy phase, and where to find the full context reference and function list.
+description: Заполнение переменных CEL на разных этапах обработки политик, справочник контекста и список функций.
 ---
 
-When using CEL expressions, a variety of variables and functions are made available.
+В выражениях CEL доступны различные переменные и функции.
 
-## Variables
+## Переменные {#variables}
 
-Variables are only available when they exist in the current context. Previously in version 0.11 or earlier, variables like `jwt` were always present but could be `null`. Now, to check if a JWT claim exists, use the expression `has(jwt.sub)`. This expression returns `false` if there is no JWT, rather than always returning `true`.
+Переменные доступны, только если они существуют в текущем контексте. В версии 0.11 и более ранних такие переменные, как `jwt`, присутствовали всегда, но могли иметь значение `null`. Теперь для проверки наличия утверждения JWT используйте выражение `has(jwt.sub)`. При отсутствии JWT оно возвращает `false`, а не всегда `true`.
 
-Additionally, fields are populated only if they are referenced in a CEL expression. This way, agentgateway avoids expensive buffering of request bodies if no CEL expression depends on the `body`.
+Кроме того, поля заполняются, только если на них ссылается выражение CEL. Благодаря этому agentgateway избегает затратной буферизации тел запросов, если ни одно выражение CEL не зависит от `body`.
 
-Each policy execution consistently gets the current view of the request and response. For example, during logging, any manipulations from earlier policies (such as transformations or external processing) are observable in the CEL context.
+При каждом выполнении политика получает актуальное представление запроса и ответа. Например, при журналировании в контексте CEL видны все изменения, внесённые предыдущими политиками, в том числе преобразованиями и внешней обработкой.
 
-For the full list of fields and types on every top-level object, see the [CEL reference]({{< link-hextra path="/reference/cel/cel-context" >}}) page. It is generated from the [agentgateway CEL schema](https://github.com/agentgateway/agentgateway/blob/v1.7.0/schema/cel.md) and is the source of truth for nested fields (for example, `source.address` or `llm.inputTokens`).
+Полный список полей и типов всех объектов верхнего уровня приведён в [справочнике CEL]({{< link-hextra path="/reference/cel/cel-context" >}}). Он сгенерирован из [схемы CEL agentgateway](https://github.com/agentgateway/agentgateway/blob/v1.7.0/schema/cel.md) и служит достоверным источником сведений о вложенных полях, например `source.address` или `llm.inputTokens`.
 
-When a policy can run against both directly addressed and Service backends, check `has(backend.endpoint)` before reading `backend.endpoint`. The field is populated only for directly addressed backends, such as static hostnames. Service backends leave `backend.endpoint` unset because workload endpoints are selected separately.
+Если политика может применяться как к бэкендам с прямым адресом, так и к бэкендам Service, перед чтением `backend.endpoint` проверяйте `has(backend.endpoint)`. Это поле заполняется только для бэкендов с прямым адресом, например со статическим именем хоста. Для бэкендов Service поле `backend.endpoint` не задано, поскольку конечные точки рабочих нагрузок выбираются отдельно.
 
 > [!NOTE]
-> The `llm` object carries both normalized and provider-reported token counts. `llm.inputTokens` and `llm.totalTokens` include the tokens read from or written to the prompt cache, so they mean the same thing for every provider. `llm.providerInputTokens` and `llm.providerTotalTokens` report what the provider sent. For guidance on which one to read, see [Token usage fields]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}).
+> Объект `llm` содержит как нормализованное количество токенов, так и значения, сообщённые провайдером. `llm.inputTokens` и `llm.totalTokens` включают токены, прочитанные из кеша промптов или записанные в него, поэтому имеют одинаковый смысл для всех провайдеров. `llm.providerInputTokens` и `llm.providerTotalTokens` содержат значения, переданные провайдером. О выборе подходящих полей см. [Поля использования токенов]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}).
 
-### Agent sessions {#agent-sessions}
+### Сессии агентов {#agent-sessions}
 
-CEL expressions read the detected session ID as `request.agent.session`. Detection runs before all policies, making the ID available to every request policy.
+Выражения CEL получают обнаруженный идентификатор сессии через `request.agent.session`. Определение сессии выполняется до всех политик, поэтому идентификатор доступен каждой политике запроса.
 
-For a logging example, see [Log the agent session]({{< link-hextra path="/documentation/observability/access-logs/view/#agent-session" >}}).
+Пример журналирования приведён в разделе [Запись сессии агента в журнал]({{< link-hextra path="/documentation/observability/access-logs/view/#agent-session" >}}).
 
-#### Session detection rules {#session-detection}
+#### Правила определения сессии {#session-detection}
 
-Agentgateway checks the following well-known headers in order and uses the first valid value.
+Agentgateway по порядку проверяет следующие известные заголовки и использует первое допустимое значение.
 
-1. Any `x-<vendor>-session-id` header, such as Claude Code's `x-claude-code-session-id`. The `<vendor>` part can be any name.
-2. The Codex headers `session-id`, `session_id`, `thread-id`, and `conversation_id`, in that order.
+1. Любой заголовок `x-<vendor>-session-id`, например `x-claude-code-session-id` из Claude Code. Вместо `<vendor>` может быть любое имя.
+2. Заголовки Codex `session-id`, `session_id`, `thread-id` и `conversation_id`, в указанном порядке.
 
-   These headers require a `User-Agent` starting with `codex` followed by `-`, `_`, `/`, or a space. For example: `codex_cli_rs/0.50.0`.
+   Для этих заголовков требуется `User-Agent`, который начинается с `codex`, за которым следует `-`, `_`, `/` или пробел. Например: `codex_cli_rs/0.50.0`.
 
-3. The `x-session-id` header, such as from opencode.
+3. Заголовок `x-session-id`, например из opencode.
 
-Values must have at least 8 characters. Only letters, digits, hyphens (`-`), and underscores (`_`) are allowed. Agentgateway skips invalid values and checks the next header.
+Значения должны содержать не менее 8 символов. Допускаются только буквы, цифры, дефисы (`-`) и символы подчёркивания (`_`). Agentgateway пропускает недопустимые значения и проверяет следующий заголовок.
 
-Examples of detected sessions:
+Примеры определения сессий:
 
-| Request headers | `request.agent.session` |
+| Заголовки запроса | `request.agent.session` |
 | -- | -- |
-| `x-claude-code-session-id: e96634a3-fa28-4083` and `x-session-id: opencode-1234` | `e96634a3-fa28-4083` |
+| `x-claude-code-session-id: e96634a3-fa28-4083` и `x-session-id: opencode-1234` | `e96634a3-fa28-4083` |
 | `x-session-id: opencode-1234` | `opencode-1234` |
-| `User-Agent: codex_cli_rs/0.50.0` and `thread-id: 019a-thread-0001` | `019a-thread-0001` |
-| `User-Agent: curl/8.7.1` and `session-id: 019a-thread-0001` | Not set, because the `User-Agent` is not Codex. |
-| `x-session-id: short` | Not set, because the value has fewer than 8 characters. |
+| `User-Agent: codex_cli_rs/0.50.0` и `thread-id: 019a-thread-0001` | `019a-thread-0001` |
+| `User-Agent: curl/8.7.1` и `session-id: 019a-thread-0001` | Не задано, поскольку `User-Agent` не относится к Codex. |
+| `x-session-id: short` | Не задано, поскольку значение содержит менее 8 символов. |
 
-If no session is detected, `request.agent.session` is unset. Use `default(request.agent.session, "none")` to provide a fallback value.
+Если сессия не обнаружена, `request.agent.session` не задано. Для подстановки значения по умолчанию используйте `default(request.agent.session, "none")`.
 
-#### Override session detection {#session-override}
+#### Переопределение определения сессии {#session-override}
 
-If the default session detection does not fit your clients, you can override it. Set the `config.standardAttributes.session` field to a CEL expression that returns the session ID for your clients. Agentgateway evaluates the expression for each request and uses the result as follows:
+Если стандартное определение сессий не подходит вашим клиентам, его можно переопределить. Задайте в поле `config.standardAttributes.session` выражение CEL, возвращающее идентификатор сессии ваших клиентов. Agentgateway вычисляет его для каждого запроса и использует результат следующим образом:
 
-| Expression result | Agent session |
+| Результат выражения | Сессия агента |
 | -- | -- |
-| A non-empty string | The string, as is. The length and character checks from the detection rules don't apply. |
-| `null` or an empty string | None. The request has no agent session, even if it has a recognized session header. |
-| Any other type, or an error | Agentgateway ignores the expression and uses the default detection from [Session detection rules](#session-detection). The result is the ID from the request headers, or no session if none match. |
+| Непустая строка | Строка без изменений. Проверки длины и символов из правил определения сессии не применяются. |
+| `null` или пустая строка | Отсутствует. У запроса нет сессии агента, даже если он содержит распознаваемый заголовок сессии. |
+| Любой другой тип или ошибка | Agentgateway игнорирует выражение и использует стандартные [Правила определения сессии](#session-detection). Результат — ID из заголовков запроса или отсутствие сессии, если ни один заголовок не подходит. |
 
-An expression that reads a missing header fails with an error. To leave requests without that header unset instead of falling back to default session detection, wrap the session lookup in a `default()` function, as shown in the following example. Requests without an `x-conversation` header have no agent session, even if they have another recognized session header.
+Выражение, читающее отсутствующий заголовок, завершается ошибкой. Чтобы у запроса без этого заголовка сессия оставалась незаданной, а стандартное определение сессии не выполнялось, оберните чтение сессии в функцию `default()`, как в следующем примере. У запросов без заголовка `x-conversation` сессия агента отсутствует, даже если есть другой распознаваемый заголовок сессии.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -71,104 +71,104 @@ config:
     session: 'default(request.headers["x-conversation"], "")'
 ```
 
-### Repeated request headers {#repeated-headers}
+### Повторяющиеся заголовки запроса {#repeated-headers}
 
-A client can send the same header more than once. In CEL, `request.headers["x-a"]` then returns a list of values, not a string. When the header is sent once, it returns a string. Because the type changes depending on what the client sends, an expression that works for one value can behave differently for repeated values:
+Клиент может отправить один и тот же заголовок несколько раз. В этом случае `request.headers["x-a"]` в CEL возвращает список значений, а не строку. Если заголовок отправлен один раз, возвращается строка. Тип зависит от данных клиента, поэтому выражение, работающее с одним значением, может иначе вести себя с повторяющимися значениями:
 
-* Comparing a list to a string with `==` returns `false`.
-* String functions such as `startsWith()` fail with an error.
+* Сравнение списка со строкой через `==` возвращает `false`.
+* Строковые функции, например `startsWith()`, завершаются ошибкой.
 
-This behavior can open a security hole. Take a rule that denies requests that include `x-role: guest`, such as the authorization rule `deny: 'request.headers["x-role"] == "guest"'`. If a client sends `x-role: guest` twice, the lookup returns `["guest", "guest"]`. The comparison is false, the deny rule doesn't match, and the request is allowed.
+Такое поведение может привести к уязвимости. Рассмотрим правило, запрещающее запросы с `x-role: guest`, например правило авторизации `deny: 'request.headers["x-role"] == "guest"'`. Если клиент отправит `x-role: guest` дважды, чтение заголовка вернёт `["guest", "guest"]`. Сравнение даст false, запрещающее правило не сработает, и запрос будет разрешён.
 
-To get a consistent type, read the header through a header view. The following table shows the result of each expression for a request made with `curl -H 'x-a: 1' -H 'x-a: 2'`:
+Чтобы получать один и тот же тип, читайте заголовок через представление заголовков. В следующей таблице показан результат каждого выражения для запроса `curl -H 'x-a: 1' -H 'x-a: 2'`:
 
-| Expression | Result | Use it to |
+| Выражение | Результат | Назначение |
 | -- | -- | -- |
-| `request.headers["x-a"]` | `["1", "2"]` | Not recommended. The type depends on how many times the header is sent. |
-| `request.headers["x-a"] == "1"` | `false` | Not recommended. The comparison is false for repeated headers. |
-| `request.headers["x-a"].startsWith("1")` | Error | Not recommended. String functions fail for repeated headers. |
-| `request.headers.raw()["x-a"][0]` | `"1"` | Get the first value. |
-| `request.headers.join()["x-a"]` | `"1,2"` | Get all values as one string. |
-| `request.headers.split()["x-a"]` | `["1", "2"]` | Get all values as a list, with comma-separated values split too. |
+| `request.headers["x-a"]` | `["1", "2"]` | Не рекомендуется. Тип зависит от того, сколько раз отправлен заголовок. |
+| `request.headers["x-a"] == "1"` | `false` | Не рекомендуется. Для повторяющихся заголовков сравнение даёт false. |
+| `request.headers["x-a"].startsWith("1")` | Ошибка | Не рекомендуется. Строковые функции не работают с повторяющимися заголовками. |
+| `request.headers.raw()["x-a"][0]` | `"1"` | Получение первого значения. |
+| `request.headers.join()["x-a"]` | `"1,2"` | Получение всех значений в одной строке. |
+| `request.headers.split()["x-a"]` | `["1", "2"]` | Получение всех значений списком, включая разделение значений, перечисленных через запятую. |
 
-The `raw()` view always returns a list, even if the header is sent once, so `[0]` works for single and repeated headers. The `split()` view also splits each value on commas, so `x-a: 1,2` and `x-a: 3` together return `["1", "2", "3"]`. For the full list of header views, see [Header Views](https://github.com/agentgateway/agentgateway/blob/v1.7.0/schema/cel-functions.md#header-views) in the agentgateway CEL schema.
+Представление `raw()` всегда возвращает список, даже если заголовок отправлен один раз, поэтому `[0]` работает и с одиночными, и с повторяющимися заголовками. Представление `split()` дополнительно разбивает каждое значение по запятым: `x-a: 1,2` и `x-a: 3` вместе дают `["1", "2", "3"]`. Полный список представлений приведён в разделе [Представления заголовков](https://github.com/agentgateway/agentgateway/blob/v1.7.0/schema/cel-functions.md#header-views) схемы CEL agentgateway.
 
-## Variables by policy type
+## Переменные по типам политик {#variables-by-policy-type}
 
-Depending on the policy, different top-level variables are bound when CEL runs. A variable is only non-null when it is populated for the current request (for example, `has(jwt.sub)` or `has(apiKey.key)`). The same name can refer to different snapshots depending on pipeline stage: early policies evaluate against the live HTTP request, while logging, tracing, and metrics run after the exchange and can include `response`, `mcp`, and full telemetry fields. Note that when using streaming responses, the evaluation of response body attributes or LLM response information can be inconsistent.
+При выполнении CEL в зависимости от политики доступны разные переменные верхнего уровня. Переменная отличается от null, только если заполнена для текущего запроса (например, `has(jwt.sub)` или `has(apiKey.key)`). Одно имя может обозначать разные снимки данных в зависимости от этапа обработки: ранние политики вычисляются по текущему HTTP-запросу, а журналирование, трассировка и метрики выполняются после обмена и могут включать `response`, `mcp` и полный набор полей телеметрии. Учтите, что при потоковых ответах вычисление атрибутов тела ответа или информации об ответе LLM может давать непоследовательные результаты.
 
-| Policy | Available top-level variables |
+| Политика | Доступные переменные верхнего уровня |
 |--------|------------------------------|
-| Transformation (request) | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `llmRequest`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` — not `response`. [^1] |
-| Transformation (response) | Same as request-path, plus `response` for response-side rules. [^2] |
-| Remote rate limit | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `llmRequest`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` [^8] |
-| Local rate limit key (`requests` rule) | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `llmRequest`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` [^7] [^8] |
-| Local rate limit key (`tokens` rule) | Same as a `requests` rule. [^7] [^8] |
-| HTTP Authorization | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `llmRequest`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` [^8] |
-| Network authorization | `env`, `source` [^3] |
-| External Authorization | `request`, `response`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` — some expressions run after the authorization service returns and can read `response`. [^4] |
-| MCP Authorization | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` — `mcp.methodName` distinguishes methods such as `tools/list` and `tools/call`. For list methods, rules run once per listed item. `mcp.sessionId` and `mcp.tool.arguments` aren't set. |
-| MCP guardrails (`kind: expression`) | The same variables as MCP Authorization, plus `mcp.params` in request-phase processors and `mcp.result` in response-phase processors. For `tools/call`, `mcp.params.name` is the tool name without a target-name prefix. |
-| MCP target condition | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` — `mcp.target.name` is the name of the target under evaluation. The condition runs before agentgateway contacts the target. |
-| External processing (ExtProc) | Request-phase rules: same as Transformation (request). Response-phase rules: same as Transformation (response). |
-| LLM policy | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `llmRequest`, `source`, `backend`, `extauthz`, `extproc`, `metadata` — `llmRequest` is the raw JSON body during LLM request handling (not `mcp`). [^5] |
-| Virtual model callout | Same as LLM policy. `transformation` and `cache.ttl` can also read `callout`, the callout response, with `callout.headers` and the decoded JSON `callout.body`. |
-| Logging | `request`, `response`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` [^6] |
-| Tracing | Same as Logging. |
-| Metrics | Same as Logging. |
+| Преобразование запроса | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `llmRequest`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` — без `response`. [^1] |
+| Преобразование ответа | Те же, что при обработке запроса, плюс `response` для правил обработки ответа. [^2] |
+| Удалённое ограничение частоты запросов | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `llmRequest`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` [^8] |
+| Ключ локального ограничения частоты запросов (правило `requests`) | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `llmRequest`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` [^7] [^8] |
+| Ключ локального ограничения частоты запросов (правило `tokens`) | Те же, что в правиле `requests`. [^7] [^8] |
+| Авторизация HTTP | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `llmRequest`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` [^8] |
+| Сетевая авторизация | `env`, `source` [^3] |
+| Внешняя авторизация | `request`, `response`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` — некоторые выражения выполняются после ответа сервиса авторизации и могут читать `response`. [^4] |
+| Авторизация MCP | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` — `mcp.methodName` различает методы, например `tools/list` и `tools/call`. Для методов получения списков правила выполняются один раз для каждого элемента списка. `mcp.sessionId` и `mcp.tool.arguments` не заданы. |
+| Защитные проверки MCP (`kind: expression`) | Те же переменные, что при авторизации MCP, плюс `mcp.params` в обработчиках запроса и `mcp.result` в обработчиках ответа. Для `tools/call` поле `mcp.params.name` содержит имя инструмента без префикса имени цели. |
+| Условие цели MCP | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` — `mcp.target.name` содержит имя проверяемой цели. Условие вычисляется до обращения agentgateway к цели. |
+| Внешняя обработка (ExtProc) | Правила этапа запроса: как при преобразовании запроса. Правила этапа ответа: как при преобразовании ответа. |
+| Политика LLM | `request`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `llmRequest`, `source`, `backend`, `extauthz`, `extproc`, `metadata` — `llmRequest` содержит исходное тело JSON при обработке запроса LLM (а не `mcp`). [^5] |
+| Внешний вызов виртуальной модели | Как у политики LLM. `transformation` и `cache.ttl` также могут читать ответ внешнего вызова `callout`, включая `callout.headers` и декодированное тело JSON `callout.body`. |
+| Журналирование | `request`, `response`, `env`, `jwt`, `apiKey`, `basicAuth`, `llm`, `source`, `mcp`, `backend`, `extauthz`, `extproc`, `metadata` [^6] |
+| Трассировка | Как при журналировании. |
+| Метрики | Как при журналировании. |
 
-[^1]: Request-time transformation evaluation binds `jwt`, `apiKey`, `basicAuth`, `llm`, `source`, `backend`, `extauthz`, `extproc`, and `metadata` when earlier filters have populated them. For AI requests, `llm.requestModel` is available before provider overrides. `llmRequest` is available for the parsed JSON body. `mcp` is populated only for MCP JSON-RPC requests to an MCP backend.
+[^1]: При вычислении преобразования запроса доступны `jwt`, `apiKey`, `basicAuth`, `llm`, `source`, `backend`, `extauthz`, `extproc` и `metadata`, если их заполнили предыдущие фильтры. Для запросов ИИ `llm.requestModel` доступно до переопределений провайдера. Разобранное тело JSON доступно как `llmRequest`. `mcp` заполняется только для запросов MCP JSON-RPC к бэкенду MCP.
 
-[^2]: Response-side transformation sees the HTTP response object as well as the request snapshot fields.
+[^2]: Преобразование ответа видит объект HTTP-ответа и поля снимка запроса.
 
-[^3]: Network (L4) authorization uses `new_source` only: no HTTP `request` object.
+[^3]: Сетевая авторизация (L4) использует только `new_source`: объект HTTP `request` отсутствует.
 
-[^4]: Some external authorization expressions run with only the client request; others run after the authorization service responds and can read the authorization HTTP response.
+[^4]: Некоторые выражения внешней авторизации работают только с запросом клиента; другие выполняются после ответа сервиса авторизации и могут читать его HTTP-ответ.
 
-[^5]: LLM route transforms bind `llmRequest` to the parsed JSON body and restore the other fields from the stored request snapshot when available.
+[^5]: Преобразования маршрута LLM связывают `llmRequest` с разобранным телом JSON и восстанавливают остальные поля из сохранённого снимка запроса, если он доступен.
 
-[^6]: For TCP logging, the executor is narrowed to `env`, `source`, and request timing fields (no full HTTP `request`/`response` objects).
+[^6]: При журналировании TCP исполнитель ограничен `env`, `source` и полями времени запроса (полные HTTP-объекты `request`/`response` отсутствуют).
 
-[^7]: A key that reads a variable that is not bound where its rule runs cannot be evaluated, so the request counts against the rule's shared bucket instead. For more information, see [Per-key limits]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#per-key" >}}).
+[^7]: Если ключ читает переменную, недоступную на этапе выполнения правила, вычислить его невозможно, поэтому запрос учитывается в общей корзине правила. Подробнее см. [Ограничения по ключам]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#per-key" >}}).
 
-[^8]: For LLM requests, `llm.requestModel` holds the model requested by the client. `llmRequest` holds the parsed JSON request body. A `requests` rule keyed by `llm.requestModel` counts requests separately for each model.
+[^8]: Для запросов LLM поле `llm.requestModel` содержит модель, которую запросил клиент. `llmRequest` содержит разобранное тело JSON запроса. Правило `requests` с ключом `llm.requestModel` учитывает запросы отдельно для каждой модели.
 
-    Policies in the gateway phase run before LLM parsing and cannot read these fields. When `llm` listens on its own `port`, this includes `llm.policies.authorization`, `llm.policies.apiKey`, and `llm.policies.jwtAuth`.
+    Политики этапа gateway выполняются до разбора LLM-запроса и не могут читать эти поля. Когда `llm` слушает собственный `port`, это относится к `llm.policies.authorization`, `llm.policies.apiKey` и `llm.policies.jwtAuth`.
 
-    The `llm.policies.localRateLimit` and `llm.policies.remoteRateLimit` fields can always read the LLM fields.
+    Поля `llm.policies.localRateLimit` и `llm.policies.remoteRateLimit` всегда могут читать поля LLM.
 
-### When `mcp` is available {#mcp-availability}
+### Когда доступно `mcp` {#mcp-availability}
 
-Policies can read request-time `mcp` fields only when all of the following are true:
+Политики могут читать поля `mcp` на этапе запроса, только когда выполнены все следующие условия:
 
-* The policy runs in the route phase, after route selection. Policies with `phase: gateway` run before route selection and never see `mcp`.
-* The selected backend is an MCP backend.
-* The request is an MCP JSON-RPC `POST` request. The `mcp` variable isn't set for `/sse`, well-known OAuth metadata, or client registration requests.
+* Политика выполняется на этапе route после выбора маршрута. Политики с `phase: gateway` выполняются до выбора маршрута и никогда не видят `mcp`.
+* Выбран бэкенд MCP.
+* Запрос представляет собой MCP JSON-RPC `POST`. Переменная `mcp` не задаётся для `/sse`, стандартных метаданных OAuth и запросов регистрации клиентов.
 
-At request time, `mcp.methodName` is always set, and `mcp.sessionId` is set when the client sends a session ID. The field for the method's target depends on the method.
+На этапе запроса `mcp.methodName` задано всегда, а `mcp.sessionId` задаётся, если клиент передал идентификатор сессии. Поле цели метода зависит от самого метода.
 
-| Method | Target field |
+| Метод | Поле цели |
 | -- | -- |
-| `tools/call` | `mcp.tool`, including `mcp.tool.arguments` |
+| `tools/call` | `mcp.tool`, включая `mcp.tool.arguments` |
 | `prompts/get` | `mcp.prompt` |
-| Resource reads and subscriptions | `mcp.resource` |
-| Task methods | `mcp.task` |
-| List methods, such as `tools/list` | None. List methods have no target, so `mcp.tool` isn't set. |
+| Чтение ресурсов и подписки | `mcp.resource` |
+| Методы задач | `mcp.task` |
+| Методы получения списков, например `tools/list` | Отсутствует. У этих методов нет цели, поэтому `mcp.tool` не задано. |
 
-MCP authorization rules differ in two ways. `mcp.sessionId` and `mcp.tool.arguments` aren't set. For list methods, the rules also run once for each listed item, and in each run the target field contains that item, such as `mcp.tool` for each tool in a `tools/list` response.
+Правила авторизации MCP имеют два отличия. `mcp.sessionId` и `mcp.tool.arguments` не заданы. Кроме того, для методов получения списков правила выполняются один раз для каждого элемента списка; при каждом выполнении поле цели содержит этот элемент, например `mcp.tool` для каждого инструмента в ответе `tools/list`.
 
-The `mcp.target.name` field identifies the MCP target for the current target-scoped operation, including [virtual MCP target conditions]({{< link-hextra path="/integrations/mcp/servers/virtual/#target-conditions" >}}) and upstream requests to an individual target. In a target condition, it names the target under evaluation. This differs from the method fields in the preceding table, such as `mcp.tool`, which describe the tool, prompt, resource, or task involved in a request.
+Поле `mcp.target.name` обозначает цель MCP для текущей операции с конкретной целью, включая [условия виртуальных целей MCP]({{< link-hextra path="/integrations/mcp/servers/virtual/#target-conditions" >}}) и исходящие запросы к отдельной цели. В условии цели оно содержит имя проверяемой цели. Это отличается от полей методов в предыдущей таблице, например `mcp.tool`, которые описывают инструмент, промпт, ресурс или задачу, участвующие в запросе.
 
-In [CEL expression guardrails]({{< link-hextra path="/documentation/mcp/guardrails/processors/#expression" >}}), `mcp.params` holds the request's `params` object, and `mcp.result` holds the response's `result` object. Each processor sees changes from earlier processors.
+В [защитных проверках с выражениями CEL]({{< link-hextra path="/documentation/mcp/guardrails/processors/#expression" >}}) поле `mcp.params` содержит объект `params` запроса, а `mcp.result` — объект `result` ответа. Каждый обработчик видит изменения, внесённые предыдущими обработчиками.
 
-Response payload fields, such as `mcp.tool.result` and `mcp.tool.error`, are available only in logging, tracing, and metrics.
+Поля содержимого ответа, такие как `mcp.tool.result` и `mcp.tool.error`, доступны только при журналировании, трассировке и сборе метрик.
 
-## Functions {#functions-policy-all}
+## Функции {#functions-policy-all}
 
-The following functions can be used in all policy types.
+Следующие функции можно использовать во всех типах политик.
 
-To define reusable functions from CEL expressions, see
-[Custom functions]({{< link-hextra path="/reference/cel/custom-functions/" >}}).
+О создании повторно используемых функций из выражений CEL см.
+[Пользовательские функции]({{< link-hextra path="/reference/cel/custom-functions/" >}}).
 
 {{% github-table url="https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.7.0/schema/cel-functions.md" section="Functions" %}}
 

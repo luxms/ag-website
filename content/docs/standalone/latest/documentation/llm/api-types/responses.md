@@ -1,28 +1,28 @@
 ---
 title: Responses
 weight: 20
-description: Send requests through agentgateway using the OpenAI Responses API.
+description: Отправляйте запросы через agentgateway с помощью OpenAI Responses API.
 ---
 
-The OpenAI Responses API (`/v1/responses`) is OpenAI's interface for stateful, multi-step model interactions.
+OpenAI Responses API (`/v1/responses`) — интерфейс OpenAI для многошаговых взаимодействий с моделью с сохранением состояния.
 
-## About
+## Об API {#about}
 
-The [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) is a unified interface that supports text and multimodal generation, built-in tools, and multi-turn conversation state. Agentgateway proxies these requests to your configured providers while providing token usage tracking, observability metrics, and policy enforcement.
+[OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) — единый интерфейс с поддержкой текстовой и мультимодальной генерации, встроенных инструментов и состояния многоходового диалога. Agentgateway проксирует эти запросы настроенным провайдерам, обеспечивая учёт токенов, метрики наблюдаемости и применение политик.
 
-A provider that advertises the `responses` format also serves clients that send the [Anthropic Messages]({{< link-hextra path="/documentation/llm/api-types/messages/" >}}) format. Agentgateway converts a Messages request into a Responses request, and converts the buffered or streamed reply back. For the conversion order and its limits, see [Provider format conversion]({{< link-hextra path="/documentation/llm/api-types/messages/#provider-format-conversion" >}}).
+Провайдер с поддержкой формата `responses` также обслуживает клиентов, отправляющих формат [Anthropic Messages]({{< link-hextra path="/documentation/llm/api-types/messages/" >}}). Agentgateway преобразует запрос Messages в Responses, а буферизованный или потоковый ответ — обратно. Порядок и ограничения преобразований описаны в разделе [Преобразование форматов провайдеров]({{< link-hextra path="/documentation/llm/api-types/messages/#provider-format-conversion" >}}).
 
-## Namespaced tools {#responses-namespaced-tools}
+## Инструменты в пространствах имён {#responses-namespaced-tools}
 
-Responses requests can include namespace tools. When the selected provider takes Chat Completions or Bedrock Converse requests, the conversion flattens each namespace member into a function name in the `namespace__function` format. The conversion restores buffered and streamed replies to the Responses shape. Function calls keep the original `namespace` and `name` fields.
+Запросы Responses могут включать инструменты в пространствах имён. Если выбранный провайдер принимает Chat Completions или Bedrock Converse, преобразование разворачивает каждый элемент пространства имён в имя функции формата `namespace__function`. Буферизованные и потоковые ответы преобразуются обратно в формат Responses. Вызовы функций сохраняют исходные поля `namespace` и `name`.
 
-A function tool choice can use the bare member name only when that name is unique across the namespace tools. When more than one namespace has a function with the same name, set the tool choice function name to `namespace__function`. Chat Completions and Bedrock conversions cannot enforce `allowed_tools` choices or convert custom namespace members. Requests that use those features fail before they reach the provider.
+При выборе инструмента-функции можно использовать короткое имя элемента только тогда, когда оно уникально среди инструментов пространств имён. Если функция с одинаковым именем есть в нескольких пространствах, укажите `namespace__function`. Преобразования Chat Completions и Bedrock не могут обеспечить выбор `allowed_tools` или преобразовать собственные элементы пространств имён. Запросы с этими возможностями завершаются ошибкой до обращения к провайдеру.
 
-During flattening, the conversion copies namespace descriptions onto each function tool. If the copied namespace descriptions exceed 8 MiB for one request, the request fails with `RequestTooLarge` before it reaches the provider.
+При разворачивании описания пространств имён копируются в каждый инструмент-функцию. Если общий размер скопированных описаний превышает 8 МиБ на запрос, запрос завершается ошибкой `RequestTooLarge` до обращения к провайдеру.
 
-## Route type configuration
+## Настройка типа маршрута {#route-type-configuration}
 
-In the simplified `llm` configuration, agentgateway automatically maps `/v1/responses` requests to the `responses` route type, so no explicit route configuration is required.
+В упрощённой конфигурации `llm` agentgateway автоматически назначает запросам `/v1/responses` тип маршрута `responses`, поэтому явно настраивать маршрут не требуется.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -34,7 +34,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 
-To configure the route type explicitly, use the `gateways` and `routes` format and set the `responses` route type in the `policies.ai.routes` map.
+Для явной настройки типа маршрута используйте формат `gateways` и `routes` и задайте тип `responses` в отображении `policies.ai.routes`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -56,19 +56,19 @@ routes:
 ```
 
 > [!NOTE]
-> For detailed information about model routing and configuration modes, see [Model routing and aliases]({{< link-hextra path="/documentation/llm/about/" >}}).
+> Подробнее о маршрутизации моделей и режимах конфигурации см. [Маршрутизация моделей и псевдонимы]({{< link-hextra path="/documentation/llm/about/" >}}).
 
-## Usage in converted replies
+## Учёт использования в преобразованных ответах {#usage-in-converted-replies}
 
-Responses replies follow OpenAI usage conventions, even when agentgateway converts the upstream provider response from another format. When a provider reports prompt-cache tokens, `usage.input_tokens` includes those tokens. When they are available, cache counts are also reported separately in `usage.input_tokens_details.cached_tokens` and `usage.input_tokens_details.cache_write_tokens`.
+Ответы Responses следуют соглашениям OpenAI об учёте использования, даже если agentgateway преобразует ответ провайдера из другого формата. Если провайдер сообщает токены кэша промптов, они включаются в `usage.input_tokens`. При наличии данных показатели кэша также передаются отдельно в `usage.input_tokens_details.cached_tokens` и `usage.input_tokens_details.cache_write_tokens`.
 
-When a Gemini OpenAI-compatible response reports reasoning tokens separately from `usage.completion_tokens`, converted Responses replies include both visible output and reasoning tokens in `usage.output_tokens`.
+Если совместимый с OpenAI ответ Gemini сообщает токены рассуждений отдельно от `usage.completion_tokens`, преобразованные ответы Responses включают в `usage.output_tokens` и видимый вывод, и токены рассуждений.
 
-## Using the API
+## Использование API {#using-the-api}
 
-Using the Responses API works exactly the same as consuming OpenAI directly, with only a change to the base URL. This allows you to continue using existing code and SDKs.
+Работа с Responses API полностью совпадает с прямым обращением к OpenAI: меняется только базовый URL. Это позволяет сохранить существующий код и SDK.
 
-Use HTTP POST for Responses requests through agentgateway, because the Responses WebSocket transport is not supported. With the simplified `llm` configuration, a WebSocket upgrade request to `/v1/responses` returns a `405 Method Not Allowed` error with the `websocket_not_supported` code. With the `routes` format, when `policies.ai.routes` maps `/v1/responses` to `responses`, the upgrade request fails with a `400` error instead.
+Используйте HTTP POST для запросов Responses через agentgateway, поскольку транспорт Responses по WebSocket не поддерживается. В упрощённой конфигурации `llm` запрос перехода на WebSocket к `/v1/responses` возвращает ошибку `405 Method Not Allowed` с кодом `websocket_not_supported`. В формате `routes`, если `policies.ai.routes` сопоставляет `/v1/responses` с `responses`, такой запрос возвращает ошибку `400`.
 
 {{< tabs >}}
 {{% tab name="Curl" %}}
@@ -86,7 +86,7 @@ curl 'http://localhost:4000/v1/responses' \
 {{% tab name="Python" %}}
 
 > [!NOTE]
-> The `api_key` parameter is required in the OpenAI library. Depending on your agentgateway configuration, it may or may not be required, and can be set to a mock value.
+> Библиотека OpenAI требует параметр `api_key`. В зависимости от конфигурации agentgateway настоящий ключ может требоваться или не требоваться; во втором случае можно указать фиктивное значение.
 
 ```python
 import openai
@@ -124,9 +124,9 @@ console.log(response);
 ```
 
 {{% /tab %}}
-{{% tab name="Other" %}}
+{{% tab name="Другие" %}}
 
-[View other LLM client integrations]({{< link-hextra path="/integrations/llm/clients/" >}}).
+[Другие интеграции с клиентами LLM]({{< link-hextra path="/integrations/llm/clients/" >}}).
 
 {{% /tab %}}
 {{< /tabs >}}

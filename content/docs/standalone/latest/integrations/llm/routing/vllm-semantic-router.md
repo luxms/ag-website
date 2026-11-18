@@ -1,7 +1,7 @@
 ---
 title: vLLM Semantic Router
 weight: 10
-description: Route LLM requests by prompt semantics with vLLM Semantic Router and agentgateway.
+description: Направляйте запросы LLM по смыслу промпта с помощью vLLM Semantic Router и agentgateway.
 aliases:
   - vllm
 ---

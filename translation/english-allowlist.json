@@ -1,0 +1,202 @@
+[
+  {
+    "text": "agctl standalone logs",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "agctl proxy profile cpu",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "agctl proxy profile",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "agctl proxy profile heap",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "agctl standalone keys create",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "agctl standalone keys",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "agctl proxy trace",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "agctl standalone analytics",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "Параметр –by группирует результаты по provider, model, response-model, status, ttft, tokens-per-second или любому записанному в журнал атрибуту, например agentgateway.user. ttft и tokens-per-second группируют данные по интервалам гистограммы, обозначенным нижней границей. Параметр –interval разбивает результаты по временным интервалам.",
+    "reason": "Russian prose containing a sequence of exact CLI grouping keys and flags."
+  },
+  {
+    "text": "agctl standalone apply",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "agctl standalone delete",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "agctl standalone budgets",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "agctl standalone get",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "kind: llm.model value: name: llama provider: ollama params: model: llama3",
+    "reason": "Original CLI YAML example rendered as paragraph by upstream Markdown; keys, values and commands must remain exact."
+  },
+  {
+    "text": "current: prod gateways: local: url: http://localhost:15000 prod: url: https://agw.example.com exec: command: kubectl args: [oidc-login, get-token, –oidc-issuer-url=https://issuer.example.com, –oidc-client-id=agctl]",
+    "reason": "Original CLI YAML example rendered as paragraph by upstream Markdown; keys, values and commands must remain exact."
+  },
+  {
+    "text": "agctl catalog import",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "NetBird Agent Network",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "Claude Code CLI",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "Google Cloud DNS",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "Microsoft Entra ID",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "vLLM Semantic Router",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "Claude Platform on AWS",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "VS Code Continue",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "SDK (Python, Node.js, Go)",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "Задайте Run this script using the logged-on credentials равным Yes.",
+    "reason": "Russian instructions quote exact English product UI controls needed to locate the settings."
+  },
+  {
+    "text": "Задайте Run this script using the logged-on credentials и Run script in 64-bit PowerShell равными Yes.",
+    "reason": "Russian instructions quote exact English product UI controls needed to locate the settings."
+  },
+  {
+    "text": "Задайте Run this script using the logged on credentials и Run script in 64-bit PowerShell Host равными Yes. Включайте обязательную проверку подписи, если организация подписывает скрипты.",
+    "reason": "Russian instructions quote exact English product UI controls needed to locate the settings."
+  },
+  {
+    "text": "Площадка тестирования MCP с выбранным инструментом echo, введённым сообщением и результатом Echo: This is my first agentgateway setup.",
+    "reason": "Russian screenshot description quotes the exact displayed echo tool output."
+  },
+  {
+    "text": "OpenTelemetry Collector (OTel)",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "Azure AI Content Safety",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "AWS Bedrock Guardrails",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "Google Model Armor",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "Kubernetes Service TTFT p50",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "Kubernetes Service TTFT p90",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "Google Vertex AI",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": "https://api.descope.com/{project-id}/.well-known/jwks.json",
+    "reason": "Exact provider JWKS URL template."
+  },
+  {
+    "text": "Microsoft Entra on-behalf-of",
+    "reason": "Exact product, service, protocol, metric or command name; translation would alter the identifier."
+  },
+  {
+    "text": ": Invalid value for “audience”.",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": ": The target service indicated by the “audience” parameters is invalid.",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": ": Invalid value of requested_token_type in request.",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": ": Scope(s) must be provided.",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": "Создайте тестового пользователя. Перейдите в Directory > People и нажмите Add person. Введите имя и имя пользователя, например , выберите I will set password, введите пароль и снимите флажок User must change password on first login. Затем назначьте пользователю приложение : перейдите в Applications > Applications > > Assignments, нажмите Assign > Assign to People и назначьте пользователя.",
+    "reason": "Russian instructions quote exact English product UI controls needed to locate the settings."
+  },
+  {
+    "text": ": The NHI Authentication Tokens SKU is not enabled.",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": ": The required parameter ‘actor_token’ is missing.",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": ": One or more scopes are not configured for the authorization server resource.",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": ": The client is not authorized to use the provided grant type.",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": ": The client secret supplied for a confidential client is invalid.",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": ": A client_id must be provided in the request.",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": ": Client is not within the token audience",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": ": Standard token exchange is not enabled for the requested client",
+    "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  }
+]

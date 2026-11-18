@@ -1,19 +1,19 @@
-## About
+## Обзор {#about}
 
-An upgrade replaces the agentgateway binary or image. It does not change your configuration, which lives in a file, a mounted volume, or a ConfigMap that the upgrade leaves alone. To change the configuration itself, see [Update your configuration]({{< link-hextra path="/documentation/setup/update/" >}}).
+Обновление заменяет исполняемый файл или образ agentgateway. Конфигурация остаётся в файле, смонтированном томе или ConfigMap, которые обновление не изменяет. Для изменения самой конфигурации см. [Обновление конфигурации]({{< link-hextra path="/documentation/setup/update/" >}}).
 
-Every method requires a restart of the agentgateway process, because a new binary cannot replace a running one in place. Plan for a brief interruption in proxy traffic, or run more than one instance behind a load balancer.
+Любой способ требует перезапуска процесса agentgateway: новый исполняемый файл не может заменить уже работающий процесс. Запланируйте краткий перерыв в передаче трафика или запустите несколько экземпляров за балансировщиком нагрузки.
 
 {{% version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
 > [!WARNING]
-> If you upgrade from an earlier version, agentgateway generates an MCP session key at the first start, unless you set `SESSION_KEY` or `config.session.key`. MCP sessions that clients established before the upgrade are rejected, so clients must start new sessions. Where agentgateway saves the key depends on the storage mode. In `file` mode, agentgateway writes the key into your configuration file, which is a change to the file that you might keep in version control. In `hybrid` mode, agentgateway stores the key in the database. To prevent the write, set your own key in `SESSION_KEY` before you upgrade, or set `SESSION_KEY` or `config.session.key` to `disabled` to keep session IDs unencrypted. For more information, see [Session key]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
+> При обновлении с предыдущей версии agentgateway создаёт ключ сеансов MCP при первом запуске, если вы не задали `SESSION_KEY` или `config.session.key`. Сеансы MCP, установленные до обновления, отклоняются: клиентам нужно начать новые. Место сохранения ключа зависит от режима хранения. В режиме `file` agentgateway записывает ключ в файл конфигурации, который может находиться под контролем версий. В режиме `hybrid` ключ сохраняется в базе данных. Чтобы избежать записи, задайте собственный ключ в `SESSION_KEY` до обновления либо задайте `SESSION_KEY` или `config.session.key` равным `disabled`, чтобы оставить идентификаторы сеансов незашифрованными. Подробнее см. [Ключ сеанса]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
 {{% /version %}}
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
 1. {{< reuse "agw-docs/standalone/operations/upgrade-release-notes.md" >}}
 
-2. **Optional**: Set the old version that you are on so that you can roll back to it, such as {{< reuse "agw-docs/versions/patch_n-1.md" >}} in the following example.
+2. **Необязательно**: задайте текущую версию для возможного отката, например {{< reuse "agw-docs/versions/patch_n-1.md" >}} в следующем примере.
 
    ```sh
    agentgateway --version
@@ -30,27 +30,27 @@ Every method requires a restart of the agentgateway process, because a new binar
    export OLD_VERSION={{< reuse "agw-docs/versions/patch_n-1.md" >}}
    ```
 
-3. Set the new version that you want to upgrade to as an environment variable, such as {{< reuse "agw-docs/versions/patch_n+1.md" >}} in the following example.
+3. Задайте целевую версию обновления в переменной среды, например {{< reuse "agw-docs/versions/patch_n+1.md" >}} в следующем примере.
 
    ```sh
    export NEW_VERSION={{< reuse "agw-docs/versions/patch_n+1.md" >}}
    ```
 
-## Upgrade
+## Обновление {#upgrade}
 
-The steps differ by installation method, because each method delivers the agentgateway binary in a different way.
+Действия зависят от способа установки: каждый из них по-своему доставляет исполняемый файл agentgateway.
 
-### Binary {#binary}
+### Исполняемый файл {#binary}
 
-Run the installation script again with the version that you want. The script detects the installed binary, replaces it, and leaves your configuration file untouched.
+Повторно запустите скрипт установки с нужной версией. Скрипт обнаруживает и заменяет установленный исполняемый файл, сохраняя файл конфигурации.
 
-1. Check the version that you run today.
+1. Проверьте текущую версию.
 
    ```sh
    agentgateway --version
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {
@@ -62,17 +62,17 @@ Run the installation script again with the version that you want. The script det
    }
    ```
 
-2. Stop the running agentgateway process.
+2. Остановите работающий процесс agentgateway.
 
 {{< reuse "agw-docs/standalone/operations/upgrade-binary-install.md" >}}
 
-4. Verify the new version.
+4. Проверьте новую версию.
 
    ```sh
    agentgateway --version
    ```
 
-5. Start agentgateway again with your configuration file.
+5. Снова запустите agentgateway с файлом конфигурации.
 
    ```sh
    agentgateway -f config.yaml
@@ -80,21 +80,21 @@ Run the installation script again with the version that you want. The script det
 
 ### Docker {#docker}
 
-Recreate the container from a new image tag, mounting the same configuration path. Your configuration file and any SQLite database in the mounted directory persist, because they live on the volume rather than in the container.
+Пересоздайте контейнер из нового тега образа с тем же путём монтирования конфигурации. Файл конфигурации и база данных SQLite в смонтированном каталоге сохранятся: они находятся на томе, а не в контейнере.
 
-1. Pull the new image.
+1. Загрузите новый образ.
 
    ```sh
    docker pull {{< reuse "agw-docs/standalone/image-ref.md" >}}:{{< reuse "agw-docs/versions/image-tag.md" >}}
    ```
 
-2. Stop and remove the running container. The configuration in your mounted directory is not affected.
+2. Остановите и удалите работающий контейнер. Конфигурация в смонтированном каталоге сохранится.
 
    ```sh
    docker rm -f agentgateway
    ```
 
-3. Start a container from the new tag, with the same mount and published ports that you used before.
+3. Запустите контейнер из нового тега с прежними монтированиями и опубликованными портами.
 
    ```sh
    docker run -d --name agentgateway \
@@ -104,27 +104,27 @@ Recreate the container from a new image tag, mounting the same configuration pat
      {{< reuse "agw-docs/standalone/image-ref.md" >}}:{{< reuse "agw-docs/versions/image-tag.md" >}}
    ```
 
-4. Verify the version that the new container runs.
+4. Проверьте версию в новом контейнере.
 
    ```sh
    docker exec agentgateway /app/agentgateway --version
    ```
 
 {{% version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-5. Confirm that your configuration came through, such as by checking the effective configuration.
+5. Убедитесь, что конфигурация сохранилась, например проверьте действующую конфигурацию.
 
    ```sh
    curl -s http://localhost:4000/api/config/effective | jq
    ```
 {{% /version %}}
 {{% version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" %}}
-5. Confirm that the new version loaded your configuration. The `configReload` field of the `/api/runtime` endpoint reports whether the last configuration load succeeded.
+5. Убедитесь, что новая версия загрузила конфигурацию. Поле `configReload` конечной точки `/api/runtime` сообщает об успешности последней загрузки.
 
    ```sh
    curl -s http://localhost:4000/api/runtime | jq .configReload
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {
@@ -134,7 +134,7 @@ Recreate the container from a new image tag, mounting the same configuration pat
    ```
 {{% /version %}}
 
-In Docker Compose, change the `image` tag in your `compose.yaml` file and recreate the service instead.
+В Docker Compose измените тег `image` в файле `compose.yaml` и пересоздайте сервис.
 
 ```sh
 docker compose pull
@@ -143,25 +143,25 @@ docker compose up -d
 
 ### Helm {#helm}
 
-Upgrade the chart version. The chart re-renders the ConfigMap from your Helm values and rolls the Deployment.
+Обновите версию чарта. Чарт заново формирует ConfigMap из значений Helm и выполняет обновление Deployment.
 
-1. Check the chart version and app version that you run today.
+1. Проверьте текущие версии чарта и приложения.
 
    ```sh
    helm list -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    NAME                    NAMESPACE           REVISION  STATUS    CHART                          APP VERSION
    {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} agentgateway-system 3         deployed  {{< reuse "agw-docs/standalone/helm-standalone-chart-name.md" >}}-{{< reuse "agw-docs/versions/patch_n-1.md" >}}  {{< reuse "agw-docs/versions/patch_n-1.md" >}}
    ```
 
-2. Upgrade the release to the new chart version.
+2. Обновите релиз до новой версии чарта.
 
    {{< tabs >}}
-   {{% tab name="Upgrade version, reuse values" %}}
+   {{% tab name="Обновить версию с прежними значениями" %}}
    ```sh
    helm upgrade -i {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
      {{< reuse "agw-docs/standalone/helm-standalone-chart-ref.md" >}} \
@@ -170,7 +170,7 @@ Upgrade the chart version. The chart re-renders the ConfigMap from your Helm val
      --version {{< reuse "agw-docs/versions/helm-version-flag.md" >}}
    ```
    {{% /tab %}}
-   {{% tab name="Upgrade version and values" %}}
+   {{% tab name="Обновить версию и значения" %}}
    ```sh
    helm upgrade -i {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
      {{< reuse "agw-docs/standalone/helm-standalone-chart-ref.md" >}} \
@@ -181,37 +181,37 @@ Upgrade the chart version. The chart re-renders the ConfigMap from your Helm val
    {{% /tab %}}
    {{< /tabs >}}
 
-3. Watch the rollout.
+3. Наблюдайте за развёртыванием.
 
    ```sh
    kubectl rollout status deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
      -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
-4. Verify the new version.
+4. Проверьте новую версию.
 
    ```sh
    helm list -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
 > [!IMPORTANT]
-> `--reuse-values` keeps the values from the previous revision, which is what you want for a version-only upgrade. If you pass `-f values.yaml` instead, pass your complete values file, because a value that you leave out returns to its chart default. That includes `mode`, so an incomplete file can send a release in `database` mode back to read-only storage. For more information, see [Update your configuration]({{< link-hextra path="/documentation/setup/update/#helm" >}}).
+> `--reuse-values` сохраняет значения предыдущей ревизии, что подходит для изменения только версии. Если вместо этого вы передаёте `-f values.yaml`, используйте полный файл значений: пропущенные параметры возвращаются к значениям чарта по умолчанию. Это касается и `mode`: неполный файл может переключить релиз из режима `database` обратно в хранилище только для чтения. Подробнее см. [Обновление конфигурации]({{< link-hextra path="/documentation/setup/update/#helm" >}}).
 
-Because the default `replicaCount` is `1`, expect a brief interruption in traffic during the rollout. To keep a pod serving traffic while the new pod starts, set `replicaCount` to a value greater than `1`.
+По умолчанию `replicaCount` равен `1`, поэтому при развёртывании возможен краткий перерыв в передаче трафика. Чтобы один под продолжал обслуживать трафик во время запуска нового, задайте `replicaCount` больше `1`.
 
-## Rollback
+## Откат {#rollback}
 
-Roll back to an earlier version.
+Вернитесь к предыдущей версии.
 
 > [!WARNING]
-> Rolling back to an older version after agentgateway has written to a database can fail if the newer version changed the database schema. If you use `hybrid` storage mode, back up the database before you upgrade. For more information, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} The same applies to the request log database that `config.logging.database` or `config.database` configures. After the upgrade migrates a PostgreSQL request log database, an earlier version does not start until you remove the new migration records. For more information, see [Schema migrations]({{< link-hextra path="/documentation/observability/access-logs/database/#schema-migrations" >}}).{{< /version >}}
+> Откат на старую версию после записи agentgateway в базу данных может завершиться неудачно, если новая версия изменила схему. В режиме хранения `hybrid` создайте резервную копию базы данных перед обновлением. Подробнее см. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}} Это касается и базы данных журналов запросов, настроенной через `config.logging.database` или `config.database`. После миграции такой базы PostgreSQL при обновлении предыдущая версия не запускается, пока не удалены новые записи миграций. Подробнее см. [Миграции схемы]({{< link-hextra path="/documentation/observability/access-logs/database/#schema-migrations" >}}).{{< /version >}}
 
 {{< tabs >}}
-{{% tab name="Binary" %}}
+{{% tab name="Исполняемый файл" %}}
 {{< reuse "agw-docs/standalone/operations/rollback-binary.md" >}}
 {{% /tab %}}
 {{% tab name="Docker" %}}
-Recreate the container from the previous tag. Because the configuration lives on the volume, no restore step is needed.
+Пересоздайте контейнер из предыдущего тега. Поскольку конфигурация находится на томе, восстанавливать её не требуется.
 
 ```sh
 docker rm -f agentgateway
@@ -223,16 +223,16 @@ docker run -d --name agentgateway \
 ```
 {{% /tab %}}
 {{% tab name="Helm" %}}
-Helm keeps the history of the release, so you can return to the previous revision.
+Helm хранит историю релиза и позволяет вернуться к предыдущей ревизии.
 
-1. Review the revision history.
+1. Просмотрите историю ревизий.
 
    ```sh
    helm history {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
      -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
-2. Roll back to the revision that you want.
+2. Выполните откат к нужной ревизии.
 
    ```sh
    helm rollback {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} <$REVISION> \
@@ -241,8 +241,8 @@ Helm keeps the history of the release, so you can return to the previous revisio
 {{% /tab %}}
 {{< /tabs >}}
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-* [Update your configuration]({{< link-hextra path="/documentation/setup/update/" >}}) to change agentgateway settings rather than the agentgateway version.
-* [Inspect agentgateway configuration]({{< link-hextra path="/documentation/operations/inspect-config/" >}}) to confirm what the upgraded instance loaded.
-* [Debug agentgateway]({{< link-hextra path="/documentation/operations/debug/" >}}) if the instance does not start after an upgrade.
+* [Обновите конфигурацию]({{< link-hextra path="/documentation/setup/update/" >}}) для изменения настроек agentgateway вместо версии.
+* [Просмотрите конфигурацию agentgateway]({{< link-hextra path="/documentation/operations/inspect-config/" >}}) для проверки данных, загруженных обновлённым экземпляром.
+* [Отладьте agentgateway]({{< link-hextra path="/documentation/operations/debug/" >}}), если экземпляр не запускается после обновления.

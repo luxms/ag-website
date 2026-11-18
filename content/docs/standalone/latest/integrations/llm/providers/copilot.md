@@ -2,21 +2,21 @@
 title: GitHub Copilot
 weight: 20
 icon: /integrations/providers/bw/copilot.svg
-description: Route agentgateway LLM traffic to models available through GitHub Copilot.
+description: Направляйте трафик LLM из agentgateway к моделям, доступным через GitHub Copilot.
 ---
 
-Configure GitHub Copilot as an LLM provider in agentgateway.
+Настройте GitHub Copilot как провайдера LLM в agentgateway.
 
 > [!NOTE]
-> This page describes how to send requests to the GitHub Copilot API. To use agentgateway as the model endpoint for the Copilot extension in VS Code instead, see [GitHub Copilot as a client]({{< link-hextra path="/integrations/llm/clients/github-copilot/" >}}).
+> Эта страница описывает отправку запросов в GitHub Copilot API. Об использовании agentgateway как конечной точки модели для расширения Copilot в VS Code см. [GitHub Copilot как клиент]({{< link-hextra path="/integrations/llm/clients/github-copilot/" >}}).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
-Have a GitHub Copilot credential that the Copilot API accepts, for an account with access to the models that you want to use. Agentgateway does not obtain, exchange, or refresh the credential. An arbitrary GitHub personal access token might not work.
+Подготовьте учётные данные GitHub Copilot, принимаемые Copilot API, для учётной записи с доступом к нужным моделям. Agentgateway не получает, не обменивает и не обновляет эти данные. Произвольный персональный токен доступа GitHub может не подойти.
 
-By default, agentgateway finds the credential on its own, from an environment variable or from the files that the GitHub Copilot tools and the GitHub CLI write. For the lookup order, see [GitHub Copilot backend authentication]({{< link-hextra path="/documentation/configuration/security/backend-authn/providers/copilot/" >}}). To supply the credential directly, set `params.apiKey`.
+По умолчанию agentgateway самостоятельно находит учётные данные в переменной окружения или файлах инструментов GitHub Copilot и GitHub CLI. Порядок поиска описан в разделе [Аутентификация бэкенда GitHub Copilot]({{< link-hextra path="/documentation/configuration/security/backend-authn/providers/copilot/" >}}). Чтобы указать учётные данные явно, задайте `params.apiKey`.
 
-## Configuration
+## Конфигурация {#configuration}
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
@@ -31,15 +31,15 @@ llm:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | The model name to match in incoming requests. When a client sends `"model": "<name>"`, the request is routed to this provider. Use `*` to match any model name. |
-| `provider` | The LLM provider, set to `copilot`. Write the provider as a string. The `copilot: {}` map form is not valid in `llm.models`. |
-| `params.model` | Optional. If you set this field, this model is used for all requests. If you omit this field, the request must include the model to use. |
-| `params.apiKey` | Optional. A credential to send instead of the one that agentgateway discovers. You can reference environment variables using the `$VAR_NAME` syntax. |
-| `params.baseUrl` | Optional. Overrides the provider base URL. Default: `https://api.githubcopilot.com`. Agentgateway discovers the credential only for the default upstream, so set `params.apiKey` when you override this field. |
+| `name` | Имя модели для сопоставления с входящими запросами. Когда клиент отправляет `"model": "<name>"`, запрос направляется этому провайдеру. Используйте `*` для любого имени модели. |
+| `provider` | Провайдер LLM. Укажите строку `copilot`. Форма отображения `copilot: {}` недопустима в `llm.models`. |
+| `params.model` | Необязательно. Если поле задано, эта модель используется для всех запросов. Иначе модель должна быть указана в запросе. |
+| `params.apiKey` | Необязательно. Учётные данные вместо найденных agentgateway. Для ссылки на переменные окружения используйте синтаксис `$VAR_NAME`. |
+| `params.baseUrl` | Необязательно. Переопределяет базовый URL провайдера. По умолчанию: `https://api.githubcopilot.com`. Agentgateway ищет учётные данные только для стандартного бэкенда, поэтому при переопределении задайте `params.apiKey`. |
 
-To pass the credential from an environment variable instead of discovering it, set `params.apiKey`.
+Чтобы передать учётные данные из переменной окружения вместо автоматического поиска, задайте `params.apiKey`.
 
 ```yaml
 llm:
@@ -50,11 +50,11 @@ llm:
       apiKey: "$GH_COPILOT_TOKEN"
 ```
 
-The provider also sets the protocol headers that the Copilot API expects, such as `editor-version` and `x-initiator`. For the full list, see [GitHub Copilot backend authentication]({{< link-hextra path="/documentation/configuration/security/backend-authn/providers/copilot/#what-agentgateway-sends" >}}). To configure Copilot on a route instead of in `llm.models`, use the `backendAuth: copilot` method that the same page describes.
+Провайдер также задаёт протокольные заголовки, ожидаемые Copilot API, например `editor-version` и `x-initiator`. Полный список см. в разделе [Аутентификация бэкенда GitHub Copilot]({{< link-hextra path="/documentation/configuration/security/backend-authn/providers/copilot/#what-agentgateway-sends" >}}). Для настройки Copilot на маршруте вместо `llm.models` используйте способ `backendAuth: copilot`, описанный на той же странице.
 
-## Example request
+## Пример запроса {#example-request}
 
-After you run agentgateway with the configuration from the previous section, send a Chat Completions request to the `/v1/chat/completions` endpoint. Use a model that your Copilot account can use.
+После запуска agentgateway с конфигурацией из предыдущего раздела отправьте запрос Chat Completions к `/v1/chat/completions`. Используйте модель, доступную вашей учётной записи Copilot.
 
 ```bash
 curl -X POST http://localhost:4000/v1/chat/completions \
@@ -65,27 +65,27 @@ curl -X POST http://localhost:4000/v1/chat/completions \
   }'
 ```
 
-## Request formats
+## Форматы запросов {#request-formats}
 
-Copilot models do not all accept the same API format. Agentgateway chooses the formats that it sends to Copilot from the model name, and it converts the client request when the client calls a different format.
+Модели Copilot принимают разные форматы API. Agentgateway выбирает отправляемый в Copilot формат по имени модели и преобразует запрос клиента, если тот использует другой формат.
 
-| Model name | Formats that agentgateway sends |
+| Имя модели | Форматы, отправляемые agentgateway |
 |------------|---------------------------------|
-| `claude-*` | Messages, which is sent unchanged to `/v1/messages`, and Chat Completions. |
+| `claude-*` | Messages, передаваемый без изменений в `/v1/messages`, и Chat Completions. |
 | `gpt-3*`, `gpt-4*`, `gemini-*` | Chat Completions. |
-| `gpt-5.4`, `gpt-5-mini` | Chat Completions and Responses. |
-| Other `gpt-*`, `grok-*`, `mai-*` | Responses. |
-| Any other name | Chat Completions. |
+| `gpt-5.4`, `gpt-5-mini` | Chat Completions и Responses. |
+| Другие `gpt-*`, `grok-*`, `mai-*` | Responses. |
+| Любое другое имя | Chat Completions. |
 
-Tags in the model catalog take precedence over these built-in rules.
+Теги каталога моделей имеют приоритет над этими встроенными правилами.
 
-For example, a Responses request to `gpt-4.1` is converted to Chat Completions, and a Messages request to a `claude-*` model passes through. A Chat Completions request to a model that accepts only Responses, such as `gpt-5`, fails.
+Например, запрос Responses к `gpt-4.1` преобразуется в Chat Completions, а запрос Messages к модели `claude-*` проходит без преобразования. Запрос Chat Completions к модели, принимающей только Responses, например `gpt-5`, завершается ошибкой.
 
-## Troubleshoot
+## Устранение неполадок {#troubleshoot}
 
-| Symptom | Cause and resolution |
+| Симптом | Причина и решение |
 |---------|----------------------|
-| A request returns `500` with `backend authentication failed`. The logs show `Copilot token not found`. | Agentgateway found no credential. Set `GH_COPILOT_TOKEN`, run `gh auth login`, or set `params.apiKey`. The configuration still passes `--validate-only` because the lookup happens on each request. |
-| A request returns `400` with `unsupported conversion: from Completions to provider copilot`. | The model does not accept the API format of the request. The error lists the supported formats. Send the request in one of those formats. |
-| GitHub rejects the credential. | The credential is expired, is not accepted by the Copilot API, or belongs to an account without access to the model. Confirm the credential and the account entitlement with GitHub. |
-| Requests to a custom `params.baseUrl` have no `Authorization` header. | Agentgateway discovers the credential only for the default upstream. Set `params.apiKey`. |
+| Запрос возвращает `500` с `backend authentication failed`. В журналах указано `Copilot token not found`. | Agentgateway не нашёл учётные данные. Задайте `GH_COPILOT_TOKEN`, выполните `gh auth login` или задайте `params.apiKey`. Конфигурация проходит `--validate-only`, поскольку поиск выполняется при каждом запросе. |
+| Запрос возвращает `400` с `unsupported conversion: from Completions to provider copilot`. | Модель не принимает формат API запроса. Ошибка перечисляет поддерживаемые форматы. Отправьте запрос в одном из них. |
+| GitHub отклоняет учётные данные. | Срок действия учётных данных истёк, Copilot API не принимает их или у учётной записи нет доступа к модели. Проверьте учётные данные и права учётной записи в GitHub. |
+| Запросы к собственному `params.baseUrl` не содержат заголовка `Authorization`. | Agentgateway ищет учётные данные только для стандартного бэкенда. Задайте `params.apiKey`. |

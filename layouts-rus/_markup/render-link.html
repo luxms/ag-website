@@ -1,0 +1,14 @@
+{{- /* Keep references to excluded documentation on the upstream website.
+       Two references in the frozen snapshot point to missing generated pages;
+       use their version-pinned source schemas instead of dead local URLs. */ -}}
+{{- $dest := .Destination -}}
+{{- if hasPrefix $dest "/docs/kubernetes/" -}}
+  {{- $dest = printf "https://agentgateway.dev%s" $dest -}}
+{{- else if hasSuffix (strings.TrimRight "/" $dest) "/reference/configuration/schema" -}}
+  {{- $dest = "https://github.com/agentgateway/agentgateway/blob/v1.7.0/schema/config.json" -}}
+{{- else if hasSuffix (strings.TrimRight "/" $dest) "/reference/cel/cel-context" -}}
+  {{- $dest = "https://github.com/agentgateway/agentgateway/blob/v1.7.0/schema/cel.md" -}}
+{{- else if hasPrefix $dest "/" -}}
+  {{- $dest = relURL (strings.TrimPrefix "/" $dest) -}}
+{{- end -}}
+<a href="{{ $dest | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>

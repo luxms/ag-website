@@ -1,10 +1,10 @@
 ---
-title: MCP connectivity
-weight: 50 
-description: Connect agentgateway to MCP tool servers for unified tool access
+title: Подключение MCP
+weight: 50
+description: "Подключите agentgateway к MCP-серверам для единого доступа к инструментам."
 ---
 
-Connect agentgateway proxies to MCP tool servers so that you can access MCP tools.
+Подключите прокси agentgateway к MCP-серверам, чтобы получить доступ к их инструментам.
 
-After you connect a tool server, connect an AI client to it. See the [MCP clients]({{< link-hextra path="/integrations/mcp/clients/" >}}) guide to configure your client.
+После подключения сервера инструментов подключите к нему клиент ИИ. Инструкции по настройке клиента см. в руководстве [Клиенты MCP]({{< link-hextra path="/integrations/mcp/clients/" >}}).
 

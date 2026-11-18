@@ -1,7 +1,7 @@
 ---
 title: Cursor
 weight: 10
-description: Configure Cursor AI code editor to use agentgateway
+description: Настройте редактор кода с ИИ Cursor для работы через agentgateway.
 ---
 
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/cursor.md" >}}

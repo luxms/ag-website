@@ -1,12 +1,12 @@
 ---
-title: Resiliency
+title: Отказоустойчивость
 weight: 60
-description: Configure retries, timeouts, rate limits, and mirroring for fault tolerance.
+description: "Настройте повторные попытки, тайм-ауты, ограничение частоты запросов и зеркалирование для устойчивости к сбоям."
 prev: /configuration/traffic-management
 next: /configuration/security
 ---
 
-Simulate failures, disruptions, and adverse conditions to test that your gateway and apps continue to function.
+Моделируйте сбои, нарушения работы и неблагоприятные условия, чтобы проверить, что шлюз и приложения продолжают работать.
 
 > [!TIP]
 > {{< reuse "agw-docs/snippets/policies-gateway-api.md" >}}

@@ -1,1 +1,1 @@
-This policy works only for [MCP](https://modelcontextprotocol.io/docs/getting-started/intro) traffic. Note that all standard HTTP policies also apply to MCP traffic.
+Эта политика работает только для трафика [MCP](https://modelcontextprotocol.io/docs/getting-started/intro). Все стандартные политики HTTP также применяются к трафику MCP.

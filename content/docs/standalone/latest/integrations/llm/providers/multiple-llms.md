@@ -1,48 +1,48 @@
 ---
-title: Multiple LLM providers
+title: Несколько провайдеров LLM
 weight: 30
-description: Define reusable LLM provider configurations once and reference them across multiple model definitions to avoid duplicating connection and authentication parameters.
+description: Определите общие конфигурации провайдеров LLM и ссылайтесь на них из нескольких моделей, чтобы не дублировать параметры подключения и аутентификации.
 ---
 
-## Reusable provider configuration
+## Повторное использование конфигурации провайдера {#reusable-provider-configuration}
 
-Reuse provider configuration to avoid duplicating connection and authentication parameters across multiple model definitions. Define named provider defaults once in `llm.providers[]` and reference them from multiple `llm.models[]` entries with `provider.reference`. You can set up the shared provider in the UI or in your configuration file.
+Используйте общую конфигурацию провайдера, чтобы не дублировать параметры подключения и аутентификации в нескольких моделях. Определите именованные настройки по умолчанию в `llm.providers[]` и ссылайтесь на них из записей `llm.models[]` через `provider.reference`. Общего провайдера можно настроить через веб-интерфейс или файл конфигурации.
 
 {{< reuse "agw-docs/snippets/model-exposure-patterns-tip.md" >}}
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To create the shared provider and the two models in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same configuration as the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы создать общего провайдера и две модели в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают ту же конфигурацию, что и вкладка **Файл конфигурации**.
 
-1. Set your API key in the `OPENAI_API_KEY` environment variable. The UI checks that the variable exists when you save.
+1. Задайте ключ API в переменной окружения `OPENAI_API_KEY`. При сохранении веб-интерфейс проверяет наличие переменной.
 
    ```sh
    export OPENAI_API_KEY='<your-api-key>'
    ```
 
 2. {{< reuse "agw-docs/standalone/llm/providers/ui-start-empty-llm.md" >}}
-3. Create the shared provider.
-   1. Open **LLM** > **Providers**, such as [http://localhost:15000/ui/llm/providers](http://localhost:15000/ui/llm/providers), and click **Add provider**.
-   2. Enter `openai-prod` for the **Provider name**.
-   3. Keep **OpenAI** as the **Provider**.
-   4. For the **Provider API key**, select **Env var**, and enter `OPENAI_API_KEY`.
+3. Создайте общего провайдера.
+   1. Откройте **LLM** > **Providers**, например [http://localhost:15000/ui/llm/providers](http://localhost:15000/ui/llm/providers), и нажмите **Add provider**.
+   2. Введите `openai-prod` в поле **Provider name**.
+   3. Оставьте **OpenAI** в поле **Provider**.
+   4. В поле **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`.
 
-      {{< reuse-image src="img/ui-llm-add-provider.png" srcDark="img/ui-llm-add-provider-dark.png" alt="Add provider drawer with openai-prod as the provider name, OpenAI selected as the provider, and OPENAI_API_KEY as the environment variable for the provider API key" >}}
+      {{< reuse-image src="img/ui-llm-add-provider.png" srcDark="img/ui-llm-add-provider-dark.png" alt="Панель добавления провайдера с именем openai-prod, выбранным OpenAI и ключом API из переменной окружения OPENAI_API_KEY" >}}
 
-   5. Click **Save provider**.
-4. Create the `fast` model.
-   1. Open **LLM** > **Models**, and click **Add model**.
-   2. From the **Provider** dropdown, select **openai-prod**, which is marked **configured**.
-   3. In the **Incoming model match** field, replace the default `openai-prod/*` with `fast`.
-   4. For the **Outgoing model**, select **Explicit**, and enter `gpt-4o-mini`.
-   5. Click **Save model**.
-5. Repeat the previous step for the `smart` model, with the outgoing model `gpt-4o`.
+   5. Нажмите **Save provider**.
+4. Создайте модель `fast`.
+   1. Откройте **LLM** > **Models** и нажмите **Add model**.
+   2. В списке **Provider** выберите **openai-prod** с отметкой **configured**.
+   3. В поле **Incoming model match** замените значение по умолчанию `openai-prod/*` на `fast`.
+   4. В поле **Outgoing model** выберите **Explicit** и введите `gpt-4o-mini`.
+   5. Нажмите **Save model**.
+5. Повторите предыдущий шаг для модели `smart` с исходящей моделью `gpt-4o`.
 
-The **Used by** column on the **LLM** > **Providers** page lists the models that reference each provider. The UI writes the provider as `openai` instead of `openAI`. Agentgateway accepts both values.
+Столбец **Used by** страницы **LLM** > **Providers** перечисляет модели, ссылающиеся на каждого провайдера. Веб-интерфейс записывает провайдера как `openai`, а не `openAI`. Agentgateway принимает оба значения.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 llm:
   providers:
@@ -65,7 +65,6 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-In this example, `smart` inherits the upstream API key from `llm.providers[]` and only changes the model name.
+В этом примере `smart` наследует ключ API бэкенда из `llm.providers[]` и меняет только имя модели.
 
-Named providers can hold shared upstream settings you want to reuse, such as authentication, host overrides, path overrides, or other model defaults.
-Keep the shared values on `llm.providers[]` and only set per-model differences on `llm.models[]`.
+Именованные провайдеры могут хранить общие настройки бэкенда: аутентификацию, переопределения хоста и пути или другие значения по умолчанию для моделей. Храните общие значения в `llm.providers[]`, а в `llm.models[]` задавайте только отличия отдельных моделей.

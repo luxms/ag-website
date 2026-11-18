@@ -1,1 +1,1 @@
-This feature is experimental. Try it out, see how it helps, and provide us feedback in GitHub or Discord. But keep in mind that it is subject to change and not supported for production.
+Эта возможность экспериментальная. Попробуйте её, оцените пользу и поделитесь отзывом в GitHub или Discord. Учитывайте, что она может измениться и не поддерживается для промышленной эксплуатации.

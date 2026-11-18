@@ -1,29 +1,29 @@
-Some backends do not accept a credential that you can hold. A managed cloud service issues its own short-lived tokens, and it expects the caller to prove an identity that the cloud itself recognizes. The AWS, Azure, and Google Cloud methods cover that case: the gateway authenticates as itself and exchanges its own identity for a token that the service accepts. The GitHub Copilot method works differently, because the gateway sends an existing Copilot token instead of exchanging an identity.
+Некоторые бэкенды не принимают учётные данные, которые можно хранить у себя. Управляемый облачный сервис выдаёт собственные краткосрочные токены и требует от вызывающей стороны удостоверение, распознаваемое самим облаком. Для этого предназначены методы AWS, Azure и Google Cloud: шлюз аутентифицируется от своего имени и обменивает собственное удостоверение на принимаемый сервисом токен. Метод GitHub Copilot работает иначе: шлюз отправляет существующий токен Copilot вместо обмена удостоверения.
 
-## When to use a provider method
+## Когда использовать метод провайдера {#when-to-use-a-provider-method}
 
-Use a provider method when the backend is an AWS, Azure, or Google Cloud service, or the GitHub Copilot API. Use a {{% conditional-text include-if="kubernetes" %}}[static key]({{< link-hextra path="/documentation/security/backend-authn/key/" >}}){{% /conditional-text %}}{{% conditional-text include-if="standalone" %}}[static key]({{< link-hextra path="/documentation/configuration/security/backend-authn/key/" >}}){{% /conditional-text %}} instead when the service issues you a long-lived API key, even if that service happens to run on one of those clouds.
+Используйте метод провайдера, если бэкенд — сервис AWS, Azure или Google Cloud либо API GitHub Copilot. Если сервис выдаёт долгоживущий API-ключ, используйте {{% conditional-text include-if="kubernetes" %}}[статический ключ]({{< link-hextra path="/documentation/security/backend-authn/key/" >}}){{% /conditional-text %}}{{% conditional-text include-if="standalone" %}}[статический ключ]({{< link-hextra path="/documentation/configuration/security/backend-authn/key/" >}}){{% /conditional-text %}}, даже если сервис работает в одном из этих облаков.
 
-For AWS, Azure, and Google Cloud, workload identity lets the gateway authenticate without storing a credential. On a managed cluster the platform already gives the gateway an identity: a Google service account through Workload Identity on GKE, an IAM role for a service account on EKS, or an Azure workload identity on AKS. Each of these providers also accepts an explicit credential when the ambient identity is not the one you want, or when the gateway does not run on that cloud.
+В AWS, Azure и Google Cloud удостоверение рабочей нагрузки позволяет шлюзу аутентифицироваться без хранения учётных данных. В управляемом кластере платформа уже предоставляет шлюзу удостоверение: сервисную учётную запись Google через Workload Identity в GKE, роль IAM для сервисной учётной записи в EKS или Azure workload identity в AKS. Каждый провайдер также принимает явно заданные учётные данные, если удостоверение из окружения не подходит или шлюз работает вне этого облака.
 
-## What the gateway sends
+## Что отправляет шлюз {#what-the-gateway-sends}
 
-Three of the four attach a bearer token to the request. AWS is the exception: it signs the whole request instead, so it runs last, after every other policy that changes the request.
+Три из четырёх методов добавляют bearer-токен к запросу. Исключение — AWS: он подписывает весь запрос, поэтому выполняется последним, после всех остальных политик, изменяющих запрос.
 
-| Provider | What the gateway attaches | Credential source |
+| Провайдер | Что добавляет шлюз | Источник учётных данных |
 | -- | -- | -- |
-| AWS | An AWS Signature Version 4 signature | An IAM role for a service account, EKS Pod Identity, or an EC2 instance profile |
-| Azure | A Microsoft Entra ID token in the `Authorization` header | An Azure workload identity or a managed identity |
-| GitHub Copilot | A Copilot token, plus the request headers that the Copilot API expects | {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}A Kubernetes Secret, or local token discovery in standalone mode{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}Local token discovery in standalone mode{{< /version >}} |
-| Google Cloud | An access token or an ID token in the `Authorization` header | A Google service account through Workload Identity, or the metadata server |
+| AWS | Подпись AWS Signature Version 4 | Роль IAM для сервисной учётной записи, EKS Pod Identity или профиль экземпляра EC2 |
+| Azure | Токен Microsoft Entra ID в заголовке `Authorization` | Azure workload identity или управляемое удостоверение |
+| GitHub Copilot | Токен Copilot и заголовки запроса, ожидаемые API Copilot | {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}Secret Kubernetes или локальное обнаружение токена в автономном режиме{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}}Локальное обнаружение токена в автономном режиме{{< /version >}} |
+| Google Cloud | Токен доступа или ID-токен в заголовке `Authorization` | Сервисная учётная запись Google через Workload Identity или сервер метаданных |
 
-The AWS, Azure, and Google Cloud methods resolve implicit credentials through a chain of sources, and stop at the first one that answers. The order matters whenever more than one source is present, so each page documents its own chain.
+Методы AWS, Azure и Google Cloud ищут неявные учётные данные по цепочке источников и останавливаются на первом ответившем. Если источников несколько, их порядок имеет значение, поэтому цепочка описана на странице каждого провайдера.
 
-## First request latency
+## Задержка первого запроса {#first-request-latency}
 
-The AWS, Azure, and Google Cloud methods resolve implicit credentials on the first request that needs them, not at startup. That first request therefore pays the cost of the exchange, and can take several seconds. The gateway caches the result, so later requests do not. A route that is slow only on its first call after a restart is showing this, not a misconfiguration.
+Методы AWS, Azure и Google Cloud определяют неявные учётные данные при первом запросе, которому они нужны, а не при запуске. Поэтому первый запрос включает затраты на обмен и может занять несколько секунд. Шлюз кеширует результат, и последующие запросы не несут этих затрат. Если маршрут медленный только при первом вызове после перезапуска, причина в этом, а не в неверной конфигурации.
 
-## Guides
+## Руководства {#guides}
 
-{{% conditional-text include-if="kubernetes" %}}The following guides cover AWS, Azure, and Google Cloud.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}} The [GitHub Copilot guide]({{< link-hextra path="/documentation/security/backend-authn/providers/copilot/" >}}) shows how to supply the token from a Kubernetes Secret.{{< /version >}}{{% /conditional-text %}}
-{{% conditional-text include-if="standalone" %}}The following guides cover each of the four provider methods, including GitHub Copilot.{{% /conditional-text %}}
+{{% conditional-text include-if="kubernetes" %}}Следующие руководства описывают AWS, Azure и Google Cloud.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x" >}} В [руководстве GitHub Copilot]({{< link-hextra path="/documentation/security/backend-authn/providers/copilot/" >}}) показано, как передать токен из Secret Kubernetes.{{< /version >}}{{% /conditional-text %}}
+{{% conditional-text include-if="standalone" %}}Следующие руководства описывают все четыре метода провайдеров, включая GitHub Copilot.{{% /conditional-text %}}

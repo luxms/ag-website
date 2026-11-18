@@ -1,10 +1,10 @@
-1. Set the `OIDC_COOKIE_SECRET` environment variable. Agentgateway requires this value to encrypt session cookies whenever an `oidc` policy is configured, and refuses to start without it. The key is an AES-256-GCM key, which is 32 random bytes encoded as 64 hexadecimal characters. It is a random value that you generate, not a value that your identity provider gives you.
+1. Задайте переменную окружения `OIDC_COOKIE_SECRET`. Agentgateway использует её для шифрования cookie сессии при настроенной политике `oidc` и отказывается запускаться без неё. Это ключ AES-256-GCM: 32 случайных байта в виде 64 шестнадцатеричных символов. Значение генерируете вы, а не получаете от поставщика удостоверений.
 
    ```bash
    export OIDC_COOKIE_SECRET="$(openssl rand -hex 32)"
    ```
 
-2. Save the details of the UI client that you created in your IdP as environment variables. The redirect URI must match the address that you serve the UI on, and it must be registered as a valid redirect URI in your IdP. The following example uses a local address so that you can test the login flow first. When you expose the UI on a hostname, change this value to that hostname and register it in your IdP.
+2. Сохраните сведения о клиенте интерфейса из IdP в переменных окружения. URI перенаправления должен соответствовать адресу интерфейса и быть зарегистрирован в IdP как допустимый. В следующем примере используется локальный адрес, чтобы сначала проверить процесс входа. При публикации интерфейса на имени хоста замените значение на это имя и зарегистрируйте его в IdP.
 
    ```sh
    export ISSUER_URL=https://keycloak.example.com/realms/agentgateway
@@ -13,9 +13,9 @@
    export REDIRECT_URI=http://localhost:4001/oauth/callback
    ```
 
-3. Add an `oidc` policy to the `ui` section of your configuration file. The following example redirects unauthenticated users on the `ui-gateway` to the OIDC provider to log in. The optional `authorization` policy further restricts access to users whose email address ends in `@example.com`.
+3. Добавьте политику `oidc` в раздел `ui` файла конфигурации. Следующий пример перенаправляет неаутентифицированных пользователей на `ui-gateway` к поставщику OIDC для входа. Необязательная политика `authorization` дополнительно ограничивает доступ пользователями с адресом электронной почты, заканчивающимся на `@example.com`.
 
-   Agentgateway expands environment variables in the configuration file when it loads the file, so you can refer to the values that you exported in the previous step instead of writing the client secret into the file.
+   Agentgateway подставляет переменные окружения при загрузке файла конфигурации, поэтому можно ссылаться на значения, экспортированные на предыдущем шаге, вместо записи секрета клиента в файл.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -41,18 +41,18 @@
    ```
 
    > [!TIP]
-   > For the full list of `oidc` policy fields and a complete runnable Keycloak setup, see {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[OIDC browser authentication]({{< link-hextra path="/documentation/configuration/security/authentication/oidc" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[OIDC browser authentication]({{< link-hextra path="/documentation/configuration/security/oidc" >}}){{< /version >}} and the [`traffic-unified-gateway` example](https://github.com/agentgateway/agentgateway/tree/main/examples/traffic-unified-gateway) in the agentgateway repository.
+   > Полный список полей политики `oidc` и готовую к запуску конфигурацию Keycloak см. в разделе {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Браузерная аутентификация OIDC]({{< link-hextra path="/documentation/configuration/security/authentication/oidc" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Браузерная аутентификация OIDC]({{< link-hextra path="/documentation/configuration/security/oidc" >}}){{< /version >}} и в [примере `traffic-unified-gateway`](https://github.com/agentgateway/agentgateway/tree/main/examples/traffic-unified-gateway) репозитория agentgateway.
 
-4. Start agentgateway with the updated config.
+4. Запустите agentgateway с обновлённой конфигурацией.
 
    {{< tabs >}}
-   {{% tab name="Binary" %}}
+   {{% tab name="Бинарный файл" %}}
    ```sh
    agentgateway -f config.yaml
    ```
    {{% /tab %}}
    {{% tab name="Docker" %}}
-   Pass each environment variable to the container with `-e`. The container gets its own environment, so the values that you exported in your shell are not available inside it unless you pass them.
+   Передайте каждую переменную окружения контейнеру через `-e`. У контейнера собственное окружение, поэтому экспортированные в оболочке значения недоступны внутри него, пока вы их не передадите.
 
    ```sh
    docker run -d \
@@ -70,8 +70,8 @@
    ```
 
    > [!IMPORTANT]
-   > The container must be able to resolve and reach the `ISSUER_URL` value, and so must the browser, because agentgateway redirects the browser to that address to log in. An issuer on `localhost` refers to the container itself, not to your host. Use the IdP's routable address in both places.
+   > Контейнер должен разрешать имя и иметь доступ к адресу `ISSUER_URL`, как и браузер: agentgateway перенаправляет браузер туда для входа. Издатель на `localhost` указывает на сам контейнер, а не на ваш хост. В обоих местах используйте маршрутизируемый адрес IdP.
    {{% /tab %}}
    {{< /tabs >}}
 
-5. Open the UI at the gateway's address, such as [http://localhost:4001/ui/](http://localhost:4001/ui/). Instead of loading the UI directly, agentgateway redirects you to the OIDC provider to log in. After you authenticate, you are returned to the UI.
+5. Откройте интерфейс по адресу шлюза, например [http://localhost:4001/ui/](http://localhost:4001/ui/). Вместо немедленной загрузки интерфейса agentgateway перенаправляет вас к поставщику OIDC для входа. После аутентификации вы возвращаетесь в интерфейс.

@@ -1,26 +1,26 @@
-Inspect and manage the agentgateway proxy
+Просмотр состояния и управление прокси agentgateway
 
-### Synopsis
+### Описание {#synopsis}
 
-Inspect and manage the agentgateway proxy admin API.
+Просмотр состояния и управление прокси agentgateway через административный API.
 
-### Options
+### Параметры {#options}
 
 ```
   -h, --help   help for proxy
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl](../agctl/)	 - agctl controls and inspects Agentgateway resources
-{{% conditional-text include-if="kubernetes" %}}* [agctl proxy config](../agctl-proxy-config/)	 - Retrieve agentgateway configuration for a resource
-{{% /conditional-text %}}{{% conditional-text include-if="kubernetes" %}}* [agctl proxy log](../agctl-proxy-log/)	 - Get or set proxy log levels
-{{% /conditional-text %}}* [agctl proxy profile](../agctl-proxy-profile/)	 - Collect Agentgateway proxy pprof profiles
-* [agctl proxy trace](../agctl-proxy-trace/)	 - Trace requests handled by an agentgateway pod or local instance.
+* [agctl](../agctl/)	 - agctl управляет ресурсами agentgateway и позволяет их просматривать
+{{% conditional-text include-if="kubernetes" %}}* [agctl proxy config](../agctl-proxy-config/)	 - Получение конфигурации agentgateway для ресурса
+{{% /conditional-text %}}{{% conditional-text include-if="kubernetes" %}}* [agctl proxy log](../agctl-proxy-log/)	 - Получение или изменение уровней журналирования прокси
+{{% /conditional-text %}}* [agctl proxy profile](../agctl-proxy-profile/)	 - Сбор профилей прокси agentgateway в формате pprof
+* [agctl proxy trace](../agctl-proxy-trace/)	 - Трассировка запросов, обрабатываемых подом agentgateway или локальным экземпляром.
 

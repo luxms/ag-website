@@ -1,0 +1,754 @@
+{
+  "files": [
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/jwt-authn.md",
+      "status": "translated",
+      "source_sha256": "a0475b472091038bbec521c36ec4761b498ab427702c7786970b1c0219b25c08"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/mcp-authz.md",
+      "status": "translated",
+      "source_sha256": "357ca58d1cf9547bb53359d3182f2c7b5dc2f7ab192410c1129fb0be55e5fed5"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/apikey-authn.md",
+      "status": "translated",
+      "source_sha256": "d8fa991a50d6ec621502df9e7ffddbeeaca9538cb3708934fccb45fade7faf10"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/network-authz.md",
+      "status": "translated",
+      "source_sha256": "a0e8a3615a50f24b29e7b87912a33fee987ae5b4498f8c2ba8d96b9e8d1b559c"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/basic-authn.md",
+      "status": "translated",
+      "source_sha256": "3b9040ef8260256dedf68cfe4afd4a781a50cb88239b9297a2e4663e5333da26"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/cors.md",
+      "status": "translated",
+      "source_sha256": "aec1038f767707cf403f7179ae56dfc8877dc41c194da0d5c6e0eb439bc3cc0d"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/csrf.md",
+      "status": "translated",
+      "source_sha256": "72135988b1cbe349fc18dbe00ef2e2b7f9945f151ca054422431fc490e98c834"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/oidc.md",
+      "status": "translated",
+      "source_sha256": "9b6933a545e4e241fa5ecae3c4d0fcf4007ecb19e30eb08063fcb049f4250a0b"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-tls.md",
+      "status": "translated",
+      "source_sha256": "3dcd76d7e2407a41f3e175d61ee1a885a641a8898c374768f350c382c27a9c23"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/mcp-authn.md",
+      "status": "transferred_to_lead",
+      "source_sha256": "1b57d204a3136a1da9952ed22b0e45dbed291ebce8b00d008951a0d402b280f3"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/external-authz.md",
+      "status": "translated",
+      "source_sha256": "063fb476c05a96638a7ec3d29efb6799a90bb1eecd64139fb35169408ff2ed4b"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/_index.md",
+      "status": "translated",
+      "source_sha256": "2988ab38b28910d624378e2f98ee8cbf99d835a0d29bbc843cae7746dc6faeff"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/http-authz.md",
+      "status": "translated",
+      "source_sha256": "ccea60849a775cb25bb90b8c81e4b1f643c4b188a3e72d194c47924ee1de5055"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/jwt-sign.md",
+      "status": "translated",
+      "source_sha256": "81e32997a93d3f2f8edfe477c1d18fc2261986b5234dc93a411f704d235c9901"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/key.md",
+      "status": "translated",
+      "source_sha256": "141f8f143ca985f72e1984dd9b644bc7d9c1ba5e03d534563f6cc0d014dd89d8"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/_index.md",
+      "status": "translated",
+      "source_sha256": "2d3211d751e26c6af26f54323d422b061e3322a6d1ba702fcf7246b2c6973c3c"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/gcp.md",
+      "status": "translated",
+      "source_sha256": "72cd79572ae3600e588ce406bdfe482048be2abd6b516604f66721988f13eea3"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/aws.md",
+      "status": "translated",
+      "source_sha256": "0ec1e4ba7a26ff822b4978f6b141fec78c36d78c4d853feb543301c487b7bcb4"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/copilot.md",
+      "status": "translated",
+      "source_sha256": "20190dfc5a12eff912bd4fbd52077d78f2341a1bb33e50a95cf7fb3c71e3176c"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/_index.md",
+      "status": "translated",
+      "source_sha256": "040d97f3f6015c371552becf2f0f8d7908878a471a81c23302d3f72dd7139bd4"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/azure.md",
+      "status": "translated",
+      "source_sha256": "a72e0b4730f59f628e8ad42599e4293f2b9ce6d6aff6ea92a607532f5e1d91fc"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/cross-app-access.md",
+      "status": "translated",
+      "source_sha256": "4ef938300894a66bdd1d3535c909aaf36beb4289dad49644fd53772a623b2872"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/jwt-bearer.md",
+      "status": "translated",
+      "source_sha256": "e482ea381e835ff78412fbf48dd99291fc2d9406f3bbc4c2038891d0ad1e012d"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/standard.md",
+      "status": "translated",
+      "source_sha256": "f6c611d8268a6e46c6355d652fa69e1ae941815fac189ee0c709ccb20b86ecaa"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/_index.md",
+      "status": "translated",
+      "source_sha256": "3fdd2af8aac43d79b6ab77ede6474df025da0857041f25a16467847d77f3a8fc"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/keycloak.md",
+      "status": "translated",
+      "source_sha256": "ddc4a95f7d692925eb716336453a9fdca735c32e65674e41f622d3ebf0f1bc70"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/okta.md",
+      "status": "translated",
+      "source_sha256": "deb465bde714856725815353d9fc67f910cb38bf2049fbbccf10b991719d04cf"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/google.md",
+      "status": "translated",
+      "source_sha256": "1bf5bd6e86857c808c6dc0fb4836d4c13935b02b6ac431a68e93f5a817929388"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/token-exchange/idps/_index.md",
+      "status": "translated",
+      "source_sha256": "29aaca8856be858f7598cd7be6dd5daeeea409b68d27a2f03e97f8f58aed2695"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/_index.md",
+      "status": "translated",
+      "source_sha256": "9edad0eef05799d6b04818209518822a28e4dbb861242c6cb6b5766681505e74"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/setup/storage.md",
+      "status": "translated",
+      "source_sha256": "4bb008d1d059305d6f9ada187d8f2dae51cd23695f9ff651b26e60e695f1c6d6"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/setup/update.md",
+      "status": "translated",
+      "source_sha256": "a16ab2fa49dde6a26d05bf4aa354da9f91709096b3d08c5c1b1729761cc0ff8e"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/setup/database.md",
+      "status": "translated",
+      "source_sha256": "17df39fef8fce88b166aa159a7e79bf9cf664df763540625f21a73bfb94534e7"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/agent/agentcore.md",
+      "status": "translated",
+      "source_sha256": "f990c32c52041325fe3d69d62f4fde7757b596cc38e04ff70c1fdf4e0b41957e"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/agent/_index.md",
+      "status": "translated",
+      "source_sha256": "ba039bb6044f7f2f8b1319a5967eae379c913524a0ddc9f1f8af1747778e49a1"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/spec-compatibility.md",
+      "status": "translated",
+      "source_sha256": "2338496f21925961063aec83c1a24ae9de9e8a58f2ebbc763d600ae3be21cac8"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/connect.md",
+      "status": "translated",
+      "source_sha256": "7fd81db35e614c36be112b5d1231fa3ca6230f46e48ce0eacafe0303b22a84dc"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/apps.md",
+      "status": "translated",
+      "source_sha256": "658ec843551e410b786595acf95cb3a7467e1fc7914be7ea1e93f2a15bb2b1ec"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/operations/inspect-config.md",
+      "status": "translated",
+      "source_sha256": "b0e2fe60383624ae84d2b973aedbe0cf924d5a324482bedfdd11bb58d0b4a80a"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/operations/config-resources.md",
+      "status": "translated",
+      "source_sha256": "2b581fd9d66b1973eba3b1ecf15a68c165233d42b3bdc729fb19e2b9b9b7188a"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/operations/agctl.md",
+      "status": "translated",
+      "source_sha256": "e390c5778a61a6d353bea616f3eec4cc68fac81680c4871808000c43947d0fea"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/operations/upgrade.md",
+      "status": "translated",
+      "source_sha256": "9c8d353f5e18365dc30f1f9e247bbf66198f1eb76854cc30025a997081b425eb"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/operations/_index.md",
+      "status": "translated",
+      "source_sha256": "1411acc483b5fe4ead7644923d7abf823f51e3cbd410baf280d564ceef951f4f"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/metrics/_index.md",
+      "status": "translated",
+      "source_sha256": "64b7638c26e209ddaad2f7c31f2a255ea98bb513ba2549644d12ad8ec854888f"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/traces/_index.md",
+      "status": "translated",
+      "source_sha256": "ef05543215b2933818281f470933af4458e99b098fc1b5459a858fa5747534f8"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/access-logs/_index.md",
+      "status": "translated",
+      "source_sha256": "456cabc0a79e446cb5c2bb94994f2b02b02f81ddec56f490e9690bb15ce4296b"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/guardrails/processors.md",
+      "status": "translated",
+      "source_sha256": "fd102b4625f2911dc37af6e181938b277b42bead168be97857725714ce5fcc3c"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/guardrails/about.md",
+      "status": "translated",
+      "source_sha256": "d3ba05c7e20c1626541a7edb5a52c9e883af47407d720982478389bea760c7f5"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/setup/ui/secure-ui.md",
+      "status": "translated",
+      "source_sha256": "97a635a07a24dff68144cc4fed95a82d4f919bb0db256c07df29695d4da9c7cd"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/setup/ui/launch-ui.md",
+      "status": "translated",
+      "source_sha256": "034530fed843204f500c5f924d812bf80cab8fda1a68ac941a6d195abbd30e87"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/setup/ui/expose-ui.md",
+      "status": "translated",
+      "source_sha256": "7d620c75ff8e3ab11d4cdda5f11c5ef769e3062246ca41bdbcefd57d8e3a2886"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/setup/ui/gateway-ui.md",
+      "status": "translated",
+      "source_sha256": "7e8d6f3ab33bea8c4e742cc2f920f534c148175031a595d6d28e73028ecb6f17"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/setup/ui/_index.md",
+      "status": "translated",
+      "source_sha256": "aeffdd8f8bd1b76c0f72a8a2882938b61233f592343f40eabc5a9e60abb02933"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/setup/install/kubernetes.md",
+      "status": "translated",
+      "source_sha256": "5f2bb710066c501d750683524bd45289aef8a9ee62db53b949be4f85a026c2e9"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/setup/install/helm.md",
+      "status": "translated",
+      "source_sha256": "06bee8d76fd448ef1a29f8ea556dcfc2e8014220c678a33c0e5a719637de3ff8"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/policies/conditional-policies.md",
+      "status": "translated",
+      "source_sha256": "2687af21413c0429ae96f023c6ff8022f5db92d723d4b80c6f5527182e9dc504"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/faqs.md",
+      "status": "translated",
+      "source_sha256": "18caf7b86bb415ffa66ffd46d7ecc2e8ae3da56c898f94d662d86d82d7dc16ba"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/overview.md",
+      "status": "translated",
+      "source_sha256": "7e349262dc73912019700beb45056789d972f621b4f13d818506e50d9e870f7e"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/backends.md",
+      "status": "translated",
+      "source_sha256": "e41c34203dc4caaa18f7f661cf86877c25fdfa85b563a2307086c04dcdfbeace"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/gateways.md",
+      "status": "translated",
+      "source_sha256": "9e19c702f99000a63dce36e9a001f6559f40dfe4d55bf8aedf2c6913a6e7ec74"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/routes.md",
+      "status": "translated",
+      "source_sha256": "b56d347338637240e95669cdb1d47262734e51e0629e0083ec006005d2fa5c6b"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/static-configuration.md",
+      "status": "translated",
+      "source_sha256": "6ec39aaf6a4a9d80e07b91d9c3821362e91859e21fff98e214e1ce741ddcbd16"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/egress-proxy.md",
+      "status": "translated",
+      "source_sha256": "0aa31b6580627fc0a5173a4546103884fb083b95609c2807e5d64b61ad5d6b7d"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/listeners.md",
+      "status": "translated",
+      "source_sha256": "57c383f95124bbc8e36dd67efb9b8529523ff09358f217c35add7e2dbc9fbe1c"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/import.md",
+      "status": "translated",
+      "source_sha256": "31aafe09b7da2f85b11acddeb73a888ee8f6f37b090c1ca8028708539c625664"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/callout-proxy.md",
+      "status": "translated",
+      "source_sha256": "fb17002babf588bae8cff895ae61d7d96e8fb0ec2dba4c239029171ac5ed03e7"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/agent/a2a.md",
+      "status": "translated",
+      "source_sha256": "8367658f60fd1c9ab2a6f648c1bac6ae40a1f76f6ac0b859b8b86079721b5e62"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/agent/about.md",
+      "status": "translated",
+      "source_sha256": "6f5533496a79919362ff23a0938a3d4281c180dd4e2855af992c0175c2227ad2"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/mcp-target-policies.md",
+      "status": "translated",
+      "source_sha256": "84444fbfaa297e70a0b33fdcf2bbe054df8d06ebb9c8a88b3b439465b032a8ea"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/mcp-authz.md",
+      "status": "translated",
+      "source_sha256": "c68fb00a1cb75fe577747a52a949fb7c458502b4e3673efea5e9e822d620d3a6"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/mcp-observability.md",
+      "status": "translated",
+      "source_sha256": "c10d33ac3b2a4484199e717d0bf6a0430cb3dccf9721415af17df46340a79695"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/configuration-modes.md",
+      "status": "translated",
+      "source_sha256": "26b4e04b963327949aac328c93d2969ea400d52865c00251af4eca8bb4991fdc"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/mcp-authn.md",
+      "status": "translated",
+      "source_sha256": "ed798bdb14273aa0611b90cf66548fcfd82c95b545788b471de1b48dae0b5226"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/about.md",
+      "status": "translated",
+      "source_sha256": "521ead0d188e742d6dd6972fd6a311031c9ff72be34f265a2e5402404bfce9de"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/_index.md",
+      "status": "translated",
+      "source_sha256": "ba18fd275572bd3bce710801ae45ae2eb69932c2653497748c9e9c6ee290c5d6"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/_index.md",
+      "status": "translated",
+      "source_sha256": "da8f02d35864ca6cbace84015cd2253b2e9db7e28501c8f2776e6313aeeb8bea"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/operations/debug.md",
+      "status": "transferred_to_lead",
+      "source_sha256": "675be05b4561c48248476cf08cd3e92a4a90aa0dc2620a4891c11e6c63722dbf"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/operations/trace-requests.md",
+      "status": "translated",
+      "source_sha256": "c0e7b7fb8a4a1d341a05aef1a94e0dcffc26e20814e8d2140df49e3969478337"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/metrics/prometheus.md",
+      "status": "translated",
+      "source_sha256": "fc5e88cb61a18f3192d5c72064fb0df64a77ae19d2715608bbce3a3febbb1db6"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/metrics/reference.md",
+      "status": "translated",
+      "source_sha256": "9730d1a11b51f73c947a2e28916ae59eb65e94dd9698861a3cd24b057264de9d"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/metrics/overview.md",
+      "status": "translated",
+      "source_sha256": "ca3444a8c2c891a7258bd4dcfccfdf41967f8b0256290f02ea31275b53db7cfb"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/metrics/grafana.md",
+      "status": "translated",
+      "source_sha256": "8e4d5831ab928caafba0a36979767afe05c6f1d3c2919b5007685a3b99886a4e"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/traces/setup.md",
+      "status": "transferred_to_lead",
+      "source_sha256": "72fd8cb3a01054d53fb554e839866570b466d2c3639da80e5cbe3ba0230bc6f9"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/traces/attribute-reference.md",
+      "status": "translated",
+      "source_sha256": "94b370b25f503770b45a33afe1a9763da2dc6ac82ef53e4ed83fff3e7bf658e7"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/access-logs/view.md",
+      "status": "translated",
+      "source_sha256": "e8a4d364e804e2af242ba76c39791a73a04476bca1e9b6c15c7be449784e45d7"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
+      "status": "translated",
+      "source_sha256": "d694e1598010de868833acde4dcacc49937e0b05989aa8fa3201e18c73abe176"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/access-logs/database.md",
+      "status": "translated",
+      "source_sha256": "a894ea543c512513f35ce581af652f0186392bd6754d71fb2511f90ecf363a16"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/traces/configs/grafana-cloud.md",
+      "status": "translated",
+      "source_sha256": "d01eb112abf93121ad27fc9f7ce5b77a6e4f49a88b99422d9c38ffc9af0ec134"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/traces/configs/otel.md",
+      "status": "translated",
+      "source_sha256": "ae71c501694a5e2eb514fe5aa4a3c64ba68e012a536a23e6c3a2e555f8efb8b2"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/traces/configs/jaeger.md",
+      "status": "translated",
+      "source_sha256": "bb65b958c1749bbbb41e5d569e748251271df3dc1db3450a3247742f78e3661b"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/traces/configs/honeycomb.md",
+      "status": "translated",
+      "source_sha256": "deed9e40968a4678818077ca67f90167c5883411696f8b2ac2e1d865a1ac4955"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/observability/traces/configs/_index.md",
+      "status": "translated",
+      "source_sha256": "6cdce3dad67ca1ffcc82dd9346fa6fe4c3611ddcfa521828154ab4eb85c7b77b"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/guardrails/setup.md",
+      "status": "translated",
+      "source_sha256": "c8dc492535540e8db7c85a029904ec01141e0a64a5665c0aa904a003a29acbbc"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/guardrails/cel.md",
+      "status": "translated",
+      "source_sha256": "9cd251ef6eb943c5774838c0883299df8dfbdd9fde2d8f43de412317bbc55ce0"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/mcp/guardrails/_index.md",
+      "status": "translated",
+      "source_sha256": "b1f1ec81e20be8736919dbaceb66e2404e1348f852831349c21726971f681826"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/policies/attachment.md",
+      "status": "translated",
+      "source_sha256": "14b8d45160e2366c25117da2ce7d4e4d988ff6d822423b37eec898896429df4f"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/policies/_index.md",
+      "status": "translated",
+      "source_sha256": "28aa1332467f5706514f481be913d5f20dc5c9805aa9437d9fe6c88b8f3d28e8"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/resiliency/rate-limits.md",
+      "status": "transferred_to_translator_a",
+      "source_sha256": "e8a84ea6f9b3c4d490136dbc1ed7b307ec6e3e6d2a548674efec5237cb78121b"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/resiliency/fault-injection.md",
+      "status": "translated",
+      "source_sha256": "73c62f8e3fff81dc6d57aa5ab496bce9a5808406a32fbf74319c006aa6b4b032"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/resiliency/retries.md",
+      "status": "translated",
+      "source_sha256": "3844163541d3094c7af8378fc91dbc51c50f7c14f3f8ab0957020fc213db4b75"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/resiliency/timeouts.md",
+      "status": "translated",
+      "source_sha256": "d2b085ef85825e5f3d82087cfbe6401c47d65122988de8eb788619d2c69944a5"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/resiliency/mirroring.md",
+      "status": "translated",
+      "source_sha256": "76b31808de7a70f14f181795bcd2b7fcc3d7515b1e361bcee3d99a17cd7c3537"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/resiliency/_index.md",
+      "status": "translated",
+      "source_sha256": "1f89e5b5336a7f87530efd97022176d24dd0f4e9c961b547722e8ee8436e44e0"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/buffer.md",
+      "status": "translated",
+      "source_sha256": "abf7ebc2500f987a50c1c2b871697a9449be5fb680a62976ec2f6ae31d73aae2"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/matching.md",
+      "status": "transferred_to_translator_a",
+      "source_sha256": "b0fb706920b184c563ff24c1563fd3c9dc2fe6a40da0ec3f6ddca2bff4e9aab8"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/direct-response.md",
+      "status": "translated",
+      "source_sha256": "179ca736fd19a7236fb92ef1f214c426a63682c9b5f40e4a4f1eb85b6c8ef11b"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/redirects.md",
+      "status": "translated",
+      "source_sha256": "ff2dd5c9a410de1d59939860c2320ee2ff0aacfd6cde8875004c4690357387f6"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/route-delegation.md",
+      "status": "translated",
+      "source_sha256": "2eb4fb778a66300a31be053724d2d4e337f6f8ef5cb9edf3ac735cd19036a6ba"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/transformations.md",
+      "status": "translated",
+      "source_sha256": "6c2741416ca0b0d0a6eee1f0482753f460ea98d95a1246eab0c6ba50d25f4fc0"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/extproc.md",
+      "status": "transferred_to_lead",
+      "source_sha256": "5fb3b5ba43d2697e173513385a9a765cd7369823cfe8b46cfb4bc8e086dbcafd"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/rewrites.md",
+      "status": "translated",
+      "source_sha256": "a143d8e064dc54d8b734e4167ed7140af959e5f6bbb4a2bb0b73d2f993879637"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/manipulation.md",
+      "status": "translated",
+      "source_sha256": "a5dc98b1ec554c9c83d8542ebdc4884a0f486a0093d053795a692969704ab9ef"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/llm.md",
+      "status": "translated",
+      "source_sha256": "8576ea618dac09033424d77e227653439c981b52f21ec5561af1ad109d603fe0"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/_index.md",
+      "status": "translated",
+      "source_sha256": "95af9b35423f5b0c459cb9aadb826ba9212e729677258367f684b7d203fe6c26"
+    },
+    {
+      "path": "assets/agw-docs/snippets/cleanup.md",
+      "status": "translated",
+      "source_sha256": "8df0bd11b4626b85bc6a0e81a6ef715749f86ba128e34ac0329a8c5239f96f75"
+    },
+    {
+      "path": "assets/agw-docs/snippets/config-styles-note.md",
+      "status": "translated",
+      "source_sha256": "46773868ef5ef39315cbedff7ac8ac16517dc56739c58d769580db47e043b1fb"
+    },
+    {
+      "path": "assets/agw-docs/snippets/kind-loadbalancer-tip.md",
+      "status": "translated",
+      "source_sha256": "3b7ec7b92d76c38cdd51c223c822e1e29a8a4af91cd8382072e1e473e7a48174"
+    },
+    {
+      "path": "assets/agw-docs/snippets/mcp-policy-note.md",
+      "status": "translated",
+      "source_sha256": "6a3e669e28abe44de3ad372b75b1fa6ba42da1ed18eadeb4781c72a10a88791b"
+    },
+    {
+      "path": "assets/agw-docs/snippets/policies-gateway-api.md",
+      "status": "translated",
+      "source_sha256": "dea15b9669689b8ef3af3b0dbad904147b0a63a8369eab6c8d373216b8b03868"
+    },
+    {
+      "path": "assets/agw-docs/snippets/policy-apply.md",
+      "status": "translated",
+      "source_sha256": "c14c6fe5fb50e0941cb74ac84ec5ca578210309ea1bccb69993fafe213701d39"
+    },
+    {
+      "path": "assets/agw-docs/snippets/standalone-hybrid-env-expansion.md",
+      "status": "translated",
+      "source_sha256": "884a17013be1ed0fc58b7fd55fb020a0229f4b0045e55c7f3b5189dafb7491f1"
+    },
+    {
+      "path": "assets/agw-docs/standalone/helm-standalone-prereqs.md",
+      "status": "translated",
+      "source_sha256": "5ea1d3855341c39dbfc824b8b5e21cce74371aae803b43da3c3e3da1128f4287"
+    },
+    {
+      "path": "assets/agw-docs/standalone/observability/docker-collector-host.md",
+      "status": "translated",
+      "source_sha256": "5f8db7f5b769623421b06f5600cafa02f7c13bd77a8269a18286a3208d7274d6"
+    },
+    {
+      "path": "assets/agw-docs/standalone/operations/upgrade-release-notes.md",
+      "status": "translated",
+      "source_sha256": "ff2578b27a7c42d5f4c19be461092812cc07732cb7207a0e0f03997d686f6742"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/kubernetes.md",
+      "status": "translated",
+      "source_sha256": "11b06d5109be13380ce74d5250c74144a610165437d304537f65cef990aedc64"
+    },
+    {
+      "path": "assets/agw-docs/snippets/metrics-format.md",
+      "status": "translated",
+      "source_sha256": "6024c261aef15348177519b3c4fc33b3fa26c14b93d12c41ab438b861e080497"
+    },
+    {
+      "path": "assets/agw-docs/standalone/binary-version-output.md",
+      "status": "translated",
+      "source_sha256": "c55a7936a54a534321d4b41ca50147b32838afdb9f7a82520b30acbfe6974f8d"
+    },
+    {
+      "path": "assets/agw-docs/standalone/operations/rollback-binary.md",
+      "status": "translated",
+      "source_sha256": "553dfd9feda4993036476f6e5548b78a64b62739de1b34098c6b48a1694379dd"
+    },
+    {
+      "path": "assets/agw-docs/snippets/api-version.md",
+      "status": "reviewed_no_prose",
+      "source_sha256": "08b1c892fb1a56c000bfaadfe16ebcb18a36d20c95285d7800a06d2ab87c71ad"
+    },
+    {
+      "path": "assets/agw-docs/snippets/gatewayparameters.md",
+      "status": "reviewed_no_prose",
+      "source_sha256": "320efec1eb565df8032456b69ccf97d2532c91490da0ee3d0981f7a3dd13f860"
+    },
+    {
+      "path": "assets/agw-docs/snippets/group.md",
+      "status": "reviewed_no_prose",
+      "source_sha256": "8098f3579ed8e65aadb9a5c203bdd89e439ae6ad6325c5bbdfc079c57e8cbd68"
+    },
+    {
+      "path": "assets/agw-docs/standalone/install-url.md",
+      "status": "reviewed_no_prose",
+      "source_sha256": "098902fbcdd5549513f59920e590b2ecda4a38a013e759e2ee9668aa42fd0d0c"
+    },
+    {
+      "path": "assets/agw-docs/versions/patch_n+1.md",
+      "status": "reviewed_no_prose",
+      "source_sha256": "d360f175871bbd2a1407a0cf9c774462686132708e3f310f31ad359e3b467dd0"
+    },
+    {
+      "path": "assets/agw-docs/versions/patch_n-1.md",
+      "status": "reviewed_no_prose",
+      "source_sha256": "35abfc400075369fe8946a5cd2b9db9d6aca51e17f5fd0fbd4b9e24b989c678a"
+    },
+    {
+      "path": "assets/agw-docs/versions/postgres.md",
+      "status": "reviewed_no_prose",
+      "source_sha256": "ebcb562827b0bb52ea2b1100bd065b5142c3e4ca1b61ce73aa0fc09aec1bc9f8"
+    },
+    {
+      "path": "assets/agw-docs/versions/release-tag.md",
+      "status": "reviewed_no_prose",
+      "source_sha256": "9c2ef765bc556aeaa1aad761e0edc0291aaff353940810dd5243a8297d0be1af"
+    },
+    {
+      "path": "assets/agw-docs/pages/operations/inspect-config-standalone.md",
+      "status": "translated",
+      "source_sha256": "fecce49711df0d9491113d314430d4245e49b97c17fb93f030df9cb260d69046"
+    },
+    {
+      "path": "assets/agw-docs/standalone/operations/upgrade-binary-install.md",
+      "status": "translated",
+      "source_sha256": "379d07f234949ab1e1f5107aef991486c2c92c7eeb91af87a5336e997313b616"
+    },
+    {
+      "path": "assets/agw-docs/pages/operations/trace-requests-standalone.md",
+      "status": "translated",
+      "source_sha256": "4f1abf29cad8d52f3012cd15c2a3560dcef94ed788cec028af983beb9ab8cb77"
+    },
+    {
+      "path": "assets/agw-docs/standalone/helm-postgres-deploy.md",
+      "status": "translated",
+      "source_sha256": "1a5a1e5b37627604857f8afb0349a6a9e87e7fd0c6ab05e693b175ee0ac9cb96"
+    },
+    {
+      "path": "assets/agw-docs/standalone/helm-standalone-values-table.md",
+      "status": "translated",
+      "source_sha256": "cb5b3215629cb42e0f19b53e2299e65f25a5da2cfc0290807c5658470d43faee"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/secure-admin-group-config.md",
+      "status": "translated",
+      "source_sha256": "29e9ed8eb6ed3a24c26fc3e6bed69f612e1881677d185840ff86b673bbde0a77"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/expose-config.md",
+      "status": "translated",
+      "source_sha256": "ca8e333c78f1c92820f51149429ef13754dfd03f25073536ab77e3b3e01107e8"
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/mcp/apps.md",
+      "status": "translated",
+      "source_sha256": "de98001d88857334bae0c35e450a0faed5d56ce3fb0a95b12452ecdaacf78c3f"
+    },
+    {
+      "path": "assets/agw-docs/standalone/operations/upgrade.md",
+      "status": "translated",
+      "source_sha256": "889fe04d4aeaa0489aa7ebee2a372c0c6bb0bb1165a38b63535696387e619c8c"
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/mcp/spec-compatibility.md",
+      "status": "translated",
+      "source_sha256": "fea7677f15729d7356e29c5afc4d080c5b1cad01e58ae14f2c84eb40a96f3ba6"
+    },
+    {
+      "path": "assets/agw-docs/pages/conditional-policies.md",
+      "status": "translated",
+      "source_sha256": "74a774a48d485bda012628368e7cf30ba43912e412922f0c4af3d7d9d21fbf30"
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/mcp/mcp-guardrails-overview.md",
+      "status": "translated",
+      "source_sha256": "19c17695d40d6ef80a652774241ffac478a479e87f7f7693e40d1d3c8fb5d03b"
+    },
+    {
+      "path": "assets/agw-docs/pages/operations/agctl-install.md",
+      "status": "translated",
+      "source_sha256": "e5ef6b32c98d2a9c0758614bc831df6f60e4c506b23ed255e9f1aef73a6c644f"
+    },
+    {
+      "path": "assets/agw-docs/pages/observability/traces/attribute-reference.md",
+      "status": "translated",
+      "source_sha256": "d6a823c43efff0504103474530ded2d89c0034bdff821123d5a81cc94aa846f7"
+    }
+  ]
+}

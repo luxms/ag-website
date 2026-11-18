@@ -1,7 +1,7 @@
 ---
-title: Configuration reference
+title: Справочник конфигурации
 weight: 11
-description: JSON schema reference for the agentgateway configuration file, plus IDE/editor schema validation.
+description: Справочник JSON-схемы файла конфигурации agentgateway и проверка по схеме в IDE и редакторах.
 ---
 
-A [JSON schema]({{< reuse "agw-docs/snippets/schema.md" >}}) describes the agentgateway configuration file. Use this section to wire the schema into your editor for inline validation. The generated reference lists every field, including linked definitions for configuration blocks that are reused in multiple places.
+[JSON-схема]({{< reuse "agw-docs/snippets/schema.md" >}}) описывает файл конфигурации agentgateway. В этом разделе показано, как подключить схему к редактору для проверки во время редактирования. Сгенерированный справочник содержит все поля, включая ссылки на определения блоков конфигурации, которые используются в нескольких местах.

@@ -1,25 +1,25 @@
-Create an API key and print it
+Создание ключа API и вывод его значения
 
-### Synopsis
+### Описание {#synopsis}
 
-Create an API key and print it. The key is stored as a SHA-256 hash and
-cannot be retrieved again.
+Создание ключа API и вывод его значения. Ключ хранится в виде хеша SHA-256, и
+получить его значение повторно невозможно.
 
-Budgets are written as AMOUNT[/WINDOW], where AMOUNT is in USD (10usd or $10)
-or tokens (1000000tokens), and WINDOW defaults to 30d.
+Бюджеты задаются в формате AMOUNT[/WINDOW], где AMOUNT — сумма в долларах США (10usd или $10)
+или количество токенов (1000000tokens), а WINDOW по умолчанию равно 30d.
 
 ```
 agctl standalone keys create NAME [flags]
 ```
 
-### Examples
+### Примеры {#examples}
 
 ```
   agctl standalone keys create alice
   agctl standalone keys create ci --model 'openai/*' --budget 5usd/24h --budget-action block
 ```
 
-### Options
+### Параметры {#options}
 
 ```
       --budget stringArray     Budget as AMOUNT[/WINDOW], for example 10usd/30d or 1000000tokens/24h (repeatable)
@@ -28,7 +28,7 @@ agctl standalone keys create NAME [flags]
       --model strings          Model pattern the key may use (repeatable; default all)
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
       --address string      Standalone agentgateway admin address
@@ -36,7 +36,7 @@ agctl standalone keys create NAME [flags]
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl standalone keys](../agctl-standalone-keys/)	 - List and create LLM API keys
+* [agctl standalone keys](../agctl-standalone-keys/)	 - Просмотр и создание ключей API для LLM
 

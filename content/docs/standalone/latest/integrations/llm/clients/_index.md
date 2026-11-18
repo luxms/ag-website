@@ -1,7 +1,7 @@
 ---
-title: Clients
+title: Клиенты
 weight: 20
-description: Configure AI coding tools and applications to use agentgateway
+description: Настройте инструменты программирования с ИИ и приложения для работы через agentgateway.
 ---
 
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/llm-clients-index.md" >}}

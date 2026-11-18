@@ -1,20 +1,20 @@
-Configure [Continue](https://continue.dev/), the open-source AI code assistant for VS Code, to route requests through agentgateway.
+Настройте [Continue](https://continue.dev/), открытого ИИ-помощника программирования для VS Code, для маршрутизации запросов через agentgateway.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Install VS Code with the [Continue extension](https://marketplace.visualstudio.com/items?itemName=Continue.continue).
+2. Установите VS Code с [расширением Continue](https://marketplace.visualstudio.com/items?itemName=Continue.continue).
 
-## Example agentgateway configuration
+## Пример конфигурации agentgateway {#example-agentgateway-configuration}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-You can configure agentgateway in the UI or in your configuration file.
+Настройте agentgateway через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
+{{% tab name="Веб-интерфейс" %}}
 {{< reuse "agw-docs/standalone/llm/clients/ui-openai-port-3000.md" >}}
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/continue-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -23,10 +23,10 @@ You can configure agentgateway in the UI or in your configuration file.
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/continue-config.md" >}}
 {{% /version %}}
 
-## Configure Continue
+## Настройка Continue {#configure-continue}
 
-1. Edit the `~/.continue/config.yaml` file to add your agentgateway endpoint. If the file already has a `models` list, add the model to that list.
-2. Save the file and reload Continue in VS Code.
+1. Измените файл `~/.continue/config.yaml`, добавив конечную точку agentgateway. Если в файле уже есть список `models`, добавьте модель в него.
+2. Сохраните файл и перезагрузите Continue в VS Code.
 
 ```yaml
 name: agentgateway
@@ -41,16 +41,16 @@ models:
 
 {{% reuse "agw-docs/snippets/review-table.md" %}}
 
-| Field | Description |
+| Поле | Описание |
 |-------|-------------|
-| `name` | At the top level, a name for the configuration. In the `models` list, the display name shown in the Continue model selector. |
-| `version`, `schema` | Required by the Continue `config.yaml` format. Keep `schema: v1`. |
-| `provider` | Set to `openai` for any OpenAI-compatible endpoint. |
-| `model` | The model name from your agentgateway backend configuration. |
-| `apiBase` | Your agentgateway URL with the `/v1` path. |
+| `name` | На верхнем уровне — имя конфигурации. В списке `models` — отображаемое имя в переключателе моделей Continue. |
+| `version`, `schema` | Обязательные поля формата `config.yaml` Continue. Оставьте `schema: v1`. |
+| `provider` | Укажите `openai` для любой конечной точки, совместимой с OpenAI. |
+| `model` | Имя модели из конфигурации бэкенда agentgateway. |
+| `apiBase` | URL agentgateway с путём `/v1`. |
 
-## Verify the connection
+## Проверка соединения {#verify-the-connection}
 
-1. Open the Continue sidebar in VS Code (`Cmd + L` on macOS, `Ctrl + L` on Windows/Linux).
-2. Select **agentgateway** from the model dropdown.
-3. Send a test message: "Hello, are you working?"
+1. Откройте боковую панель Continue в VS Code (`Cmd + L` в macOS, `Ctrl + L` в Windows/Linux).
+2. Выберите **agentgateway** в списке моделей.
+3. Отправьте тестовое сообщение: «Здравствуйте, вы работаете?»

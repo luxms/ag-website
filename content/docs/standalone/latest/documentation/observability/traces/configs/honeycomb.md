@@ -1,15 +1,15 @@
 ---
 title: Honeycomb
 weight: 40
-description: Export agentgateway traces to Honeycomb by using its OTLP ingestion endpoint.
+description: "Экспортируйте трассировки agentgateway в Honeycomb через конечную точку приёма OTLP."
 ---
 
-[Honeycomb](https://www.honeycomb.io/) is an observability platform. You can send traces directly to Honeycomb by setting your API key as a header on every export request.
+[Honeycomb](https://www.honeycomb.io/) — платформа наблюдаемости. Вы можете отправлять трассировки напрямую в Honeycomb, добавляя API-ключ в заголовок каждого запроса экспорта.
 
 {{< tabs >}}
-{{% tab name="Binary and Docker" %}}
+{{% tab name="Исполняемый файл и Docker" %}}
 
-Add the following tracing configuration to your `config.yaml`. Replace `<your-honeycomb-api-key>` with your Honeycomb API key.
+Добавьте следующую конфигурацию трассировки в `config.yaml`. Замените `<your-honeycomb-api-key>` своим API-ключом Honeycomb.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -28,7 +28,7 @@ frontendPolicies:
 {{% /tab %}}
 {{% tab name="Kubernetes (Helm)" %}}
 
-Add the following to your agentgateway `values.yaml`. Replace `<your-honeycomb-api-key>` with your Honeycomb API key.
+Добавьте следующие настройки в `values.yaml` agentgateway. Замените `<your-honeycomb-api-key>` своим API-ключом Honeycomb.
 
 ```yaml
 config:
@@ -44,7 +44,7 @@ config:
             x-honeycomb-team: "<your-honeycomb-api-key>"
 ```
 
-Apply the change with a Helm upgrade.
+Примените изменение с помощью обновления Helm.
 
 {{< reuse "agw-docs/standalone/helm-upgrade-command.md" >}}
 
@@ -52,4 +52,4 @@ Apply the change with a Helm upgrade.
 {{< /tabs >}}
 
 > [!NOTE]
-> To send traces to a specific Honeycomb dataset, add an `x-honeycomb-dataset` header alongside `x-honeycomb-team`.
+> Чтобы отправлять трассировки в конкретный набор данных Honeycomb, добавьте заголовок `x-honeycomb-dataset` вместе с `x-honeycomb-team`.

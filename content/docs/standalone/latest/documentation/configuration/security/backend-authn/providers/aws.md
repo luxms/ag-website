@@ -1,9 +1,9 @@
 ---
-title: AWS backend authentication
+title: Аутентификация в бэкендах AWS
 weight: 10
-description: Sign requests to an AWS service with AWS Signature Version 4, optionally through an assumed IAM role.
+description: "Подписывайте запросы к сервисам AWS с помощью AWS Signature Version 4, при необходимости используя принятую роль IAM."
 ---
 
-Attaches to: {{< badge content="Backend" path="/documentation/configuration/backends/" >}}
+Применяется к: {{< badge content="Бэкенд" path="/documentation/configuration/backends/" >}}
 
 {{< reuse "agw-docs/pages/security/backend-authn-aws-standalone.md" >}}

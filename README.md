@@ -1,97 +1,69 @@
-# agentgateway-dev/website Contribution Guide
+# agentgateway 1.7: Russian standalone documentation
 
-## Getting Started
+The `dranik` branch builds a Russian-only documentation site for agentgateway
+standalone **1.7.x**. All 288 scoped pages and their 226 reused source assets
+have been translated or verified as code/identifiers only. The site remains a
+review preview: a complete independent editorial pass is still pending.
+See [translation status](translation/README.md).
 
-Required dependencies:
+The homepage displays the documentation overview. The build excludes the
+marketing site, Kubernetes documentation tree, other versions, upstream
+Cloudflare routing files, and the old chatbot/analytics integration. Necessary
+references to Kubernetes documentation remain external links.
 
-* `node.js` v18.18.2 or later
-* `hugo` extended v0.160.1 or later
+## Build and preview
 
-To run a local preview:
-
-1. `gh repo clone agentgateway/website`
-
-2. `cd website`
-
-3. `npm install`
-
-4. Start the server with one of these commands:
-
-   | Command | Builds |
-   |---|---|
-   | `make serve` | Only the doc versions listed in `hugo.yaml` under `params.versions`, which is about three times faster. Use this for most local work. |
-   | `make serve VERSION=<linkVersion>` | Only one listed version, such as `VERSION=main` or `VERSION=latest`, for a faster preview. Links into other versions do not resolve locally. |
-   | `make serve NO_SEARCH=1` | Same as `make serve`, without the search index. The search box does nothing, but the build is faster. Combine with `VERSION=`. |
-   | `make serve FULL=1` or `hugo server` | Every version directory in `content/docs/`, including older versions that are still published but not in the version list. |
-
-5. [`http://localhost:1313`](http://localhost:1313)
-
-## Framework tests
-
-Rendered-HTML quality is checked by a shared Playwright harness that lives in
-[solo-io/docs-theme-extras](https://github.com/solo-io/docs-theme-extras). The
-harness asserts structural things (no shortcode delimiter leaks, no raw
-markdown bleed, image alt text, tabs/mermaid/copy-md rendered correctly,
-internal links resolve, etc.) against the built `public/` tree.
-
-These are distinct from the doc tests (`make test-run`), which execute code
-blocks against a cluster. Framework targets are prefixed `framework-test-*`.
-
-### One-time setup
-
-Clone `docs-theme-extras` as a sibling of this repo:
+Requirements: Hugo **0.169.0 or newer**, Go for Hugo modules, and Node.js/npm.
 
 ```sh
-cd ../
-git clone https://github.com/solo-io/docs-theme-extras.git
-cd <agentgateway/website_clone_directory>
-make framework-test-install   # ~1-3 min, ~120-180 MB
+npm ci
+make build
+python3 scripts/check-russian-scope.py public
+python3 scripts/check-russian-translation.py public --strict
+make serve
 ```
 
-### If your clone lives somewhere else
+`make build` cleans the configured output directory and writes to `public/`.
+`make serve` previews the same standalone-only scope at `http://localhost:1313`.
+There are no version-selection flags on this branch.
 
-The Makefile defaults to `FRAMEWORK_EXTRAS_DIR=../docs-theme-extras`. Override
-it when your clone is at a different path. Three ways, pick whichever fits
-your workflow:
+For a separate build directory:
 
 ```sh
-# 1. Per-command (no shell state):
-make framework-test-static FRAMEWORK_EXTRAS_DIR=/abs/path/to/docs-theme-extras
-
-# 2. Exported for the shell session (all subsequent `make` calls pick it up):
-export FRAMEWORK_EXTRAS_DIR=/abs/path/to/docs-theme-extras
-make framework-test-static
-
-# 3. Persistent: add the export to your ~/.zshrc (or ~/.bashrc).
+hugo --gc --minify --destination public-rus --cleanDestinationDir
+python3 scripts/check-russian-scope.py public-rus
 ```
 
-The same variable works for `framework-test-install` and every other
-`framework-test-*` target.
+Set the real publishing URL with Hugo's `--baseURL` when a host is selected.
+No production host or deployment has been configured for the Russian site.
+Do not publish the review preview as a finished translation until the editorial
+review is complete.
 
-### Day-to-day
+## Source and team
 
-```sh
-make framework-test-static          # fastest, no browser launch
-make framework-test-browser         # chromium only (tabs, mermaid, copy-md, ...)
-make framework-test-cross-browser   # chromium + firefox + webkit
-make framework-test                 # full suite
-make framework-test-report          # re-open the last HTML report
-```
+[translation/source.json](translation/source.json) freezes the English source
+commit. The source directory is named `latest`, but this branch stays on 1.7.x.
+[AGENTS.md](AGENTS.md) records team roles, ownership and translation rules.
+[translation/progress.json](translation/progress.json) lists translated source
+files and their original checksums.
 
-Each target builds the site first with `hugo --gc --minify`, then runs the
-harness via `DOCS_TEST_CONFIG=./.docs-test.toml`. The HTML report auto-opens
-after the run; Ctrl+C dismisses the report server. CI pins Hugo to 0.160.1 via
-[`peaceiris/actions-hugo@v3`](https://github.com/peaceiris/actions-hugo).
+Code examples are preserved exactly, including the upstream installer that
+selects its current latest release. This documentation snapshot does not turn
+that command into a 1.7-pinned installer.
 
-### CI
+Original project: [agentgateway/website](https://github.com/agentgateway/website).
+Upstream contribution guidance remains in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-The same harness runs on PRs via
-[`.github/workflows/framework-tests.yml`](.github/workflows/framework-tests.yml),
-which pins to the SHA of `docs-theme-extras` recorded in `go.mod` so layouts
-and tests stay in lockstep.
+## Upstream updates and Dranik
 
-## Contributors
+Run `make upstream-check` to detect new upstream commits/releases and prepare
+an English/Russian update packet. Follow the
+[update workflow](translation/UPSTREAM_WORKFLOW.md) to translate, review and
+accept it. Scheduled detection is prepared locally but is not activated on
+GitHub; the workflow explains the default-branch requirement.
 
-We’d love to highlight the contributors and organizations behind agentgateway! 🌟 See
-[CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute to the project and how to add your
-organization’s logo to the [homepage](https://agentgateway.dev/). Thank you for your support! 💖
+The [Dranik page](content-rus/docs/standalone/latest/documentation/dranik.md)
+documents the project's own differences and is registered separately in
+[local-pages.json](translation/local-pages.json). It is published at
+`/docs/standalone/latest/documentation/dranik/` and must be preserved during
+upstream updates.

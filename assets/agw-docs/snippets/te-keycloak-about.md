@@ -1,4 +1,4 @@
-Keycloak implements the RFC 8693 token exchange grant as [standard token exchange](https://www.keycloak.org/securing-apps/token-exchange#_standard-token-exchange), which is supported in Keycloak 26.2 and later and is turned on per client. The gateway is a confidential client of the realm. It sends the user's access token as the `subject_token`, and Keycloak returns a new access token for the same user (`sub`), issued for the backend's audience, with the gateway's client as the authorized party (`azp`).
+Keycloak реализует обмен токенами по RFC 8693 как [стандартный обмен токенами](https://www.keycloak.org/securing-apps/token-exchange#_standard-token-exchange), который поддерживается начиная с Keycloak 26.2 и включается отдельно для каждого клиента. Шлюз выступает конфиденциальным клиентом области. Он отправляет токен доступа пользователя как `subject_token`, а Keycloak возвращает новый токен доступа для того же пользователя (`sub`), выпущенный для аудитории бэкенда, с клиентом шлюза в качестве авторизованной стороны (`azp`).
 
 ```mermaid
 sequenceDiagram
@@ -15,15 +15,15 @@ sequenceDiagram
     AGW-->>Client: Response
 ```
 
-The guide uses three Keycloak clients.
+В руководстве используются три клиента Keycloak.
 
-- `agent` is the caller. It signs in the user and gets the user's token, called the incoming token. In the test realm, you play this client yourself and use `curl` to get the token.
-- `agentgateway` is the gateway. It sends the incoming token to Keycloak and gets the exchanged token back.
-- `backend` represents the backend API. Keycloak issues the exchanged token for this audience, and the gateway sends the token to the backend.
+- `agent` — вызывающий клиент. Он выполняет вход пользователя и получает его токен, называемый входящим токеном. В тестовой области вы сами выступаете этим клиентом и получаете токен с помощью `curl`.
+- `agentgateway` — шлюз. Он отправляет входящий токен в Keycloak и получает обменённый токен.
+- `backend` представляет API бэкенда. Keycloak выпускает обменённый токен для этой аудитории, а шлюз отправляет его бэкенду.
 
-Keycloak checks two audiences during the exchange.
+При обмене Keycloak проверяет две аудитории.
 
-- The incoming token must list `agentgateway` in its `aud` claim.
-- `agentgateway` must be allowed to get `backend` in its own tokens.
+- Входящий токен должен содержать `agentgateway` в утверждении `aud`.
+- Клиенту `agentgateway` должно быть разрешено получать `backend` в собственных токенах.
 
-The {{% conditional-text exclude-if="standalone" %}}[standard token exchange guide]({{< link-hextra path="/documentation/security/backend-authn/token-exchange/standard/" >}}){{% /conditional-text %}}{{% conditional-text include-if="standalone" %}}[standard token exchange guide]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}){{% /conditional-text %}} runs this exchange end to end against a sample Keycloak realm that comes preconfigured. This guide shows the realm settings that make the exchange work, so that you can set up your own realm.
+В {{% conditional-text exclude-if="standalone" %}}[руководстве по стандартному обмену токенами]({{< link-hextra path="/documentation/security/backend-authn/token-exchange/standard/" >}}){{% /conditional-text %}}{{% conditional-text include-if="standalone" %}}[руководстве по стандартному обмену токенами]({{< link-hextra path="/documentation/configuration/security/backend-authn/token-exchange/standard/" >}}){{% /conditional-text %}} этот обмен выполняется от начала до конца с предварительно настроенной демонстрационной областью Keycloak. Здесь показаны параметры области, обеспечивающие обмен, чтобы вы могли настроить собственную область.

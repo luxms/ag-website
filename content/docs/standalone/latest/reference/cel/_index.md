@@ -1,9 +1,9 @@
 ---
-title: CEL expressions
+title: Выражения CEL
 weight: 10
-description: Use CEL (Common Expression Language) to write request-aware policies, transformations, and observability rules.
+description: Использование CEL (Common Expression Language) для политик, преобразований и правил наблюдаемости, учитывающих данные запроса.
 ---
 
-Agentgateway uses the {{< gloss "CEL (Common Expression Language)" >}}CEL{{< /gloss >}} expression language throughout the project to enable flexibility. CEL allows writing simple expressions based on the request context that evaluate to some result.
+Для гибкой настройки agentgateway использует язык выражений {{< gloss "CEL (Common Expression Language)" >}}CEL{{< /gloss >}} во всём проекте. CEL позволяет писать простые выражения, которые вычисляют результат на основе контекста запроса.
 
-This section covers everything you need to write and debug CEL expressions in agentgateway: the in-product playground, how to embed expressions in YAML, common example patterns, reusable custom functions, and the variables that are exposed at each policy phase.
+В этом разделе описано всё необходимое для написания и отладки выражений CEL в agentgateway: встроенная площадка для тестирования, запись выражений в YAML, типовые примеры, повторно используемые пользовательские функции и переменные, доступные на каждом этапе обработки политик.

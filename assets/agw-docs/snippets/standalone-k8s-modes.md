@@ -1,16 +1,16 @@
-{{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} has two main deployment modes, called `standalone` and `kubernetes` throughout the documentation.
+{{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} поддерживает два основных режима развёртывания, которые в документации называются `standalone` и `kubernetes`.
 
-| Use case | Standalone | Kubernetes |
+| Сценарий использования | Автономный режим | Kubernetes |
 | --- | --- | --- |
-| Where to run | Anywhere | Kubernetes cluster |
-| CI/CD structure | ClickOps | GitOps |
-| Team style | Single developers, small teams, traditional gateway or non-Kubernetes infrastructure | Larger teams with shared Kubernetes infrastructure |
-| Architecture | Binary runs a proxy instance, optional database to write config | Managed Kubernetes control plane, proxy gateway, optional database integration |
-| Installation methods | <ul><li>Binary download</li><li>Docker container</li><li>Helm chart for a single Kubernetes Deployment</li></ul> | Two Helm charts for CRDs and control plane |
-| User interface | <ul><li>UI that can edit config</li><li>`agentgateway` binary</li><li>`agctl` CLI</li></ul> | <ul><li>Read-only UI</li><li>Kubernetes CRs</li><li>`agctl` CLI</li></ul> |
-| Configuration | Agentgateway configuration file | Agentgateway CRs and Kubernetes Gateway API |
-| Docs section | [**Docs > Standalone**](https://agentgateway.dev/docs/standalone/) | [**Docs > Kubernetes**](https://agentgateway.dev/docs/kubernetes/) |
+| Где запускать | В любой среде | Кластер Kubernetes |
+| Подход к CI/CD | ClickOps | GitOps |
+| Состав команды | Отдельные разработчики, небольшие команды, традиционная инфраструктура шлюзов или инфраструктура без Kubernetes | Более крупные команды с общей инфраструктурой Kubernetes |
+| Архитектура | Исполняемый файл запускает экземпляр прокси; база данных для записи конфигурации подключается по необходимости | Управляемая плоскость управления Kubernetes, прокси-шлюз и необязательная интеграция с базой данных |
+| Способы установки | <ul><li>Скачивание исполняемого файла</li><li>Контейнер Docker</li><li>Чарт Helm для одного Deployment в Kubernetes</li></ul> | Два чарта Helm: для CRD и плоскости управления |
+| Пользовательский интерфейс | <ul><li>Веб-интерфейс с редактированием конфигурации</li><li>Исполняемый файл `agentgateway`</li><li>CLI `agctl`</li></ul> | <ul><li>Веб-интерфейс только для чтения</li><li>Пользовательские ресурсы Kubernetes</li><li>CLI `agctl`</li></ul> |
+| Конфигурация | Файл конфигурации agentgateway | Пользовательские ресурсы agentgateway и Kubernetes Gateway API |
+| Раздел документации | [**Docs > Standalone**](https://agentgateway.dev/docs/standalone/) | [**Docs > Kubernetes**](https://agentgateway.dev/docs/kubernetes/) |
 
-**Standalone** mode refers to the agentgateway binary, a quick way to get started and run anywhere. You can deploy standalone agentgateway as a binary download, Docker container, or via a Helm chart for a simple Kubernetes Deployment. In standalone mode, the agentgateway UI can edit your configuration file, lending itself well to developers, simple ClickOps deployments, and more traditional, non-Kubernetes gateway infrastructure. For more information, make sure that you are in the **Docs > Standalone** section of the docs, `https://agentgateway.dev/docs/standalone/`.
+**Автономный режим** использует исполняемый файл agentgateway и позволяет быстро начать работу в любой среде. Вы можете развернуть agentgateway, скачав исполняемый файл, используя контейнер Docker или чарт Helm для простого Deployment в Kubernetes. В автономном режиме веб-интерфейс agentgateway позволяет редактировать файл конфигурации. Это удобно разработчикам, для простых развёртываний через ClickOps и для традиционной инфраструктуры шлюзов без Kubernetes. Подробнее см. в разделе документации **Docs > Standalone**, `https://agentgateway.dev/docs/standalone/`.
 
-**Kubernetes** mode refers to the agentgateway control plane and set of custom resources that works with the Kubernetes Gateway API. You install Kubernetes mode with two CRD and control plane Helm charts in a Kubernetes cluster. As such, it is particularly well suited for teams that already have cloud-native, GitOps-driven Kubernetes infrastructure. For more information, make sure that you are in the **Docs > Kubernetes** section of the docs, `https://agentgateway.dev/docs/kubernetes/`.
+Режим **Kubernetes** использует плоскость управления agentgateway и набор пользовательских ресурсов, работающих с Kubernetes Gateway API. Для его установки в кластер Kubernetes используются два чарта Helm: для CRD и плоскости управления. Поэтому режим особенно подходит командам, которые уже используют облачную инфраструктуру Kubernetes с подходом GitOps. Подробнее см. в разделе документации **Docs > Kubernetes**, `https://agentgateway.dev/docs/kubernetes/`.

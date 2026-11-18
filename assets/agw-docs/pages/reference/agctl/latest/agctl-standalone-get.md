@@ -1,10 +1,10 @@
-Display one or more resources
+Просмотр одного или нескольких ресурсов
 
 ```
 agctl standalone get KIND [NAME] [flags]
 ```
 
-### Options
+### Параметры {#options}
 
 ```
   -h, --help            help for get
@@ -12,7 +12,7 @@ agctl standalone get KIND [NAME] [flags]
   -o, --output string   Output format: table, yaml, or json (default "table")
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
       --address string      Standalone agentgateway admin address
@@ -20,7 +20,7 @@ agctl standalone get KIND [NAME] [flags]
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl standalone](../agctl-standalone/)	 - Manage a standalone agentgateway
+* [agctl standalone](../agctl-standalone/)	 - Управление agentgateway в автономном режиме
 

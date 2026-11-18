@@ -1,6 +1,6 @@
 ---
-title: Topic not available in this version
-description: This topic isn't available in this version of the documentation.
+title: Тема недоступна в этой версии
+description: Эта тема недоступна в данной версии документации.
 build:
   list: never
 ---

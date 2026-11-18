@@ -1,20 +1,20 @@
 ---
-title: Rerank
+title: Переранжирование
 weight: 45
-description: Send rerank requests through agentgateway using the Cohere-compatible Rerank API.
+description: Отправляйте запросы переранжирования через agentgateway с помощью Rerank API, совместимого с Cohere.
 ---
 
-The Rerank API (`/v2/rerank`) scores a list of documents against a query and returns the most relevant results in ranked order.
+Rerank API (`/v2/rerank`) оценивает соответствие списка документов запросу и возвращает наиболее релевантные результаты в порядке ранжирования.
 
-## About
+## Об API {#about}
 
-Agentgateway supports the Cohere-compatible Rerank API. Use rerank when you already have a candidate set of documents, such as from keyword search or vector search, and want a model to reorder those documents by relevance to a query.
+Agentgateway поддерживает Rerank API, совместимый с Cohere. Используйте переранжирование, если у вас уже есть набор документов-кандидатов, например из поиска по ключевым словам или векторного поиска, и модель должна упорядочить их по релевантности запросу.
 
-Agentgateway also recognizes `/v1/rerank` as a rerank route, but `/v2/rerank` is the Cohere-compatible endpoint.
+Agentgateway также распознаёт `/v1/rerank` как маршрут переранжирования, но совместимой с Cohere конечной точкой является `/v2/rerank`.
 
-## Route type configuration
+## Настройка типа маршрута {#route-type-configuration}
 
-In the simplified `llm` configuration, agentgateway automatically maps `/v2/rerank` requests to the `rerank` route type, so no explicit route configuration is required.
+В упрощённой конфигурации `llm` agentgateway автоматически назначает запросам `/v2/rerank` тип маршрута `rerank`, поэтому явно настраивать маршрут не требуется.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -26,7 +26,7 @@ llm:
       apiKey: "$COHERE_API_KEY"
 ```
 
-To configure the route type explicitly, use the `gateways` and `routes` format and set the `rerank` route type in the `policies.ai.routes` map.
+Для явной настройки типа маршрута используйте формат `gateways` и `routes` и задайте тип `rerank` в отображении `policies.ai.routes`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -51,11 +51,11 @@ routes:
 ```
 
 > [!NOTE]
-> For detailed information about model routing and configuration modes, see [Model routing and aliases]({{< link-hextra path="/documentation/llm/about/" >}}).
+> Подробнее о маршрутизации моделей и режимах конфигурации см. [Маршрутизация моделей и псевдонимы]({{< link-hextra path="/documentation/llm/about/" >}}).
 
-## Using the API
+## Использование API {#using-the-api}
 
-Send a request to the `/v2/rerank` endpoint with a query and candidate documents. The response ranks the documents by relevance.
+Отправьте запрос к конечной точке `/v2/rerank` с поисковым запросом и документами-кандидатами. Ответ ранжирует документы по релевантности.
 
 {{< tabs >}}
 {{% tab name="Curl" %}}
@@ -76,11 +76,11 @@ curl 'http://localhost:4000/v2/rerank' \
 ```
 
 {{% /tab %}}
-{{% tab name="Other" %}}
+{{% tab name="Другие" %}}
 
-[View other LLM client integrations]({{< link-hextra path="/integrations/llm/clients/" >}}).
+[Другие интеграции с клиентами LLM]({{< link-hextra path="/integrations/llm/clients/" >}}).
 
 {{% /tab %}}
 {{< /tabs >}}
 
-For more information about configuring Cohere, see the [Cohere provider]({{< link-hextra path="/integrations/llm/providers/cohere/" >}}) guide.
+Подробнее о настройке Cohere см. руководство [Провайдер Cohere]({{< link-hextra path="/integrations/llm/providers/cohere/" >}}) guide.

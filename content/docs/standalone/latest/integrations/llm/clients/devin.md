@@ -1,7 +1,7 @@
 ---
 title: Devin Desktop
 weight: 15
-description: Route Devin Desktop traffic through agentgateway as an egress proxy
+description: Направляйте трафик Devin Desktop через agentgateway как исходящий прокси.
 aliases:
   - windsurf
 ---

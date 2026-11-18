@@ -1,32 +1,32 @@
 ---
-title: Body buffering
+title: Буферизация тела
 weight: 17
-description: Buffer request and response bodies before forwarding them.
+description: "Буферизуйте тела запросов и ответов перед передачей."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/" >}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/" >}}
 
-Use the `policies.buffer` policy to buffer request or response bodies in the proxy before the bodies are forwarded. By default, agentgateway streams bodies. When you configure `policies.buffer`, the proxy accumulates the configured body direction in memory until the body is complete, and then forwards it.
+Используйте политику `policies.buffer`, чтобы буферизовать тела запросов или ответов в прокси перед передачей. По умолчанию agentgateway передаёт тела потоком. При настройке `policies.buffer` прокси накапливает тело выбранного направления в памяти до полного получения, а затем передаёт его.
 
 > [!NOTE]
-> This policy is different from gateway-level buffering, which configures the `frontendPolicies.http.maxBufferSize` limit used by policies that need buffering.
+> Эта политика отличается от буферизации на уровне шлюза, которая задаёт ограничение `frontendPolicies.http.maxBufferSize` для политик, требующих буферизации.
 
-## Buffer settings
+## Параметры буферизации {#buffer-settings}
 
-You can configure request buffering, response buffering, or both.
+Вы можете настроить буферизацию запросов, ответов или обоих направлений.
 
-| Field | Description | Default |
+| Поле | Описание | По умолчанию |
 | -- | -- | -- |
-| `policies.buffer.request.maxBytes` | Maximum number of request body bytes to buffer. | Uses the global proxy buffer setting, which defaults to 2 MiB. For requests that enter LLM processing, the default is 32 MiB. |
-| `policies.buffer.request.failureMode` | Behavior when the request body exceeds `maxBytes`: `failClosed` to reject the request, or `failOpen` to continue. | `failClosed` |
-| `policies.buffer.response.maxBytes` | Maximum number of response body bytes to buffer. | Uses the global proxy buffer setting, which defaults to 2 MiB. |
-| `policies.buffer.response.failureMode` | Behavior when the response body exceeds `maxBytes`: `failClosed` to reject the response, or `failOpen` to continue. | `failClosed` |
+| `policies.buffer.request.maxBytes` | Максимальное число байтов тела запроса для буферизации. | Используется глобальная настройка буфера прокси: по умолчанию 2 МиБ. Для запросов, поступающих на обработку LLM, по умолчанию 32 МиБ. |
+| `policies.buffer.request.failureMode` | Поведение при превышении телом запроса `maxBytes`: `failClosed` отклоняет запрос, `failOpen` продолжает обработку. | `failClosed` |
+| `policies.buffer.response.maxBytes` | Максимальное число байтов тела ответа для буферизации. | Используется глобальная настройка буфера прокси: по умолчанию 2 МиБ. |
+| `policies.buffer.response.failureMode` | Поведение при превышении телом ответа `maxBytes`: `failClosed` отклоняет ответ, `failOpen` продолжает обработку. | `failClosed` |
 
-The `maxBytes` value is a number of bytes, such as `65536` for 64 KiB. Large buffered bodies can increase proxy memory usage, so set strict limits for routes that receive untrusted or large payloads. When a body exceeds the applicable buffer limit, agentgateway rejects the body if possible. If response headers were already sent before the limit is exceeded, the proxy closes the connection.
+Значение `maxBytes` — число байтов, например `65536` для 64 КиБ. Буферизация больших тел повышает расход памяти прокси, поэтому задавайте строгие ограничения для маршрутов с недоверенными или большими данными. При превышении применимого ограничения буфера agentgateway по возможности отклоняет тело. Если заголовки ответа уже отправлены, прокси закрывает соединение.
 
-## Buffer request and response bodies
+## Буферизация тел запросов и ответов {#buffer-request-and-response-bodies}
 
-Use the route's `policies` block to configure body buffering.
+Настройте буферизацию тела в блоке `policies` маршрута.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}

@@ -1,29 +1,29 @@
-Configure the agentgateway binary to route chat completion requests to an LLM provider.
+Настройте исполняемый файл agentgateway для маршрутизации запросов генерации ответов в чате к провайдеру LLM.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/standalone/quickstart/install-prereq.md" >}}
 
-2. Get credentials for the provider that you want to use. The steps below cover API keys, cloud credentials, GitHub Copilot, custom providers, and local Ollama models.
+2. Получите учётные данные нужного провайдера. Ниже описаны ключи API, облачные учётные данные, GitHub Copilot, собственные провайдеры и локальные модели Ollama.
 
-## Steps
+## Порядок действий {#steps}
 
-Route to an LLM provider through agentgateway.
+Направляйте запросы провайдеру LLM через agentgateway.
 
 {{< version include-if="1.2.x,1.1.x,1.0.x" >}}
 {{% steps %}}
 
-### Step 1: Set your API key
+### Шаг 1: Задайте ключ API {#step-1-set-your-api-key}
 
-Store your OpenAI API key in an environment variable so agentgateway can authenticate to the API.
+Сохраните ключ API OpenAI в переменной окружения, чтобы agentgateway мог проходить аутентификацию в API.
 
 ```sh
 export OPENAI_API_KEY='<your-api-key>'
 ```
 
-### Step 2: Create the configuration
+### Шаг 2: Создайте конфигурацию {#step-2-create-the-configuration}
 
-Create a `config.yaml` that defines an LLM model for OpenAI. This configuration uses the simplified LLM format to route traffic to the OpenAI backend.
+Создайте `config.yaml` с моделью LLM для OpenAI. Эта конфигурация использует упрощённый формат LLM для маршрутизации трафика к бэкенду OpenAI.
 
 ```yaml
 cat > config.yaml << 'EOF'
@@ -39,15 +39,15 @@ llm:
 EOF
 ```
 
-### Step 3: Start agentgateway
+### Шаг 3: Запустите agentgateway {#step-3-start-agentgateway}
 
-Run agentgateway with the config file.
+Запустите agentgateway с файлом конфигурации.
 
 ```sh
 agentgateway -f config.yaml
 ```
 
-Example output:
+Пример вывода:
 
 ```
 info  state_manager  loaded config from File("config.yaml")
@@ -55,9 +55,9 @@ info  app            serving UI at http://localhost:15000/ui
 info  proxy::gateway started bind  bind="bind/4000"
 ```
 
-### Step 4: Send a chat completion request
+### Шаг 4: Отправьте запрос генерации ответа в чате {#step-4-send-a-chat-completion-request}
 
-From another terminal, send a request to the chat completions endpoint.
+Из другого терминала отправьте запрос к конечной точке генерации ответов в чате.
 
 ```sh
 curl -s http://localhost:4000/v1/chat/completions \
@@ -68,7 +68,7 @@ curl -s http://localhost:4000/v1/chat/completions \
   }' | jq .
 ```
 
-Example output (abbreviated):
+Пример вывода (сокращённый):
 
 ```json
 {
@@ -96,12 +96,12 @@ Example output (abbreviated):
 {{< reuse "agw-docs/standalone/quickstart/llm-ui-providers.md" >}}
 {{< /version >}}
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-Check out more guides related to LLM consumption with agentgateway.
+Изучите другие руководства по работе с LLM через agentgateway.
 
 {{< cards >}}
-  {{< card path="/documentation/llm/cost-controls/virtual-keys/" title="Virtual key management" subtitle="Manage API keys and control spending with rate limits for your LLM requests." >}}
-  {{< card path="/documentation/llm/observability/" title="LLM observability" subtitle="View metrics, traces, and logs for LLM traffic." >}}
-  {{< card path="/integrations/llm/providers/" title="Provider reference" subtitle="Configure authentication and provider-specific options for supported LLM providers." >}}
+  {{< card path="/documentation/llm/cost-controls/virtual-keys/" title="Управление виртуальными ключами" subtitle="Управляйте ключами API и расходами с помощью ограничений частоты запросов к LLM." >}}
+  {{< card path="/documentation/llm/observability/" title="Наблюдаемость LLM" subtitle="Просматривайте метрики, трассировки и журналы трафика LLM." >}}
+  {{< card path="/integrations/llm/providers/" title="Справочник провайдеров" subtitle="Настройте аутентификацию и параметры поддерживаемых провайдеров LLM." >}}
 {{< /cards >}}

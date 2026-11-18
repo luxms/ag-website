@@ -1,7 +1,7 @@
 ---
-title: Conditional policies
+title: Условные политики
 weight: 15
-description: Run different variants of a policy on the same route based on a CEL expression evaluated against the request.
+description: "Выбирайте вариант политики на одном маршруте по результату выражения CEL, вычисляемого для запроса."
 ---
 
 {{< reuse "agw-docs/pages/conditional-policies.md" >}}

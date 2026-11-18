@@ -1,12 +1,5 @@
-Peak output throughput is the maximum number of tokens-per-second across the tested request rates.
-All other summary metrics are at a rate of 60 requests-per-second.
-See [Metric definitions](#methodology-and-metric-definitions) for more detail.
+Пиковая пропускная способность вывода — максимальное число токенов в секунду среди исследованных частот запросов. Остальные сводные метрики приведены для 60 запросов в секунду. Подробнее см. [Определения метрик](#methodology-and-metric-definitions).
 
-Higher throughput and lower latency are better. A positive percentage indicates
-an increase, which is favorable for throughput but unfavorable for latency.
+Более высокая пропускная способность и меньшая задержка лучше. Положительный процент означает рост: это хорошо для пропускной способности, но плохо для задержки.
 
-At 10 requests/s, the Service baseline has slightly higher output throughput;
-both agentgateway modes pull ahead at 15 requests/s, and the baseline's TTFT
-rises sharply at 20 requests/s as its throughput begins to plateau. The large
-TTFT reductions at 60 requests/s therefore describe performance against an
-overloaded baseline, rather than a uniform improvement across all loads.
+При 10 запросах/с пропускная способность вывода базового Service немного выше. Оба режима agentgateway выходят вперёд при 15 запросах/с. При 20 запросах/с TTFT базового варианта резко растёт, а пропускная способность выходит на плато. Поэтому значительное сокращение TTFT при 60 запросах/с отражает сравнение с перегруженным базовым вариантом, а не равномерное улучшение при любой нагрузке.

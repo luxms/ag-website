@@ -1,49 +1,50 @@
-Configure [Claude Desktop](https://claude.com/download) to route requests through your agentgateway proxy.
+Настройте [Claude Desktop](https://claude.com/download) для маршрутизации запросов через прокси agentgateway.
 
-## About third-party inference mode {#about}
+## О режиме стороннего инференса {#about}
 
 {{< reuse "agw-docs/snippets/claude-desktop-3p.md" >}}
 
-The steps in this guide run agentgateway on the same machine as Claude Desktop and use the loopback address `127.0.0.1`, so no certificate is needed. To point Claude Desktop at an agentgateway proxy on another host, serve the proxy over HTTPS. For more information, see [HTTPS listeners]({{< link-hextra path="/documentation/configuration/listeners/#https-listeners" >}}).
+В этом руководстве agentgateway запускается на той же машине, что и Claude Desktop, с адресом loopback `127.0.0.1`, поэтому сертификат не нужен. Для обращения Claude Desktop к прокси agentgateway на другом хосте предоставьте прокси через HTTPS. Подробнее см. [Слушатели HTTPS]({{< link-hextra path="/documentation/configuration/listeners/#https-listeners" >}}).
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Install [Claude Desktop](https://claude.com/download).
-3. Choose how the proxy authenticates callers.
+2. Установите [Claude Desktop](https://claude.com/download).
+3. Выберите способ аутентификации вызывающих клиентов на прокси.
 
-   | Method | When to use | Upstream billing |
+   | Метод | Когда использовать | Оплата вышестоящего сервиса |
    | -- | -- | -- |
-   | **[Gateway API key](#gateway-api-key)** | Recommended starting point. Agentgateway validates a client key and adds a separately managed Anthropic API key upstream. | Anthropic API account |
-   | **[Identity provider](#sso)** | Recommended for an enterprise rollout. Agentgateway validates each user's OIDC token and adds a separately managed Anthropic API key upstream. | Anthropic API account |
-   | **[Claude subscription passthrough](#configure-agentgateway)** | Advanced option for preserving per-user Claude subscription usage. Agentgateway passes each user's token upstream and does not independently authenticate the caller. | User's Claude subscription |
+   | **[Ключ API шлюза](#gateway-api-key)** | Рекомендуемая отправная точка. Agentgateway проверяет клиентский ключ и добавляет отдельно управляемый ключ API Anthropic при обращении к провайдеру. | Учётная запись Anthropic API |
+   | **[Провайдер удостоверений](#sso)** | Рекомендуется для корпоративного развёртывания. Agentgateway проверяет токен OIDC каждого пользователя и добавляет отдельно управляемый ключ API Anthropic при обращении к провайдеру. | Учётная запись Anthropic API |
+   | **[Сквозная передача подписки Claude](#configure-agentgateway)** | Расширенный вариант для сохранения использования подписки Claude каждого пользователя. Agentgateway передаёт токен пользователя провайдеру и не аутентифицирует вызывающего клиента самостоятельно. | Подписка Claude пользователя |
 
-   For a gateway API key, configure an LLM model and a [virtual API
-   key]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}) in
-   agentgateway. For subscription passthrough, you need a Claude Pro, Max,
-   Team, or Enterprise subscription and the [Claude Code
-   CLI](https://code.claude.com/docs), which provides the `claude setup-token`
-   command. For identity-provider authentication, you need an OIDC provider
-   and an Anthropic API key for the proxy to send upstream.
+   Для ключа API шлюза настройте в agentgateway модель LLM и [виртуальный ключ API]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}). Для сквозной передачи подписки нужна подписка Claude Pro, Max, Team или Enterprise и [Claude Code CLI](https://code.claude.com/docs), предоставляющий команду `claude setup-token`. Для аутентификации через провайдера удостоверений нужны провайдер OIDC и ключ API Anthropic, который прокси отправляет провайдеру.
 
-## Use Client Setup with a gateway API key {#gateway-api-key}
+
+
+
+
+
+
+## Использование Client Setup с ключом API шлюза {#gateway-api-key}
 
 {{< reuse "agw-docs/snippets/llm-client-setup-callout.md" >}}
 
-For Claude Desktop, Client Setup outputs the gateway URL and API key; it does not configure a model name in Claude Desktop. The gateway route must already accept the key and support the Anthropic Messages API at `/v1/messages`, and agentgateway must hold the upstream provider credential. An endpoint that exposes only the OpenAI-compatible `/v1/chat/completions` API is not sufficient. For more information about the UI, see [UI]({{< link-hextra path="/documentation/setup/ui/" >}}).
+Для Claude Desktop Client Setup выдаёт URL шлюза и ключ API, но не задаёт имя модели в Claude Desktop. Маршрут шлюза уже должен принимать ключ и поддерживать API Anthropic Messages по `/v1/messages`, а agentgateway должен хранить учётные данные вышестоящего провайдера. Конечной точки, предоставляющей только OpenAI-совместимый API `/v1/chat/completions`, недостаточно. Подробнее о веб-интерфейсе см. [Веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/" >}}).
 
-For a managed rollout, see [Manage gateway API keys with Microsoft
-Intune]({{< link-hextra
+Для управляемого развёртывания см. [Управление ключами API шлюза с помощью Microsoft Intune]({{< link-hextra
 path="/integrations/llm/clients/microsoft-intune/#claude-gateway-api-key" >}}).
 
-To preserve per-user subscription billing instead of using a gateway API key,
-continue with the following advanced configuration.
 
-## Optional: Use Claude subscription passthrough {#configure-agentgateway}
 
-Start agentgateway with the Teams configuration. Agentgateway listens on port `4001` and routes requests to Anthropic.
+Чтобы сохранить оплату по подписке каждого пользователя вместо использования ключа API шлюза, перейдите к следующей расширенной конфигурации.
 
-1. Create a configuration file.
+
+## Необязательно: сквозная передача подписки Claude {#configure-agentgateway}
+
+Запустите agentgateway с конфигурацией Teams. Agentgateway слушает порт `4001` и направляет запросы в Anthropic.
+
+1. Создайте файл конфигурации.
 
    ```yaml
    cat > config.yaml << 'EOF'
@@ -58,25 +59,25 @@ Start agentgateway with the Teams configuration. Agentgateway listens on port `4
    EOF
    ```
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```bash
    agentgateway -f config.yaml
    ```
 
-The model deliberately has no `apiKey`. In subscription mode, the bearer token
-that each user creates with `claude setup-token` must pass through agentgateway
-to Anthropic. Do not add a provider API key or apply a virtual API key policy
-to this model.
+У модели намеренно нет `apiKey`. В режиме подписки токен Bearer, который каждый пользователь создаёт через `claude setup-token`, должен проходить через agentgateway в Anthropic. Не добавляйте ключ API провайдера и не применяйте к этой модели политику виртуальных ключей API.
+
+
+
 
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}
-Use `*` to forward Claude Desktop's requested model ID to Anthropic when the gateway serves only Anthropic.
+Используйте `*` для передачи запрошенного Claude Desktop идентификатора модели в Anthropic, если шлюз обслуживает только Anthropic.
 
 {{< reuse "agw-docs/snippets/model-exposure-patterns-tip.md" >}}
 {{< /version >}}
 
 > [!NOTE]
-> Claude Code automatically sends the `anthropic-beta: oauth-2025-04-20` header required for OAuth-based authentication. Claude Desktop may require this header to be set as well depending on your client version. If requests fail with a 400 error, add the header to the model in your config:
+> Claude Code автоматически отправляет заголовок `anthropic-beta: oauth-2025-04-20`, необходимый для аутентификации на основе OAuth. Для Claude Desktop этот заголовок тоже может потребоваться в зависимости от версии клиента. Если запросы завершаются ошибкой 400, добавьте заголовок к модели в конфигурации:
 >
 > ```yaml
 > llm:
@@ -88,56 +89,56 @@ Use `*` to forward Claude Desktop's requested model ID to Anthropic when the gat
 >         anthropic-beta: oauth-2025-04-20
 > ```
 
-## Configure Claude Desktop with a Claude subscription {#configure-claude-desktop}
+## Настройка Claude Desktop с подпиской Claude {#configure-claude-desktop}
 
-1. Get a bearer token for your Claude account.
+1. Получите токен Bearer для своей учётной записи Claude.
 
    ```bash
    claude setup-token
    ```
 
-   Copy the token printed to the terminal.
+   Скопируйте токен, выведенный в терминал.
 
-2. Open Claude Desktop and enable developer mode: **Help → Troubleshooting → Enable Developer Mode**. Then fully quit and relaunch Claude Desktop. A new **Developer** menu appears in the menu bar.
+2. Откройте Claude Desktop и включите режим разработчика: **Help → Troubleshooting → Enable Developer Mode**. Затем полностью закройте и снова запустите Claude Desktop. В строке меню появится новое меню **Developer**.
 
-3. In the menu bar, go to **Developer → Configure Third Party Inference → Gateway**.
+3. В строке меню перейдите в **Developer → Configure Third Party Inference → Gateway**.
 
-4. Enter the gateway URL. Use `127.0.0.1` rather than `localhost`.
+4. Введите URL шлюза. Используйте `127.0.0.1`, а не `localhost`.
 
    ```
    http://127.0.0.1:4001
    ```
 
-5. For **Credential kind**, select **Static API key**. For **Gateway auth
-   scheme**, select **Bearer**, and enter the token from step 1 in **Gateway
-   API key**. Each user must use their own subscription token. To authenticate
-   users with your identity provider and use a centrally managed provider
-   credential instead, see [Authenticate users with your identity
-   provider](#sso).
+5. В **Credential kind** выберите **Static API key**. В **Gateway auth scheme** выберите **Bearer** и введите токен из шага 1 в **Gateway API key**. Каждый пользователь должен использовать собственный токен подписки. Для аутентификации через провайдера удостоверений и использования централизованно управляемых учётных данных провайдера см. [Аутентификация пользователей через провайдера удостоверений](#sso).
 
-6. Open **Models** and add at least one full model ID that the subscription can
-   use, such as `claude-opus-5`. Do not use an alias such as `opus`. The
-   first entry is the default. Turn off **Model discovery**, or leave it unset;
-   an explicit model list makes discovery unnecessary.
 
-7. Click **Test connection**. Claude Desktop tests inference with the first
-   configured model. If no explicit model is configured, the test first calls
-   `<base-url>/v1/models`.
-   {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}Agentgateway returns the model names in its configuration, such as `*`.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}Agentgateway returns model IDs from its configuration and catalog. A `*` model for Anthropic lists every Anthropic model in the catalog.{{< /version >}}
-   The list does not reflect which models your subscription can use. Configure
-   an explicit model for the test.
 
-   > [!NOTE]
-   > With subscription passthrough, the connection test might return HTTP 429
-   > with `rate_limit_error` even when normal Cowork inference works. Apply the
-   > configuration, send a harmless prompt, and check the agentgateway request
-   > log. If the actual `/v1/messages` request returns HTTP 200, treat the
-   > connection-test result as a false negative.
 
-8. Click **Apply Changes**, then fully quit Claude Desktop and reopen it. Claude Desktop reads its configuration only at launch.
+
+
+6. Откройте **Models** и добавьте хотя бы один полный идентификатор модели, доступной по подписке, например `claude-opus-5`. Не используйте псевдоним вроде `opus`. Первая запись — модель по умолчанию. Отключите **Model discovery** или оставьте его незаданным: при явном списке моделей обнаружение не нужно.
+
+
+
+
+7. Нажмите **Test connection**. Claude Desktop проверяет инференс с первой настроенной моделью. Если модель явно не задана, тест сначала вызывает `<base-url>/v1/models`.
+
+
+   {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}Agentgateway возвращает имена моделей из конфигурации, например `*`.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}Agentgateway возвращает идентификаторы моделей из конфигурации и каталога. Модель `*` для Anthropic перечисляет все модели Anthropic в каталоге.{{< /version >}}
+   Список не отражает доступность моделей по вашей подписке. Явно задайте модель для теста.
+
 
    > [!NOTE]
-   > On macOS, Claude Desktop might not enter third-party inference mode from the settings panel alone. If the app still signs in to Anthropic after you reopen it, set `deploymentMode` to `3p` in the third-party configuration file, then quit and reopen the app again.
+   > При сквозной передаче подписки проверка соединения может вернуть HTTP 429 с `rate_limit_error`, даже если обычный инференс Cowork работает. Примените конфигурацию, отправьте безвредный промпт и проверьте журнал запросов agentgateway. Если фактический запрос `/v1/messages` возвращает HTTP 200, считайте результат проверки соединения ложноотрицательным.
+
+
+
+
+
+8. Нажмите **Apply Changes**, затем полностью закройте Claude Desktop и откройте снова. Claude Desktop читает конфигурацию только при запуске.
+
+   > [!NOTE]
+   > В macOS Claude Desktop может не перейти в режим стороннего инференса только через панель настроек. Если после повторного открытия приложение всё ещё входит в Anthropic, задайте `deploymentMode` равным `3p` в файле сторонней конфигурации, затем снова закройте и откройте приложение.
    >
    > ```bash
    > python3 - <<'EOF'
@@ -149,36 +150,37 @@ Use `*` to forward Claude Desktop's requested model ID to Anthropic when the gat
    > EOF
    > ```
 
-For a managed rollout of this subscription configuration, see [Manage Claude
-subscriptions with Microsoft Intune]({{< link-hextra
+Для управляемого развёртывания этой конфигурации подписки см. [Управление подписками Claude с помощью Microsoft Intune]({{< link-hextra
 path="/integrations/llm/clients/microsoft-intune/#claude-subscription" >}}).
 
-## Authenticate users with your identity provider {#sso}
+
+
+## Аутентификация пользователей через провайдера удостоверений {#sso}
 
 {{< reuse "agw-docs/snippets/claude-desktop-sso-overview.md" >}}
 
-The following steps use Microsoft Entra ID as the example identity provider. Any OpenID Connect (OIDC) provider works the same way. Substitute your own issuer URL, client ID, and JWKS URL.
+В следующих шагах в качестве примера провайдера удостоверений используется Microsoft Entra ID. Любой провайдер OpenID Connect (OIDC) работает так же. Подставьте собственные URL issuer, идентификатор клиента и URL JWKS.
 
-1. Register a public-client application with your identity provider, and
-   record the client ID and issuer URL. Do not create a client secret. The
-   following values configure Claude Desktop's browser flow.
+1. Зарегистрируйте публичное клиентское приложение у провайдера удостоверений и запишите идентификатор клиента и URL issuer. Не создавайте секрет клиента. Следующие значения настраивают браузерный поток Claude Desktop.
 
-   | Setting | Value |
+
+
+   | Настройка | Значение |
    | -- | -- |
-   | Client type | Public client. Claude Desktop holds no client secret. |
-   | Redirect URI | `http://127.0.0.1/callback` |
-   | Scopes | `openid profile email offline_access` |
+   | Тип клиента | Публичный клиент. Claude Desktop не хранит секрет клиента. |
+   | URI перенаправления | `http://127.0.0.1/callback` |
+   | Области доступа | `openid profile email offline_access` |
 
    > [!IMPORTANT]
-   > Two details about the redirect URI cause most failures:
+   > Большинство сбоев связано с двумя особенностями URI перенаправления:
    >
-   > * Include the `/callback` path. Claude Desktop redirects to `http://127.0.0.1:<port>/callback`, and a registration of `http://127.0.0.1` alone does not match. On Entra ID, the mismatch returns `AADSTS50011`.
-   > * Register the URI as a native or desktop client, not a web client. Claude Desktop picks an ephemeral port for each sign-in. A native client registration accepts any loopback port, as described in [RFC 8252](https://datatracker.ietf.org/doc/html/rfc8252#section-7.3), and a web client registration requires an exact port match. On Entra ID, select the **Mobile and desktop applications** platform. The browser and broker authorization-code flows do not require the legacy **Allow public client flows** toggle; leave it disabled.
-   > * Do not register the agentgateway hostname as the redirect URI. Claude
-   >   Desktop receives the authorization response, then sends the resulting
-   >   token to the gateway URL on inference requests.
+   > * Включите путь `/callback`. Claude Desktop перенаправляет на `http://127.0.0.1:<port>/callback`, и регистрация только `http://127.0.0.1` не совпадёт. В Entra ID несоответствие возвращает `AADSTS50011`.
+   > * Зарегистрируйте URI для нативного или настольного клиента, а не веб-клиента. Claude Desktop выбирает временный порт при каждом входе. Регистрация нативного клиента принимает любой порт loopback, как описано в [RFC 8252](https://datatracker.ietf.org/doc/html/rfc8252#section-7.3), а регистрация веб-клиента требует точного совпадения порта. В Entra ID выберите платформу **Mobile and desktop applications**. Браузерный и брокерный потоки authorization code не требуют устаревшего переключателя **Allow public client flows**; оставьте его выключенным.
+   > * Не регистрируйте имя хоста agentgateway как URI перенаправления. Claude Desktop получает ответ авторизации, а затем отправляет полученный токен на URL шлюза в запросах инференса.
 
-2. Save the identifiers from your registration and your Anthropic API key, so that agentgateway can resolve them. Agentgateway reads variable references in the configuration file from the environment at startup.
+
+
+2. Сохраните идентификаторы регистрации и ключ API Anthropic, чтобы agentgateway мог их получить. При запуске agentgateway читает ссылки на переменные в файле конфигурации из среды.
 
    ```bash
    export TENANT_ID=<your-tenant-id>
@@ -186,7 +188,7 @@ The following steps use Microsoft Entra ID as the example identity provider. Any
    export ANTHROPIC_API_KEY=<your-anthropic-api-key>
    ```
 
-3. Update your configuration file to validate the token and to send an Anthropic API key upstream. Interactive sign-in puts the identity provider token in the `Authorization` header, so the proxy must supply the provider credential itself rather than pass a user token upstream. Replace any client API key authentication instead of requiring both authentication methods.
+3. Обновите файл конфигурации для проверки токена и отправки ключа API Anthropic провайдеру. Интерактивный вход помещает токен провайдера удостоверений в заголовок `Authorization`, поэтому прокси должен сам предоставить учётные данные провайдера, а не передавать пользовательский токен дальше. Замените существующую аутентификацию по клиентскому ключу API, а не требуйте оба метода.
 
    ```yaml
    cat > config.yaml << 'EOF'
@@ -214,73 +216,74 @@ The following steps use Microsoft Entra ID as the example identity provider. Any
 
    {{% reuse "agw-docs/snippets/review-table.md" %}}
 
-   | Setting | Description |
+   | Настройка | Описание |
    | -- | -- |
-   | `jwtAuth.mode` | Set to `strict` so that agentgateway rejects any request that has no valid token. The default value, `optional`, admits requests that carry no token at all. |
-   | `jwtAuth.issuer` | The expected `iss` claim. Validating the issuer alongside the signature is what ties a token to your tenant. |
-   | `jwtAuth.audiences` | The expected `aud` claim. For an ID token, the audience is the client ID of the application that you registered. |
-   | `jwtAuth.jwks.url` | The JWKS endpoint that agentgateway fetches signing keys from. |
-   | `params.apiKey` | The Anthropic API key that agentgateway sends upstream. Because the user token authenticates the caller, this credential no longer comes from the client. |
+   | `jwtAuth.mode` | Задайте `strict`, чтобы agentgateway отклонял любой запрос без действительного токена. Значение по умолчанию `optional` допускает запросы вообще без токена. |
+   | `jwtAuth.issuer` | Ожидаемое утверждение `iss`. Проверка issuer вместе с подписью связывает токен с вашим тенантом. |
+   | `jwtAuth.audiences` | Ожидаемое утверждение `aud`. Для ID-токена аудитория — идентификатор зарегистрированного приложения. |
+   | `jwtAuth.jwks.url` | Конечная точка JWKS, из которой agentgateway получает ключи подписи. |
+   | `params.apiKey` | Ключ API Anthropic, который agentgateway отправляет провайдеру. Поскольку пользовательский токен аутентифицирует вызывающего клиента, эти учётные данные больше не поступают от клиента. |
 
-   Use the issuer base URL shown in the example. Do not use the OpenID
-   discovery-document URL, which ends in `/.well-known/openid-configuration`,
-   as the issuer.
+   Используйте базовый URL issuer из примера. Не используйте в качестве issuer URL документа обнаружения OpenID, оканчивающийся на `/.well-known/openid-configuration`.
 
-   For more detail on JWT validation, see {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT authentication]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[JWT authentication]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}.
 
-4. Restart agentgateway to load the new configuration.
+
+   Подробнее о проверке JWT см. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Аутентификация JWT]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Аутентификация JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}){{< /version >}}.
+
+4. Перезапустите agentgateway для загрузки новой конфигурации.
 
    ```bash
    agentgateway -f config.yaml
    ```
 
-5. In Claude Desktop, go to **Developer → Configure Third Party Inference → Gateway** and set the following fields.
+5. В Claude Desktop перейдите в **Developer → Configure Third Party Inference → Gateway** и задайте следующие поля.
 
-   | Field | Value |
+   | Поле | Значение |
    | -- | -- |
    | Credential kind | **Interactive sign-in** |
    | Gateway base URL | `http://127.0.0.1:4001` |
-   | Client ID | The client ID of the application that you registered |
+   | Client ID | Идентификатор зарегистрированного приложения |
    | Issuer URL | `https://login.microsoftonline.com/$TENANT_ID/v2.0` |
    | Bearer token | **ID token** |
    | Scopes | `openid profile email offline_access` |
-   | Sign-in flow | **Browser** for this initial test; use the [Intune guide]({{< link-hextra path="/integrations/llm/clients/microsoft-intune/#claude-entra" >}}) to move managed devices to **Broker** |
-   | Model discovery | **Off** when you use a fixed model list |
-   | Models | One or more full model IDs that the backend exposes |
+   | Sign-in flow | **Browser** для начальной проверки; используйте [руководство Intune]({{< link-hextra path="/integrations/llm/clients/microsoft-intune/#claude-entra" >}}) для перевода управляемых устройств на **Broker** |
+   | Model discovery | **Off**, если используется фиксированный список моделей |
+   | Models | Один или несколько полных идентификаторов моделей, предоставляемых бэкендом |
 
    {{< reuse "agw-docs/snippets/claude-desktop-id-token-warning.md" >}}
 
-6. From Claude Desktop, click **Test connection**. Then click **Apply Changes**,
-   fully quit Claude Desktop, and reopen it. A browser window opens to your
-   identity provider. After you sign in, send a real prompt and confirm a
-   successful `POST /v1/messages` request in the agentgateway logs. The request
-   must return HTTP 200 and include `jwt.sub` for the signed-in user. This
-   confirms that Claude Desktop sent the Entra ID token and that agentgateway
-   validated it before forwarding the request.
+6. В Claude Desktop нажмите **Test connection**. Затем нажмите **Apply Changes**, полностью закройте Claude Desktop и откройте снова. Откроется окно браузера с провайдером удостоверений. После входа отправьте настоящий промпт и подтвердите успешный запрос `POST /v1/messages` в журналах agentgateway. Запрос должен вернуть HTTP 200 и включать `jwt.sub` вошедшего пользователя. Это подтверждает, что Claude Desktop отправил ID-токен Entra, а agentgateway проверил его перед пересылкой запроса.
 
-## Send custom headers {#headers}
 
-Use the **Custom inference headers** field to add a header to every inference request, such as a tenant identifier that a route or a policy matches on. Claude Desktop sends these headers on requests from Chat, Cowork, and Code alike.
 
-To supply a header value that changes over time, set a credential helper instead. A credential helper is an executable that Claude Desktop runs with no arguments and that prints either a bare token or a JSON object in the form `{"token": "...", "headers": {"Name": "Value"}}`. Claude Desktop caches the result and re-runs the helper when the cache expires, with no prompt and no relaunch. Helper headers override custom inference headers of the same name, and a configured helper replaces any static API key. Use a helper to read a short-lived credential from a secret store.
 
-## Roll out to your organization {#mdm}
 
-Configure and test one machine in developer mode first. When the connection works, click **Export** in the **Configure Third Party Inference** panel to produce a profile for your device management system, and distribute it with the tool that you already use, such as Jamf, Intune, Workspace ONE, or Group Policy. Users then receive the configuration on first launch and do not configure anything by hand.
 
-For an end-to-end Microsoft Intune rollout with Entra ID and managed-device
-enforcement, see [Manage Claude Desktop with Microsoft Intune]({{< link-hextra
+
+## Отправка пользовательских заголовков {#headers}
+
+Используйте поле **Custom inference headers**, чтобы добавлять заголовок к каждому запросу инференса, например идентификатор тенанта для сопоставления маршрутом или политикой. Claude Desktop отправляет эти заголовки одинаково в запросах Chat, Cowork и Code.
+
+Чтобы передавать значение заголовка, меняющееся со временем, настройте помощник учётных данных. Это исполняемый файл, который Claude Desktop запускает без аргументов и который выводит либо токен без обёртки, либо объект JSON вида `{"token": "...", "headers": {"Name": "Value"}}`. Claude Desktop кэширует результат и повторно запускает помощник после истечения кэша без запроса пользователю и без перезапуска приложения. Заголовки помощника переопределяют одноимённые пользовательские заголовки инференса, а настроенный помощник заменяет любой статический ключ API. Используйте помощник для чтения краткоживущих учётных данных из хранилища секретов.
+
+## Развёртывание в организации {#mdm}
+
+Сначала настройте и проверьте одну машину в режиме разработчика. Когда подключение заработает, нажмите **Export** на панели **Configure Third Party Inference**, чтобы получить профиль для системы управления устройствами, и распространите его уже используемым инструментом, например Jamf, Intune, Workspace ONE или Group Policy. Пользователи получат конфигурацию при первом запуске и не будут ничего настраивать вручную.
+
+Полное развёртывание через Microsoft Intune с Entra ID и принудительным использованием управляемых устройств описано в разделе [Управление Claude Desktop с помощью Microsoft Intune]({{< link-hextra
 path="/integrations/llm/clients/microsoft-intune/#claude-entra" >}}).
 
-Managed configuration takes precedence over local settings, so a user cannot point the app at a different endpoint. The delivery mechanism differs per operating system.
 
-| Operating system | Managed configuration |
+
+Управляемая конфигурация имеет приоритет над локальными настройками, поэтому пользователь не может направить приложение на другую конечную точку. Способ доставки зависит от операционной системы.
+
+| Операционная система | Управляемая конфигурация |
 | -- | -- |
-| macOS | A configuration profile that writes `/Library/Managed Preferences/<user>/com.anthropic.claudefordesktop.plist` |
-| Windows | Registry values under `HKLM\SOFTWARE\Policies\Claude`, which override any values under `HKCU` |
-| Linux | A root-owned `/etc/claude-desktop/managed-settings.json` file that is not writable by group or other |
+| macOS | Профиль конфигурации, записывающий `/Library/Managed Preferences/<user>/com.anthropic.claudefordesktop.plist` |
+| Windows | Значения реестра в `HKLM\SOFTWARE\Policies\Claude`, переопределяющие любые значения в `HKCU` |
+| Linux | Файл `/etc/claude-desktop/managed-settings.json`, принадлежащий root и недоступный для записи группе или остальным |
 
-The following example shows the Linux form. On macOS and Windows, write every value as a string, including numbers, booleans, and nested JSON.
+Следующий пример показывает форму для Linux. В macOS и Windows записывайте каждое значение как строку, включая числа, логические значения и вложенный JSON.
 
 ```json
 {
@@ -302,40 +305,40 @@ The following example shows the Linux form. On macOS and Windows, write every va
 }
 ```
 
-For every available key and for the per-region profiles that a multi-region deployment needs, see the [Claude Desktop configuration reference](https://claude.com/docs/third-party/claude-desktop/configuration).
+Все доступные ключи и региональные профили для многорегионального развёртывания см. в [справочнике конфигурации Claude Desktop](https://claude.com/docs/third-party/claude-desktop/configuration).
 
-## Verify the connection
+## Проверка подключения {#verify-the-connection}
 
-Send a message in Claude Desktop. If the connection is successful, responses flow through your agentgateway proxy and appear in the terminal where agentgateway is already running.
+Отправьте сообщение в Claude Desktop. При успешном подключении ответы проходят через прокси agentgateway и отображаются в терминале, где он уже работает.
 
-Look for log entries like the following in your running agentgateway output:
+Ищите в выводе работающего agentgateway записи, подобные следующим:
 
 ```
 info  request gateway=default/default listener=default route=internal/llm:request endpoint=api.anthropic.com:443 http.method=POST http.path=/v1/messages http.status=200 protocol=llm
 ```
 
-If you configured gateway API key or OIDC authentication in strict mode, send a request without the `Authorization` header and confirm that agentgateway rejects it. This negative check verifies that the route does not admit unauthenticated requests.
+Если настроена аутентификация по ключу API шлюза или OIDC в строгом режиме, отправьте запрос без заголовка `Authorization` и убедитесь, что agentgateway отклоняет его. Эта отрицательная проверка подтверждает, что маршрут не пропускает неаутентифицированные запросы.
 
-## Troubleshoot the connection
+## Устранение неполадок подключения {#troubleshoot-the-connection}
 
-| Symptom | Likely cause and action |
+| Признак | Вероятная причина и действие |
 | -- | -- |
-| The connection test calls an unexpected path such as `/v1/v1/models` | Set the base URL to the gateway address without a path. Claude Desktop appends `/v1/models` and `/v1/messages`. |
-| The gateway API key connection returns HTTP 401 | Confirm that Claude Desktop sends the client key generated by Client Setup and that the route is protected by the matching virtual-key policy. |
-| Entra sign-in fails with HTTP `401`, and the agentgateway logs show `api key authentication failure` | The Claude Desktop route still requires its old virtual API key. Replace that authentication with JWT validation; do not require both. |
-| Entra Test connection succeeds, but restart logs `InvalidToken` | An older managed profile restored a static key. Update the assigned profile to `interactive`, remove `inferenceGatewayApiKey`, sync the device, and fully restart Claude Desktop. |
-| A subscription request logs `api key authentication failure` | A virtual API key policy is protecting the subscription route. Remove it from this route so that the subscription bearer token can pass upstream. |
-| The test needs at least one model, or model discovery {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}returns only `*`{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}lists models that your subscription cannot use{{< /version >}} | Add a full model ID under **Models** and disable or skip model discovery. |
-| Anthropic returns `authentication_error` in gateway API key or OIDC mode | Confirm that the backend holds a valid Anthropic API key. |
-| Anthropic returns `authentication_error` in subscription mode | Generate a new token with `claude setup-token`, confirm that the auth scheme is **Bearer**, and make sure the backend does not inject a provider API key. |
-| Anthropic returns HTTP 400 in subscription mode | Add or forward `anthropic-beta: oauth-2025-04-20` as described in [Configure agentgateway with a Claude subscription](#configure-agentgateway). |
-| The subscription connection test returns HTTP 429, but a normal prompt succeeds | The connection test can produce a false negative with subscription passthrough. Confirm that the real `/v1/messages` request returns HTTP 200 in the agentgateway log, and use actual inference as the final validation. |
-| Normal inference returns HTTP 429 with `rate_limit_error` | The request reached Anthropic, but the subscription or API account might be at a usage limit or temporarily throttled. Check the applicable Anthropic usage dashboard or Claude usage indicator, wait for the reset, or choose an available model. See the [Claude error reference](https://code.claude.com/docs/en/errors#usage-limits). |
-| No request appears in the agentgateway output | Check the base URL, agentgateway process, certificate for a remote host, DNS, and network path. |
+| Проверка соединения вызывает неожиданный путь, например `/v1/v1/models` | Задайте базовый URL равным адресу шлюза без пути. Claude Desktop добавляет `/v1/models` и `/v1/messages`. |
+| Подключение с ключом API шлюза возвращает HTTP 401 | Убедитесь, что Claude Desktop отправляет клиентский ключ, сгенерированный Client Setup, а маршрут защищён соответствующей политикой виртуальных ключей. |
+| Вход Entra завершается HTTP `401`, а журналы agentgateway показывают `api key authentication failure` | Маршрут Claude Desktop всё ещё требует старый виртуальный ключ API. Замените эту аутентификацию проверкой JWT; не требуйте оба метода. |
+| Entra Test connection проходит успешно, но после перезапуска в журнале появляется `InvalidToken` | Старый управляемый профиль восстановил статический ключ. Обновите назначенный профиль до `interactive`, удалите `inferenceGatewayApiKey`, синхронизируйте устройство и полностью перезапустите Claude Desktop. |
+| Запрос с подпиской записывает `api key authentication failure` | Маршрут подписки защищён политикой виртуальных ключей API. Удалите её с этого маршрута, чтобы токен Bearer подписки мог пройти к провайдеру. |
+| Тесту нужна хотя бы одна модель или обнаружение моделей {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}возвращает только `*`{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x" >}}перечисляет модели, недоступные по подписке{{< /version >}} | Добавьте полный идентификатор модели в **Models** и отключите или пропустите обнаружение моделей. |
+| Anthropic возвращает `authentication_error` в режиме ключа API шлюза или OIDC | Убедитесь, что бэкенд хранит действительный ключ API Anthropic. |
+| Anthropic возвращает `authentication_error` в режиме подписки | Сгенерируйте новый токен через `claude setup-token`, проверьте схему аутентификации **Bearer** и убедитесь, что бэкенд не добавляет ключ API провайдера. |
+| Anthropic возвращает HTTP 400 в режиме подписки | Добавьте или перешлите `anthropic-beta: oauth-2025-04-20`, как описано в разделе [Настройка agentgateway с подпиской Claude](#configure-agentgateway). |
+| Проверка соединения с подпиской возвращает HTTP 429, но обычный промпт успешен | Проверка соединения может дать ложноотрицательный результат при сквозной передаче подписки. Убедитесь в журнале agentgateway, что настоящий запрос `/v1/messages` возвращает HTTP 200, и используйте фактический инференс для окончательной проверки. |
+| Обычный инференс возвращает HTTP 429 с `rate_limit_error` | Запрос достиг Anthropic, но подписка или учётная запись API могла достичь лимита использования либо временно ограничена. Проверьте соответствующую панель использования Anthropic или индикатор использования Claude, дождитесь сброса лимита либо выберите доступную модель. См. [справочник ошибок Claude](https://code.claude.com/docs/en/errors#usage-limits). |
+| В выводе agentgateway нет запроса | Проверьте базовый URL, процесс agentgateway, сертификат удалённого хоста, DNS и сетевой путь. |
 
-## Next steps
+## Следующие шаги {#next-steps}
 
 {{< cards >}}
-  {{< card path="/integrations/llm/providers/anthropic" title="Anthropic provider" subtitle="Complete Anthropic provider configuration" >}}
-  {{< card path="/documentation/llm/prompt-guards/" title="Prompt guards" subtitle="Set up guardrails for LLM requests and responses" >}}
+  {{< card path="/integrations/llm/providers/anthropic" title="Провайдер Anthropic" subtitle="Полная конфигурация провайдера Anthropic" >}}
+  {{< card path="/documentation/llm/prompt-guards/" title="Защитные проверки промптов" subtitle="Настройте защитные проверки запросов и ответов LLM" >}}
 {{< /cards >}}

@@ -1,18 +1,18 @@
 ---
-title: Embeddings
+title: Векторные представления
 weight: 35
-description: Send embedding requests through agentgateway using the OpenAI-compatible Embeddings API.
+description: Отправляйте запросы векторизации через agentgateway с помощью Embeddings API, совместимого с OpenAI.
 ---
 
-The Embeddings API (`/v1/embeddings`) creates vector representations of text that you can use for search, retrieval, clustering, and other semantic workflows.
+Embeddings API (`/v1/embeddings`) создаёт векторные представления текста для поиска, извлечения информации, кластеризации и других семантических задач.
 
-## About
+## Об API {#about}
 
-Agentgateway supports the OpenAI-compatible Embeddings API. Requests to `/v1/embeddings` are routed to your configured provider while agentgateway applies the same routing, authentication, observability, and policy framework that you use for other LLM traffic.
+Agentgateway поддерживает Embeddings API, совместимый с OpenAI. Запросы к `/v1/embeddings` направляются настроенному провайдеру с теми же средствами маршрутизации, аутентификации, наблюдаемости и применения политик, что и остальной трафик LLM.
 
-## Route type configuration
+## Настройка типа маршрута {#route-type-configuration}
 
-In the simplified `llm` configuration, agentgateway automatically maps `/v1/embeddings` requests to the `embeddings` route type, so no explicit route configuration is required.
+В упрощённой конфигурации `llm` agentgateway автоматически назначает запросам `/v1/embeddings` тип маршрута `embeddings`, поэтому явно настраивать маршрут не требуется.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -24,7 +24,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 
-To configure the route type explicitly, use the `gateways` and `routes` format and set the `embeddings` route type in the `policies.ai.routes` map.
+Для явной настройки типа маршрута используйте формат `gateways` и `routes` и задайте тип `embeddings` в отображении `policies.ai.routes`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -46,11 +46,11 @@ routes:
 ```
 
 > [!NOTE]
-> For detailed information about model routing and configuration modes, see [Model routing and aliases]({{< link-hextra path="/documentation/llm/about/" >}}).
+> Подробнее о маршрутизации моделей и режимах конфигурации см. [Маршрутизация моделей и псевдонимы]({{< link-hextra path="/documentation/llm/about/" >}}).
 
-## Using the API
+## Использование API {#using-the-api}
 
-Send a request to the `/v1/embeddings` endpoint. The response includes an embedding vector for each input item.
+Отправьте запрос к конечной точке `/v1/embeddings`. Ответ содержит векторное представление каждого входного элемента.
 
 {{< tabs >}}
 {{% tab name="Curl" %}}
@@ -68,9 +68,9 @@ curl 'http://localhost:4000/v1/embeddings' \
 ```
 
 {{% /tab %}}
-{{% tab name="Other" %}}
+{{% tab name="Другие" %}}
 
-[View other LLM client integrations]({{< link-hextra path="/integrations/llm/clients/" >}}).
+[Другие интеграции с клиентами LLM]({{< link-hextra path="/integrations/llm/clients/" >}}).
 
 {{% /tab %}}
 {{< /tabs >}}

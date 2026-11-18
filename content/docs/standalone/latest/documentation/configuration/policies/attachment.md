@@ -1,24 +1,24 @@
 ---
-title: Attachment points
+title: Точки применения
 weight: 10
-description: Learn how to attach policies to different resources in agentgateway.
+description: "Узнайте, как применять политики к различным ресурсам agentgateway."
 ---
 
-You can attach policies at the gateway or {{< gloss "Listener" >}}listener{{< /gloss >}}, {{< gloss "Route" >}}route{{< /gloss >}}, or {{< gloss "Backend" >}}backend{{< /gloss >}} level to provide fine-grained control over traffic.
+Для точного управления трафиком применяйте политики на уровне шлюза или {{< gloss "Listener" >}}слушателя{{< /gloss >}}, {{< gloss "Route" >}}маршрута{{< /gloss >}} либо {{< gloss "Backend" >}}бэкенда{{< /gloss >}}.
 
-## Phases
+## Этапы {#phases}
 
-Policies that are attached at multiple levels are applied at all levels.
+Политики, заданные на нескольких уровнях, применяются на каждом из этих уровней.
 
-|Section|Available Policies|Phase|
+|Раздел|Доступные политики|Этап|
 |-|-|-|
-|Gateway or listener|{{< gloss "JWT (JSON Web Token)" >}}JWT{{< /gloss >}}, External Authorization, {{< gloss "ExtProc (External Processing)" >}}External Processing{{< /gloss >}}, {{< gloss "Transformation" >}}Transformation{{< /gloss >}}, Basic {{< gloss "Authentication (AuthN)" >}}Authentication{{< /gloss >}}, {{< gloss "API Key" >}}API Key{{< /gloss >}} authentication|Runs before route selection|
-|Route|All Policies|Runs after route selection, before backend selection|
-|Backend|Backend TLS, Backend Authentication, Backend HTTP, Backend TCP, AI/LLM, MCP Authorization, MCP Authentication, External Authorization, Header modification|Runs after backend selection|
+|Шлюз или слушатель|{{< gloss "JWT (JSON Web Token)" >}}JWT{{< /gloss >}}, Внешняя авторизация, {{< gloss "ExtProc (External Processing)" >}}Внешняя обработка{{< /gloss >}}, {{< gloss "Transformation" >}}Преобразование{{< /gloss >}}, Базовая {{< gloss "Authentication (AuthN)" >}}аутентификация{{< /gloss >}}, {{< gloss "API Key" >}}API-ключ{{< /gloss >}} для аутентификации|Выполняются до выбора маршрута|
+|Маршрут|Все политики|Выполняются после выбора маршрута, до выбора бэкенда|
+|Бэкенд|TLS бэкенда, аутентификация бэкенда, HTTP бэкенда, TCP бэкенда, ИИ/LLM, авторизация MCP, аутентификация MCP, внешняя авторизация, изменение заголовков|Выполняются после выбора бэкенда|
 
-## Example policy configuration
+## Пример конфигурации политик {#example-policy-configuration}
 
-Review the following example configuration that uses one of each policy type.
+В следующем примере конфигурации используется по одной политике каждого типа.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -51,12 +51,12 @@ routes:
         key: my-authorization-header
 ```
 
-## More policy configuration guides
+## Другие руководства по настройке политик {#more-policy-configuration-guides}
 
-For more information about available policies, review the following guides:
+Подробнее о доступных политиках см. в следующих руководствах:
 
 {{< cards >}}
-   {{< card path="/documentation/configuration/traffic-management" title="Traffic management" >}}
-   {{< card path="/documentation/configuration/resiliency" title="Resiliency" >}}
-   {{< card path="/documentation/configuration/security" title="Security" >}}
+   {{< card path="/documentation/configuration/traffic-management" title="Управление трафиком" >}}
+   {{< card path="/documentation/configuration/resiliency" title="Отказоустойчивость" >}}
+   {{< card path="/documentation/configuration/security" title="Безопасность" >}}
 {{< /cards >}}

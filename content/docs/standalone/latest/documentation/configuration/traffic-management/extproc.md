@@ -1,20 +1,20 @@
 ---
-title: External processing (ExtProc)
+title: Внешняя обработка (ExtProc)
 weight: 16
-description: Use external gRPC servers to modify HTTP requests and responses.
+description: "Изменяйте HTTP-запросы и ответы с помощью внешних gRPC-серверов."
 ---
 
-Attaches to: {{< badge content="Listener" path="/documentation/configuration/listeners/">}} {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Прослушиватель" path="/documentation/configuration/listeners/">}} {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
-{{< gloss "ExtProc (External Processing)" >}}External processing{{< /gloss >}} is an advanced filter that allows arbitrary modifications to HTTP requests and responses with an external processing server.
+{{< gloss "ExtProc (External Processing)" >}}Внешняя обработка{{< /gloss >}} — расширенный фильтр, позволяющий произвольно изменять HTTP-запросы и ответы с помощью внешнего сервера обработки.
 
-Agentgateway is API-compatible with Envoy's [External Processing gRPC service](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/ext_proc/v3/external_processor.proto).
+Agentgateway совместим на уровне API с [gRPC-службой External Processing](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/ext_proc/v3/external_processor.proto) Envoy.
 
-## About external processing
+## О внешней обработке {#about-external-processing}
 
-With agentgateway's external processing (ExtProc) integration, you can implement an external gRPC processing server that can read and modify all aspects of an HTTP request or response. Agentgateway extracts specific information from the request or response, such as the headers, the body, or trailers, and automatically forwards them to the ExtProc server. The ExtProc server then manipulates these attributes according to your rules and returns the modified attributes. Agentgateway injects the modified attributes before forwarding traffic to an upstream or downstream service. The request or response can also be terminated at any given time.
+Интеграция внешней обработки (ExtProc) agentgateway позволяет реализовать внешний gRPC-сервер обработки, который может читать и изменять любые части HTTP-запроса или ответа. Agentgateway извлекает из запроса или ответа определённые данные, например заголовки, тело или завершающие заголовки, и автоматически пересылает их серверу ExtProc. Сервер ExtProc изменяет эти атрибуты по вашим правилам и возвращает изменённые значения. Agentgateway подставляет изменённые атрибуты перед пересылкой трафика вышестоящему или нижестоящему сервису. Запрос или ответ также можно прервать в любой момент.
 
-## How it works
+## Принцип работы {#how-it-works}
 
 ```mermaid
 sequenceDiagram
@@ -31,47 +31,47 @@ sequenceDiagram
     Agentgateway->>Backend: Forward request to backend.
 ```
 
-1. The client sends a request with headers to agentgateway.
-2. Agentgateway extracts the header information and sends it to the external processing server.
-3. The external processing server modifies, adds, or removes the request headers.
-4. The modified request headers are sent back to agentgateway.
-5. The modified headers are added to the request.
-6. The request is forwarded to the backend service.
+1. Клиент отправляет запрос с заголовками в agentgateway.
+2. Agentgateway извлекает информацию о заголовках и отправляет её внешнему серверу обработки.
+3. Внешний сервер обработки изменяет, добавляет или удаляет заголовки запроса.
+4. Изменённые заголовки запроса отправляются обратно в agentgateway.
+5. Изменённые заголовки добавляются в запрос.
+6. Запрос пересылается сервису бэкенда.
 
-## Failure modes
+## Режимы обработки сбоев {#failure-modes}
 
-You can choose whether you want agentgateway to forward requests if the external processing server is unavailable with the `extProc.failureMode` setting. Choose between the following modes: 
+Параметр `extProc.failureMode` определяет, будет ли agentgateway пересылать запросы при недоступности внешнего сервера обработки. Выберите один из следующих режимов:
 
-* **failOpen**: Forward requests to the backend service, even if the connection to the external processing server fails. You might choose this option to ensure availability of the backend services even when the ExtProc service is down.
-* **failClosed**: Block requests if the request to the external processing server fails. This is the default behavior.
+* **failOpen**: пересылать запросы сервису бэкенда, даже если соединение с внешним сервером обработки не удалось. Этот вариант можно выбрать, чтобы обеспечить доступность сервисов бэкенда при недоступности ExtProc.
+* **failClosed**: блокировать запросы, если запрос к внешнему серверу обработки завершается ошибкой. Это поведение по умолчанию.
 
-By default, agentgateway waits 10 seconds for the external processing server to answer when opening a processing stream. When the wait runs out, the call counts as a failure and the `failureMode` setting decides what happens to the request. To use a different timeout, set `extProc.policies.http.requestTimeout`.
+По умолчанию при открытии потока обработки agentgateway ожидает ответа внешнего сервера обработки 10 секунд. По истечении этого времени вызов считается неудачным, а дальнейшая судьба запроса определяется параметром `failureMode`. Чтобы задать другой тайм-аут, используйте `extProc.policies.http.requestTimeout`.
 
-For requests with a body, `failOpen` applies only while no request body bytes have been sent to the external processing server. If the server can't be reached or fails before that point, the original request, including its body, is forwarded to the backend. After the request body starts streaming to the server, a failure returns an error even with `failOpen`. In the default `fullDuplexStreamed` request body mode, the body starts streaming as soon as the processing stream is established, so `failOpen` applies only when that stream can't be established.
+Для запросов с телом `failOpen` применяется только до отправки первых байтов тела внешнему серверу обработки. Если сервер недоступен или сбой происходит до этого момента, исходный запрос вместе с телом пересылается бэкенду. После начала потоковой передачи тела серверу сбой возвращает ошибку даже при `failOpen`. В режиме тела запроса по умолчанию `fullDuplexStreamed` передача тела начинается сразу после установления потока обработки, поэтому `failOpen` применяется только тогда, когда этот поток не удаётся установить.
 
-A clean close from the external processing server is different from a failure. If the server finishes request processing and closes its gRPC stream, the gateway skips any later external processing phases for that exchange. The request continues to the backend, and the upstream response is returned to the client even when `extProc.failureMode` is `failClosed`.
+Штатное закрытие соединения внешним сервером обработки отличается от сбоя. Если сервер завершает обработку запроса и закрывает свой gRPC-поток, шлюз пропускает все последующие этапы внешней обработки этого обмена. Запрос продолжает путь к бэкенду, а ответ вышестоящего сервиса возвращается клиенту даже при `extProc.failureMode`, равном `failClosed`.
 
-## Compatibility
+## Совместимость {#compatibility}
 
-The [External Processing gRPC service](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/ext_proc/v3/external_processor.proto) was designed for Envoy,
-and includes a number of Envoy-specific fields that do not make sense outside of Envoy.
-Although agentgateway aims to support the API as closely as possible, there are some gaps.
+[gRPC-служба External Processing](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/ext_proc/v3/external_processor.proto) разработана для Envoy
+и содержит ряд специфичных для Envoy полей, не имеющих смысла вне Envoy.
+Хотя agentgateway стремится поддерживать API максимально полно, существуют некоторые пробелы.
 
-A non-exhaustive list of these gaps is as follows:
-* Response header and response body modifications are supported, but only during the matching response phase.
-* `dynamic_metadata` is accepted from request and response header responses. `dynamic_metadata` sent after headers have already been processed is ignored.
-* `mode_override` is applied only when `processingOptions.allowModeOverride` is set to `true`, and only from the matching request or response header phase. Body-phase `mode_override` values and overrides received after full-duplex streaming starts are ignored.
-* `override_message_timeout` is ignored in all responses.
-* `clear_route_cache` is ignored in responses. Agentgateway does not have a route cache.
-* `status.CONTINUE_AND_REPLACE` is ignored in responses.
+Ниже приведён неполный список этих пробелов:
+* Изменение заголовков и тела ответа поддерживается, но только на соответствующем этапе обработки ответа.
+* `dynamic_metadata` принимаются из ответов на обработку заголовков запроса и ответа. `dynamic_metadata`, отправленные после обработки заголовков, игнорируются.
+* `mode_override` применяется только при `processingOptions.allowModeOverride`, равном `true`, и только на соответствующем этапе заголовков запроса или ответа. Значения `mode_override` на этапе тела и переопределения, полученные после начала полнодуплексной потоковой передачи, игнорируются.
+* `override_message_timeout` игнорируется во всех ответах.
+* `clear_route_cache` игнорируется в ответах. У agentgateway нет кеша маршрутов.
+* `status.CONTINUE_AND_REPLACE` игнорируется в ответах.
 
-`ImmediateResponse` is supported from request header, request body, response header, and response body phases. If the external processor returns an `ImmediateResponse`, agentgateway stops the current exchange and returns that response to the downstream client.
+`ImmediateResponse` поддерживается на этапах заголовков запроса, тела запроса, заголовков ответа и тела ответа. Если внешний обработчик возвращает `ImmediateResponse`, agentgateway прекращает текущий обмен и возвращает этот ответ нижестоящему клиенту.
 
-If any incompatibility causes issues for your external processing server, open an issue on the [agentgateway GitHub repository](https://github.com/agentgateway/agentgateway/issues).
+Если какая-либо несовместимость вызывает проблемы с вашим внешним сервером обработки, создайте issue в [репозитории agentgateway на GitHub](https://github.com/agentgateway/agentgateway/issues).
 
-## Setup
+## Настройка {#setup}
 
-External processing is applied at the route level.
+Внешняя обработка применяется на уровне маршрута.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -94,24 +94,24 @@ routes:
       failureMode: failClosed
 ```
 
-## Configure processing options
+## Настройка параметров обработки {#configure-processing-options}
 
-By default, ExtProc sends request headers, response headers, request trailers, and response trailers to the external processing service, and streams request and response bodies. To change which request or response phases are sent to the processor, configure `extProc.processingOptions`.
+По умолчанию ExtProc отправляет внешней службе обработки заголовки и завершающие заголовки запроса и ответа, а тела запроса и ответа передаёт потоком. Чтобы изменить набор этапов запроса или ответа, отправляемых обработчику, настройте `extProc.processingOptions`.
 
 > [!NOTE]
-> The default body mode is `fullDuplexStreamed`. If the external processor must inspect a complete body before agentgateway forwards it, use `buffered` or `bufferedPartial` and account for the gateway's body buffer limit, which defaults to 2 MiB, or 32 MiB for requests that enter LLM processing. To change the limit, set `frontendPolicies.http.maxBufferSize`. For general request and response body buffering outside of ExtProc, see [Body buffering]({{< link-hextra path="/documentation/configuration/traffic-management/buffer/" >}}).
+> Режим тела по умолчанию — `fullDuplexStreamed`. Если внешний обработчик должен проверить полное тело до его пересылки agentgateway, используйте `buffered` или `bufferedPartial` и учитывайте ограничение буфера тела шлюза: по умолчанию 2 MiB или 32 MiB для запросов, поступающих в обработку LLM. Для изменения ограничения задайте `frontendPolicies.http.maxBufferSize`. О буферизации тел запросов и ответов вне ExtProc см. [Буферизация тела]({{< link-hextra path="/documentation/configuration/traffic-management/buffer/" >}}).
 
-| Field | Default | Values | Description |
+| Поле | По умолчанию | Значения | Описание |
 | --- | --- | --- | --- |
-| `extProc.processingOptions.requestHeaderMode` | `send` | `send`, `skip` | Send or skip request headers. |
-| `extProc.processingOptions.responseHeaderMode` | `send` | `send`, `skip` | Send or skip response headers. |
-| `extProc.processingOptions.requestBodyMode` | `fullDuplexStreamed` | `none`, `buffered`, `bufferedPartial`, `fullDuplexStreamed` | Control how request bodies are sent. `none` skips the body. `buffered` buffers the full body and returns an error if the body is larger than the gateway's body buffer limit, 2 MiB by default. `bufferedPartial` buffers up to that limit and sends the buffered prefix if the body is larger. `fullDuplexStreamed` streams the body to the external processor. |
-| `extProc.processingOptions.responseBodyMode` | `fullDuplexStreamed` | `none`, `buffered`, `bufferedPartial`, `fullDuplexStreamed` | Control how response bodies are sent. The body modes behave the same as `requestBodyMode`, but apply to upstream responses. |
-| `extProc.processingOptions.requestTrailerMode` | `send` | `send`, `skip` | Send or skip request trailers. |
-| `extProc.processingOptions.responseTrailerMode` | `send` | `send`, `skip` | Send or skip response trailers. |
-| `extProc.processingOptions.allowModeOverride` | `false` | `true`, `false` | Allow `mode_override` values returned by the external processor in matching header responses to update later request and response processing phases for the same exchange. |
+| `extProc.processingOptions.requestHeaderMode` | `send` | `send`, `skip` | Отправлять или пропускать заголовки запроса. |
+| `extProc.processingOptions.responseHeaderMode` | `send` | `send`, `skip` | Отправлять или пропускать заголовки ответа. |
+| `extProc.processingOptions.requestBodyMode` | `fullDuplexStreamed` | `none`, `buffered`, `bufferedPartial`, `fullDuplexStreamed` | Управляет отправкой тел запросов. `none` пропускает тело. `buffered` буферизует тело целиком и возвращает ошибку, если оно превышает ограничение буфера тела шлюза, по умолчанию 2 MiB. `bufferedPartial` буферизует до этого ограничения и отправляет буферизованное начало, если тело больше. `fullDuplexStreamed` передаёт тело внешнему обработчику потоком. |
+| `extProc.processingOptions.responseBodyMode` | `fullDuplexStreamed` | `none`, `buffered`, `bufferedPartial`, `fullDuplexStreamed` | Управляет отправкой тел ответов. Режимы тела ведут себя так же, как `requestBodyMode`, но применяются к ответам вышестоящего сервиса. |
+| `extProc.processingOptions.requestTrailerMode` | `send` | `send`, `skip` | Отправлять или пропускать завершающие заголовки запроса. |
+| `extProc.processingOptions.responseTrailerMode` | `send` | `send`, `skip` | Отправлять или пропускать завершающие заголовки ответа. |
+| `extProc.processingOptions.allowModeOverride` | `false` | `true`, `false` | Разрешает значениям `mode_override`, возвращаемым внешним обработчиком в соответствующих ответах на обработку заголовков, изменять последующие этапы обработки запроса и ответа в том же обмене. |
 
-The following example sends headers and trailers, buffers request bodies up to the body buffer limit, skips response bodies, and allows the external processor to override later processing phases after a matching header response.
+Следующий пример отправляет заголовки и завершающие заголовки, буферизует тела запросов до ограничения буфера тела, пропускает тела ответов и разрешает внешнему обработчику переопределять последующие этапы обработки после соответствующего ответа на обработку заголовков.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -141,7 +141,7 @@ routes:
         allowModeOverride: true
 ```
 
-You can also set `processingOptions` inside a conditional ExtProc policy. Each conditional policy entry can use different phase settings.
+Также можно задавать `processingOptions` внутри условной политики ExtProc. Каждая запись условной политики может использовать собственные настройки этапов.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -171,15 +171,15 @@ routes:
           responseBodyMode: none
 ```
 
-## Conditional execution
+## Условное выполнение {#conditional-execution}
 
-To send only certain requests through external processing, use the `conditional` field. For example, you can route LLM chat traffic through a content filter and bypass the processor for every other request. For details, see [Conditional policies]({{< link-hextra path="/documentation/configuration/policies/conditional-policies" >}}).
+Чтобы направлять на внешнюю обработку только определённые запросы, используйте поле `conditional`. Например, можно пропускать LLM-трафик чата через фильтр содержимого, а все остальные запросы отправлять в обход обработчика. Подробнее см. [Условные политики]({{< link-hextra path="/documentation/configuration/policies/conditional-policies" >}}).
 
-## Choose the destination from external processing {#dynamic-target}
+## Выбор назначения внешним обработчиком {#dynamic-target}
 
-A dynamic backend dials whatever destination the request itself names, taken from the `:authority` header or the URI. That works when the client already knows where the request should go, but not when an external processor is the thing that decides, such as a control plane that picks a worker pod per request.
+Динамический бэкенд соединяется с назначением, указанным в самом запросе: в заголовке `:authority` или URI. Это работает, когда клиент уже знает, куда должен идти запрос, но не тогда, когда решение принимает внешний обработчик, например плоскость управления, выбирающая рабочий под для каждого запроса.
 
-An external processor can already return Envoy's standard `dynamic_metadata` alongside its verdict, and agentgateway exposes that metadata to CEL as `extproc.*`. Set a `target` expression on the dynamic backend to dial the destination directly from that metadata, rather than making the processor rewrite the request authority to communicate it.
+Внешний обработчик уже может возвращать стандартные `dynamic_metadata` Envoy вместе со своим решением, а agentgateway предоставляет эти метаданные в CEL как `extproc.*`. Задайте выражение `target` для динамического бэкенда, чтобы соединяться с назначением непосредственно из этих метаданных, вместо того чтобы заставлять обработчик передавать его изменением authority запроса.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -195,26 +195,26 @@ routes:
       target: 'extproc.workerIp + ":" + string(extproc.workerPort)'
 ```
 
-| Field | Required | Description |
+| Поле | Обязательно | Описание |
 | -- | -- | -- |
-| `dynamic.target` | No | CEL expression that computes the destination to dial. It must evaluate to a `host:port` string. When you omit it, agentgateway dials the destination that the request names, which is the behavior of a dynamic backend in earlier versions. |
+| `dynamic.target` | Нет | Выражение CEL, вычисляющее назначение для соединения. Оно должно возвращать строку `host:port`. Если не задано, agentgateway соединяется с назначением из запроса, как динамический бэкенд в более ранних версиях. |
 
-Agentgateway resolves the destination in a fixed order: an in-process override first, then the `target` expression, and finally the destination that the request names.
+Agentgateway определяет назначение в фиксированном порядке: сначала переопределение внутри процесса, затем выражение `target` и, наконец, назначение из запроса.
 
-Which CEL variables the expression can read depends on the route type.
+Доступные выражению переменные CEL зависят от типа маршрута.
 
-| Route type | Available to the expression | Fallback when `target` is unset |
+| Тип маршрута | Доступно выражению | Резервное поведение без `target` |
 | -- | -- | -- |
-| HTTP route | The full request context, including `extproc.*` metadata that an `extProc` policy returned. | The request's `:authority` header or URI. |
-| TCP route | `source.*` and `destination.*`, where `destination.hostname` is the sniffed TLS SNI. | The sniffed SNI hostname and port. A TCP request that carries no SNI fails. |
+| Маршрут HTTP | Полный контекст запроса, включая метаданные `extproc.*`, возвращённые политикой `extProc`. | Заголовок `:authority` или URI запроса. |
+| Маршрут TCP | `source.*` и `destination.*`, где `destination.hostname` — обнаруженное TLS SNI. | Обнаруженное имя хоста SNI и порт. Запрос TCP без SNI завершается ошибкой. |
 
-Review the following limits.
+Учитывайте следующие ограничения.
 
-- **The expression must return a string.** A value of any other type fails the request with `dynamic backend target expression must evaluate to a host:port string`.
-- **Targets must use `host:port`.** A Unix socket path such as `unix:/run/admin.sock` fails with `dynamic backend target "unix:/run/admin.sock" must be a host:port`.
-- **Loopback and link-local destinations are blocked.** Targets resolving to addresses such as `127.0.0.1` or `169.254.169.254` fail with `503`. For blocked addresses and the `config.backend.allowDynamicLoopback` override, see [Loopback and link-local destinations]({{< link-hextra path="/documentation/configuration/egress-proxy/#loopback-destinations" >}}).
-- **`inferenceRouting` cannot be combined with a dynamic backend.** A request that hits both fails with `inferenceRouting is not supported with dynamic backends`.
+- **Выражение должно возвращать строку.** Значение любого другого типа завершает запрос ошибкой `dynamic backend target expression must evaluate to a host:port string`.
+- **Цели должны иметь формат `host:port`.** Путь сокета Unix, например `unix:/run/admin.sock`, приводит к ошибке `dynamic backend target "unix:/run/admin.sock" must be a host:port`.
+- **Назначения loopback и link-local блокируются.** Цели, разрешаемые в адреса вроде `127.0.0.1` или `169.254.169.254`, приводят к ошибке `503`. О блокируемых адресах и переопределении `config.backend.allowDynamicLoopback` см. [Назначения loopback и link-local]({{< link-hextra path="/documentation/configuration/egress-proxy/#loopback-destinations" >}}).
+- **`inferenceRouting` нельзя сочетать с динамическим бэкендом.** Запрос, к которому применяются оба механизма, завершается ошибкой `inferenceRouting is not supported with dynamic backends`.
 
 > [!WARNING]
-> The expression selects the address that agentgateway connects to, so whatever supplies its input decides where traffic goes. When the expression reads `extproc.*`, you are trusting the external processor to choose the destination. Treat that processor as part of the gateway's trust boundary, run it over a connection you control, and do not build the target from client-supplied headers.
+> Выражение выбирает адрес, к которому подключается agentgateway, поэтому источник его входных данных определяет направление трафика. Если выражение читает `extproc.*`, вы доверяете внешнему обработчику выбор назначения. Считайте этот обработчик частью границы доверия шлюза, используйте контролируемое вами соединение и не стройте цель из заголовков, переданных клиентом.
 

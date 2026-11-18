@@ -1,69 +1,69 @@
-Use the standalone Helm chart when you want the standalone agentgateway model, but you want Kubernetes to run and expose the process for you. The chart runs the same binary and reads the same configuration file that the binary and Docker installations use. You supply that file through Helm values, and the chart renders it into a ConfigMap that the proxy reads at startup.
+Используйте автономный Helm-чарт, если вам нужна автономная модель agentgateway, но запуск процесса и открытие доступа к нему вы хотите поручить Kubernetes. Чарт запускает тот же исполняемый файл и читает тот же файл конфигурации, что и установки исполняемого файла и Docker. Вы передаёте файл через значения Helm, а чарт помещает его в ConfigMap, читаемый прокси при запуске.
 
 > [!TIP]
-> This chart installs agentgateway as a single, unmanaged Kubernetes Deployment. You manage agentgateway config by upgrading the Helm values, and optionally by adding a PostgreSQL database so that you can edit the config in the UI. If you want a managed Kubernetes solution that includes a control plane and Gateway API resources, see [Kubernetes control plane]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}}).
+> Этот чарт устанавливает agentgateway как один неуправляемый Deployment Kubernetes. Конфигурация управляется обновлением значений Helm; дополнительно можно подключить PostgreSQL для редактирования конфигурации через интерфейс. Если нужна управляемая система Kubernetes с управляющей плоскостью и ресурсами Gateway API, см. [Управляющая плоскость Kubernetes]({{< link-hextra path="/documentation/setup/install/kubernetes/" >}}).
 
 {{< tabs >}}
-{{% tab name="What the chart installs" %}}
-The chart creates the following resources. Each resource is named after the Helm release, which is `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` in these examples.
+{{% tab name="Что устанавливает чарт" %}}
+Чарт создаёт следующие ресурсы. Каждый называется по имени релиза Helm — в этих примерах `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}`.
 
-| Resource | Name | Purpose |
+| Ресурс | Имя | Назначение |
 | --- | --- | --- |
-| Deployment | `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` | Runs the agentgateway proxy. |
-| ConfigMap | `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}-config` | Holds the rendered `config.yaml`, mounted read-only at `/config`. |
-| Service | `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` | Exposes the gateway listener. Type `LoadBalancer` and port `80` to container port `4000` by default. |
-| ServiceAccount | `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` | Identity for the proxy pod. |{{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-| PodDisruptionBudget | `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` | Protects multi-replica proxy Deployments during voluntary disruptions when `podDisruptionBudget.enabled` is `true` and the minimum replica count is greater than `1`. |{{< /version >}}
+| Deployment | `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` | Запускает прокси agentgateway. |
+| ConfigMap | `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}-config` | Содержит сформированный `config.yaml`, подключённый только для чтения по пути `/config`. |
+| Service | `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` | Открывает доступ к слушателю шлюза. По умолчанию тип `LoadBalancer` и порт `80`, направленный на порт контейнера `4000`. |
+| ServiceAccount | `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` | Удостоверение пода прокси. |{{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
+| PodDisruptionBudget | `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` | Защищает Deployment прокси с несколькими репликами при плановых прерываниях, когда `podDisruptionBudget.enabled` равно `true`, а минимальное число реплик больше `1`. |{{< /version >}}
 
-If you installed with a different release name or namespace, adjust the resource names and the `-n` values in the commands throughout this documentation accordingly.
+Если вы выбрали другое имя релиза или пространство имён, соответственно изменяйте имена ресурсов и значения `-n` в командах документации.
 {{% /tab %}}
-{{% tab name="What the chart does not install" %}}
-Keep in mind that the Helm chart installation does not include the following features:
+{{% tab name="Что чарт не устанавливает" %}}
+Установка Helm-чарта не включает следующее:
 
-* No database. The steps in this guide have you [Set up a database](#database) for a new installation. Or, you can install the Helm chart without a database for quick testing, and later add a [Database]({{< link-hextra path="/documentation/setup/database/#helm" >}}) to an existing release.
-* No writable UI unless you install in `database` mode. For more information, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).
-* No PersistentVolumeClaim for agentgateway to use for persistent storage.
-* No Service for the admin port. Instead, you can reach the admin interface by port-forwarding the `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` Deployment.
+* Базу данных. Для новой установки шаги этого руководства предлагают [настроить базу данных](#database). Для быстрой проверки можно установить чарт без неё и позднее добавить [базу данных]({{< link-hextra path="/documentation/setup/database/#helm" >}}) к существующему релизу.
+* Возможность записи через интерфейс, если не выбран режим `database`. Подробнее см. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
+* PersistentVolumeClaim для постоянного хранения данных agentgateway.
+* Service для административного порта. Вместо этого доступ к административному интерфейсу можно получить перенаправлением порта Deployment `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}`.
 
-Also keep in mind that this standalone Kubernetes Deployment via Helm does not include the features of [{{< reuse "agw-docs/snippets/agentgateway.md" >}} for Kubernetes](https://docs.solo.io/agentgateway/kubernetes/latest/), such as a control plane, agentgateway custom resources, or additional services such as rate limiting, external auth, and WAF.
+Автономный Deployment Kubernetes через Helm также не включает возможности [{{< reuse "agw-docs/snippets/agentgateway.md" >}} для Kubernetes](https://docs.solo.io/agentgateway/kubernetes/latest/): управляющую плоскость, пользовательские ресурсы agentgateway и дополнительные сервисы ограничения частоты запросов, внешней аутентификации и WAF.
 {{% /tab %}}
 {{< /tabs >}}
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/standalone/helm-standalone-prereqs.md" >}}
 
-## Install
+## Установка {#install}
 
-Install agentgateway with the database and Helm values that you want to use.
+Установите agentgateway с выбранной базой данных и значениями Helm.
 
 {{% steps %}}
 
-### Create a namespace {#namespace}
+### Создание пространства имён {#namespace}
 
-Create the namespace that agentgateway and PostgreSQL share. The following example uses the default {{< reuse "agw-docs/snippets/namespace.md" >}} namespace.
+Создайте общее пространство имён для agentgateway и PostgreSQL. В примере используется пространство имён {{< reuse "agw-docs/snippets/namespace.md" >}} по умолчанию.
 
 ```sh
 kubectl create namespace {{< reuse "agw-docs/snippets/namespace.md" >}}
 ```
 
-To use a different namespace, such as `agw`, create that namespace instead and replace `{{< reuse "agw-docs/snippets/namespace.md" >}}` in every command and value in this guide. Deploy PostgreSQL and its Secret in the same namespace as agentgateway, and make sure that the hostname in `database.postgres.url` matches that namespace. When you install the chart, also follow the **Unique name and namespace** tab to set `namespaceOverride`.
+Для другого пространства имён, например `agw`, создайте его и замените `{{< reuse "agw-docs/snippets/namespace.md" >}}` во всех командах и значениях руководства. Разместите PostgreSQL и его Secret в том же пространстве имён, что и agentgateway, и убедитесь, что имя хоста в `database.postgres.url` ему соответствует. При установке чарта также следуйте вкладке **Уникальное имя и пространство имён**, чтобы задать `namespaceOverride`.
 
-### Set up a database {#database}
+### Настройка базы данных {#database}
 
-The chart does not install a database. The default `readonly` mode prevents UI saves. Database features, including LLM analytics, logs, and API key budgets, require a separate database. For the full list, see [Features that need a database]({{< link-hextra path="/documentation/setup/database/#features-that-need-a-database" >}}).
+Чарт не устанавливает базу данных. Режим `readonly` по умолчанию не позволяет сохранять изменения через интерфейс. Для аналитики LLM, журналов, бюджетов ключей API и других возможностей нужна отдельная база данных. Полный список см. в разделе [Возможности, требующие базы данных]({{< link-hextra path="/documentation/setup/database/#features-that-need-a-database" >}}).
 
-For production, use a managed PostgreSQL service or an operator that handles backups and failover. The following steps deploy a single instance for testing. To install without a database, continue to [Create your Helm values](#values).
+Для рабочей среды используйте управляемый сервис PostgreSQL или оператор с резервным копированием и переключением при отказе. Следующие шаги позволяют развернуть один тестовый экземпляр. Для установки без базы данных перейдите к [созданию значений Helm](#values).
 
 {{< reuse "agw-docs/standalone/helm-postgres-deploy.md" >}}
 
-### Create your Helm values {#values}
+### Создание значений Helm {#values}
 
-Create a `values.yaml` file that holds your agentgateway configuration. The chart renders the `config` value into the proxy configuration file.
+Создайте файл `values.yaml` с конфигурацией agentgateway. Чарт преобразует значение `config` в файл конфигурации прокси.
 
 {{< tabs >}}
-{{% tab name="With PostgreSQL" %}}
-Point the chart at the database that you deployed in the previous step.
+{{% tab name="С PostgreSQL" %}}
+Укажите чарту базу данных, развёрнутую на предыдущем шаге.
 
 ```sh
 cat <<'EOF' > values.yaml
@@ -92,16 +92,16 @@ EOF
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Setting | Description |
+| Параметр | Описание |
 | --- | --- |
-| `mode` | Set to `database` to save UI changes in PostgreSQL. The ConfigMap remains a read-only baseline. The chart sets `config.storage.mode` to `hybrid` and derives `config.database.url` from `database.postgres.url`. Do not set these fields in `config`. See [Configuration storage]({{< link-hextra path="/documentation/setup/storage/#helm" >}}). |
-| `database.postgres.url` | PostgreSQL connection URL. Use `postgres://` or `postgresql://` and the `postgres` Service in the release namespace. The `${POSTGRES_PASSWORD}` reference keeps the password out of the ConfigMap. Startup logs contain the resolved URL, including the password. Limit access to pod logs. |
-| `extraEnv` | Sets the proxy container's `POSTGRES_PASSWORD` environment variable from the PostgreSQL Secret. |
-| `config.gateways.default.port` | The port of the default gateway. The Service that the chart creates sends traffic to port `4000`. |
-| `config.llm`, `config.mcp` | Define these sections to add LLM providers, models, and MCP servers in the UI. In `database` mode, the UI can add resources to existing sections, but cannot create sections. See [Sections must exist in the file]({{< link-hextra path="/documentation/setup/storage/#sections-must-exist" >}}). |
+| `mode` | Задайте `database` для сохранения изменений интерфейса в PostgreSQL. ConfigMap остаётся базовой конфигурацией только для чтения. Чарт задаёт `config.storage.mode` равным `hybrid` и выводит `config.database.url` из `database.postgres.url`. Не задавайте эти поля в `config`. См. [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/#helm" >}}). |
+| `database.postgres.url` | URL подключения PostgreSQL. Используйте `postgres://` или `postgresql://` и Service `postgres` в пространстве имён релиза. Ссылка `${POSTGRES_PASSWORD}` не даёт паролю попасть в ConfigMap. Журналы запуска содержат разрешённый URL, включая пароль. Ограничьте доступ к журналам пода. |
+| `extraEnv` | Задаёт переменную окружения `POSTGRES_PASSWORD` контейнера прокси из Secret PostgreSQL. |
+| `config.gateways.default.port` | Порт шлюза по умолчанию. Созданный чартом Service направляет трафик на порт `4000`. |
+| `config.llm`, `config.mcp` | Определите эти разделы, чтобы добавлять провайдеров LLM, модели и серверы MCP через интерфейс. В режиме `database` интерфейс может добавлять ресурсы в существующие разделы, но не создавать разделы. См. [Разделы должны существовать в файле]({{< link-hextra path="/documentation/setup/storage/#sections-must-exist" >}}). |
 {{% /tab %}}
-{{% tab name="Without a database" %}}
-Install in the default `readonly` mode. Your Helm values are the only source of configuration, and the UI cannot save changes. To add a database later, see [Database]({{< link-hextra path="/documentation/setup/database/#helm" >}}).
+{{% tab name="Без базы данных" %}}
+Установите в режиме `readonly` по умолчанию. Значения Helm будут единственным источником конфигурации, а интерфейс не сможет сохранять изменения. О последующем подключении базы данных см. [База данных]({{< link-hextra path="/documentation/setup/database/#helm" >}}).
 
 ```sh
 cat <<'EOF' > values.yaml
@@ -114,12 +114,12 @@ EOF
 {{% /tab %}}
 {{< /tabs >}}
 
-### Install the chart {#install-chart}
+### Установка чарта {#install-chart}
 
-Install the standalone Helm chart with your values file.
+Установите автономный Helm-чарт с вашим файлом значений.
 
 {{< tabs >}}
-{{% tab name="Latest" %}}
+{{% tab name="Последняя версия" %}}
 ```sh
 helm upgrade -i {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
   {{< reuse "agw-docs/standalone/helm-standalone-chart-ref.md" >}} \
@@ -128,7 +128,7 @@ helm upgrade -i {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
   -f values.yaml
 ```
 {{% /tab %}}
-{{% tab name="Nightly build" %}}
+{{% tab name="Ночная сборка" %}}
 ```sh
 helm upgrade -i {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
   {{< reuse "agw-docs/standalone/helm-standalone-chart-ref.md" >}} \
@@ -137,10 +137,10 @@ helm upgrade -i {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
   -f values.yaml
 ```
 {{% /tab %}}
-{{% tab name="Unique name and namespace" %}}
-To change the release name and namespace, set the Helm release namespace and `namespaceOverride` to the namespace that you created in the first step. If you use PostgreSQL, the Secret and the `database.postgres.url` hostname must use that same namespace.
+{{% tab name="Уникальное имя и пространство имён" %}}
+Чтобы изменить имя релиза и пространство имён, задайте пространство имён релиза Helm и `namespaceOverride` равными пространству имён, созданному на первом шаге. Если используется PostgreSQL, Secret и имя хоста `database.postgres.url` должны относиться к тому же пространству имён.
 
-The following example installs an `agw` Helm release in the `agw` namespace.
+Следующий пример устанавливает релиз Helm `agw` в пространстве имён `agw`.
 
 ```sh
 helm upgrade -i agw \
@@ -155,36 +155,36 @@ helm upgrade -i agw \
 
 {{% /steps %}}
 
-## Verify the installation
+## Проверка установки {#verify-the-installation}
 
-1. Verify that the agentgateway pod is running.
+1. Убедитесь, что под agentgateway работает.
 
    ```sh
    kubectl get pods -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
      -l app.kubernetes.io/name={{< reuse "agw-docs/standalone/helm-standalone-chart-name.md" >}}
    ```
 
-   Example output:
+   Пример вывода:
 
    ```txt
    NAME                                       READY   STATUS    RESTARTS   AGE
    {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}-6d5dc56bdb-792pt   1/1     Running   0          30s
    ```
 
-   If the pod logs show `failed to connect postgres database`, the proxy cannot reach PostgreSQL. If PostgreSQL is not ready, the proxy retries for about 30 seconds, then exits. If the hostname does not resolve, the proxy exits immediately. Either way, Kubernetes restarts the pod. Check that the PostgreSQL pod is ready. The hostname in `database.postgres.url` must match the namespace of the `postgres` Service.
+   Если журналы пода показывают `failed to connect postgres database`, прокси не может подключиться к PostgreSQL. Если PostgreSQL ещё не готов, прокси повторяет попытки около 30 секунд и завершает работу. Если имя хоста не разрешается, он завершается сразу. В обоих случаях Kubernetes перезапускает под. Проверьте готовность пода PostgreSQL. Имя хоста в `database.postgres.url` должно соответствовать пространству имён Service `postgres`.
 
-2. Review the configuration that the chart rendered into the ConfigMap.
+2. Просмотрите конфигурацию, сформированную чартом в ConfigMap.
 
    ```sh
    kubectl get configmap {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}-config \
      -n {{< reuse "agw-docs/snippets/namespace.md" >}} -o jsonpath='{.data.config\.yaml}'
    ```
 
-   With PostgreSQL, expect `storage.mode: hybrid` and a database URL that contains the literal `${POSTGRES_PASSWORD}` reference. The proxy resolves the reference at startup.
+   При использовании PostgreSQL ожидается `storage.mode: hybrid` и URL базы данных с буквальной ссылкой `${POSTGRES_PASSWORD}`. Прокси разрешает её при запуске.
 
-   Without a database, expect `storage.mode: file` and no `database` field.
+   Без базы данных ожидается `storage.mode: file` и отсутствие поля `database`.
 
-   Example output with PostgreSQL:
+   Пример вывода с PostgreSQL:
 
    ```yaml
    config:
@@ -203,14 +203,14 @@ helm upgrade -i agw \
      targets: []
    ```
 
-3. If you use PostgreSQL, verify that the database tables exist. The proxy creates the tables on first startup without a separate migration.
+3. Если используется PostgreSQL, проверьте наличие таблиц. Прокси создаёт их при первом запуске без отдельной миграции.
 
    ```sh
    kubectl exec -n {{< reuse "agw-docs/snippets/namespace.md" >}} deploy/postgres \
      -- psql -U agw -d agw -c '\dt'
    ```
 
-   Expect the following tables, including `request_logs` for LLM logs and `agw_config_resources` for UI configuration changes:
+   Ожидаются следующие таблицы, включая `request_logs` для журналов LLM и `agw_config_resources` для изменений конфигурации через интерфейс:
 
    ```txt
                           List of relations
@@ -224,47 +224,47 @@ helm upgrade -i agw \
    (5 rows)
    ```
 
-## Open the UI
+## Открытие интерфейса {#open-the-ui}
 
-For quick access to the UI, port-forward the `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` Deployment and open the `/ui` path.
+Для быстрого доступа настройте перенаправление порта Deployment `{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}}` и откройте путь `/ui`.
 
-1. Port-forward the admin interface.
+1. Настройте перенаправление административного порта.
 
    ```sh
    kubectl port-forward -n {{< reuse "agw-docs/snippets/namespace.md" >}} \
      deploy/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} 15000:15000
    ```
 
-2. In your browser, open the `/ui` path: [http://localhost:15000/ui](http://localhost:15000/ui)
+2. Откройте в браузере путь `/ui`: [http://localhost:15000/ui](http://localhost:15000/ui)
 
    {{< reuse-image src="img/agentgateway-ui-landing.png" srcDark="img/agentgateway-ui-landing-dark.png" >}}
 
-3. Check whether the UI can save changes.
+3. Проверьте возможность сохранения изменений через интерфейс.
 
    ```sh
    curl -s http://localhost:15000/api/runtime | jq '.ui.configStoreMode'
    ```
 
-   Expect `hybrid` for PostgreSQL storage. In the chart's `readonly` mode, the result is `file`, and UI saves fail.
+   Для хранения в PostgreSQL ожидается `hybrid`. В режиме чарта `readonly` результат равен `file`, и сохранение через интерфейс завершается ошибкой.
 
-   Example output:
+   Пример вывода:
 
    ```txt
    "hybrid"
    ```
 
-A port-forward is a quick way to look at the UI on a cluster. To give the UI its own gateway so that you can reach it without one, secure it with OIDC, and expose it on your own hostname, see [UI]({{< link-hextra path="/documentation/setup/ui/" >}}).
+Перенаправление порта — быстрый способ посмотреть интерфейс в кластере. О выделении отдельного шлюза для доступа без перенаправления порта, защите OIDC и публикации на собственном имени хоста см. [Интерфейс]({{< link-hextra path="/documentation/setup/ui/" >}}).
 
-## Common Helm values {#common-helm-values}
+## Основные значения Helm {#common-helm-values}
 
 {{< reuse "agw-docs/standalone/helm-standalone-values-table.md" >}}
 
 {{< version exclude-if="1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-### Create a PodDisruptionBudget {#helm-pdb}
+### Создание PodDisruptionBudget {#helm-pdb}
 
-Use a PodDisruptionBudget (PDB) to keep one proxy pod available during voluntary disruptions. The chart creates the PDB only when `podDisruptionBudget.enabled` is `true` and the minimum replica count is greater than `1`. The minimum replica count is `replicaCount`, or `autoscaling.minReplicas` when `autoscaling.enabled` is `true`.
+Используйте PodDisruptionBudget (PDB), чтобы сохранять доступность одного пода прокси при плановых прерываниях. Чарт создаёт PDB только когда `podDisruptionBudget.enabled` равно `true`, а минимальное число реплик больше `1`. Минимальное число реплик — `replicaCount` либо `autoscaling.minReplicas`, когда `autoscaling.enabled` равно `true`.
 
-1. Upgrade the Helm release with multiple replicas and enable the PDB.
+1. Обновите релиз Helm, задав несколько реплик и включив PDB.
 
    ```sh
    helm upgrade {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -277,16 +277,16 @@ Use a PodDisruptionBudget (PDB) to keep one proxy pod available during voluntary
      --set podDisruptionBudget.minAvailable=1
    ```
 
-   | Value | Description |
+   | Значение | Описание |
    | --- | --- |
-   | `replicaCount` | Must be greater than `1`. The chart skips the PDB for one replica. If `autoscaling.enabled` is `true`, the chart checks `autoscaling.minReplicas` instead. |
-   | `podDisruptionBudget.enabled` | Set to `true` to render the PDB. |
-   | `podDisruptionBudget.minAvailable` | Sets `spec.minAvailable`. The default value is `1`. |{{< version include-if="1.6.x" >}}
-   | `podDisruptionBudget.maxUnavailable` | Sets `spec.maxUnavailable`. To use this field instead of `minAvailable`, also clear the `minAvailable` default with `--set-string podDisruptionBudget.minAvailable=`. Otherwise, the PDB sets both fields, and Kubernetes rejects it. |{{< /version >}}{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-   | `podDisruptionBudget.maxUnavailable` | Sets `spec.maxUnavailable`. When you set `podDisruptionBudget.maxUnavailable` to a non-zero number or non-empty string, the field takes precedence over `minAvailable`. The chart renders `spec.maxUnavailable` and omits `spec.minAvailable`. |{{< /version >}}
-   | `podDisruptionBudget.unhealthyPodEvictionPolicy` | Sets `spec.unhealthyPodEvictionPolicy` when the value is not empty. |
+   | `replicaCount` | Должно быть больше `1`. Для одной реплики чарт не создаёт PDB. Если `autoscaling.enabled` равно `true`, чарт проверяет `autoscaling.minReplicas`. |
+   | `podDisruptionBudget.enabled` | Задайте `true` для создания PDB. |
+   | `podDisruptionBudget.minAvailable` | Задаёт `spec.minAvailable`. Значение по умолчанию — `1`. |{{< version include-if="1.6.x" >}}
+   | `podDisruptionBudget.maxUnavailable` | Задаёт `spec.maxUnavailable`. Для использования вместо `minAvailable` также сбросьте значение по умолчанию `minAvailable` через `--set-string podDisruptionBudget.minAvailable=`. Иначе PDB задаёт оба поля, и Kubernetes отклоняет его. |{{< /version >}}{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
+   | `podDisruptionBudget.maxUnavailable` | Задаёт `spec.maxUnavailable`. При ненулевом числе или непустой строке в `podDisruptionBudget.maxUnavailable` поле имеет приоритет над `minAvailable`. Чарт формирует `spec.maxUnavailable` и опускает `spec.minAvailable`. |{{< /version >}}
+   | `podDisruptionBudget.unhealthyPodEvictionPolicy` | Задаёт `spec.unhealthyPodEvictionPolicy`, если значение непустое. |
 
-2. Verify that Kubernetes created the PDB for the release.
+2. Убедитесь, что Kubernetes создал PDB для релиза.
 
    ```sh
    kubectl get poddisruptionbudget {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -294,19 +294,19 @@ Use a PodDisruptionBudget (PDB) to keep one proxy pod available during voluntary
      -o jsonpath='{.spec.minAvailable}'
    ```
 
-   Expected output:
+   Ожидаемый вывод:
 
    ```txt
    1
    ```
 
-### Scale the proxy automatically {#helm-autoscaling}
+### Автоматическое масштабирование прокси {#helm-autoscaling}
 
-Enable the chart's HorizontalPodAutoscaler (HPA) to adjust the number of proxy pods based on CPU or memory utilization. The cluster must provide the Kubernetes resource metrics API, typically through Metrics Server. Utilization targets are percentages of the pods' resource requests, so set requests for each resource that you use as a scaling signal.
+Включите HorizontalPodAutoscaler (HPA) чарта для изменения числа подов прокси по использованию CPU или памяти. Кластер должен предоставлять API метрик ресурсов Kubernetes, обычно через Metrics Server. Целевое использование задаётся в процентах от запрошенных подами ресурсов, поэтому задайте requests для каждого ресурса, используемого как сигнал масштабирования.
 
-1. Save the autoscaling settings in a values file. This example keeps two to five replicas, targets 80% CPU utilization, and disables the chart's default memory target.
+1. Сохраните настройки автомасштабирования в файле значений. Этот пример поддерживает от двух до пяти реплик, целевое использование CPU 80% и отключает целевой показатель памяти, заданный чартом по умолчанию.
 
-   For scaling policies and stabilization windows, set `autoscaling.behavior`. For custom HPA annotations, set `autoscaling.annotations`. See the [Helm reference]({{< link-hextra path="/reference/helm/" >}}) for all chart values.
+   Для политик масштабирования и окон стабилизации задайте `autoscaling.behavior`. Для собственных аннотаций HPA задайте `autoscaling.annotations`. Все значения чарта приведены в [справочнике Helm]({{< link-hextra path="/reference/helm/" >}}).
 
    ```yaml
    cat <<'EOF' > autoscaling-values.yaml
@@ -323,15 +323,15 @@ Enable the chart's HorizontalPodAutoscaler (HPA) to adjust the number of proxy p
    EOF
    ```
 
-   | Value | Description |
+   | Значение | Описание |
    | --- | --- |
-   | `autoscaling.enabled` | Creates an `autoscaling/v2` HPA for the proxy Deployment. The HPA manages replicas instead of `replicaCount`. |
-   | `autoscaling.minReplicas`, `autoscaling.maxReplicas` | Minimum and maximum replica counts. If you also enable a PDB, keep `minReplicas` greater than `1`. |
-   | `autoscaling.targetCPUUtilizationPercentage` | Target CPU utilization as a percentage of the CPU request. Defaults to `80`. Set to `0` to omit this scaling signal. |
-   | `autoscaling.targetMemoryUtilizationPercentage` | Target memory utilization as a percentage of the memory request. Defaults to `80`. Set to `0` to omit this scaling signal. Keep at least one signal enabled. |
-   | `resources.requests` | Resource requests used to calculate utilization. |
+   | `autoscaling.enabled` | Создаёт HPA `autoscaling/v2` для Deployment прокси. Числом реплик управляет HPA вместо `replicaCount`. |
+   | `autoscaling.minReplicas`, `autoscaling.maxReplicas` | Минимальное и максимальное число реплик. Если также включён PDB, сохраняйте `minReplicas` больше `1`. |
+   | `autoscaling.targetCPUUtilizationPercentage` | Целевое использование CPU в процентах от запрошенного CPU. По умолчанию `80`. Задайте `0`, чтобы исключить этот сигнал масштабирования. |
+   | `autoscaling.targetMemoryUtilizationPercentage` | Целевое использование памяти в процентах от запрошенной памяти. По умолчанию `80`. Задайте `0`, чтобы исключить этот сигнал масштабирования. Оставьте включённым хотя бы один сигнал. |
+   | `resources.requests` | Запрашиваемые ресурсы, используемые при расчёте использования. |
 
-2. Upgrade the release while retaining its existing values.
+2. Обновите релиз, сохранив существующие значения.
 
    ```sh
    helm upgrade {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -342,7 +342,7 @@ Enable the chart's HorizontalPodAutoscaler (HPA) to adjust the number of proxy p
      -f autoscaling-values.yaml
    ```
 
-3. Check the HPA and its metrics. If utilization is `<unknown>`, inspect the HPA events and confirm that the resource metrics API is available.
+3. Проверьте HPA и его метрики. Если использование равно `<unknown>`, изучите события HPA и убедитесь, что API метрик ресурсов доступен.
 
    ```sh
    kubectl get hpa {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -354,19 +354,19 @@ Enable the chart's HorizontalPodAutoscaler (HPA) to adjust the number of proxy p
 {{< /version >}}
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}
-### Use an existing session key Secret {#helm-session-secret}
+### Использование существующего Secret с ключом сессии {#helm-session-secret}
 
-Agentgateway encrypts the MCP session IDs that it issues to clients with an AES-256-GCM session key. When you do not set a key, what happens depends on the chart's `mode` value.
+Agentgateway шифрует выдаваемые клиентам идентификаторы сессий MCP ключом AES-256-GCM. Если ключ не задан, поведение зависит от значения чарта `mode`.
 
-* In `database` mode, agentgateway generates a key at startup and stores it in PostgreSQL, so every replica uses the same key.
-* In the default `readonly` mode, agentgateway cannot save a generated key to the read-only ConfigMap, so session IDs are encoded but not encrypted. The proxy logs `failed to write generated session key` and `no session key configured; MCP session IDs are not encrypted` at startup.
+* В режиме `database` agentgateway генерирует ключ при запуске и сохраняет его в PostgreSQL, поэтому все реплики используют один ключ.
+* В режиме `readonly` по умолчанию agentgateway не может сохранить сгенерированный ключ в ConfigMap только для чтения, поэтому идентификаторы сессий кодируются, но не шифруются. При запуске прокси записывает `failed to write generated session key` и `no session key configured; MCP session IDs are not encrypted` в журнал.
 
-Set `session.secretName` to read the key from an existing Kubernetes Secret instead of writing it into `config.session.key`, which the chart stores in a ConfigMap. The chart passes the Secret's `key` entry to the proxy container as the `SESSION_KEY` environment variable. `SESSION_KEY` takes precedence over `config.session.key` and over a key that agentgateway generates. For more information, see [Session key]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
+Задайте `session.secretName`, чтобы читать ключ из существующего Secret Kubernetes вместо записи в `config.session.key`, который чарт хранит в ConfigMap. Чарт передаёт запись `key` из Secret контейнеру прокси как переменную окружения `SESSION_KEY`. `SESSION_KEY` имеет приоритет над `config.session.key` и сгенерированным ключом. Подробнее см. [Ключ сессии]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
 
 > [!NOTE]
-> Every proxy replica reads the same Secret, so any replica can decrypt a session ID that another replica issued. When you change the key, including when you set a Secret on a release that used a generated key or no key, agentgateway returns `404 Not Found` for session IDs that were encrypted with the old key and MCP clients must start a new session.
+> Все реплики прокси читают один Secret, поэтому любая реплика может расшифровать идентификатор сессии, выданный другой. При смене ключа, в том числе при задании Secret релизу, ранее использовавшему сгенерированный ключ или работавшему без ключа, agentgateway возвращает `404 Not Found` для идентификаторов сессий, зашифрованных прежним ключом. Клиенты MCP должны начать новую сессию.
 
-1. Create a Secret with a `key` entry. The key must be 32 random bytes encoded as 64 hexadecimal characters. If the value has any other length or format, the proxy fails to start.
+1. Создайте Secret с записью `key`. Ключ должен содержать 32 случайных байта в виде 64 шестнадцатеричных символов. При другой длине или формате прокси не запускается.
 
    ```sh
    kubectl create secret generic agentgateway-session-key \
@@ -374,7 +374,7 @@ Set `session.secretName` to read the key from an existing Kubernetes Secret inst
      --from-literal=key="$(openssl rand -hex 32)"
    ```
 
-2. Upgrade the Helm release and set `session.secretName` to the Secret name.
+2. Обновите релиз Helm и задайте `session.secretName` равным имени Secret.
 
    ```sh
    helm upgrade {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -385,18 +385,18 @@ Set `session.secretName` to read the key from an existing Kubernetes Secret inst
      --set session.secretName=agentgateway-session-key
    ```
 
-   | Value | Description |
+   | Значение | Описание |
    | --- | --- |
-   | `session.secretName` | Name of an existing Secret in the same namespace as the proxy Deployment. The Secret must contain a `key` entry. Omit this value to leave `SESSION_KEY` unset. |
+   | `session.secretName` | Имя существующего Secret в том же пространстве имён, что и Deployment прокси. Secret должен содержать запись `key`. Не задавайте это значение, чтобы оставить `SESSION_KEY` незаданным. |
 
-3. Wait for the rollout to finish. If the rollout does not finish, check the proxy logs for `invalid session persistence key SESSION_KEY`, which means the key is not 64 hexadecimal characters.
+3. Дождитесь завершения обновления. Если оно не завершается, проверьте наличие `invalid session persistence key SESSION_KEY` в журналах прокси: это означает, что ключ не состоит из 64 шестнадцатеричных символов.
 
    ```sh
    kubectl rollout status deployment/{{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
      -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
-4. Verify that the Deployment reads the Secret.
+4. Убедитесь, что Deployment читает Secret.
 
    ```sh
    kubectl get deployment {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} \
@@ -404,7 +404,7 @@ Set `session.secretName` to read the key from an existing Kubernetes Secret inst
      -o jsonpath='{.spec.template.spec.containers[*].env[?(@.name=="SESSION_KEY")].valueFrom.secretKeyRef.name}'
    ```
 
-   Expected output:
+   Ожидаемый вывод:
 
    ```txt
    agentgateway-session-key
@@ -412,27 +412,27 @@ Set `session.secretName` to read the key from an existing Kubernetes Secret inst
 
 {{< /version >}}
 
-## Uninstall
+## Удаление {#uninstall}
 
-1. Uninstall the Helm release.
+1. Удалите релиз Helm.
 
    ```sh
    helm uninstall {{< reuse "agw-docs/standalone/helm-standalone-release.md" >}} -n {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
-2. Remove the namespace.
+2. Удалите пространство имён.
 
    > [!WARNING]
-   > This command deletes all resources in the namespace. If you deployed PostgreSQL there, the command also deletes its PersistentVolumeClaim and stored data.
+   > Эта команда удаляет все ресурсы пространства имён. Если PostgreSQL развёрнут там же, команда также удаляет его PersistentVolumeClaim и сохранённые данные.
 
    ```sh
    kubectl delete namespace {{< reuse "agw-docs/snippets/namespace.md" >}}
    ```
 
-## Next steps
+## Следующие шаги {#next-steps}
 
-* [Set up the UI]({{< link-hextra path="/documentation/setup/ui/" >}}) to give the UI its own gateway and secure it with OIDC.
-* [Add configuration in the UI]({{< link-hextra path="/documentation/setup/storage/#add-configuration-in-the-ui" >}}) and verify that it persists across restarts.
-* [Verify request logging]({{< link-hextra path="/documentation/setup/database/#verify" >}}) by sending an LLM request.
-* [Update your configuration]({{< link-hextra path="/documentation/setup/update/" >}}) by upgrading your Helm values.
-* [Upgrade agentgateway]({{< link-hextra path="/documentation/operations/upgrade/" >}}) to a new chart version.
+* [Настройте интерфейс]({{< link-hextra path="/documentation/setup/ui/" >}}), выделив ему отдельный шлюз и защитив с помощью OIDC.
+* [Добавьте конфигурацию через интерфейс]({{< link-hextra path="/documentation/setup/storage/#add-configuration-in-the-ui" >}}) и проверьте её сохранность после перезапуска.
+* [Проверьте журналирование запросов]({{< link-hextra path="/documentation/setup/database/#verify" >}}), отправив запрос LLM.
+* [Обновите конфигурацию]({{< link-hextra path="/documentation/setup/update/" >}}) через значения Helm.
+* [Обновите agentgateway]({{< link-hextra path="/documentation/operations/upgrade/" >}}) до новой версии чарта.

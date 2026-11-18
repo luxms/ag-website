@@ -1,26 +1,26 @@
 ---
 title: AWS Bedrock Guardrails
 weight: 20
-description: Apply AWS Bedrock Guardrails to filter LLM requests and responses for policy-violating content.
+description: Применяйте AWS Bedrock Guardrails для фильтрации контента, нарушающего политики, в запросах и ответах LLM.
 ---
 
-[AWS Bedrock Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html) let you define content policies in the AWS console and apply them to LLM traffic passing through the agentgateway proxy. When a request or response violates a guardrail policy, agentgateway blocks the interaction and returns an error.
+[AWS Bedrock Guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html) позволяют задавать политики контента в консоли AWS и применять их к трафику LLM через прокси agentgateway. Если запрос или ответ нарушает политику, agentgateway блокирует взаимодействие и возвращает ошибку.
 
-AWS Bedrock Guardrails are model-agnostic and can be applied to any Large Language Model (LLM), whether it is hosted on AWS Bedrock, another cloud provider (like Google or Azure), or on-premises.
+AWS Bedrock Guardrails не зависят от модели и применимы к любой большой языковой модели (LLM), размещённой в AWS Bedrock, другом облаке, например Google или Azure, или в собственной инфраструктуре.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Create a guardrail in the [AWS console](https://console.aws.amazon.com/bedrock/home#/guardrails) or via the AWS CLI.
-3. Retrieve your guardrail identifier by running: `aws bedrock list-guardrails --region <aws-region>`
-4. Authenticate with AWS Bedrock using the standard [AWS authentication sources](https://docs.aws.amazon.com/sdkref/latest/guide/creds-config-files.html). Make sure that you have permission to invoke the Bedrock Guardrails API and the Amazon Nova Lite model (`amazon.nova-lite-v1:0`) in the `us-west-2` region.
+2. Создайте защитную проверку в [консоли AWS](https://console.aws.amazon.com/bedrock/home#/guardrails) или через AWS CLI.
+3. Получите идентификатор проверки командой `aws bedrock list-guardrails --region <aws-region>`.
+4. Пройдите аутентификацию в AWS Bedrock через стандартные [источники аутентификации AWS](https://docs.aws.amazon.com/sdkref/latest/guide/creds-config-files.html). Убедитесь, что у вас есть права вызова Bedrock Guardrails API и модели Amazon Nova Lite (`amazon.nova-lite-v1:0`) в регионе `us-west-2`.
 
-## Configure Bedrock Guardrails
+## Настройка Bedrock Guardrails {#configure-bedrock-guardrails}
 
-Configure the `guardrails` field under `llm.models[]` in your agentgateway configuration. You can apply guardrails to the `request` phase, the `response` phase, or both.
+Настройте поле `guardrails` в `llm.models[]` конфигурации agentgateway. Проверки можно применять к этапу запроса `request`, ответа `response` или обоим.
 
 > [!NOTE]
-> A request guard reads the system prompt and regular message text by default. Bedrock Guardrails is one of two guard types that can also read tool call content, by setting the `scope` field. For the values and the limits on the field, see [Guard scope]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
+> Проверка запроса по умолчанию читает системный промпт и обычный текст сообщений. Bedrock Guardrails — один из двух типов проверок, которые могут также читать содержимое вызовов инструментов через поле `scope`. Значения и ограничения поля описаны в разделе [Область проверки]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
 
 ```yaml
 cat <<'EOF' > config.yaml
@@ -52,12 +52,12 @@ llm:
 EOF
 ```
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `action` | Whether to enforce the verdict of the guard. Use `reject` to block flagged content, or `audit` to record the verdict and forward the content unchanged. Defaults to `reject`. For more information, see [Audit mode](../overview/#audit). |
-| `guardrailIdentifier` | The identifier of the Bedrock guardrail to apply. Retrieve this by running `aws bedrock list-guardrails`. |
-| `guardrailVersion` | The version of the guardrail. Use `DRAFT` for development or a specific version number for production. |
-| `region` | The AWS region where the guardrail is configured, such as `us-west-2`. |
-| `policies.backendAuth.aws` | AWS authentication configuration. Agentgateway uses the credentials available in the environment, such as environment variables or an instance profile.  |
+| `action` | Применять ли результат проверки. Используйте `reject` для блокировки отмеченного контента или `audit` для записи результата и передачи контента без изменений. По умолчанию — `reject`. Подробнее см. [Режим аудита](../overview/#audit). |
+| `guardrailIdentifier` | Идентификатор проверки Bedrock. Получите его командой `aws bedrock list-guardrails`. |
+| `guardrailVersion` | Версия проверки. Используйте `DRAFT` при разработке или конкретный номер версии в промышленной среде. |
+| `region` | Регион AWS, в котором настроена проверка, например `us-west-2`. |
+| `policies.backendAuth.aws` | Конфигурация аутентификации AWS. Agentgateway использует учётные данные окружения, например переменные окружения или профиль экземпляра.  |
 
-When a guardrail blocks a request or response, the client receives a response with the default `403` status code, and the body is the blocked messaging that you configured for the guardrail in AWS. If Bedrock returns no blocked message, the body is `The request was rejected due to inappropriate content`. To return your own body instead, set `rejection.body` on the guard. The custom body can be a YAML string or a byte list. If you set only `rejection.status` or `rejection.headers`, the status code and headers change, but the body is still the Bedrock message.
+При блокировке запроса или ответа клиент получает статус `403` по умолчанию, а тело содержит сообщение блокировки, настроенное для проверки в AWS. Если Bedrock не возвращает сообщение, тело равно `The request was rejected due to inappropriate content`. Для собственного тела задайте `rejection.body` проверки как строку YAML или список байтов. Если заданы только `rejection.status` или `rejection.headers`, статус и заголовки меняются, но тело остаётся сообщением Bedrock.

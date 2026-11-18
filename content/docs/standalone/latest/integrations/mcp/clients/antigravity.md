@@ -1,18 +1,18 @@
 ---
 title: Antigravity IDE
 weight: 6
-description: Connect Antigravity IDE to agentgateway
+description: Подключите Antigravity IDE к agentgateway.
 ---
 
-Configure Antigravity IDE to use agentgateway as an MCP server.
+Настройте Antigravity IDE для использования agentgateway в качестве сервера MCP.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/standalone/prereq-mcp-clients.md" >}}
 
-## Configuration
+## Конфигурация {#configuration}
 
-Add agentgateway to your Antigravity IDE MCP configuration. Set the `serverUrl` to your agentgateway proxy address, which defaults to `http://localhost:3000/mcp` for local deployments:
+Добавьте agentgateway в конфигурацию MCP Antigravity IDE. В поле `serverUrl` укажите адрес прокси agentgateway. Для локального развёртывания по умолчанию используется `http://localhost:3000/mcp`:
 
 ```json
 {
@@ -24,8 +24,8 @@ Add agentgateway to your Antigravity IDE MCP configuration. Set the `serverUrl` 
 }
 ```
 
-## Verify the Connection
+## Проверка соединения {#verify-the-connection}
 
-1. Restart Antigravity IDE by closing the application and reopening it.
-2. Check that agentgateway tools are in the MCP tools list (usually found in the **MCP** or **Tools** panel).
-3. Click a tool, then click **Run** (or equivalent button). The tool execution verifies the connectivity with agentgateway.
+1. Перезапустите Antigravity IDE: закройте приложение и откройте его снова.
+2. Убедитесь, что инструменты agentgateway появились в списке инструментов MCP (обычно на панели **MCP** или **Tools**).
+3. Выберите инструмент и нажмите **Run** (или аналогичную кнопку). Успешный вызов инструмента подтверждает соединение с agentgateway.

@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/agentgateway/website",
+  "commit": "33cf4cdf4b4c1d02119b7cef788fcf2eca953ac9",
+  "source_url": "https://agentgateway.dev/docs/standalone/latest/",
+  "content_root": "content/docs/standalone/latest",
+  "version": "1.7.x",
+  "language": "ru",
+  "status": "translated_pending_review",
+  "policy": "The source path named latest is frozen at this commit. Do not advance it to another minor release."
+}

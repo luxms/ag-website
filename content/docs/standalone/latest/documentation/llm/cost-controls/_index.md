@@ -1,12 +1,11 @@
 ---
-title: Cost controls
+title: Контроль расходов
 weight: 60
-description: Attribute, observe, enforce, and optimize LLM spend through agentgateway.
+description: Распределяйте, отслеживайте, ограничивайте и оптимизируйте расходы на LLM через agentgateway.
 ---
 
-Control LLM spend end to end, in three stages:
+Контролируйте расходы на LLM на всех этапах:
 
-- **Attribute**: Tie usage to teams and keys with [virtual keys]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}), and carry the attribution value onto the cloud provider's own bill with [invoice-grade attribution]({{< link-hextra path="/documentation/llm/cost-controls/attribution/" >}}).
-- **Observe**: Compute the realized USD cost of every request with a [model cost catalog]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}), see spend by model, provider, and user in the built-in [cost dashboard]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}), and view it in metrics, logs, and traces with [Observe traffic]({{< link-hextra path="/documentation/llm/observability/" >}}).
-- **Enforce**: Cap token usage and dollar spend with [budget and spend limits]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/" >}}), either as a [per-key budget]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}) or as a [rate limit token budget]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/rate-limit/" >}}).
-
+- **Распределение**: связывайте использование с командами и ключами с помощью [виртуальных ключей]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/" >}}), а затем передавайте значение атрибуции в счёт облачного провайдера с помощью [атрибуции в счетах провайдера]({{< link-hextra path="/documentation/llm/cost-controls/attribution/" >}}).
+- **Наблюдение**: рассчитывайте фактическую стоимость каждого запроса в долларах США по [каталогу цен моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}), просматривайте расходы по моделям, провайдерам и пользователям на встроенной [панели расходов]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}) и отслеживайте их в метриках, журналах и трассировках, как описано в разделе [Наблюдение за трафиком]({{< link-hextra path="/documentation/llm/observability/" >}}).
+- **Ограничение**: ограничивайте использование токенов и расходы в долларах с помощью [бюджетов и лимитов расходов]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/" >}}), задавая [бюджет для ключа]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}) или [бюджет токенов через ограничение частоты запросов]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/rate-limit/" >}}).

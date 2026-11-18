@@ -1,0 +1,90 @@
+{{/* Russian UI override of docs-theme-extras v0.5.0; rendering behavior is unchanged. */}}
+{{- $toc := .Params.toc | default true -}}
+{{- $onThisPage := (T "onThisPage") | default "На этой странице" -}}
+{{- $backToTop := (T "backToTop") | default "Наверх" -}}
+
+{{- $startLevel := 2 }}
+{{- $endLevel := 4 }}
+{{- $minNumHeadings := 2 }}
+
+
+{{- $headings := slice }}
+{{- range findRE `(?is)<h\d.*?</h\d>` .Content }}
+  {{- $level := substr . 2 1 | int }}
+  {{- if and (ge $level $startLevel) (le $level $endLevel) }}
+    {{- $text := replaceRE `(?is)<h\d.*?>(.+?)</h\d>` "$1" . | plainify | htmlUnescape }}
+    {{- $id := "" }}
+    {{- if findRE `\s+id=` . }}
+      {{- $id = replaceRE `(?is).+?\s+id=(?:\x22|\x27)?(.*?)(?:\x22|\x27)?[\s>].+` "$1" . }}
+    {{- end }}
+    {{- $headings = $headings | append (dict "id" $id "level" $level "text" $text) }}
+  {{- end }}
+{{- end }}
+
+
+{{- define "render-list" -}}
+  <ul class="solo-toc-sublist">
+    {{- template "render-items" . -}}
+  </ul>
+{{- end }}
+
+{{- define "render-items" -}}
+  {{- $headings := .headings -}}
+  {{- $parentLevel := .parentLevel -}}
+  {{- $n := len $headings -}}
+  {{- if gt $n 0 -}}
+    {{- $h := index $headings 0 -}}
+    <li class="solo-toc-item">
+      <a href="#{{ $h.id }}" class="solo-toc-link">{{ $h.text }}</a>
+
+
+      {{- $subs := slice -}}
+      {{- if gt $n 1 -}}
+        {{- range $j := seq 1 (sub $n 1) -}}
+          {{- $nh := index $headings $j -}}
+          {{- if le $nh.level $h.level -}}
+            {{- break -}}
+          {{- end -}}
+          {{- $subs = $subs | append $nh -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- if gt (len $subs) 0 -}}
+        {{- template "render-list" (dict "headings" $subs "parentLevel" $h.level) -}}
+      {{- end -}}
+    </li>
+
+
+    {{- $consumed := add 1 (len $subs) -}}
+    {{- if lt $consumed $n -}}
+      {{- $rest := slice -}}
+      {{- range $k := seq $consumed (sub $n 1) -}}
+        {{- $rest = $rest | append (index $headings $k) -}}
+      {{- end -}}
+      {{- template "render-items" (dict "headings" $rest "parentLevel" $parentLevel) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end }}
+
+
+{{- if $toc }}
+{{- $hasHeadings := ge (len $headings) $minNumHeadings }}
+<nav class="hextra-toc hx:order-last hx:hidden hx:w-64 hx:shrink-0 hx:xl:block hx:print:hidden hx:px-4"{{ if $hasHeadings }} aria-label="{{ T "tableOfContents" }}"{{ else }} aria-hidden="true"{{ end }}>
+  {{- if $hasHeadings }}
+  <div class="hextra-scrollbar solo-toc-inner">
+    <p class="solo-toc-heading">{{ $onThisPage }}</p>
+
+    {{ template "render-list" (dict "headings" $headings "parentLevel" $startLevel) }}
+
+    <div class="solo-toc-bottom">
+      <button aria-hidden="true" tabindex="-1" id="backToTop" onClick="scrollUp();" class="solo-toc-back-to-top hx:opacity-0">
+        <span>{{ $backToTop }}</span>
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  {{- end }}
+</nav>
+{{- end }}

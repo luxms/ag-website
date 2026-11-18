@@ -1,16 +1,16 @@
 ---
-title: Store logs in a database
+title: Хранение журналов в базе данных
 weight: 30
-description: Store agentgateway access logs in a SQLite or PostgreSQL database to power the UI analytics and enable historical log queries.
+description: "Сохраняйте журналы доступа agentgateway в SQLite или PostgreSQL для аналитики веб-интерфейса и запросов к истории журналов."
 aliases:
   - ../../../integrations/observability/database/
 ---
 
-By default, access logs are written to stdout. To persist LLM request logs, configure agentgateway to write records to a `request_logs` table. The database logger captures LLM traffic, rather than every HTTP or MCP access log. Agentgateway can use the configuration database or a separate request-log database.
+По умолчанию журналы доступа записываются в stdout. Для сохранения запросов LLM настройте запись в таблицу `request_logs`. Журналирование в базу охватывает трафик LLM, а не все записи HTTP или MCP. Agentgateway может использовать базу конфигурации или отдельную базу журналов запросов.
 
-## Set up the database
+## Настройка базы данных {#set-up-the-database}
 
-Agentgateway supports **SQLite** and **PostgreSQL** as log storage backends. Set `config.logging.database.url` to the connection URL for your database. Agentgateway detects the backend from the URL. A `postgres://` or `postgresql://` URL uses PostgreSQL and any other value is treated as a SQLite file path. The UI has no field for `config.logging.database`, so set it in your configuration file.
+Agentgateway поддерживает хранение журналов в **SQLite** и **PostgreSQL**. Задайте URL подключения в `config.logging.database.url`. Тип базы определяется по URL: `postgres://` и `postgresql://` используют PostgreSQL, остальные значения трактуются как путь к SQLite. В веб-интерфейсе нет поля `config.logging.database`, поэтому задайте его в файле конфигурации.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -21,12 +21,12 @@ config:
       # url: "postgres://user:password@host:5432/dbname"  # PostgreSQL
 ```
 
-If you have a database configured for [configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}) in `config.database`, agentgateway automatically uses this database to store access logs. No additional configuration is required. Set `config.logging.database` explicitly when you want access logs to go to a different database than the one that is used for configuration storage. If neither `config.logging.database` nor `config.database` is set, no database log store is initialized and access logs are written to stdout only. 
+Если в `config.database` настроена база для [хранения конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}), agentgateway автоматически сохраняет туда журналы доступа без дополнительной настройки. Явно задайте `config.logging.database`, если для журналов нужна другая база. Если не заданы ни `config.logging.database`, ни `config.database`, хранилище журналов в базе не создаётся, и журналы идут только в stdout.
 
-For database setup instructions, including how to deploy PostgreSQL for Kubernetes installs, see [Configuration storage]({{< link-hextra path="/documentation/setup/storage/" >}}).
+Настройку базы, включая развёртывание PostgreSQL в Kubernetes, см. в разделе [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
 
 > [!IMPORTANT]
-> The Helm chart renders the `config.database` and `config.storage` sections for you from its `mode` and `database.postgres.url` values, so do not set those two sections in your `values.yaml`. To send access logs to a separate database on a Helm install, set `config.logging.database` under the chart's top-level `config` field instead.
+> Чарт Helm создаёт `config.database` и `config.storage` из значений `mode` и `database.postgres.url`. Не задавайте эти два раздела в `values.yaml`. Для отдельной базы журналов при установке Helm задайте `config.logging.database` внутри поля верхнего уровня `config` чарта.
 >
 > ```yaml
 > mode: database
@@ -40,58 +40,58 @@ For database setup instructions, including how to deploy PostgreSQL for Kubernet
 > ```
 
 > [!NOTE]
-> [Access log customizations]({{< link-hextra path="/documentation/observability/access-logs/view/#add-custom-fields-to-logs" >}}) interact with the database as follows:
-> - **`filter`**: Access log filtering via the `frontendPolicies.accessLog.filter` field applies to stdout and the database. A request that is filtered out of stdout is also excluded from the database.
-> - **`add`**: Adding custom log attributes via the `frontendPolicies.accessLog.add` field affects the access logs that are sent to stdout only. Use the `frontendPolicies.accessLog.database.add` field to add custom fields to database records.
-> - **`remove`**: Access log attributes that are defined in `frontendPolicies.accessLog.remove` are only removed from stdout. The database schema is fixed, so this setting has no effect on what is stored in the database.
+> [Настройки журналов доступа]({{< link-hextra path="/documentation/observability/access-logs/view/#add-custom-fields-to-logs" >}}) взаимодействуют с базой следующим образом:
+> - **`filter`**: Фильтрация через `frontendPolicies.accessLog.filter` действует на stdout и базу. Запрос, исключённый из stdout, также не попадает в базу.
+> - **`add`**: Атрибуты `frontendPolicies.accessLog.add` добавляются только в stdout. Для дополнительных полей записей базы используйте `frontendPolicies.accessLog.database.add`.
+> - **`remove`**: Атрибуты из `frontendPolicies.accessLog.remove` удаляются только из stdout. Схема базы фиксирована, поэтому эта настройка не влияет на сохраняемые данные.
 
-## Access log data storage
+## Сохраняемые данные журналов доступа {#access-log-data-storage}
 
-Each access log record captures the following data.
+Каждая запись содержит следующие данные.
 
-| Category | What is captured |
+| Категория | Содержимое |
 |----------|-----------------|
-| **Timing** | Request start and end timestamps, duration in milliseconds |
-| **HTTP** | Response status code, error message if any |
-| **Generative AI** | Operation name, provider (for example `openai`), request model, response model, input/output/total token counts, and realized USD cost if a model cost catalog is configured |
-| **Token details** | Input tokens read from and written to the prompt cache, and reasoning tokens. For more information, see [Token and latency columns](#token-latency-columns). |
-| **Latency** | Time to first token and time per output token for streamed responses |
-| **Identity** | User and group derived from API key metadata or a JWT claim, client user agent |
-| **Trace context** | OpenTelemetry trace ID and span ID, if tracing is enabled |
-| **Attributes** | All custom log attributes as a JSON blob |
+| **Время** | Метки начала и конца запроса, длительность в миллисекундах |
+| **HTTP** | Код состояния ответа и сообщение об ошибке при наличии |
+| **Генеративный ИИ** | Имя операции, провайдер (например, `openai`), модель запроса и ответа, число входных, выходных и всех токенов, фактическая стоимость в USD при настроенном каталоге стоимости моделей |
+| **Подробности токенов** | Входные токены чтения и записи кэша промптов и токены рассуждения. Подробнее см. [Столбцы токенов и задержек](#token-latency-columns). |
+| **Задержка** | Время до первого токена и время на выходной токен потоковых ответов |
+| **Идентификация** | Пользователь и группа из метаданных API-ключа или утверждения JWT, user agent клиента |
+| **Контекст трассировки** | Идентификаторы трассировки и спана OpenTelemetry при включённой трассировке |
+| **Атрибуты** | Все пользовательские атрибуты журнала в виде JSON |
 
-### Token and latency columns {#token-latency-columns}
+### Столбцы токенов и задержек {#token-latency-columns}
 
-`request_logs` includes these token and latency columns. Token values are empty when unreported. Latency values are empty for responses that are not streamed.
+`request_logs` содержит следующие столбцы токенов и задержек. Значения токенов пусты, если они не сообщены. Значения задержек пусты для непотоковых ответов.
 
-| Column | Description | Log attribute |
+| Столбец | Описание | Атрибут журнала |
 |--------|-------------|---------------|
-| `cache_read_input_tokens` | Input tokens that the provider read from its prompt cache. | `gen_ai.usage.cache_read.input_tokens` |
-| `cache_creation_input_tokens` | Input tokens that the provider wrote to its prompt cache. | `gen_ai.usage.cache_creation.input_tokens` |
-| `reasoning_tokens` | Output tokens that the model used for reasoning. | `gen_ai.usage.reasoning_tokens` |
-| `time_to_first_token_ms` | Time to generate the first token of the response, in milliseconds. | `agw.ai.time_to_first_token` |
-| `time_per_output_token_ms` | Average time to generate each output token, in milliseconds. | `agw.ai.time_per_output_token` |
+| `cache_read_input_tokens` | Входные токены, прочитанные провайдером из кэша промптов. | `gen_ai.usage.cache_read.input_tokens` |
+| `cache_creation_input_tokens` | Входные токены, записанные провайдером в кэш промптов. | `gen_ai.usage.cache_creation.input_tokens` |
+| `reasoning_tokens` | Выходные токены, использованные моделью для рассуждения. | `gen_ai.usage.reasoning_tokens` |
+| `time_to_first_token_ms` | Время генерации первого токена ответа в миллисекундах. | `agw.ai.time_to_first_token` |
+| `time_per_output_token_ms` | Среднее время генерации выходного токена в миллисекундах. | `agw.ai.time_per_output_token` |
 
-`agctl standalone analytics` uses these columns to report cache hit rate, average time to first token, and output tokens per second.
+`agctl standalone analytics` использует эти столбцы для доли попаданий в кэш, среднего времени до первого токена и числа выходных токенов в секунду.
 
-When a request prompt guard rejects an LLM request before the provider call, the database still stores a log record. The **Logs** page shows the rejection. The record includes request-side LLM metadata, but no provider response fields because the request never reaches the LLM provider.
+Если проверка промпта отклоняет запрос LLM до вызова провайдера, запись всё равно сохраняется в базе. Страница **Logs** показывает отказ. Запись содержит метаданные запроса LLM, но не поля ответа провайдера, поскольку запрос до него не дошёл.
 
-By default, LLM prompt and completion content is not stored. To capture it, set `llm: full` under the `frontendPolicies.accessLog.database` section. You can set it in the UI or in your configuration file.
+По умолчанию содержимое промптов и ответов LLM не сохраняется. Для записи задайте `llm: full` в `frontendPolicies.accessLog.database` через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 
-1. Open the **Settings** > **Observability** page, such as [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), and click the **Access logs** card.
-2. In the **Database** section, select **Full** from the **LLM detail** dropdown.
+1. Откройте **Settings** > **Observability**, например [http://localhost:15000/ui/settings/observability](http://localhost:15000/ui/settings/observability), и нажмите карточку **Access logs**.
+2. В разделе **Database** выберите **Full** в списке **LLM detail**.
 
-   {{< reuse-image src="img/ui-access-logs-database-llm.png" srcDark="img/ui-access-logs-database-llm-dark.png" alt="Access logs drawer with the Database section, where the LLM detail dropdown is set to Full" >}}
+   {{< reuse-image src="img/ui-access-logs-database-llm.png" srcDark="img/ui-access-logs-database-llm-dark.png" alt="Панель журналов доступа с разделом Database и значением Full в LLM detail" >}}
 
-3. Click **Save policy**.
+3. Нажмите **Save policy**.
 
-You can also open the **Logs** page, such as [http://localhost:15000/ui/llm/logs](http://localhost:15000/ui/llm/logs), click **Settings**, select **Include prompts and completions in logs**, and click **Save settings**. Clearing that checkbox later sets `llm: metadata` instead of removing the field.
+Также можно открыть **Logs**, например [http://localhost:15000/ui/llm/logs](http://localhost:15000/ui/llm/logs), нажать **Settings**, выбрать **Include prompts and completions in logs** и нажать **Save settings**. Снятие флажка задаёт `llm: metadata`, а не удаляет поле.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -102,66 +102,66 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Schema migrations {#schema-migrations}
+## Миграции схемы {#schema-migrations}
 
-At startup, agentgateway migrates the request log database that `config.logging.database` configures, or the database that `config.database` configures if you omit `config.logging.database`.
+При запуске agentgateway мигрирует базу журналов из `config.logging.database` или базу `config.database`, если первое поле не задано.
 
-Applied changes are recorded in `_agentgateway_request_log_migrations` and run only once.
+Применённые изменения записываются в `_agentgateway_request_log_migrations` и выполняются только один раз.
 
-Upgrading from an earlier version, such as 1.6, adds the [token and latency columns](#token-latency-columns). Existing LLM rows are backfilled from `attributes_json`, so analytics include requests logged before the upgrade.
+Обновление с предыдущей версии, например 1.6, добавляет [столбцы токенов и задержек](#token-latency-columns). Старые записи LLM заполняются из `attributes_json`, поэтому аналитика включает запросы до обновления.
 
-This backfill can delay the first startup on large tables. Back up the request log database before you upgrade.
+На больших таблицах заполнение может замедлить первый запуск. Перед обновлением создайте резервную копию базы журналов.
 
-To check which schema changes are applied to a SQLite database, query the migrations table.
+Для проверки применённых изменений SQLite запросите таблицу миграций.
 
 ```sh
 sqlite3 /path/to/logs.db \
   "SELECT version, description, success FROM _agentgateway_request_log_migrations;"
 ```
 
-Example output:
+Пример вывода:
 
 ```
 1|create request log schema|1
 2|add request log analytics columns|1
 ```
 
-On PostgreSQL, the migrations table also lists version `3`, `backfill request log analytics columns`.
+В PostgreSQL таблица также содержит версию `3`, `backfill request log analytics columns`.
 
-### Downgrade to an earlier version {#downgrade}
+### Возврат к предыдущей версии {#downgrade}
 
-After migration, downgrade behavior depends on the backend.
+После миграции поведение при возврате зависит от базы.
 
-* **SQLite**: Earlier versions keep writing logs but leave the new columns empty. Upgrading again does not rerun the migration, so those rows remain unfilled.
-* **PostgreSQL**: Earlier versions cannot start because they do not recognize the applied migrations. To downgrade, follow the steps in this section.
+* **SQLite**: Старые версии продолжают записывать журналы, оставляя новые столбцы пустыми. Повторное обновление не запускает миграцию заново, поэтому эти записи остаются незаполненными.
+* **PostgreSQL**: Старые версии не запускаются, поскольку не распознают миграции. Для возврата выполните шаги этого раздела.
 
   ```
   Error: failed to migrate request log database schema
       migration 2 was previously applied but is missing in the resolved migrations
   ```
 
-To downgrade agentgateway with a PostgreSQL request log database:
+Для возврата agentgateway с базой журналов PostgreSQL:
 
-1. Delete the newer migration records. The new columns remain, and the earlier version ignores them. In the following command, the `DATABASE_URL` environment variable holds the connection URL of the request log database.
+1. Удалите новые записи миграций. Новые столбцы остаются, а старая версия их игнорирует. В следующей команде `DATABASE_URL` содержит URL подключения к базе журналов.
 
    ```sh
    psql "$DATABASE_URL" \
      -c "DELETE FROM _agentgateway_request_log_migrations WHERE version IN (2, 3);"
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    DELETE 2
    ```
 
-2. Start the earlier version of agentgateway.
+2. Запустите предыдущую версию agentgateway.
 
-3. Optional: To return to the newer version later, upgrade agentgateway again. The migrations run again and backfill the new columns, including logs written after the downgrade.
+3. Необязательно: для последующего возврата на новую версию снова обновите agentgateway. Миграции повторятся и заполнят новые столбцы, включая журналы, записанные после отката.
 
-## Query the database
+## Запросы к базе данных {#query-the-database}
 
-Use [agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}) for routine queries through the gateway API. You do not need database credentials on the machine running the CLI.
+Используйте [agctl]({{< link-hextra path="/documentation/operations/agctl/" >}}) для обычных запросов через API шлюза. На машине с CLI не нужны учётные данные базы.
 
 ```sh
 agctl standalone logs --limit 10
@@ -169,11 +169,11 @@ agctl standalone logs --since 1h --attributes -o json
 agctl standalone analytics --by provider,model --since 24h
 ```
 
-To inspect a stored prompt and completion, run `agctl standalone logs <request-id>` with an ID from the listing. Payloads are available only when capture was enabled. For filters and streaming, see [View LLM request logs with agctl]({{< link-hextra path="/documentation/observability/access-logs/view/#cli" >}}).
+Для просмотра сохранённых промпта и ответа выполните `agctl standalone logs <request-id>` с идентификатором из списка. Содержимое доступно только при включённой записи. Фильтры и потоковый просмотр см. [Просмотр журналов запросов LLM через agctl]({{< link-hextra path="/documentation/observability/access-logs/view/#cli" >}}).
 
-### Query with a database client
+### Запросы через клиент базы данных {#query-with-a-database-client}
 
-Use your database client to inspect the `request_logs` table directly and verify that access logs were written successfully. The following examples show the most recent 10 log entries.
+Используйте клиент базы для прямого просмотра `request_logs` и проверки записи журналов. Следующие примеры показывают 10 последних записей.
 
 {{< tabs >}}
 {{% tab name="SQLite" %}}
@@ -194,7 +194,7 @@ psql "postgres://user:password@host:5432/dbname" \
 {{% /tab %}}
 {{< /tabs >}}
 
-To include LLM prompt and completion content (if you enabled `llm: full`), join the `request_log_payloads` table.
+Для включения промптов и ответов LLM при `llm: full` присоедините таблицу `request_log_payloads`.
 
 ```sql
 SELECT r.id, r.started_at, r.http_status, p.request_prompt_json, p.response_completion_json
@@ -204,20 +204,20 @@ ORDER BY r.started_at DESC
 LIMIT 10;
 ```
 
-## Add custom fields to database logs
+## Добавление полей в журналы базы данных {#add-custom-fields-to-database-logs}
 
-Use the `frontendPolicies.accessLog.database.add` field to store additional access log fields that are evaluated as CEL expressions alongside each record.
+Используйте `frontendPolicies.accessLog.database.add` для сохранения дополнительных полей журнала, вычисляемых как выражения CEL для каждой записи.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Open the **Settings** > **Observability** page, and click the **Access logs** card.
-2. In the **Database** section, under **Database fields**, enter `user_id` as the name and `request.headers["x-user-id"]` as the value, and click **Add**.
+1. Откройте **Settings** > **Observability** и нажмите карточку **Access logs**.
+2. В разделе **Database**, в **Database fields**, введите имя `user_id` и значение `request.headers["x-user-id"]`, затем нажмите **Add**.
 
-   {{< reuse-image src="img/ui-access-logs-database-fields.png" srcDark="img/ui-access-logs-database-fields-dark.png" alt="Access logs drawer with the Database section, where the database fields list has a user_id field set to the x-user-id request header" >}}
+   {{< reuse-image src="img/ui-access-logs-database-fields.png" srcDark="img/ui-access-logs-database-fields-dark.png" alt="Панель журналов доступа с разделом Database и полем user_id из заголовка запроса x-user-id" >}}
 
-3. Click **Save policy**.
+3. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 frontendPolicies:
@@ -229,7 +229,7 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
-Custom fields are stored as a JSON blob in the `attributes_json` column of the `request_logs` table, not as separate columns. After sending another LLM request, inspect the new fields through the CLI, or use your database's JSON functions below.
+Пользовательские поля сохраняются JSON-объектом в `attributes_json` таблицы `request_logs`, а не отдельными столбцами. После ещё одного запроса LLM проверьте новые поля через CLI или JSON-функциями базы ниже.
 
 ```sh
 agctl standalone logs --attributes -o json
@@ -258,6 +258,6 @@ psql "postgres://user:password@host:5432/dbname" \
 {{% /tab %}}
 {{< /tabs >}}
 
-## Disable database logging
+## Отключение журналирования в базу {#disable-database-logging}
 
-Agentgateway writes request logs to `config.logging.database`. If that field is not set, agentgateway writes request logs to `config.database` instead. To stop writing access logs to a database, remove both fields, and then restart agentgateway. If you keep `config.database` for other features, such as budgets or hybrid configuration storage, agentgateway keeps writing request logs to that database. After you remove both fields, access logs continue to go to stdout, and the database-backed UI pages and the `agctl standalone logs` and `agctl standalone analytics` commands become unavailable.
+Agentgateway записывает журналы запросов в `config.logging.database`, а при отсутствии этого поля — в `config.database`. Для прекращения записи в базу удалите оба поля и перезапустите agentgateway. Если оставить `config.database` для бюджетов или гибридного хранения конфигурации, запись журналов продолжится. После удаления обоих полей журналы остаются в stdout, а страницы веб-интерфейса, использующие базу, и команды `agctl standalone logs` и `agctl standalone analytics` становятся недоступны.

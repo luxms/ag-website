@@ -1,6 +1,6 @@
-Standard token exchange needs a few settings in the realm: a confidential client for the gateway with token exchange turned on, the gateway in the audience of the user's token, the backend's audience available to the gateway, and a client scope to down-scope the exchanged token. The following steps use the [`kcadm.sh` admin CLI](https://www.keycloak.org/docs/latest/server_admin/#admin-cli), which is in the `bin` directory of the Keycloak distribution. Each step also names the matching setting in the Admin Console.
+Для стандартного обмена токенами нужны несколько настроек области: конфиденциальный клиент шлюза с включённым обменом токенами, шлюз в аудитории пользовательского токена, доступная шлюзу аудитория бэкенда и область клиента для ограничения прав обменённого токена. В следующих шагах используется [административный CLI `kcadm.sh`](https://www.keycloak.org/docs/latest/server_admin/#admin-cli) из каталога `bin` дистрибутива Keycloak. Для каждого шага также указана соответствующая настройка в Admin Console.
 
-1. Save the URL of your Keycloak server and the name of your realm in environment variables, and log in to the admin CLI.
+1. Сохраните URL сервера Keycloak и имя области в переменных окружения и войдите в административный CLI.
 
    ```sh
    export KEYCLOAK_URL=http://localhost:7080
@@ -8,9 +8,9 @@ Standard token exchange needs a few settings in the realm: a confidential client
    kcadm.sh config credentials --server $KEYCLOAK_URL --realm master --user admin
    ```
 
-   When prompted, enter the admin password, such as `admin`.
+   При запросе введите пароль администратора, например `admin`.
 
-2. Optional: If you do not have a realm to try the exchange in, create a test realm, and set up the required clients and user. The realm has a client that issues user tokens, `agent`, with direct access grants so that you can get a token with `curl`, a client that represents the backend API, `backend`, and a user, `testuser`. If you use your own realm, replace `agent`, `backend`, and the user in the following steps.
+2. Необязательно: если у вас нет области для проверки обмена, создайте тестовую область и настройте необходимые клиенты и пользователя. В области есть клиент `agent`, выпускающий пользовательские токены, с включёнными direct access grants для получения токена через `curl`, клиент `backend`, представляющий API бэкенда, и пользователь `testuser`. Если вы используете собственную область, замените `agent`, `backend` и пользователя в следующих шагах.
 
    ```sh
    kcadm.sh create realms -s realm=$REALM -s enabled=true
@@ -22,7 +22,7 @@ Standard token exchange needs a few settings in the realm: a confidential client
    kcadm.sh set-password -r $REALM --username testuser --new-password testpass
    ```
 
-3. Create a confidential client for the gateway, `agentgateway`, with standard token exchange turned on. In the Admin Console, turn on **Client authentication** and select **Standard Token Exchange** in the **Capability config** of the client. The gateway does not sign in users, so the standard flow is off.
+3. Создайте конфиденциальный клиент шлюза `agentgateway` с включённым стандартным обменом токенами. В Admin Console включите **Client authentication** и выберите **Standard Token Exchange** в разделе **Capability config** клиента. Шлюз не выполняет вход пользователей, поэтому стандартный поток отключён.
 
    ```sh
    kcadm.sh create clients -r $REALM -s clientId=agentgateway \
@@ -32,7 +32,7 @@ Standard token exchange needs a few settings in the realm: a confidential client
    export GATEWAY_CLIENT_SECRET=$(kcadm.sh get clients/$GATEWAY_ID/client-secret -r $REALM --fields value --format csv --noquotes)
    ```
 
-4. Make the user's token name the gateway as a recipient. Keycloak exchanges a token only if the client that asks for the exchange, `agentgateway`, is in the token's `aud` claim. Create a client scope with an audience mapper for `agentgateway`, and make it a default client scope of the `agent` client, which issues the user's token. In the Admin Console, the mapper is an **Audience** mapper with **Included Client Audience** set to `agentgateway`. Tokens from `agent` now include `agentgateway` in `aud`.
+4. Укажите шлюз как получателя в пользовательском токене. Keycloak обменивает токен, только если запрашивающий обмен клиент `agentgateway` присутствует в утверждении `aud` токена. Создайте область клиента с сопоставлением аудитории для `agentgateway` и назначьте её областью по умолчанию клиенту `agent`, выпускающему пользовательский токен. В Admin Console это сопоставление типа **Audience**, где **Included Client Audience** задано как `agentgateway`. Теперь токены от `agent` включают `agentgateway` в `aud`.
 
    ```sh
    SCOPE_ID=$(kcadm.sh create client-scopes -r $REALM -s name=agentgateway-audience \
@@ -44,7 +44,7 @@ Standard token exchange needs a few settings in the realm: a confidential client
    kcadm.sh update clients/$AGENT_ID/default-client-scopes/$SCOPE_ID -r $REALM
    ```
 
-5. Allow the gateway to request a token for the backend. Keycloak issues the exchanged token only for an audience that the gateway's client can get in its own tokens. Create a client scope with an audience mapper for `backend`, and make it a default client scope of the `agentgateway` client. This step is the counterpart to step 4, which covers the incoming token.
+5. Разрешите шлюзу запрашивать токен для бэкенда. Keycloak выпускает обменённый токен только для аудитории, которую клиент шлюза может получать в собственных токенах. Создайте область клиента с сопоставлением аудитории для `backend` и назначьте её областью по умолчанию клиенту `agentgateway`. Этот шаг дополняет шаг 4, относящийся к входящему токену.
 
    ```sh
    SCOPE_ID=$(kcadm.sh create client-scopes -r $REALM -s name=backend-audience \
@@ -55,14 +55,14 @@ Standard token exchange needs a few settings in the realm: a confidential client
    kcadm.sh update clients/$GATEWAY_ID/default-client-scopes/$SCOPE_ID -r $REALM
    ```
 
-6. Create a client scope that the gateway can request in the exchange, such as `backend.read`, and make it an optional client scope of the `agentgateway` client. When the gateway sends the scope, Keycloak adds it to the `scope` claim of the exchanged token. The scope limits what the exchanged token allows, so the backend can check the `scope` claim and grant the request only read access. The gateway configuration in this guide requests `backend.read`.
+6. Создайте область клиента, которую шлюз сможет запросить при обмене, например `backend.read`, и назначьте её необязательной областью клиента `agentgateway`. Когда шлюз отправляет область, Keycloak добавляет её в утверждение `scope` обменённого токена. Область ограничивает разрешения обменённого токена: бэкенд может проверить утверждение `scope` и предоставить запросу только доступ на чтение. Конфигурация шлюза в этом руководстве запрашивает `backend.read`.
 
    ```sh
    SCOPE_ID=$(kcadm.sh create client-scopes -r $REALM -s name=backend.read -s protocol=openid-connect -i)
    kcadm.sh update clients/$GATEWAY_ID/optional-client-scopes/$SCOPE_ID -r $REALM
    ```
 
-7. Get an access token for the test user from the `agent` client, and save it in an environment variable. You use this token as the incoming token that a real client would send to the gateway. Keycloak access tokens expire after 5 minutes by default, so get a new one if you come back to this guide later.
+7. Получите токен доступа тестового пользователя от клиента `agent` и сохраните его в переменной окружения. Он будет входящим токеном, который реальный клиент отправляет шлюзу. По умолчанию срок действия токенов доступа Keycloak составляет 5 минут, поэтому получите новый токен, если вернётесь к руководству позже.
 
    ```sh
    export INBOUND_TOKEN=$(curl -s $KEYCLOAK_URL/realms/$REALM/protocol/openid-connect/token \
@@ -70,7 +70,7 @@ Standard token exchange needs a few settings in the realm: a confidential client
      -d username=testuser -d password=testpass | jq -r .access_token)
    ```
 
-8. Exchange the token at Keycloak as the gateway, and decode the result. This request is the same one that agentgateway sends, so it confirms the realm settings before you configure the gateway.
+8. Выполните обмен токена в Keycloak от имени шлюза и декодируйте результат. Этот запрос совпадает с запросом agentgateway и позволяет проверить настройки области до настройки шлюза.
 
    ```sh
    curl -s $KEYCLOAK_URL/realms/$REALM/protocol/openid-connect/token \
@@ -83,7 +83,7 @@ Standard token exchange needs a few settings in the realm: a confidential client
      | jq -R 'gsub("-";"+") | gsub("_";"/") | . + ("=" * ((4 - (length % 4)) % 4)) | @base64d | fromjson | {aud, azp, sub, scope}'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {
@@ -94,4 +94,4 @@ Standard token exchange needs a few settings in the realm: a confidential client
    }
    ```
 
-   The output confirms that the realm is ready for the gateway. The `aud` claim is `backend`, the `azp` claim is `agentgateway`, and the `sub` claim is the same user as in the incoming token. The `scope` claim includes `backend.read`, plus the default client scopes of the `agentgateway` client. If the exchange fails, Keycloak returns an error instead, such as `Client is not within the token audience`. For more errors, see [Troubleshooting](#troubleshooting).
+   Вывод подтверждает готовность области к работе со шлюзом. Утверждение `aud` равно `backend`, утверждение `azp` равно `agentgateway`, а утверждение `sub` указывает того же пользователя, что и во входящем токене. Утверждение `scope` включает `backend.read` и области по умолчанию клиента `agentgateway`. Если обмен завершается неудачей, Keycloak возвращает ошибку, например `Client is not within the token audience`. Другие ошибки описаны в разделе [Устранение неполадок](#troubleshooting).

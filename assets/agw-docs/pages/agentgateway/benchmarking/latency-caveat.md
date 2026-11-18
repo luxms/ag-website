@@ -1,4 +1,2 @@
 > [!NOTE]
-> The published metrics record zero failed requests across all measured stages
-> for the Kubernetes Service baseline and both agentgateway modes. Each treatment
-> has only one repetition, so these results do not quantify run-to-run variability.
+> Опубликованные метрики фиксируют нулевое число неудачных запросов на всех измеренных этапах базового Kubernetes Service и обоих режимов agentgateway. Для каждого варианта выполнен только один запуск, поэтому результаты не позволяют оценить изменчивость между запусками.

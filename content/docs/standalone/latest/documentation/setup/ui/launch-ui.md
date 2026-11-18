@@ -1,7 +1,7 @@
 ---
-title: Launch the UI
+title: Запуск веб-интерфейса
 weight: 10
-description: Find the address that agentgateway serves the UI on, open it, and generate LLM client settings from it.
+description: "Определите адрес веб-интерфейса agentgateway, откройте его и создайте настройки клиента LLM."
 aliases:
   - ../../../operations/ui/
   - ../../operations/ui/

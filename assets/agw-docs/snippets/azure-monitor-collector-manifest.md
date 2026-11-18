@@ -164,32 +164,32 @@ EOF
 printf '%s\n' 'Collector objects created.'
 ```
 
-Expected final output after the checks pass:
+Ожидаемый итоговый вывод после успешных проверок:
 
 ```text
 Collector objects created.
 ```
 
-| Field | Description |
+| Поле | Описание |
 | --- | --- |
-| `ServiceAccount.metadata.name` and `metadata.namespace` | Produce `system:serviceaccount:${OTEL_NAMESPACE}:${OTEL_SERVICE_ACCOUNT}`, matching `COLLECTOR_SUBJECT`. |
-| `ServiceAccount.metadata.annotations.azure.workload.identity/client-id` | Connects the Kubernetes service account to the user-assigned identity. The AKS Workload Identity webhook injects `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, and `AZURE_FEDERATED_TOKEN_FILE`. |
-| `ConfigMap.data.collector.yaml.receivers.otlp.protocols.grpc` | Listens for OTLP over gRPC on port 4317. |
-| `ConfigMap.data.collector.yaml.processors.memory_limiter` | Limits Collector memory pressure before batching spans. |
-| `ConfigMap.data.collector.yaml.processors.batch` | Sends batches of up to 512 items or after five seconds. |
-| `ConfigMap.data.collector.yaml.extensions.health_check` | Exposes Collector health on port 13133 for the pod probes. |
-| `ConfigMap.data.collector.yaml.extensions.azure_auth.workload_identity` | Reads the environment variables injected by AKS Workload Identity. It does not contain a secret. |
-| `ConfigMap.data.collector.yaml.extensions.azure_auth.scopes` | Requests a token for the `https://monitor.azure.com/.default` scope. |
-| `ConfigMap.data.collector.yaml.exporters.otlphttp/azuremonitor.traces_endpoint` | Sends only traces to the native DCR endpoint constructed earlier. |
-| `ConfigMap.data.collector.yaml.exporters.otlphttp/azuremonitor.sending_queue` | Queues up to 1,000 pending batches when export slows down. |
-| `ConfigMap.data.collector.yaml.exporters.otlphttp/azuremonitor.retry_on_failure` | Retries temporary export failures for up to five minutes. |
-| `ConfigMap.data.collector.yaml.service.pipelines.traces` | Connects the OTLP receiver to the memory and batch processors, then to the Azure Monitor exporter. There are no metric or log pipelines. |
-| `Deployment.spec.template.metadata.labels.azure.workload.identity/use` | Activates the AKS Workload Identity mutating webhook for the Collector pod. |
-| `Deployment.spec.template.spec.serviceAccountName` | Runs the pod as `OTEL_SERVICE_ACCOUNT`, which the federated credential trusts. |
-| `Deployment.spec.template.spec.containers[].image` | Uses `OTEL_COLLECTOR_IMAGE`, defaulting to `otel/opentelemetry-collector-contrib:0.148.0`. Changing the version requires a separate compatibility check; pin an immutable digest in production. |
-| `Deployment.spec.template.spec.containers[].env` | Supplies the native OTLP traces endpoint. The webhook adds the three Workload Identity environment variables. |
-| `Deployment.spec.template.spec.containers[].readinessProbe` and `livenessProbe` | Check the Collector health extension on port 13133. |
-| `Deployment.spec.template.spec.securityContext` | Runs the pod as non-root with the runtime default seccomp profile. |
-| `Deployment.spec.template.spec.containers[].securityContext` | Prevents privilege escalation, drops Linux capabilities, and uses a read-only root filesystem. |
-| `Deployment.spec.template.spec.containers[].resources` | Requests 50 millicores and 128 MiB, with a memory limit of 384 MiB. Adjust these values after measuring your trace volume. |
-| `Service.spec.selector` and `spec.ports[].port` | Select the Collector pod and expose its OTLP gRPC receiver as `${OTEL_COLLECTOR_NAME}.${OTEL_NAMESPACE}.svc.cluster.local:4317`. |
+| `ServiceAccount.metadata.name` и `metadata.namespace` | Формируют `system:serviceaccount:${OTEL_NAMESPACE}:${OTEL_SERVICE_ACCOUNT}`, соответствующий `COLLECTOR_SUBJECT`. |
+| `ServiceAccount.metadata.annotations.azure.workload.identity/client-id` | Связывает сервисную учётную запись Kubernetes с назначенным пользователем удостоверением. Вебхук AKS Workload Identity добавляет `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` и `AZURE_FEDERATED_TOKEN_FILE`. |
+| `ConfigMap.data.collector.yaml.receivers.otlp.protocols.grpc` | Принимает OTLP поверх gRPC на порту 4317. |
+| `ConfigMap.data.collector.yaml.processors.memory_limiter` | Ограничивает нагрузку на память коллектора перед пакетированием спанов. |
+| `ConfigMap.data.collector.yaml.processors.batch` | Отправляет пакеты размером до 512 элементов или через пять секунд. |
+| `ConfigMap.data.collector.yaml.extensions.health_check` | Предоставляет проверку состояния коллектора на порту 13133 для проб пода. |
+| `ConfigMap.data.collector.yaml.extensions.azure_auth.workload_identity` | Читает переменные среды, добавленные AKS Workload Identity. Не содержит секрета. |
+| `ConfigMap.data.collector.yaml.extensions.azure_auth.scopes` | Запрашивает токен для области `https://monitor.azure.com/.default`. |
+| `ConfigMap.data.collector.yaml.exporters.otlphttp/azuremonitor.traces_endpoint` | Отправляет только трассировки в нативную конечную точку DCR, сформированную ранее. |
+| `ConfigMap.data.collector.yaml.exporters.otlphttp/azuremonitor.sending_queue` | Ставит в очередь до 1 000 ожидающих пакетов при замедлении экспорта. |
+| `ConfigMap.data.collector.yaml.exporters.otlphttp/azuremonitor.retry_on_failure` | Повторяет временно неудавшиеся попытки экспорта в течение пяти минут. |
+| `ConfigMap.data.collector.yaml.service.pipelines.traces` | Соединяет приёмник OTLP с обработчиками памяти и пакетирования, затем с экспортёром Azure Monitor. Конвейеров метрик и журналов нет. |
+| `Deployment.spec.template.metadata.labels.azure.workload.identity/use` | Активирует изменяющий вебхук AKS Workload Identity для пода коллектора. |
+| `Deployment.spec.template.spec.serviceAccountName` | Запускает под от `OTEL_SERVICE_ACCOUNT`, которому доверяют федеративные учётные данные. |
+| `Deployment.spec.template.spec.containers[].image` | Использует `OTEL_COLLECTOR_IMAGE`, по умолчанию `otel/opentelemetry-collector-contrib:0.148.0`. Смена версии требует отдельной проверки совместимости; в рабочей среде фиксируйте неизменяемый digest. |
+| `Deployment.spec.template.spec.containers[].env` | Передаёт нативную конечную точку трассировок OTLP. Вебхук добавляет три переменные среды Workload Identity. |
+| `Deployment.spec.template.spec.containers[].readinessProbe` и `livenessProbe` | Проверяют расширение состояния коллектора на порту 13133. |
+| `Deployment.spec.template.spec.securityContext` | Запускает под не от root со стандартным профилем seccomp среды выполнения. |
+| `Deployment.spec.template.spec.containers[].securityContext` | Запрещает повышение привилегий, удаляет Linux capabilities и использует корневую файловую систему только для чтения. |
+| `Deployment.spec.template.spec.containers[].resources` | Запрашивает 50 миллиядер и 128 МиБ с лимитом памяти 384 МиБ. Скорректируйте значения после измерения объёма трассировок. |
+| `Service.spec.selector` и `spec.ports[].port` | Выбирают под коллектора и предоставляют его приёмник OTLP gRPC как `${OTEL_COLLECTOR_NAME}.${OTEL_NAMESPACE}.svc.cluster.local:4317`. |

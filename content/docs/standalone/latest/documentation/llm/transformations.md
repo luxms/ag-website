@@ -1,40 +1,40 @@
 ---
-title: Transform requests
+title: Преобразование запросов
 weight: 55
-description: Dynamically compute and set LLM request fields using CEL expressions.
+description: Динамически вычисляйте и задавайте поля запросов LLM с помощью выражений CEL.
 ---
 
-Use LLM request transformations to dynamically compute and set fields in LLM requests using {{< gloss "CEL (Common Expression Language)" >}}Common Expression Language (CEL){{< /gloss >}} expressions. Transformations let you enforce policies such as capping token usage or conditionally modifying request parameters, without changing client code.
+Преобразования запросов LLM позволяют динамически вычислять и задавать поля через выражения {{< gloss "CEL (Common Expression Language)" >}}Common Expression Language (CEL){{< /gloss >}}. Так можно ограничивать токены или условно менять параметры запросов без изменения кода клиента.
 
-Use the following table to choose the field for what you want to change.
+Выберите нужное поле по следующей таблице.
 
-| What you want to change | Setting to use | Guide |
+| Что изменить | Настройка | Руководство |
 | -- | -- | -- |
-| Fields in the LLM request body, by the names that the client sent | `transformation` | [Configure LLM request transformations](#configure-llm-request-transformations) |
-| Fields in the LLM request body, by the names that the provider receives after agentgateway converts the request | `finalTransformation` | [Transform requests after provider conversion](#transform-requests-after-provider-conversion) |
-| A header to a fixed value | `requestHeaders`, which needs no CEL | [Example: Set the Anthropic workspace header]({{< link-hextra path="/integrations/llm/providers/anthropic/#use-claude-platform-on-aws" >}}) |
-| A header to a value that is computed from the incoming request | `requestTransformation` | [Modify the HTTP request to the provider](#llm-request-transformation) |
-| The complete set of headers, the whole request body, or request metadata | `requestTransformation`, with `replace`, `body`, or `metadata` | [Modify the HTTP request to the provider](#llm-request-transformation) |
+| Поля тела запроса LLM по именам, отправленным клиентом | `transformation` | [Настройка преобразований запросов LLM](#configure-llm-request-transformations) |
+| Поля тела запроса LLM по именам, получаемым провайдером после преобразования | `finalTransformation` | [Преобразование после конвертации для провайдера](#transform-requests-after-provider-conversion) |
+| Заголовок в фиксированное значение | `requestHeaders`, не требует CEL | [Пример: заголовок рабочего пространства Anthropic]({{< link-hextra path="/integrations/llm/providers/anthropic/#use-claude-platform-on-aws" >}}) |
+| Заголовок в значение, вычисляемое из входного запроса | `requestTransformation` | [Изменение HTTP-запроса к провайдеру](#llm-request-transformation) |
+| Полный набор заголовков, всё тело или метаданные запроса | `requestTransformation` с `replace`, `body` или `metadata` | [Изменение HTTP-запроса к провайдеру](#llm-request-transformation) |
 
-To learn more about CEL, see the following resources:
+Подробнее о CEL см. в следующих источниках:
 
-- [CEL expression reference]({{< link-hextra path="/reference/cel/" >}})
-- [cel.dev tutorial](https://cel.dev/tutorials/cel-get-started-tutorial)
+- [Справочник выражений CEL]({{< link-hextra path="/reference/cel/" >}})
+- [Руководство cel.dev](https://cel.dev/tutorials/cel-get-started-tutorial)
 
 > [!NOTE]
-> Try out CEL expressions in the built-in [CEL playground]({{< link-hextra path="/reference/cel/playground/" >}}) in the agentgateway UI before using them in your configuration.
+> Проверяйте выражения CEL на встроенной [площадке тестирования CEL]({{< link-hextra path="/reference/cel/playground/" >}}) веб-интерфейса agentgateway перед использованием в конфигурации.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-## Configure LLM request transformations
+## Настройка преобразований запросов LLM {#configure-llm-request-transformations}
 
-1. Configure a transformation that caps `max_tokens` to 10, regardless of what the client requests. You can configure the transformation in the UI or in your configuration file.
+1. Настройте преобразование, ограничивающее `max_tokens` значением 10 независимо от запроса клиента. Используйте веб-интерфейс или файл конфигурации.
 
    {{< tabs >}}
-   {{% tab name="UI" %}}
-   1. Start agentgateway with a model that has no transformation.
+   {{% tab name="Веб-интерфейс" %}}
+   1. Запустите agentgateway с моделью без преобразований.
 
       ```sh
       cat <<'EOF' > config.yaml
@@ -49,18 +49,18 @@ To learn more about CEL, see the following resources:
       agentgateway -f config.yaml
       ```
 
-   2. Open **LLM** > **Models** in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models). Click the **Edit model** icon for the `*` model.
-   3. Expand **Advanced** > **Model policies** > **Transformation**.
-   4. In the **LLM request fields** section, enter `max_tokens` as the field name and `min(llmRequest.max_tokens, 10)` as the CEL expression, and click **Add**.
+   2. Откройте **LLM** > **Models** в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models). Нажмите значок **Edit model** модели `*`.
+   3. Раскройте **Advanced** > **Model policies** > **Transformation**.
+   4. В разделе **LLM request fields** введите имя поля `max_tokens` и выражение CEL `min(llmRequest.max_tokens, 10)`, затем нажмите **Add**.
 
-      {{< reuse-image src="img/ui-llm-model-transformation.png" srcDark="img/ui-llm-model-transformation-dark.png" alt="Edit model drawer with the Transformation section expanded, showing the max_tokens field set to min(llmRequest.max_tokens, 10)" >}}
+      {{< reuse-image src="img/ui-llm-model-transformation.png" srcDark="img/ui-llm-model-transformation-dark.png" alt="Панель редактирования модели с раскрытым Transformation и полем max_tokens, заданным выражением min(llmRequest.max_tokens, 10)" >}}
 
-   5. Click **Save model**.
+   5. Нажмите **Save model**.
 
-   The UI writes the `transformation` map that the **Config file** tab shows. Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+   Веб-интерфейс записывает отображение `transformation`, показанное на вкладке **Файл конфигурации**. Возможность сохранения зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
    {{% /tab %}}
-   {{% tab name="Config file" %}}
-   1. Create a configuration file with your LLM transformation settings.
+   {{% tab name="Файл конфигурации" %}}
+   1. Создайте файл конфигурации с настройками преобразований LLM.
       ```yaml
       cat <<'EOF' > config.yaml
       # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -75,21 +75,21 @@ To learn more about CEL, see the following resources:
       EOF
       ```
 
-      | Setting | Description |
+      | Параметр | Описание |
       | -- | -- |
-      | `transformation` | A map of LLM request field names to CEL expressions. Each key is the field to set; each value is a CEL expression evaluated against the original request. Use the `llmRequest` variable to access the original LLM request body. |
+      | `transformation` | Отображение имён полей запроса LLM в выражения CEL. Ключ задаёт изменяемое поле, значение — выражение для исходного запроса. Переменная `llmRequest` предоставляет исходное тело запроса LLM. |
 
       > [!NOTE]
-      > Transformations take priority over `overrides` for the same field. If an expression fails to evaluate, the field is silently removed from the request.
+      > Преобразования имеют приоритет над `overrides` того же поля. При ошибке вычисления поле незаметно удаляется из запроса.
 
-   2. Start agentgateway.
+   2. Запустите agentgateway.
       ```sh
       agentgateway -f config.yaml
       ```
    {{% /tab %}}
    {{< /tabs >}}
 
-2. Send a request with `max_tokens` set to a value greater than 1024. The transformation caps it to 10 before the request reaches the LLM provider.
+2. Отправьте запрос с `max_tokens` больше 1024. Преобразование ограничит его значением 10 перед отправкой провайдеру LLM.
    ```sh
    curl -s 'http://localhost:4000/v1/chat/completions' \
    --header 'Content-Type: application/json' \
@@ -105,7 +105,7 @@ To learn more about CEL, see the following resources:
    }' | jq .
    ```
 
-   Example output:
+   Пример вывода:
    ```console {hl_lines=[2]}
    {"model":"gpt-3.5-turbo-0125","usage":
    {"prompt_tokens":12,"completion_tokens":10,
@@ -123,25 +123,25 @@ To learn more about CEL, see the following resources:
    "service_tier":"default","system_fingerprint":null}%
    ```
 
-   In the response, the `completion_tokens` value reflects a completion capped at 10 tokens.
+   Значение `completion_tokens` ответа отражает ограничение генерации в 10 токенов.
 
-## Conditionally set fields based on headers
+## Условное задание полей по заголовкам {#conditionally-set-fields-based-on-headers}
 
-Use a CEL expression in the model-level `transformation` field to dynamically set `max_tokens` based on the caller's identity from a request header. This example gives admin users a higher token limit than regular users.
+Используйте выражение CEL в поле модели `transformation`, чтобы динамически задавать `max_tokens` по идентичности вызывающей стороны из заголовка. В этом примере администраторам предоставляется больший лимит токенов, чем обычным пользователям.
 
-You can configure the transformation in the UI or in your configuration file.
+Настройте преобразование через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. If agentgateway is not running yet, start it with the configuration from step 1 of [Configure LLM request transformations](#configure-llm-request-transformations).
-2. Open **LLM** > **Models**, and click the **Edit model** icon for the `*` model.
-3. Expand **Advanced** > **Model policies** > **Transformation**.
-4. In the **LLM request fields** section, set the `max_tokens` field.
-   * If the field is already in the list, click **Remove** next to it.
-   * Enter `max_tokens` as the field name and `request.headers['x-user-id'] == 'admin' ? 100 : 10` as the CEL expression, and click **Add**.
-5. Click **Save model**.
+{{% tab name="Веб-интерфейс" %}}
+1. Если agentgateway ещё не запущен, запустите его с конфигурацией шага 1 раздела [Настройка преобразований запросов LLM](#configure-llm-request-transformations).
+2. Откройте **LLM** > **Models** и нажмите значок **Edit model** модели `*`.
+3. Раскройте **Advanced** > **Model policies** > **Transformation**.
+4. В разделе **LLM request fields** задайте поле `max_tokens`.
+   * Если поле уже есть в списке, нажмите **Remove** рядом с ним.
+   * Введите имя поля `max_tokens` и выражение CEL `request.headers['x-user-id'] == 'admin' ? 100 : 10`, затем нажмите **Add**.
+5. Нажмите **Save model**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 cat <<'EOF' > config.yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -156,11 +156,11 @@ llm:
 EOF
 ```
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `transformation` | A map of LLM request field names to CEL expressions. Each key is the field to set; each value is a CEL expression evaluated against the original request. Use `request.headers` to access incoming HTTP headers and `llmRequest` to access the original LLM request body. |
+| `transformation` | Отображение имён полей запроса LLM в выражения CEL. Ключ задаёт изменяемое поле, значение — выражение для исходного запроса. Используйте `request.headers` для входящих заголовков HTTP и `llmRequest` для исходного тела запроса LLM. |
 
-If agentgateway is still running from the previous section, it reloads `config.yaml` automatically when you save the file. Otherwise, start agentgateway.
+Если agentgateway работает после предыдущего раздела, он автоматически перезагрузит `config.yaml` при сохранении. Иначе запустите agentgateway.
 
 ```sh
 agentgateway -f config.yaml
@@ -168,7 +168,7 @@ agentgateway -f config.yaml
 {{% /tab %}}
 {{< /tabs >}}
 
-Send a request as an admin user and verify the response uses the higher token limit.
+Отправьте запрос администратора и проверьте повышенный лимит токенов ответа.
 
 ```sh
 curl -s http://localhost:4000/v1/chat/completions \
@@ -180,7 +180,7 @@ curl -s http://localhost:4000/v1/chat/completions \
   }' | jq .
 ```
 
-Send a request as a regular user and verify the response is capped at the lower token limit.
+Отправьте запрос обычного пользователя и проверьте пониженный лимит ответа.
 
 ```sh
 curl -s http://localhost:4000/v1/chat/completions \
@@ -192,15 +192,15 @@ curl -s http://localhost:4000/v1/chat/completions \
   }' | jq .
 ```
 
-In the responses, the admin user receives up to 100 completion tokens while the regular user is capped at 10.
+Администратор получает до 100 токенов генерации, обычный пользователь — не более 10.
 
-## Transform requests after provider conversion
+## Преобразование после конвертации для провайдера {#transform-requests-after-provider-conversion}
 
-The `transformation` field runs before agentgateway converts the request into the format that the provider expects. To write one, you must know how the conversion works, and you cannot change a field that the conversion itself adds.
+Поле `transformation` применяется до преобразования запроса в формат провайдера. При его задании нужно понимать преобразование; поля, добавляемые самой конвертацией, изменить нельзя.
 
-The `finalTransformation` field runs after the conversion instead. You only need to know the shape of the target API.
+Поле `finalTransformation` применяется после конвертации. Достаточно знать структуру целевого API.
 
-The difference shows in the field names. When a client sends `max_tokens` to an OpenAI provider, the conversion renames the field to `max_completion_tokens`, so the provider receives the following request body.
+Различие видно по именам полей. Когда клиент отправляет `max_tokens` провайдеру OpenAI, конвертация переименовывает его в `max_completion_tokens`, и провайдер получает следующее тело.
 
 ```json
 {
@@ -210,13 +210,13 @@ The difference shows in the field names. When a client sends `max_tokens` to an 
 }
 ```
 
-A `transformation` entry must target `max_tokens`, the name that the client sent. A `finalTransformation` entry must target `max_completion_tokens`, the name that the provider receives.
+Запись `transformation` должна изменять `max_tokens` — имя от клиента. Запись `finalTransformation` должна изменять `max_completion_tokens` — имя, получаемое провайдером.
 
-1. Configure a final transformation that caps the converted field and removes a field from the provider request. The `min()` expression caps `max_completion_tokens` at 10. The `fail("remove")` expression always fails to evaluate, which deletes `reasoning_effort` from the request. You can configure the transformation in the UI or in your configuration file.
+1. Настройте финальное преобразование, ограничивающее преобразованное поле и удаляющее поле запроса провайдера. Выражение `min()` ограничивает `max_completion_tokens` значением 10. Выражение `fail("remove")` всегда завершается ошибкой, удаляя `reasoning_effort`. Настройте через веб-интерфейс или файл конфигурации.
 
    {{< tabs >}}
-   {{% tab name="UI" %}}
-   1. If agentgateway is not running yet, start it with a model that has no transformation.
+   {{% tab name="Веб-интерфейс" %}}
+   1. Если agentgateway ещё не работает, запустите его с моделью без преобразований.
 
       ```sh
       cat <<'EOF' > config.yaml
@@ -231,20 +231,20 @@ A `transformation` entry must target `max_tokens`, the name that the client sent
       agentgateway -f config.yaml
       ```
 
-   2. Open **LLM** > **Models**, and click the **Edit model** icon for the `*` model.
-   3. Expand **Advanced** > **Model policies**. If the **Transformation** section has entries from a previous section, click **Remove** next to each one.
-   4. Expand **Final transformation**. In the **Provider request fields** section, add each of the following fields. For each field, enter the field name and the CEL expression, and click **Add**.
+   2. Откройте **LLM** > **Models** и нажмите значок **Edit model** модели `*`.
+   3. Раскройте **Advanced** > **Model policies**. Если в **Transformation** остались записи предыдущего раздела, нажмите **Remove** у каждой.
+   4. Раскройте **Final transformation**. В **Provider request fields** добавьте следующие поля, вводя для каждого имя и выражение CEL и нажимая **Add**.
       * `max_completion_tokens`: `min(llmRequest.max_completion_tokens, 10)`
       * `reasoning_effort`: `fail("remove")`
 
-      {{< reuse-image src="img/ui-llm-model-final-transformation.png" srcDark="img/ui-llm-model-final-transformation-dark.png" alt="Edit model drawer with the Final transformation section expanded, showing max_completion_tokens and reasoning_effort provider request fields" >}}
+      {{< reuse-image src="img/ui-llm-model-final-transformation.png" srcDark="img/ui-llm-model-final-transformation-dark.png" alt="Панель редактирования модели с раскрытым Final transformation и полями запроса провайдера max_completion_tokens и reasoning_effort" >}}
 
-   5. Click **Save model**.
+   5. Нажмите **Save model**.
 
-   The UI writes the `finalTransformation` map that the **Config file** tab shows.
+   Веб-интерфейс записывает отображение `finalTransformation` с вкладки **Файл конфигурации**.
    {{% /tab %}}
-   {{% tab name="Config file" %}}
-   1. Create a configuration file with the final transformation.
+   {{% tab name="Файл конфигурации" %}}
+   1. Создайте файл конфигурации с финальным преобразованием.
 
       ```yaml
       cat <<'EOF' > config.yaml
@@ -261,14 +261,14 @@ A `transformation` entry must target `max_tokens`, the name that the client sent
       EOF
       ```
 
-      | Setting | Description |
+      | Параметр | Описание |
       | -- | -- |
-      | `finalTransformation` | A map of provider request field names to CEL expressions. Each key is the field to set in the converted request; each value is a CEL expression. Entries take priority over `overrides` for the same field. |
+      | `finalTransformation` | Отображение имён полей запроса провайдера в выражения CEL. Ключ задаёт поле преобразованного запроса, значение — выражение CEL. Записи имеют приоритет над `overrides` того же поля. |
 
       > [!WARNING]
-      > In a `finalTransformation` expression, `llmRequest` is the **converted** request body, not the request that the client sent. An expression that reads a field which the converted body does not have, such as `llmRequest.max_tokens` for an OpenAI provider, fails to evaluate. A failed expression removes the target field, so a mistyped field name silently deletes the field that you meant to set. For more information about the expression language, see the [CEL reference]({{< link-hextra path="/reference/cel/" >}}).
+      > В выражении `finalTransformation` переменная `llmRequest` — **преобразованное** тело, а не исходный клиентский запрос. Чтение отсутствующего поля, например `llmRequest.max_tokens` у OpenAI, вызывает ошибку вычисления. Неудачное выражение удаляет целевое поле, поэтому опечатка незаметно удалит поле, которое вы хотели задать. Подробнее см. [Справочник CEL]({{< link-hextra path="/reference/cel/" >}}).
 
-   2. If agentgateway is still running from a previous section, it reloads `config.yaml` automatically when you save the file. Otherwise, start agentgateway.
+   2. Если agentgateway работает после предыдущего раздела, он автоматически перезагрузит `config.yaml` при сохранении. Иначе запустите agentgateway.
 
       ```sh
       agentgateway -f config.yaml
@@ -276,7 +276,7 @@ A `transformation` entry must target `max_tokens`, the name that the client sent
    {{% /tab %}}
    {{< /tabs >}}
 
-2. Send a request that sets `max_tokens` and `reasoning_effort`. The conversion renames `max_tokens` to `max_completion_tokens`, and the transformation then caps that field at 10 and drops `reasoning_effort`.
+2. Отправьте запрос с `max_tokens` и `reasoning_effort`. Конвертация переименует `max_tokens` в `max_completion_tokens`, затем преобразование ограничит его значением 10 и удалит `reasoning_effort`.
 
    ```sh
    curl -s 'http://localhost:4000/v1/chat/completions' \
@@ -294,7 +294,7 @@ A `transformation` entry must target `max_tokens`, the name that the client sent
    }' | jq .
    ```
 
-   Example output:
+   Пример вывода:
 
    ```console {hl_lines=[2]}
    {"model":"gpt-3.5-turbo-0125","usage":
@@ -307,20 +307,20 @@ A `transformation` entry must target `max_tokens`, the name that the client sent
    "object":"chat.completion","created":1773175606}%
    ```
 
-   The `completion_tokens` value reflects a completion capped at 10 tokens, which confirms that the transformation reached the converted request.
+   Значение `completion_tokens` отражает ограничение в 10 токенов, подтверждая применение преобразования к конвертированному запросу.
 
-## Modify the HTTP request to the provider {#llm-request-transformation}
+## Изменение HTTP-запроса к провайдеру {#llm-request-transformation}
 
-Use `requestTransformation` to change the HTTP request that agentgateway sends to the provider, such as its headers or metadata. For a header with a fixed value, use `requestHeaders` instead, which needs no CEL. If both set the same header, the `requestHeaders` value is sent, because `requestHeaders` runs after `requestTransformation`.
+Используйте `requestTransformation` для изменения HTTP-запроса провайдеру, например заголовков или метаданных. Для фиксированного значения заголовка используйте `requestHeaders` без CEL. Если оба задают один заголовок, отправляется значение `requestHeaders`, поскольку он выполняется после `requestTransformation`.
 
-The `requestTransformation` expressions can read the HTTP request, such as `request.headers`. For parsed JSON LLM request bodies, they can read fields such as `llmRequest.model`. They can also read `llm.requestModel`, the model from the incoming URL or body before provider overrides. To change individual fields in the LLM request body, use `transformation` or `finalTransformation`. You can set either one together with `requestTransformation` on the same provider or model.
+Выражения `requestTransformation` читают HTTP-запрос, например `request.headers`. Для разобранных тел JSON LLM доступны поля вроде `llmRequest.model`. Также доступно `llm.requestModel` — модель из входного URL или тела до переопределений провайдера. Для отдельных полей тела LLM используйте `transformation` или `finalTransformation`. Любое из них можно задать вместе с `requestTransformation` на одном провайдере или модели.
 
-The UI has no field for `requestTransformation`. Use your configuration file for the steps in this section.
+В веб-интерфейсе нет поля `requestTransformation`. В этом разделе используйте файл конфигурации.
 
-1. Create a configuration file that selects an OpenAI project from a client header. The provider default sets the `openai-project` header based on the `x-team` request header, and removes `x-team` so that it is not sent to OpenAI. The `gpt-4o-batch` model sets its own `requestTransformation`, which replaces the provider default for that model.
+1. Создайте конфигурацию выбора проекта OpenAI по заголовку клиента. Настройка провайдера по умолчанию задаёт `openai-project` на основе `x-team` и удаляет `x-team`, чтобы не передавать его OpenAI. Модель `gpt-4o-batch` задаёт собственный `requestTransformation`, заменяющий стандартный для неё.
 
    > [!WARNING]
-   > Because a model-level `requestTransformation` replaces the provider default completely, the model loses every setting in the default, not only the ones it overrides. In the following example, `gpt-4o-batch` repeats `remove: [x-team]`. Without that line, requests to `gpt-4o-batch` would send the `x-team` header to OpenAI.
+   > `requestTransformation` модели полностью заменяет настройку провайдера, поэтому модель теряет все стандартные параметры, а не только переопределённые. В примере `gpt-4o-batch` повторяет `remove: [x-team]`. Без этой строки её запросы передавали бы `x-team` в OpenAI.
 
    ```yaml
    cat <<'EOF' > config.yaml
@@ -356,54 +356,54 @@ The UI has no field for `requestTransformation`. Use your configuration file for
    EOF
    ```
 
-   | Setting | Description |
+   | Параметр | Описание |
    | -- | -- |
-   | `llm.providers[].defaults.requestTransformation` | The HTTP request transformation for every model that references the provider and does not set its own `requestTransformation`. |
-   | `llm.models[].requestTransformation` | The HTTP request transformation for one model. If set, it replaces the provider default completely. The two are not merged. |
-   | `set` | Headers to set. Each value is a CEL expression. To set a fixed string, quote the string inside the expression, such as `'"proj_batch"'`. |
-   | `add` | Headers to append. Each value is a CEL expression. |
-   | `remove` | Header names to remove. |
-   | `replace` | A CEL expression that returns the complete set of headers. It is applied before `add`, `set`, and `remove`. |
-   | `body` | A CEL expression that returns a replacement request body. The replacement happens before agentgateway converts the request to the provider format, and before `transformation` and `finalTransformation` run, so the new body must be a valid request for the API that the client called. |
-   | `metadata` | Metadata values to add. Each value is a CEL expression. |
+   | `llm.providers[].defaults.requestTransformation` | Преобразование HTTP-запроса для каждой модели, ссылающейся на провайдера без собственного `requestTransformation`. |
+   | `llm.models[].requestTransformation` | Преобразование HTTP-запроса одной модели. Полностью заменяет стандартное преобразование провайдера, без объединения. |
+   | `set` | Задаваемые заголовки. Каждое значение — выражение CEL. Для фиксированной строки заключите её в кавычки внутри выражения, например `'"proj_batch"'`. |
+   | `add` | Добавляемые заголовки. Каждое значение — выражение CEL. |
+   | `remove` | Имена удаляемых заголовков. |
+   | `replace` | Выражение CEL, возвращающее полный набор заголовков. Применяется перед `add`, `set` и `remove`. |
+   | `body` | Выражение CEL, возвращающее новое тело запроса. Замена происходит перед конвертацией в формат провайдера, `transformation` и `finalTransformation`, поэтому тело должно быть корректным запросом API, вызванного клиентом. |
+   | `metadata` | Добавляемые метаданные. Каждое значение — выражение CEL. |
 
-2. If agentgateway is still running from a previous section, it reloads `config.yaml` automatically when you save the file. Otherwise, start agentgateway.
+2. Если agentgateway работает после предыдущего раздела, он автоматически перезагрузит `config.yaml` при сохранении. Иначе запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-## Available CEL variables
+## Доступные переменные CEL {#available-cel-variables}
 
-You can use these variables in your CEL transformation expressions.
+В выражениях преобразований CEL доступны следующие переменные.
 
-| Variable | Description | Example |
+| Переменная | Описание | Пример |
 |----------|-------------|---------|
-| `request.headers["name"]` | Request header values | `request.headers["x-user-id"]` |
-| `request.path` | Request path | `request.path` returns `/` |
-| `request.method` | HTTP method | `request.method` returns `POST` |
-| `llmRequest.max_tokens` | Original max_tokens from the request | `min(llmRequest.max_tokens, 100)` |
-| `llmRequest.model` | Requested model name | `llmRequest.model` |
+| `request.headers["name"]` | Значения заголовков запроса | `request.headers["x-user-id"]` |
+| `request.path` | Путь запроса | `request.path` возвращает `/` |
+| `request.method` | Метод HTTP | `request.method` возвращает `POST` |
+| `llmRequest.max_tokens` | Исходный max_tokens запроса | `min(llmRequest.max_tokens, 100)` |
+| `llmRequest.model` | Имя запрошенной модели | `llmRequest.model` |
 
 > [!NOTE]
-> What `llmRequest` refers to depends on which field holds the expression. In a `transformation` entry, `llmRequest` is the request that the client sent. In a `finalTransformation` entry, `llmRequest` is the request after agentgateway converts it into the provider's format.
+> Смысл `llmRequest` зависит от поля выражения. В `transformation` это исходный запрос клиента. В `finalTransformation` — запрос после конвертации agentgateway в формат провайдера.
 
-For a complete list of available variables and functions, see the [CEL reference documentation]({{< link-hextra path="/reference/cel/" >}}).
+Полный список переменных и функций см. в [справочнике CEL]({{< link-hextra path="/reference/cel/" >}}).
 
-## Common transformation patterns
+## Типичные преобразования {#common-transformation-patterns}
 
-### Cap token usage
+### Ограничение токенов {#cap-token-usage}
 
-Enforce a maximum token limit regardless of what the client requests.
+Задайте верхний лимит токенов независимо от запроса клиента.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. In **LLM** > **Models**, click the **Edit model** icon for the model, and expand **Advanced** > **Model policies** > **Transformation**.
-2. In the **LLM request fields** section, enter the following field name and CEL expression, and click **Add**.
+{{% tab name="Веб-интерфейс" %}}
+1. В **LLM** > **Models** нажмите значок **Edit model** и раскройте **Advanced** > **Model policies** > **Transformation**.
+2. В **LLM request fields** введите следующие имя поля и выражение CEL, затем нажмите **Add**.
    * `max_tokens`: `min(llmRequest.max_tokens, 1024)`
-3. Click **Save model**.
+3. Нажмите **Save model**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 llm:
   models:
@@ -417,18 +417,18 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Set temperature based on headers
+### Температура по заголовкам {#set-temperature-based-on-headers}
 
-Allow callers to control creativity through a header while enforcing bounds.
+Позвольте клиентам управлять креативностью через заголовок в заданных пределах.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. In **LLM** > **Models**, click the **Edit model** icon for the model, and expand **Advanced** > **Model policies** > **Transformation**.
-2. In the **LLM request fields** section, enter the following field name and CEL expression, and click **Add**.
+{{% tab name="Веб-интерфейс" %}}
+1. В **LLM** > **Models** нажмите значок **Edit model** и раскройте **Advanced** > **Model policies** > **Transformation**.
+2. В **LLM request fields** введите следующие имя поля и выражение CEL, затем нажмите **Add**.
    * `temperature`: `request.headers['x-creativity'] == 'high' ? 0.9 : 0.1`
-3. Click **Save model**.
+3. Нажмите **Save model**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 llm:
   models:
@@ -442,19 +442,19 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Combine multiple transformations
+### Объединение преобразований {#combine-multiple-transformations}
 
-Apply several field-level transformations in a single configuration.
+Примените несколько преобразований полей в одной конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. In **LLM** > **Models**, click the **Edit model** icon for the model, and expand **Advanced** > **Model policies** > **Transformation**.
-2. In the **LLM request fields** section, add each of the following fields. For each field, enter the field name and the CEL expression, and click **Add**.
+{{% tab name="Веб-интерфейс" %}}
+1. В **LLM** > **Models** нажмите значок **Edit model** и раскройте **Advanced** > **Model policies** > **Transformation**.
+2. В **LLM request fields** добавьте следующие поля: для каждого введите имя и выражение CEL, затем нажмите **Add**.
    * `max_tokens`: `request.headers['x-user-tier'] == 'premium' ? 4096 : 256`
    * `temperature`: `request.headers['x-user-tier'] == 'premium' ? 0.8 : 0.3`
-3. Click **Save model**.
+3. Нажмите **Save model**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 llm:
   models:
@@ -469,7 +469,7 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-## Next steps
+## Дальнейшие действия {#next-steps}
 
-- Learn about [CEL expressions]({{< link-hextra path="/reference/cel/" >}}) for advanced expression logic.
-- Set up [authentication]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}) to use JWT claims in transformations.
+- Изучите [выражения CEL]({{< link-hextra path="/reference/cel/" >}}) для сложной логики.
+- Настройте [аутентификацию]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}) для использования утверждений JWT в преобразованиях.

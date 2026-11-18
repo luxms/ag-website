@@ -1,38 +1,37 @@
 ---
-title: Virtual models
+title: Виртуальные модели
 weight: 47
-description: Configure virtual models with weighted, failover, conditional, and callout routing in simplified LLM mode.
+description: Настройте виртуальные модели с весовой, условной, внешней маршрутизацией и переключением при отказе в упрощённом режиме LLM.
 ---
 
-Virtual models let you publish one client-facing model name and route requests across one or more internal target models.
+Виртуальные модели позволяют предоставить клиентам одно имя и направлять запросы одной или нескольким внутренним целевым моделям.
 
-Use `llm.virtualModels[]` to define the virtual entrypoint and `llm.models[]` as the concrete upstream targets.
+Определите виртуальную точку входа в `llm.virtualModels[]`, а конкретные модели бэкендов — в `llm.models[]`.
 
-To see which target served a request, check the access log or the trace span. The `agw.ai.original_model` attribute records the virtual model name that the client sent, and `gen_ai.request.model` records the model that the selected target sends to the provider. For more information, see [Generative AI attributes]({{< link-hextra path="/documentation/observability/traces/attribute-reference/#generative-ai-attributes-llm" >}}).
+Чтобы узнать, какая модель обслужила запрос, проверьте журнал доступа или спан трассировки. Атрибут `agw.ai.original_model` содержит виртуальное имя от клиента, а `gen_ai.request.model` — модель, отправленную выбранным назначением провайдеру. Подробнее см. [Атрибуты генеративного ИИ]({{< link-hextra path="/documentation/observability/traces/attribute-reference/#generative-ai-attributes-llm" >}}).
 
 {{< reuse "agw-docs/snippets/model-exposure-patterns-tip.md" >}}
 
-## Public and internal models
+## Публичные и внутренние модели {#public-and-internal-models}
 
-Use `llm.models[].visibility` to control whether a model is directly exposed to clients or kept as an internal target.
+Поле `llm.models[].visibility` определяет, доступна ли модель клиентам напрямую или только как внутреннее назначение.
 
-- `public`: The model can be requested directly by clients and can also be used as a virtual model target.
-- `internal`: The model is intended for internal routing targets and is not exposed as a direct client model.
+- `public`: Клиенты могут запрашивать модель напрямую; она также может быть назначением виртуальной модели.
+- `internal`: Модель используется как внутреннее назначение маршрутизации и недоступна клиентам напрямую.
 
-The model drawer in the UI has no field for `visibility`. To set it in the UI, open the model, click the **Raw** icon (`<>`) in the drawer header, and add the `visibility` field to the YAML. When you edit a model in the form, the UI keeps the `visibility` value that the model already has.
+В панели модели нет поля `visibility`. Откройте модель, нажмите значок **Raw** (`<>`) в заголовке и добавьте `visibility` в YAML. При изменении модели через форму веб-интерфейс сохраняет её прежнее значение `visibility`.
 
-## Route selection modes
+## Режимы выбора маршрута {#route-selection-modes}
 
-Each virtual model defines its routing strategy under `routing`.
-The routing targets in a virtual model point to concrete `llm.models[]` entries.
+Каждая виртуальная модель задаёт стратегию в `routing`. Её назначения ссылаются на конкретные записи `llm.models[]`.
 
-### Weighted routing
+### Весовая маршрутизация {#weighted-routing}
 
-Use `routing.weighted.targets` to split traffic between targets with `weight`.
+Используйте `routing.weighted.targets` для распределения трафика по назначениям с весами `weight`.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Start agentgateway with the target models. The model drawer has no `visibility` field, so this configuration sets it for you.
+{{% tab name="Веб-интерфейс" %}}
+1. Запустите agentgateway с целевыми моделями. Панель модели не содержит `visibility`, поэтому поле задаётся этой конфигурацией.
 
    ```sh
    cat <<'EOF' > config.yaml
@@ -60,20 +59,20 @@ Use `routing.weighted.targets` to split traffic between targets with `weight`.
    agentgateway -f config.yaml
    ```
 
-2. Open **LLM** > **Models** in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add virtual model**.
-3. Enter `smart` for the **Virtual model name**.
-4. For the **Routing strategy**, keep **Weighted**.
-5. In the **Weighted targets** section, configure the targets.
-   1. In the target row that the UI adds, select `gpt-4o-primary` from the **Model** dropdown, and enter `90` for the **Weight**.
-   2. Click **Add target**. In the new target row, select `gpt-4o-fallback` from the **Model** dropdown, and enter `10` for the **Weight**.
+2. Откройте **LLM** > **Models** в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add virtual model**.
+3. Введите `smart` в поле **Virtual model name**.
+4. В поле **Routing strategy** оставьте **Weighted**.
+5. Настройте назначения в разделе **Weighted targets**.
+   1. В добавленной строке назначения выберите `gpt-4o-primary` в **Model** и введите `90` в **Weight**.
+   2. Нажмите **Add target**. В новой строке выберите `gpt-4o-fallback` в **Model** и введите `10` в **Weight**.
 
-   {{< reuse-image src="img/ui-llm-virtual-model-weighted.png" srcDark="img/ui-llm-virtual-model-weighted-dark.png" alt="Add virtual model drawer for the smart virtual model with gpt-4o-primary weighted 90 and gpt-4o-fallback weighted 10" >}}
+   {{< reuse-image src="img/ui-llm-virtual-model-weighted.png" srcDark="img/ui-llm-virtual-model-weighted-dark.png" alt="Панель виртуальной модели smart с весом 90 у gpt-4o-primary и 10 у gpt-4o-fallback" >}}
 
-6. Click **Save virtual model**.
+6. Нажмите **Save virtual model**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 llm:
   models:
@@ -108,42 +107,42 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Failover routing
+### Переключение при отказе {#failover-routing}
 
-Use failover (also called automatic fallback) to keep serving when a primary model fails or becomes unavailable. Configure `routing.failover.targets` with `priority` on the virtual model. When a virtual model has more than one priority group, agentgateway enables default eviction for target models that do not set their own `health` policy, so unhealthy backends can leave the active set.
+Переключение при отказе (автоматический fallback) сохраняет обслуживание при сбое или недоступности основной модели. Настройте `routing.failover.targets` с `priority` у виртуальной модели. При нескольких группах приоритетов agentgateway включает стандартное исключение из активного набора для целевых моделей без собственной политики `health`.
 
-Failover has two levels of grouping:
+Переключение использует два уровня группировки:
 
-- **Priority groups**: Targets with the same `priority` form one group. Lower priority values are preferred first. For example, priorities `0`, `0`, and `1` become `[[a, b], [c]]`.
-- **Within a group**: Agentgateway load balances across targets by using a composite score of health and latency. Healthier, faster targets are favored.
+- **Группы приоритетов**: назначения с одинаковым `priority` образуют группу. Меньшие значения предпочтительнее. Например, `0`, `0` и `1` образуют `[[a, b], [c]]`.
+- **Внутри группы**: agentgateway балансирует назначения по составной оценке состояния и задержки, предпочитая более здоровые и быстрые.
 
-Across priority groups, traffic moves to the next group only after every target in the current group is **evicted**. Lowering a health score alone is not enough to spill over to the next priority.
+Трафик переходит к следующей группе только после **исключения** всех назначений текущей. Одного снижения оценки состояния для этого недостаточно.
 
-#### Health vs eviction
+#### Состояние и исключение из активного набора {#health-vs-eviction}
 
-Configure health on the concrete `llm.models[]` entries that the virtual model targets (not on the virtual model itself).
+Настройте состояние у конкретных записей `llm.models[]`, на которые ссылается виртуальная модель, а не у самой виртуальной модели.
 
-| Setting | What it does |
+| Настройка | Действие |
 | -- | -- |
-| No `health` policy | The default unhealthy classifier covers `5xx` responses, server-side gRPC failures (`UNKNOWN`, `DEADLINE_EXCEEDED`, `INTERNAL`, `UNAVAILABLE`, and `DATA_LOSS`), and connection failures. When the virtual model has more than one priority group, these failures use default eviction: a single unhealthy response evicts the endpoint for `3s`, and each repeated eviction lasts longer. Traffic fails over to the next priority. |
-| `health` without `eviction` | Setting `health` replaces the default eviction instead of adding to it. You can use `health.unhealthyExpression` to classify additional responses, such as `429`, as unhealthy. Without an `eviction` block, the endpoint is evicted only when a retry policy's `backoff`, or a `Retry-After` header on a response that is classified as unhealthy, supplies an eviction duration. To keep the default eviction settings, add `eviction: {}`. |
-| `health.eviction` | Override how long an unhealthy endpoint leaves the active set, and which thresholds trigger eviction. When every endpoint in a priority group is evicted, later requests use the next priority. |
+| Без политики `health` | Стандартный классификатор нездоровых ответов охватывает `5xx`, серверные ошибки gRPC (`UNKNOWN`, `DEADLINE_EXCEEDED`, `INTERNAL`, `UNAVAILABLE`, `DATA_LOSS`) и ошибки соединения. При нескольких группах приоритетов один такой ответ исключает конечную точку на `3s`, а каждое повторное исключение длится дольше. Трафик переключается на следующий приоритет. |
+| `health` без `eviction` | Задание `health` заменяет стандартное исключение, а не дополняет его. Через `health.unhealthyExpression` можно добавить нездоровые ответы, например `429`. Без блока `eviction` точка исключается, только если длительность задана `backoff` политики повторов или `Retry-After` нездорового ответа. Для сохранения стандартных параметров добавьте `eviction: {}`. |
+| `health.eviction` | Переопределяет длительность исключения нездоровой точки и пороги срабатывания. После исключения всех точек группы последующие запросы используют следующий приоритет. |
 
-You do not need a `health` policy for basic failover on server errors or connection failures. To classify rate-limit responses, tune eviction timing, or change eviction thresholds, add a health policy that includes an `eviction` configuration.
+Для обычного переключения при серверных ошибках или ошибках соединения `health` не нужна. Для классификации ответов ограничения частоты, изменения сроков и порогов исключения добавьте политику состояния с `eviction`.
 
-Useful `health` fields:
+Полезные поля `health`:
 
-- `unhealthyExpression`: Optional CEL expression; `true` marks the response unhealthy. When unset, any `5xx`, server-side gRPC failure, or connection failure is unhealthy.
-- `eviction.duration`: Base time to keep an endpoint evicted. When you omit `duration`, agentgateway uses the `Retry-After` value from a 429 response, then the `backoff` from a retry policy, and then a default of `3s`. Repeated evictions use multiplicative backoff, with no upper bound.
-- `eviction.consecutiveFailures`: Unhealthy responses required before eviction. When this and `healthThreshold` are both unset, a single unhealthy response can evict.
-- `eviction.healthThreshold`: Evict when the endpoint health score (0.0–1.0) is below this value. Either this or `consecutiveFailures` can trigger eviction when both are set.
-- `eviction.restoreHealth`: Optional health score (0.0–1.0) to apply when the endpoint returns from eviction.
+- `unhealthyExpression`: Необязательное выражение CEL; `true` помечает ответ нездоровым. По умолчанию нездоровыми считаются `5xx`, серверные ошибки gRPC и ошибки соединения.
+- `eviction.duration`: Базовая длительность исключения точки. Без `duration` agentgateway использует `Retry-After` ответа 429, затем `backoff` политики повторов, затем стандартные `3s`. Повторные исключения используют умножаемую задержку без верхнего предела.
+- `eviction.consecutiveFailures`: Число нездоровых ответов до исключения. Если это поле и `healthThreshold` не заданы, достаточно одного ответа.
+- `eviction.healthThreshold`: Исключать точку, когда оценка состояния (0.0–1.0) ниже порога. Если заданы оба поля, срабатывание этого порога или `consecutiveFailures` вызывает исключение.
+- `eviction.restoreHealth`: Необязательная оценка состояния (0.0–1.0) при возврате точки после исключения.
 
-Failover is driven by eviction of the active set, not by rewriting a single in-flight request to another target. The request that triggers eviction still fails unless you also configure retries so a later attempt can re-select a provider after eviction.
+Переключение определяется исключением назначений из активного набора, а не перенаправлением уже выполняющегося запроса. Запрос, вызвавший исключение, завершается ошибкой, если не настроены повторы, позволяющие следующей попытке выбрать провайдера заново.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Start agentgateway with the target models and their health policies.
+{{% tab name="Веб-интерфейс" %}}
+1. Запустите agentgateway с целевыми моделями и их политиками состояния.
 
    ```sh
    cat <<'EOF' > config.yaml
@@ -183,20 +182,20 @@ Failover is driven by eviction of the active set, not by rewriting a single in-f
    agentgateway -f config.yaml
    ```
 
-   To edit a health policy in the UI instead, open the model, and expand **Advanced** > **Model policies** > **Health**. The section has fields for the **Unhealthy expression**, **Eviction duration**, **Consecutive failures**, **Health threshold**, and **Restore health**.
+   Для изменения политики состояния через веб-интерфейс откройте модель и раскройте **Advanced** > **Model policies** > **Health**. Раздел содержит **Unhealthy expression**, **Eviction duration**, **Consecutive failures**, **Health threshold** и **Restore health**.
 
-2. Open **LLM** > **Models**, and click **Add virtual model**.
-3. Enter `resilient` for the **Virtual model name**.
-4. For the **Routing strategy**, select **Failover**.
-5. In the **First attempt** group, select `claude-primary` from the **Model** dropdown. The UI writes this group as `priority: 0`.
-6. Click **Add fallback group**. In the new group, select `claude-backup-a`.
-7. In the same group, click **Add target**, and select `claude-backup-b`. Both targets in this group get `priority: 1`.
+2. Откройте **LLM** > **Models** и нажмите **Add virtual model**.
+3. Введите `resilient` в поле **Virtual model name**.
+4. В поле **Routing strategy** выберите **Failover**.
+5. В группе **First attempt** выберите `claude-primary` в списке **Model**. Веб-интерфейс записывает эту группу как `priority: 0`.
+6. Нажмите **Add fallback group**. В новой группе выберите `claude-backup-a`.
+7. В той же группе нажмите **Add target** и выберите `claude-backup-b`. Оба назначения получают `priority: 1`.
 
-   {{< reuse-image src="img/ui-llm-virtual-model-failover.png" srcDark="img/ui-llm-virtual-model-failover-dark.png" alt="Add virtual model drawer for the resilient virtual model with claude-primary as the first attempt and claude-backup-a and claude-backup-b as the fallback group" >}}
+   {{< reuse-image src="img/ui-llm-virtual-model-failover.png" srcDark="img/ui-llm-virtual-model-failover-dark.png" alt="Панель виртуальной модели resilient с первой попыткой claude-primary и резервной группой claude-backup-a и claude-backup-b" >}}
 
-8. Click **Save virtual model**.
+8. Нажмите **Save virtual model**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 llm:
   models:
@@ -245,20 +244,20 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-In this example:
+В этом примере:
 
-1. Requests prefer `claude-primary` (`priority: 0`).
-2. After an unhealthy response meets the eviction thresholds, `claude-primary` is removed from the active set for `duration`.
-3. Later requests fail over to the `priority: 1` group and load balance between `claude-backup-a` and `claude-backup-b` by health and latency.
-4. Within that backup group, a degraded target is weighted down; the other backup continues to receive more traffic until the degraded target recovers or is also evicted.
+1. Запросы предпочитают `claude-primary` (`priority: 0`).
+2. После достижения порогов нездоровым ответом `claude-primary` исключается из активного набора на `duration`.
+3. Последующие запросы переключаются на `priority: 1` и балансируются между `claude-backup-a` и `claude-backup-b` по состоянию и задержке.
+4. В резервной группе вес деградировавшего назначения снижается. Другое получает больше трафика до восстановления или исключения первого.
 
-### Conditional routing
+### Условная маршрутизация {#conditional-routing}
 
-Use `routing.conditional.targets` and `when` expressions to select targets by request context.
+Используйте `routing.conditional.targets` и выражения `when` для выбора назначений по контексту запроса.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Start agentgateway with the target models.
+{{% tab name="Веб-интерфейс" %}}
+1. Запустите agentgateway с целевыми моделями.
 
    ```sh
    cat <<'EOF' > config.yaml
@@ -286,22 +285,22 @@ Use `routing.conditional.targets` and `when` expressions to select targets by re
    agentgateway -f config.yaml
    ```
 
-2. Open **LLM** > **Models**, and click **Add virtual model**.
-3. Enter `adaptive` for the **Virtual model name**.
-4. For the **Routing strategy**, select **Conditional**. The UI adds a **Rule 1** card and a **Fallback** card, each with a **Condition** and a **Target model**.
-5. In **Rule 1**, replace the **Condition** with `request.headers["x-tier"] == "free"`, and select `openai-fast` as the **Target model**.
+2. Откройте **LLM** > **Models** и нажмите **Add virtual model**.
+3. Введите `adaptive` в поле **Virtual model name**.
+4. В **Routing strategy** выберите **Conditional**. Веб-интерфейс добавит карточки **Rule 1** и **Fallback**, в каждой — **Condition** и **Target model**.
+5. В **Rule 1** замените **Condition** на `request.headers["x-tier"] == "free"` и выберите `openai-fast` в **Target model**.
 
-   {{< reuse-image src="img/ui-llm-virtual-model-conditional.png" srcDark="img/ui-llm-virtual-model-conditional-dark.png" alt="Add virtual model drawer for the adaptive virtual model with rule 1 that sends x-tier free requests to openai-fast" >}}
+   {{< reuse-image src="img/ui-llm-virtual-model-conditional.png" srcDark="img/ui-llm-virtual-model-conditional-dark.png" alt="Панель виртуальной модели adaptive с правилом 1, направляющим запросы x-tier free в openai-fast" >}}
 
-6. In the **Fallback** card, enter `request.headers["x-tier"] == "pro"` as the **Condition**, and select `openai-smart` as the **Target model**. With a condition, the card becomes **Rule 2**.
+6. В карточке **Fallback** введите `request.headers["x-tier"] == "pro"` в **Condition** и выберите `openai-smart` в **Target model**. С условием карточка становится **Rule 2**.
 
-   {{< reuse-image src="img/ui-llm-virtual-model-conditional-rule-2.png" srcDark="img/ui-llm-virtual-model-conditional-rule-2-dark.png" alt="Add virtual model drawer scrolled to rule 2, which sends x-tier pro requests to openai-smart" >}}
+   {{< reuse-image src="img/ui-llm-virtual-model-conditional-rule-2.png" srcDark="img/ui-llm-virtual-model-conditional-rule-2-dark.png" alt="Панель виртуальной модели с правилом 2, направляющим запросы x-tier pro в openai-smart" >}}
 
-7. Click **Save virtual model**.
+7. Нажмите **Save virtual model**.
 
-To send requests that match no condition to a default model, leave the **Condition** of the last card empty. Only the last card can omit a condition.
+Чтобы отправлять запросы без совпадений модели по умолчанию, оставьте **Condition** последней карточки пустым. Не задавать условие можно только в последней карточке.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 llm:
   models:
@@ -336,11 +335,11 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Callout routing {#callout-routing}
+### Внешняя маршрутизация {#callout-routing}
 
-Use `routing.callout` to send each request to an external HTTP service that selects the target model. Use callout routing when the routing decision depends on logic outside the configuration, such as a service that scores the complexity of the prompt or tracks the state of an agent session.
+Используйте `routing.callout`, чтобы отправлять каждый запрос внешнему HTTP-сервису, выбирающему целевую модель. Это подходит для решений на основе внешней логики, например оценки сложности промпта или состояния сеанса агента.
 
-Each request to the virtual model triggers a `POST` request to the callout service, which must return a `2xx` response with a JSON body. The callout request carries a `content-type` header and only the headers that you set in `headers`. Client request headers, such as `Authorization` or a session header, are not forwarded. The `transformation` expressions read that response from the `callout` CEL variable. `callout.body` is the decoded JSON body and `callout.headers` holds the response headers. The `model` expression selects the target. The other `transformation` keys set fields in the request body before the request goes to the selected model.
+Каждый запрос виртуальной модели вызывает `POST` к внешнему сервису, который должен вернуть `2xx` с телом JSON. Запрос содержит `content-type` и только заголовки, заданные в `headers`. Клиентские заголовки, например `Authorization` или заголовок сеанса, не пересылаются. Выражения `transformation` читают ответ из переменной CEL `callout`: `callout.body` — декодированное тело JSON, `callout.headers` — заголовки ответа. Выражение `model` выбирает назначение. Остальные ключи `transformation` задают поля тела до отправки выбранной модели.
 
 ```yaml
 llm:
@@ -373,34 +372,34 @@ llm:
           ttl: 10m
 ```
 
-In this example, a client requests the `auto` virtual model. The callout service at `http://127.0.0.1:8000/route` receives the request messages and returns a body such as `{"model": "gpt-5.6-terra", "reasoning_effort": "medium"}`. The request goes to `gpt-5.6-terra` with `reasoning_effort` set to `medium`. Requests with the same `x-session-id` header reuse the first response for 10 minutes, so the session stays on one model.
+В примере клиент запрашивает виртуальную модель `auto`. Внешний сервис `http://127.0.0.1:8000/route` получает сообщения запроса и возвращает, например, `{"model": "gpt-5.6-terra", "reasoning_effort": "medium"}`. Запрос идёт к `gpt-5.6-terra` с `reasoning_effort: medium`. Запросы с тем же `x-session-id` используют первый ответ 10 минут, закрепляя сеанс за одной моделью.
 
-The request goes to the fallback model `gpt-5.6-luna` when one of the following happens:
+Запрос направляется резервной модели `gpt-5.6-luna` в следующих случаях:
 
-- The callout service cannot be reached, or does not respond within the timeout.
-- The response status is not `2xx`, or the response body is not JSON.
-- The `model` expression fails or does not return a string.
-- The selected model does not match an entry in `llm.models[]`.
+- Внешний сервис недоступен или превышает тайм-аут.
+- Статус ответа не `2xx` или тело не является JSON.
+- Выражение `model` завершается ошибкой или возвращает не строку.
+- Выбранная модель отсутствует в `llm.models[]`.
 
-The fallback model gets the request without the `transformation` changes.
+Резервная модель получает запрос без изменений `transformation`.
 
-Use the following fields to configure callout routing:
+Для внешней маршрутизации используйте следующие поля:
 
-| Field | Description |
+| Поле | Описание |
 | -- | -- |
-| `host` | The callout service, as a URL that can include the request path, such as `https://router.example.com/v1/route`. An `https` URL turns on TLS. Without a path, the request goes to `/`. |
-| `backend` | Instead of `host`, a backend from the top-level `backends` list, written as `/<name>`, such as `/router`. A bare name such as `router` fails every callout with a `service not found` error. |
-| `name` and `port` | Instead of `host`, a service from the top-level `services` list and the port to call, set directly on `callout`. |
-| `policies` | Optional backend policies for the connection to the callout service, such as TLS, authentication, and timeouts. The default request timeout is 10 seconds. |
-| `body` | Optional CEL expression that builds the callout request body. A string or bytes value is sent as is, and any other value is sent as JSON. If you omit `body`, the callout service receives the original request body. |
-| `headers` | Optional map of headers to set on the callout request. Each value is a CEL expression, so quote a literal string twice, such as `'"Bearer router-token"'`. To pass a client header to the callout service, read it from the request, such as `x-session-id: request.headers["x-session-id"]`. If an expression fails, such as when the client did not send that header, the header is left out. Keys can also be the `:path`, `:method`, and `:authority` pseudo-headers. A `backend` or service target has no path, so set `":path": '"/v1/route"'` to call a path other than `/`. |
-| `transformation` | Required map of request body fields to CEL expressions that read `callout`. The `model` key is required. The other keys override fields in the request body. If a key's expression fails, such as when the response does not contain the field, that field is removed from the request. The keys apply only to requests that carry the model in a JSON body. |
-| `failureMode` | Optional. The default, `failClosed`, rejects the request with a `503` response and the `virtual_model_callout_failed` error code. Set `fallback` to the name of an `llm.models[]` entry to route to that model instead. The configuration is rejected if the fallback model does not exist. |
-| `cache` | Optional cache for callout responses. `key` is a list of CEL expressions that make up the cache key. If a key expression fails, such as when the header is missing, the response is not cached. `ttl` is a duration such as `10m`, or a CEL expression that can read `callout` and returns a duration or a timestamp. `maxEntries` sets the maximum number of cached responses. On a cache hit, `transformation` runs against the cached response. |
+| `host` | URL внешнего сервиса, при необходимости с путём, например `https://router.example.com/v1/route`. Схема `https` включает TLS. Без пути запрос идёт в `/`. |
+| `backend` | Вместо `host` — бэкенд верхнего списка `backends` в виде `/<name>`, например `/router`. Имя без косой черты, например `router`, вызывает ошибку `service not found` при каждом вызове. |
+| `name` и `port` | Вместо `host` — сервис из списка верхнего уровня `services` и вызываемый порт, заданные непосредственно в `callout`. |
+| `policies` | Необязательные политики подключения к внешнему сервису, например TLS, аутентификация и тайм-ауты. Стандартный тайм-аут запроса — 10 секунд. |
+| `body` | Необязательное выражение CEL, формирующее тело вызова. Строка или байты отправляются как есть, другое значение — как JSON. Без `body` внешний сервис получает исходное тело запроса. |
+| `headers` | Необязательное отображение заголовков вызова. Значения — выражения CEL, поэтому строковый литерал требует двух уровней кавычек, например `'"Bearer router-token"'`. Для передачи клиентского заголовка читайте его из запроса: `x-session-id: request.headers["x-session-id"]`. При ошибке выражения, например отсутствии заголовка, заголовок опускается. Ключами могут быть `:path`, `:method` и `:authority`. У назначения `backend` или сервиса нет пути: задайте `":path": '"/v1/route"'` для пути, отличного от `/`. |
+| `transformation` | Обязательное отображение полей тела запроса в выражения CEL, читающие `callout`. Ключ `model` обязателен, остальные переопределяют поля тела. При ошибке выражения, например отсутствии поля в ответе, поле удаляется из запроса. Ключи действуют только для запросов с моделью в теле JSON. |
+| `failureMode` | Необязательно. Стандартный `failClosed` отклоняет запрос с `503` и кодом `virtual_model_callout_failed`. Задайте `fallback` именем записи `llm.models[]` для отправки резервной модели. Конфигурация отклоняется, если такой модели нет. |
+| `cache` | Необязательный кэш внешних ответов. `key` — список выражений CEL, формирующих ключ кэша. При ошибке выражения, например отсутствии заголовка, ответ не кэшируется. `ttl` — длительность вроде `10m` или выражение CEL, читающее `callout` и возвращающее длительность либо временную метку. `maxEntries` ограничивает число ответов. При попадании в кэш `transformation` выполняется над сохранённым ответом. |
 
-For complete examples that include a callout service, see [`llm-callout-jev`](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/llm-callout-jev) and [`llm-callout-switchyard`](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/llm-callout-switchyard) in the agentgateway repository.
+Полные примеры с внешним сервисом см. в [`llm-callout-jev`](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/llm-callout-jev) и [`llm-callout-switchyard`](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/llm-callout-switchyard) репозитория agentgateway.
 
 > [!NOTE]
-> For reusable provider defaults in simplified mode, see [Multiple LLM providers]({{< link-hextra path="/integrations/llm/providers/multiple-llms/" >}}).
+> Об общих настройках провайдеров в упрощённом режиме см. [Несколько провайдеров LLM]({{< link-hextra path="/integrations/llm/providers/multiple-llms/" >}}).
 
-To inspect or update virtual models and their target models on a running gateway from the command line, see [Manage config resources with agctl]({{< link-hextra path="/documentation/operations/config-resources/#agctl" >}}).
+О просмотре и изменении виртуальных моделей и их назначений на работающем шлюзе из командной строки см. [Управление ресурсами конфигурации с помощью agctl]({{< link-hextra path="/documentation/operations/config-resources/#agctl" >}}).

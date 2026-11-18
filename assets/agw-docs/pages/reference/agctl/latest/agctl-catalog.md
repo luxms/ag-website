@@ -1,25 +1,25 @@
-Manage model catalogs
+Управление каталогами моделей
 
-### Synopsis
+### Описание {#synopsis}
 
-Manage agentgateway model catalogs.
+Управление каталогами моделей agentgateway.
 
-Use subcommands to import catalog data from supported sources.
+Используйте подкоманды для импорта данных каталога из поддерживаемых источников.
 
-### Options
+### Параметры {#options}
 
 ```
   -h, --help   help for catalog
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl](../agctl/)	 - agctl controls and inspects Agentgateway resources
-* [agctl catalog import](../agctl-catalog-import/)	 - Import a model catalog
+* [agctl](../agctl/)	 - agctl управляет ресурсами agentgateway и позволяет их просматривать
+* [agctl catalog import](../agctl-catalog-import/)	 - Импорт каталога моделей
 

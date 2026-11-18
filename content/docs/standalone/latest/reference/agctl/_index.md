@@ -1,18 +1,18 @@
 ---
-title: agctl CLI reference
+title: Справочник CLI agctl
 weight: 25
-description: Reference for the agctl command-line tool.
+description: Справочник по инструменту командной строки agctl.
 aliases:
   - /docs/standalone/latest/reference/agctl/agctl-controller/
   - /docs/standalone/latest/reference/agctl/agctl-controller-log/
   - /docs/standalone/latest/reference/agctl/agctl-migrate/
 ---
 
-Reference for `agctl`, the command-line tool that you use to inspect and debug agentgateway. The pages in this section are generated from the `agctl` source.
+Справочник по `agctl` — инструменту командной строки для проверки и отладки agentgateway. Страницы этого раздела сгенерированы из исходного кода `agctl`.
 
-To install `agctl`, see [Install agctl]({{< link-hextra path="/documentation/operations/agctl" >}}).
+Инструкции по установке `agctl` приведены в разделе [Установка agctl]({{< link-hextra path="/documentation/operations/agctl" >}}).
 
-To generate a model catalog with `agctl catalog import` and wire it into agentgateway, see [Model costs]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}).
+О создании каталога моделей с помощью `agctl catalog import` и его подключении к agentgateway см. раздел [Стоимость моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}).
 
 > [!WARNING]
 > {{< reuse "agw-docs/snippets/feature-experimental.md">}}

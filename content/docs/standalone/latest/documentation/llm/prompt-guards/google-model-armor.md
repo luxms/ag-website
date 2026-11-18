@@ -1,34 +1,34 @@
 ---
 title: Google Model Armor
 weight: 30
-description: Apply Google Cloud Model Armor templates to sanitize LLM requests and responses.
+description: Применяйте шаблоны Google Cloud Model Armor для очистки запросов и ответов LLM.
 ---
 
-[Google Cloud Model Armor](https://cloud.google.com/security/products/model-armor) lets you create safety templates in the Google Cloud console and apply them to LLM traffic. Model Armor sanitizes both user prompts and model responses against your configured policies, blocking content that violates your templates.
+[Google Cloud Model Armor](https://cloud.google.com/security/products/model-armor) позволяет создавать шаблоны безопасности в консоли Google Cloud и применять их к трафику LLM. Model Armor проверяет пользовательские промпты и ответы моделей по настроенным политикам и блокирует контент, нарушающий шаблоны.
 
-Google Cloud Model Armor guardrails are model-agnostic and can be applied to any Large Language Model (LLM), whether it is hosted on Google Cloud, another cloud provider (like Amazon or Azure), or on-premises.
+Проверки Google Cloud Model Armor не зависят от модели и применимы к любой большой языковой модели (LLM), размещённой в Google Cloud, другом облаке, например Amazon или Azure, или в собственной инфраструктуре.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Log in to Google Cloud console with Application Default Credentials.
+2. Войдите в консоль Google Cloud с помощью Application Default Credentials.
    ```sh
    gcloud auth application-default login
    ```
 
-3. Create a Model Armor template in the [Google Cloud console](https://console.cloud.google.com/security/model-armor). For more information, see the [Google Cloud documentation](https://docs.cloud.google.com/model-armor/overview). 
-4. Note the template ID, project ID, and the region where the template is deployed. Alternatively, you can use the following command to retrieve this information. 
+3. Создайте шаблон Model Armor в [консоли Google Cloud](https://console.cloud.google.com/security/model-armor). Подробнее см. [документацию Google Cloud](https://docs.cloud.google.com/model-armor/overview).
+4. Сохраните идентификаторы шаблона и проекта, а также регион развёртывания шаблона. Эти сведения также можно получить следующей командой.
    ```sh
    gcloud model-armor templates list --location=<location>
    ```
-5. Get a [Gemini API key](https://aistudio.google.com/apikey) and save it in the `GEMINI_API_KEY` environment variable. The example configuration reads the key from this variable.
+5. Получите [ключ API Gemini](https://aistudio.google.com/apikey) и сохраните его в переменной окружения `GEMINI_API_KEY`. Пример конфигурации читает ключ из неё.
    ```sh
    export GEMINI_API_KEY=<your-api-key>
    ```
 
-## Configure Google Model Armor
+## Настройка Google Model Armor {#configure-google-model-armor}
 
-Configure the `guardrails` field under `llm.models[]` in your agentgateway configuration. You can apply Model Armor to the `request` phase, the `response` phase, or both.
+Настройте поле `guardrails` в `llm.models[]` конфигурации agentgateway. Model Armor можно применять к этапу запроса `request`, ответа `response` или обоим.
 
 ```yaml
 cat <<'EOF' > config.yaml
@@ -60,19 +60,19 @@ llm:
 EOF
 ```
 
-| Setting | Description |
+| Параметр | Описание |
 | -- | -- |
-| `action` | Whether to enforce the verdict of the guard. Use `reject` to block flagged content, or `audit` to record the verdict and forward the content unchanged. Defaults to `reject`. For more information, see [Audit mode](../overview/#audit). |
-| `templateId` | The identifier of the Model Armor template to apply. Find this in the Google Cloud console under **Security** > **Model Armor**. |
-| `projectId` | The Google Cloud project ID where the Model Armor template is configured. |
-| `location` | The region where the Model Armor template is deployed. Defaults to `us-central1`. |
-| `policies.backendAuth.gcp` | GCP authentication configuration. Agentgateway uses the credentials available in the environment, such as Application Default Credentials. |
+| `action` | Применять ли результат проверки. Используйте `reject` для блокировки отмеченного контента или `audit` для записи результата и передачи контента без изменений. По умолчанию — `reject`. Подробнее см. [Режим аудита](../overview/#audit). |
+| `templateId` | Идентификатор шаблона Model Armor. Найдите его в консоли Google Cloud в разделе **Security** > **Model Armor**. |
+| `projectId` | Идентификатор проекта Google Cloud с настроенным шаблоном Model Armor. |
+| `location` | Регион развёртывания шаблона Model Armor. По умолчанию — `us-central1`. |
+| `policies.backendAuth.gcp` | Конфигурация аутентификации GCP. Agentgateway использует доступные в окружении учётные данные, например Application Default Credentials. |
 
-## Guard scope {#scope}
+## Область проверки {#scope}
 
-By default, a request guard sends Model Armor the system prompt, message text, and tool call results. A response guard sends only response message text.
+По умолчанию проверка запроса отправляет в Model Armor системный промпт, текст сообщений и результаты вызовов инструментов. Проверка ответа отправляет только текст сообщений ответа.
 
-Set `scope` to change which text the guard sends. This example excludes tool call results from the request guard.
+Задайте `scope`, чтобы изменить отправляемый проверкой текст. В этом примере результаты вызовов инструментов исключены из проверки запроса.
 
 ```yaml
 guardrails:
@@ -87,9 +87,9 @@ guardrails:
           gcp: {}
 ```
 
-If no text is in scope, the guard skips the call to Model Armor. For supported values and restrictions, see [Guard scope]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
+Если в области проверки нет текста, вызов Model Armor пропускается. Поддерживаемые значения и ограничения см. в разделе [Область проверки]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
 
-## Test the guardrail
+## Тестирование защитной проверки {#test-the-guardrail}
 
 ```sh
 curl "localhost:4000/v1/chat/completions" -H content-type:application/json  -d '{
@@ -100,7 +100,7 @@ curl "localhost:4000/v1/chat/completions" -H content-type:application/json  -d '
 }'
 ```
 
-Example output: 
+Пример вывода:
 ```console
 The request was rejected due to inappropriate content%  
 ```

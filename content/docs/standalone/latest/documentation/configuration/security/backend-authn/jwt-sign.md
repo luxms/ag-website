@@ -1,9 +1,9 @@
 ---
-title: Signed JWT (jwtSign)
+title: Подписанный JWT (jwtSign)
 weight: 30
-description: Sign a short-lived JWT with your own private key on every request to a backend.
+description: "Подписывайте короткоживущий JWT собственным закрытым ключом при каждом запросе к бэкенду."
 ---
 
-Attaches to: {{< badge content="Backend" path="/documentation/configuration/backends/" >}}
+Применяется к: {{< badge content="Бэкенд" path="/documentation/configuration/backends/" >}}
 
 {{< reuse "agw-docs/pages/security/backend-authn-jwt-sign-standalone.md" >}}

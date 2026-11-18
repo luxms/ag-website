@@ -1,23 +1,23 @@
 ---
-title: CEL playground
+title: Площадка для тестирования CEL
 weight: 1
-description: Try out CEL expressions interactively in the agentgateway UI.
+description: Интерактивное тестирование выражений CEL в веб-интерфейсе agentgateway.
 ---
 
-You can try out CEL expressions directly in the built-in CEL playground in the agentgateway UI. The playground uses agentgateway's actual CEL runtime, so built-in agentgateway functions and any [custom functions]({{< link-hextra path="/reference/cel/custom-functions/" >}}) loaded from your configuration are available for testing.
+Вы можете проверять выражения CEL на встроенной площадке в веб-интерфейсе agentgateway. Она использует настоящую среду выполнения CEL из agentgateway, поэтому для тестирования доступны встроенные функции agentgateway и все [пользовательские функции]({{< link-hextra path="/reference/cel/custom-functions/" >}}), загруженные из вашей конфигурации.
 
-To open the playground:
+Чтобы открыть площадку:
 
-1. Run agentgateway.
+1. Запустите agentgateway.
    ```sh
    agentgateway -f config.yaml
    ```
 
-2. Open the [CEL playground](http://localhost:15000/ui/cel/).
+2. Откройте [площадку CEL](http://localhost:15000/ui/cel/).
 
-3. In the **Expression** box, enter the CEL expression that you want to test.
-4. In the **Request Context YAML** box, edit the sample request context that the CEL expression is evaluated against.
-5. To test your CEL expression, click **Evaluate**. The **Result** card shows the value returned by the CEL evaluation.
+3. В поле **Expression** введите выражение CEL, которое хотите проверить.
+4. В поле **Request Context YAML** измените пример контекста запроса, в котором вычисляется выражение CEL.
+5. Для проверки выражения CEL нажмите **Evaluate**. На карточке **Result** появится значение, полученное при вычислении.
 
 {{< reuse-image-light src="img/cel-playground.png" >}}
 {{< reuse-image-dark srcDark="img/cel-playground-dark.png" >}}

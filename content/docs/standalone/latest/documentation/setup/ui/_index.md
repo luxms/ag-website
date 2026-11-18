@@ -1,7 +1,7 @@
 ---
-title: UI
+title: Веб-интерфейс
 weight: 20
-description: Use the agentgateway UI to view and manage your standalone proxy configuration in real time.
+description: "Просматривайте и изменяйте конфигурацию автономного прокси agentgateway через веб-интерфейс в реальном времени."
 aliases:
   - ../../deployment/helm/ui/
 ---

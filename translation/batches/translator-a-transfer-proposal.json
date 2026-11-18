@@ -1,0 +1,21 @@
+{
+  "owner": "root",
+  "files": [
+    "content/docs/standalone/latest/integrations/auth/tailscale.md",
+    "content/docs/standalone/latest/integrations/auth/keycloak.md",
+    "content/docs/standalone/latest/integrations/auth/entra.md",
+    "content/docs/standalone/latest/integrations/auth/authentik.md",
+    "content/docs/standalone/latest/integrations/auth/descope.md",
+    "content/docs/standalone/latest/integrations/auth/auth0.md",
+    "content/docs/standalone/latest/integrations/auth/oauth2-proxy.md",
+    "content/docs/standalone/latest/integrations/auth/okta.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/gcp.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/aws.md",
+    "content/docs/standalone/latest/integrations/cloud-providers/azure.md",
+    "content/docs/standalone/latest/integrations/web-uis/librechat.md",
+    "content/docs/standalone/latest/integrations/web-uis/goose.md",
+    "content/docs/standalone/latest/integrations/web-uis/open-webui.md",
+    "content/docs/standalone/latest/integrations/web-uis/chatbot-ui.md"
+  ],
+  "state": "proposed"
+}

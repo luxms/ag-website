@@ -1,9 +1,9 @@
 ---
-title: Integrations
+title: Интеграции
 weight: 65
-description: Integrate and connect with third-party tools and platforms.
+description: Подключение сторонних инструментов и платформ.
 ---
 
-Integrate agentgateway with your existing infrastructure and tools.
+Интегрируйте agentgateway с существующей инфраструктурой и инструментами.
 
 

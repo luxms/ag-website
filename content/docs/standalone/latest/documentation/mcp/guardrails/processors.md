@@ -1,7 +1,7 @@
 ---
-title: Guardrail processors
+title: Процессоры защитных правил
 weight: 15
-description: Inspect, mutate, or reject MCP requests and responses with in-process CEL expressions or a remote ExtMCP policy server.
+description: "Проверяйте, изменяйте или отклоняйте запросы и ответы MCP с помощью локальных выражений CEL или удалённого сервера политик ExtMCP."
 ---
 
 {{< reuse "agw-docs/pages/agentgateway/mcp/mcp-guardrails-processors.md" >}}

@@ -1,10 +1,10 @@
-Use [`docker compose`](https://docs.docker.com/compose/install/linux/) to spin up a Jaeger instance with the following components: 
-* An OpenTelemetry collector that receives traces from the agentgateway and forwards them to Jaeger. The collector is exposed on `http://localhost:4317`. 
-* A Jaeger agent that receives the collected traces. The agent is exposed on `http://localhost:14268`. 
-* A Jaeger UI that is exposed on `http://localhost:16686`. 
+Используйте [`docker compose`](https://docs.docker.com/compose/install/linux/), чтобы запустить Jaeger со следующими компонентами:
+* Коллектор OpenTelemetry, который получает трассировки от agentgateway и передаёт их в Jaeger. Коллектор доступен по адресу `http://localhost:4317`.
+* Агент Jaeger, который получает собранные трассировки. Агент доступен по адресу `http://localhost:14268`.
+* Веб-интерфейс Jaeger, доступный по адресу `http://localhost:16686`.
 
-Steps to create a Jaeger instance:
-1. Create the OpenTelemetry collector configuration file in your current directory. The Compose file in the next step mounts this file into the collector container. Both files are sourced from the [`examples/mcp-telemetry`](https://github.com/agentgateway/agentgateway/tree/main/examples/mcp-telemetry) directory in the agentgateway repository. 
+Порядок создания экземпляра Jaeger:
+1. Создайте файл конфигурации коллектора OpenTelemetry в текущем каталоге. Файл Compose на следующем шаге монтирует его в контейнер коллектора. Оба файла взяты из каталога [`examples/mcp-telemetry`](https://github.com/agentgateway/agentgateway/tree/main/examples/mcp-telemetry) репозитория agentgateway.
 
    ```sh
    cat > otel-collector-config.yaml <<'EOF'
@@ -12,7 +12,7 @@ Steps to create a Jaeger instance:
    EOF
    ```
 
-2. Spin up the Jaeger and collector containers. 
+2. Запустите контейнеры Jaeger и коллектора.
 
    ```sh
    docker compose -f - up -d <<EOF

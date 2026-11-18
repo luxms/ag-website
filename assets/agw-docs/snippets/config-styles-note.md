@@ -1,2 +1,2 @@
 > [!NOTE]
-> Agentgateway supports more than one configuration style. Where a feature can also be configured in the simplified `llm` or `mcp` modes, the examples on this page show each option in tabs. For more information, see [Routing-based configuration]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).
+> Agentgateway поддерживает несколько стилей конфигурации. Если функцию можно настроить и в упрощённых режимах `llm` или `mcp`, примеры на этой странице показывают каждый вариант на отдельной вкладке. Подробнее см. в разделе [Конфигурация на основе маршрутов]({{< link-hextra path="/documentation/llm/configuration-modes/" >}}).

@@ -1,7 +1,7 @@
 ---
-title: Configuration storage
+title: Хранение конфигурации
 weight: 30
-description: Choose whether agentgateway stores UI-managed configuration in your config file, in a database, or not at all.
+description: "Выберите, где agentgateway хранит конфигурацию, изменяемую через веб-интерфейс: в файле, в базе данных или нигде."
 aliases:
   - ../../deployment/helm/storage/
 ---

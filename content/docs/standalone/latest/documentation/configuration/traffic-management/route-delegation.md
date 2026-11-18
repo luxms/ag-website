@@ -1,24 +1,24 @@
 ---
-title: Route delegation
+title: Делегирование маршрутов
 weight: 15
-description: Delegate routing decisions to route groups for independent team management.
+description: "Передавайте решения о маршрутизации группам маршрутов для независимого управления командами."
 ---
 
-Delegate routing decisions from a parent route to a set of child routes defined in a route group. Route delegation lets you break up large routing configurations into smaller, independently managed pieces.
+Передавайте решения о маршрутизации от родительского маршрута дочерним маршрутам группы. Делегирование позволяет разделить большую конфигурацию маршрутизации на меньшие независимо управляемые части.
 
-## About
+## Обзор {#about}
 
-As your gateway manages traffic for more routes, managing all routing rules in a single configuration becomes difficult. Route delegation lets you split routing configurations so that different teams can own their routes independently.
+С ростом числа маршрутов управлять всеми правилами в одной конфигурации становится сложнее. Делегирование разделяет конфигурацию, позволяя командам независимо управлять своими маршрутами.
 
-In standalone mode, route delegation uses **route groups**. A parent route references a route group as its backend, and the route group contains child routes that handle more specific paths within the parent's prefix.
+В автономном режиме делегирование использует **группы маршрутов**. Родительский маршрут ссылается на группу как на бэкенд. Группа содержит дочерние маршруты для более конкретных путей внутри префикса родителя.
 
-| Element | Description |
+| Элемент | Описание |
 |---|---|
-| **Parent route** | A route defined on a listener. Instead of routing directly to a backend, it references a `routeGroup` in its `backends` list. The parent must use a `pathPrefix` matcher. |
-| **Route group** | Defined at the top level under `routeGroups`. Contains a `name` and a list of child `routes`. |
-| **Child route** | A route inside a route group. Uses the same matching logic as regular routes (path, headers, query parameters). The child's path must fall within the parent's prefix to be reachable. |
+| **Родительский маршрут** | Маршрут слушателя. Вместо прямой передачи бэкенду он ссылается на `routeGroup` в списке `backends`. Родитель должен использовать условие `pathPrefix`. |
+| **Группа маршрутов** | Задаётся на верхнем уровне в `routeGroups`. Содержит `name` и список дочерних `routes`. |
+| **Дочерний маршрут** | Маршрут внутри группы. Использует обычную логику сопоставления: путь, заголовки и параметры запроса. Для доступности путь должен попадать под префикс родителя. |
 
-### Example request flow
+### Пример обработки запроса {#example-request-flow}
 
 ```
 Request: /anything/team1/foo
@@ -38,28 +38,28 @@ Request: /anything/team1/foo
    Backend: team1-foo.example.com:8080
 ```
 
-### More details
+### Дополнительные сведения {#more-details}
 
-Review more details about how route delegation works in standalone mode.
+Ознакомьтесь с особенностями делегирования маршрутов в автономном режиме.
 
-| Area | Description |
+| Аспект | Описание |
 |---|---|
-| Parent path matcher | A parent route that delegates to a route group must use a `pathPrefix` matcher. |
-| Child path scope | Child routes must match a path that falls within the parent's prefix. For example, if the parent matches `/api`, a child must match a path starting with `/api`. |
-| Cyclic delegation | Agentgateway does not allow cyclic delegation. If route group A delegates to B, and B delegates back to A, agentgateway detects the cycle at runtime and returns a `500` response. See [Error responses](#error-responses). |
-| Missing route group | If a route references a `routeGroup` that does not exist, agentgateway returns a `404` response for that route, the same as a path with no match. See [Error responses](#error-responses). |
+| Условие пути родителя | Родительский маршрут, делегирующий группе, должен использовать условие `pathPrefix`. |
+| Область пути дочернего маршрута | Пути дочерних маршрутов должны попадать под префикс родителя. Например, для родителя `/api` путь дочернего маршрута должен начинаться с `/api`. |
+| Циклическое делегирование | Agentgateway не допускает циклического делегирования. Если группа A делегирует группе B, а B — обратно A, agentgateway обнаруживает цикл во время выполнения и возвращает `500`. См. [Ответы об ошибках](#error-responses). |
+| Отсутствующая группа маршрутов | Если маршрут ссылается на несуществующую `routeGroup`, agentgateway возвращает `404`, как для пути без совпадений. См. [Ответы об ошибках](#error-responses). |
 
-## Before you begin
+## Перед началом {#before-you-begin}
 
 {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-## Basic delegation
+## Простое делегирование {#basic-delegation}
 
-Delegate traffic from a parent route to a route group with two child routes.
+Делегируйте трафик родительского маршрута группе с двумя дочерними маршрутами.
 
-In this example, a parent route matches the `/anything/team1` prefix and delegates to a route group called `team1-routes`. The route group contains two child routes: `child-foo` matches `/anything/team1/foo` and `child-bar` matches `/anything/team1/bar`.
+В этом примере родительский маршрут сопоставляет префикс `/anything/team1` и делегирует группе `team1-routes`. В ней два дочерних маршрута: `child-foo` для `/anything/team1/foo` и `child-bar` для `/anything/team1/bar`.
 
-1. Create the configuration file.
+1. Создайте файл конфигурации.
 
    ```sh
    cat > config.yaml <<'EOF'
@@ -94,13 +94,13 @@ In this example, a parent route matches the `/anything/team1` prefix and delegat
    EOF
    ```
 
-2. Run the gateway.
+2. Запустите шлюз.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. Test the routes.
+3. Проверьте маршруты.
 
    ```sh
    # Matches parent -> delegates to team1-routes -> matches child-foo
@@ -116,16 +116,16 @@ In this example, a parent route matches the `/anything/team1` prefix and delegat
    curl -i 127.0.0.1:3000/other
    ```
 
-## Header and query matching
+## Сопоставление заголовков и параметров запроса {#header-and-query-matching}
 
-Parent routes can include header and query parameter matchers that control which requests are delegated. Child routes can independently define their own matchers. A request must satisfy both the parent's and the child's matchers to reach a backend.
+Родительские маршруты могут содержать условия заголовков и параметров запроса, определяющие делегируемые запросы. Дочерние маршруты независимо задают собственные условия. Для обращения к бэкенду запрос должен удовлетворять условиям и родителя, и дочернего маршрута.
 
-In this example, a parent route matches `/anything/team1` only when the `x-team` header and `env` query parameter are present. The route group has two child routes:
+В этом примере родитель сопоставляет `/anything/team1` только при наличии заголовка `x-team` и параметра запроса `env`. Группа содержит два дочерних маршрута:
 
-* `child-foo` adds its own header matcher (`x-role`) beyond what the parent requires. A request must include both the parent's and child's matchers to reach the backend.
-* `child-bar` matches on path only, with no additional header or query parameter matchers. Any request that the parent delegates is routed if the path matches.
+* `child-foo` добавляет условие заголовка `x-role` к требованиям родителя. Для доступа к бэкенду запрос должен удовлетворять обоим наборам условий.
+* `child-bar` сопоставляет только путь, без дополнительных условий заголовков и параметров. Любой делегированный родителем запрос маршрутизируется при совпадении пути.
 
-1. Create the configuration file.
+1. Создайте файл конфигурации.
 
    ```sh
    cat > config.yaml <<'EOF'
@@ -172,13 +172,13 @@ In this example, a parent route matches `/anything/team1` only when the `x-team`
    EOF
    ```
 
-2. Run the gateway.
+2. Запустите шлюз.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. Test the routes.
+3. Проверьте маршруты.
 
    ```sh
    # child-foo: parent matchers + child's x-role header -> routed to child-foo
@@ -197,17 +197,15 @@ In this example, a parent route matches `/anything/team1` only when the `x-team`
    curl -i 127.0.0.1:3000/anything/team1/bar
    ```
 
-   The backend hosts in these examples are placeholders, so a request that is
-   routed to a child returns `503` instead of a response from the backend. The
-   `404` responses are the ones that show a request was not delegated.
+   Хосты бэкендов в этих примерах — заглушки, поэтому запрос, переданный дочернему маршруту, возвращает `503` вместо ответа бэкенда. Ответ `404` означает, что запрос не был делегирован.
 
-## Multi-level delegation
+## Многоуровневое делегирование {#multi-level-delegation}
 
-Child routes inside a route group can delegate to other route groups, creating a multi-level delegation hierarchy. Agentgateway detects cycles at runtime and returns an error if a delegation chain loops back to a previously visited route group.
+Дочерние маршруты группы могут делегировать другим группам, образуя многоуровневую иерархию. Agentgateway обнаруживает циклы при выполнении и возвращает ошибку, если цепочка возвращается к уже посещённой группе.
 
-In this example, a parent route delegates `/api` to a route group. One child handles `/api/users` directly, while another child delegates `/api/orders` to a second route group with more specific routes.
+В этом примере родитель делегирует `/api` группе маршрутов. Один дочерний маршрут напрямую обрабатывает `/api/users`, а другой делегирует `/api/orders` второй группе с более конкретными маршрутами.
 
-1. Create the configuration file.
+1. Создайте файл конфигурации.
 
    ```sh
    cat > config.yaml <<'EOF'
@@ -256,13 +254,13 @@ In this example, a parent route delegates `/api` to a route group. One child han
    EOF
    ```
 
-2. Run the gateway.
+2. Запустите шлюз.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. Test the routes.
+3. Проверьте маршруты.
 
    ```sh
    # Parent -> api-routes -> child-users (direct backend)
@@ -278,13 +276,13 @@ In this example, a parent route delegates `/api` to a route group. One child han
    curl -i 127.0.0.1:3000/api/orders/other
    ```
 
-## Policy inheritance
+## Наследование политик {#policy-inheritance}
 
-Policies defined on a parent route are inherited by child routes in the delegation chain. If a child route defines the same type of policy, the child's policy takes precedence.
+Дочерние маршруты в цепочке делегирования наследуют политики родителя. Если дочерний маршрут задаёт политику того же типа, она имеет приоритет.
 
-In this example, a parent route sets a `requestHeaderModifier` policy that adds an `x-parent` header to all requests. One child route inherits this policy, while the other overrides it with its own `requestHeaderModifier` that adds a different header instead.
+В этом примере родитель задаёт `requestHeaderModifier`, добавляющую `x-parent` ко всем запросам. Один дочерний маршрут наследует политику, другой переопределяет её собственной `requestHeaderModifier`, добавляющей другой заголовок.
 
-1. Create the configuration file.
+1. Создайте файл конфигурации.
 
    ```sh
    cat > config.yaml <<'EOF'
@@ -327,13 +325,13 @@ In this example, a parent route sets a `requestHeaderModifier` policy that adds 
    EOF
    ```
 
-2. Run the gateway.
+2. Запустите шлюз.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. Test the routes.
+3. Проверьте маршруты.
 
    ```sh
    # child-inherits: receives x-parent header from parent policy
@@ -343,15 +341,15 @@ In this example, a parent route sets a `requestHeaderModifier` policy that adds 
    curl -i 127.0.0.1:3000/anything/team1/bar
    ```
 
-## Error responses
+## Ответы об ошибках {#error-responses}
 
-Two invalid delegation configurations produce specific error responses, rather than being rejected at validation time.
+Два вида некорректной конфигурации делегирования приводят к определённым ошибкам ответа, а не отклоняются при проверке конфигурации.
 
-### Cyclic delegation
+### Циклическое делегирование {#cyclic-delegation}
 
-Agentgateway does not allow cyclic delegation. If route group A delegates to B, and B delegates back to A, agentgateway detects the cycle at runtime and returns a `500` response. The cycle is not caught by `--validate-only`, because static validation does not follow `routeGroup` references.
+Agentgateway не допускает циклического делегирования. Если группа A делегирует группе B, а B — обратно A, agentgateway обнаруживает цикл во время выполнения и возвращает `500`. `--validate-only` не выявляет цикл: статическая проверка не следует по ссылкам `routeGroup`.
 
-1. Create the configuration file.
+1. Создайте файл конфигурации.
 
    ```sh
    cat > config-cycle.yaml <<'EOF'
@@ -388,24 +386,24 @@ Agentgateway does not allow cyclic delegation. If route group A delegates to B, 
    EOF
    ```
 
-2. Run the gateway.
+2. Запустите шлюз.
 
    ```sh
    agentgateway -f config-cycle.yaml
    ```
 
-3. Test the route.
+3. Проверьте маршрут.
 
    ```sh
    # group-a -> group-b -> group-a is a cycle -> 500
    curl -i 127.0.0.1:3000/a
    ```
 
-### Missing route group
+### Отсутствующая группа маршрутов {#missing-route-group}
 
-If a route references a `routeGroup` that does not exist, agentgateway returns a `404` response for that route, the same as a path with no match.
+Если маршрут ссылается на несуществующую `routeGroup`, agentgateway возвращает `404`, как для пути без совпадений.
 
-1. Create the configuration file.
+1. Создайте файл конфигурации.
 
    ```sh
    cat > config-missing-group.yaml <<'EOF'
@@ -424,13 +422,13 @@ If a route references a `routeGroup` that does not exist, agentgateway returns a
    EOF
    ```
 
-2. Run the gateway.
+2. Запустите шлюз.
 
    ```sh
    agentgateway -f config-missing-group.yaml
    ```
 
-3. Test the route.
+3. Проверьте маршрут.
 
    ```sh
    # does-not-exist is not a defined routeGroup -> 404

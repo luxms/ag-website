@@ -1,54 +1,48 @@
-Compare the performance of agentgateway in standalone mode versus a plain Kubernetes Service for inference routing.
+Сравните производительность agentgateway в автономном режиме (standalone) и обычного Kubernetes Service при маршрутизации инференса.
 
-In standalone request scheduler mode, agentgateway runs as a sidecar proxy
-with the [Endpoint Picker Extension (EPP)](https://llm-d.ai/docs/architecture/router/epp) and communicates with it over localhost.
-This benchmark runs that standalone configuration on Kubernetes, without a full
-Gateway API stack.
+В автономном режиме планировщика запросов agentgateway работает как sidecar-прокси вместе с [Endpoint Picker Extension (EPP)](https://llm-d.ai/docs/architecture/router/epp) и взаимодействует с ним через localhost. В этом тесте автономная конфигурация запущена в Kubernetes без полного стека Gateway API.
 
-For setup instructions, see the [inference benchmark README](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/README.md).
+Инструкции по настройке см. в [README тестов инференса](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/README.md).
 
 {{< reuse "agw-docs/pages/agentgateway/benchmarking/environment.md" >}}
 
-## Results
+## Результаты {#results}
 
 {{< reuse "agw-docs/pages/agentgateway/benchmarking/results-notes.md" >}}
 
-| Metric | Kubernetes Service | agentgateway standalone | Change vs. baseline |
+| Метрика | Kubernetes Service | agentgateway в автономном режиме | Изменение относительно базового варианта |
 | :--- | :--- | :--- | :--- |
-| Peak output tokens/s | 6,910 | 16,178 | +134.1% |
-| Achieved requests/s | 6.70 | 16.52 | +146.5% |
-| TTFT p50 (s) | 62.9 | 0.1 | −99.8% |
-| TTFT p90 (s) | 135.6 | 0.2 | −99.8% |
-| ITL p50 (ms) | 30.3 | 52.7 | +73.7% |
+| Пиковое число выходных токенов/с | 6,910 | 16,178 | +134.1% |
+| Достигнутое число запросов/с | 6.70 | 16.52 | +146.5% |
+| TTFT p50 (с) | 62.9 | 0.1 | −99.8% |
+| TTFT p90 (с) | 135.6 | 0.2 | −99.8% |
+| ITL p50 (мс) | 30.3 | 52.7 | +73.7% |
 
-### Token throughput
+### Пропускная способность токенов {#token-throughput}
 
-The charts show input, output, and total token throughput in tokens per second
-across the tested request rates.
+Графики показывают пропускную способность по входным, выходным и всем токенам в токенах в секунду при исследованных частотах запросов.
 
-{{< benchmark-chart src="img/benchmarks/optimized-baseline-v0230-gateway-refresh-20260817/standalone/throughput_vs_qps.png" alt="Input, output, and total token throughput versus requested QPS for agentgateway standalone and the Kubernetes Service baseline." >}}
+{{< benchmark-chart src="img/benchmarks/optimized-baseline-v0230-gateway-refresh-20260817/standalone/throughput_vs_qps.png" alt="Пропускная способность по входным, выходным и всем токенам в зависимости от заданного QPS для agentgateway в автономном режиме и базового Kubernetes Service." >}}
 
-### Mean latency
+### Средняя задержка {#mean-latency}
 
-The charts show mean TTFT, ITL, and NTPOT in milliseconds. The summary table
-reports latency percentiles, with TTFT in seconds and ITL in milliseconds.
+Графики показывают средние TTFT, ITL и NTPOT в миллисекундах. Сводная таблица содержит перцентили задержки: TTFT в секундах, ITL в миллисекундах.
 
-{{< benchmark-chart src="img/benchmarks/optimized-baseline-v0230-gateway-refresh-20260817/standalone/latency_vs_qps.png" alt="Mean TTFT, ITL, and NTPOT in milliseconds versus requested QPS for agentgateway standalone and the Kubernetes Service baseline." >}}
+{{< benchmark-chart src="img/benchmarks/optimized-baseline-v0230-gateway-refresh-20260817/standalone/latency_vs_qps.png" alt="Средние TTFT, ITL и NTPOT в миллисекундах в зависимости от заданного QPS для agentgateway в автономном режиме и базового Kubernetes Service." >}}
 
-### Time to first token (p90)
+### Время до первого токена (p90) {#time-to-first-token-p90}
 
-The chart shows p90 TTFT in milliseconds while the tables report it in seconds.
+График показывает p90 TTFT в миллисекундах, а таблицы — в секундах.
 
-{{< benchmark-chart src="img/benchmarks/optimized-baseline-v0230-gateway-refresh-20260817/standalone/ttft_p90_vs_qps.png" alt="Time to first token (p90) in milliseconds versus requested QPS for agentgateway standalone and the Kubernetes Service baseline." >}}
+{{< benchmark-chart src="img/benchmarks/optimized-baseline-v0230-gateway-refresh-20260817/standalone/ttft_p90_vs_qps.png" alt="Время до первого токена (p90) в миллисекундах в зависимости от заданного QPS для agentgateway в автономном режиме и базового Kubernetes Service." >}}
 
 {{< reuse "agw-docs/pages/agentgateway/benchmarking/latency-caveat.md" >}}
 
-{{< details title="Per-rate breakdown" >}}
+{{< details title="Данные для каждой частоты запросов" >}}
 
-Output throughput is in tokens/s (higher is better); TTFT is in seconds (lower
-is better).
+Пропускная способность вывода указана в токенах/с (больше — лучше), TTFT — в секундах (меньше — лучше).
 
-| Requests/s | Kubernetes Service Output | agentgateway standalone Output | Kubernetes Service TTFT p50 | agentgateway standalone TTFT p50 | Kubernetes Service TTFT p90 | agentgateway standalone TTFT p90 |
+| Запросов/с | Вывод Kubernetes Service | Вывод agentgateway в автономном режиме | Kubernetes Service TTFT p50 | agentgateway в автономном режиме TTFT p50 | Kubernetes Service TTFT p90 | agentgateway в автономном режиме TTFT p90 |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 3 | 1,570 | 1,694 | 0.5 | 0.1 | 0.5 | 0.1 |
 | 10 | 5,113 | 4,723 | 0.5 | 0.1 | 1.0 | 0.2 |
@@ -69,23 +63,19 @@ is better).
 
 {{< /details >}}
 
-## Interpreting ITL
+## Интерпретация ITL {#interpreting-itl}
 
-At a rate of 60 requests/s, agentgateway has higher p50 ITL (52.7 ms versus
-30.3 ms for the Kubernetes Service), but higher throughput and lower time to
-first token. Read ITL together with TTFT and throughput to assess this tradeoff.
+При 60 запросах/с у agentgateway выше p50 ITL (52.7 мс против 30.3 мс у Kubernetes Service), но также выше пропускная способность и меньше время до первого токена. Оценивайте этот компромисс, рассматривая ITL вместе с TTFT и пропускной способностью.
 
 {{< reuse "agw-docs/pages/agentgateway/benchmarking/methodology.md" >}}
 
-## Evidence and reproduction
+## Источники данных и воспроизведение {#evidence-and-reproduction}
 
-The [published report](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/service-vs-agentgateway-standalone/README.md),
-charts, and tables on this page come from campaign `optimized-baseline-v0230-gateway-refresh-20260817`.
+[Опубликованный отчёт](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/service-vs-agentgateway-standalone/README.md), графики и таблицы на этой странице получены в серии тестов `optimized-baseline-v0230-gateway-refresh-20260817`.
 
-- [Normalized metrics (CSV)](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/service-vs-agentgateway-standalone/metrics.csv)
-- [Campaign manifest](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/campaign-manifest.yaml)
-- [Campaign provenance](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/campaign-provenance.yaml)
-- [Benchmark runner and reproduction instructions](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/README.md)
+- [Нормализованные метрики (CSV)](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/service-vs-agentgateway-standalone/metrics.csv)
+- [Манифест серии тестов](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/campaign-manifest.yaml)
+- [Происхождение данных серии тестов](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/reports/llm-d-benchmark/optimized-baseline-qwen3-32b-h100/optimized-baseline-v0230-gateway-refresh-20260817/campaign-provenance.yaml)
+- [Средство запуска тестов и инструкции по воспроизведению](https://github.com/agentgateway/benchmarks/blob/522fc04a595faad40e6cb070d0f2275e1314f1f9/inference/README.md)
 
-Use the campaign manifest's versions and configuration when reproducing these
-results.
+Для воспроизведения этих результатов используйте версии и конфигурацию из манифеста серии тестов.

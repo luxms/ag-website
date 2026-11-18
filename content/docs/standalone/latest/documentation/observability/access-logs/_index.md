@@ -1,5 +1,5 @@
 ---
-title: Access logs
+title: Журналы доступа
 weight: 30
-description: Per-request structured logs capturing HTTP, generative AI, and MCP traffic metadata for every request proxied by agentgateway.
+description: "Структурированные журналы каждого запроса с метаданными HTTP, генеративного ИИ и MCP для всего трафика через agentgateway."
 ---

@@ -1,55 +1,53 @@
+# Russian standalone documentation. The source directory name "latest" is
+# frozen to 1.7.x by translation/source.json; it must not track upstream latest.
 baseURL: "/"
+title: "agentgateway 1.7 — документация"
+defaultContentLanguage: ru
+locale: ru-RU
+defaultContentLanguageInSubdir: false
 enableRobotsTXT: true
-# Derive each page's .Lastmod from its last git commit — no manually maintained
-# front-matter dates. Feeds the sitemap <lastmod> for SEO. Listing "lastmod"
-# before ":git" keeps an explicit front-matter date ahead of the commit date
-# where a page sets one.
 enableGitInfo: true
 frontmatter:
   lastmod: ["lastmod", ":git", "date", "publishDate"]
-canonifyURLs: true
-title: "agentgateway | Agent Connectivity Solved"
-
+disableKinds: [taxonomy, term]
 outputs:
-  home: [HTML, RSS, llms]
+  home: [HTML]
   page: [HTML, markdown]
-  section: [HTML, RSS, markdown, llms]
-
-defaultContentLanguage: en
-  
+  section: [HTML, markdown]
 module:
+  hugoVersion:
+    min: "0.169.0"
   imports:
-    # hextra used to live here as a sibling import; docs-theme-extras
-    # now declares the hextra import itself, so consumers no longer
-    # need to list it separately. The shadowing order stays correct:
-    # docs-theme-extras's own layouts win over the transitively-imported
-    # hextra ones.
     - path: github.com/solo-io/docs-theme-extras
   mounts:
-    - source: "assets"
-      target: "assets"
-    - source: "fonts"
-      target: "static/fonts"
-    - source: "hugo_stats.json"
-      target: "assets/watching/hugo_stats.json"
-
+    - source: content-rus
+      target: content
+    - source: content/docs/standalone/latest
+      target: content/docs/standalone/latest
+    - source: layouts-rus
+      target: layouts
+    - source: layouts
+      target: layouts
+      files:
+        - "! index.html"
+        - "! partials/custom/**"
+        - "! partials/docs/**"
+        - "! robots.txt"
+    - source: assets-rus
+      target: assets
+    - source: assets
+      target: assets
+      files: ["! css/custom.css"]
+    - source: hugo_stats.json
+      target: assets/watching/hugo_stats.json
+    - source: static
+      target: static
+      files: ["! _worker.js", "! _redirects"]
 build:
   writeStats: true
   cachebusters:
-    - source: "assets/watching/hugo_stats\\.json"
-      target: "styles\\.css"
-    - source: "(postcss|tailwind)\\.config\\.js"
-      target: "css"
-    - source: "assets/.*\\.(js|ts|jsx|tsx)"
-      target: "js"
-    - source: "assets/.*\\.(.*)$"
-      target: "$1"
-
-caches:
-  getresource:
-    dir: ":cacheDir/:project"
-    maxAge: 1h  # Cache remote resources for 1 hour to balance freshness and build speed
-
+    - source: assets/watching/hugo_stats\.json
+      target: styles\.css
 markup:
   goldmark:
     extensions:
@@ -60,194 +58,69 @@ markup:
       unsafe: true
   highlight:
     noClasses: false
-
 enableInlineShortcodes: true
-
 menu:
   main:
-    - name: Home
-      url: /
+    - name: Документация
+      pageRef: /docs/standalone/latest/documentation
       weight: 1
-    - name: Docs
-      url: /docs
+    - name: Интеграции
+      pageRef: /docs/standalone/latest/integrations
       weight: 2
-    - name: Models
-      weight: 5
-      url: /models
-    - name: Blog
-      weight: 6
-      url: /blog
-    - name: Enterprise
-      weight: 7
-      url: /enterprise
-    - name: Search
-      weight: 8
+    - name: Справочник
+      pageRef: /docs/standalone/latest/reference
+      weight: 3
+    - name: Поиск
+      weight: 4
       params:
         type: search
-    - name: GitHub
-      weight: 10
-      url: "https://github.com/agentgateway/agentgateway"
-      params:
-        icon: github
-
 params:
-  title: agentgateway
-  description: Agentgateway is an open source HTTP and gRPC proxy and gateway that unifies everyday API traffic with LLM, MCP, and A2A workloads in one data plane — connecting, securing, and observing agent-to-agent, agent-to-tool, and agent-to-LLM communication across any agent framework and environment.
-
-  # Tells docs-theme-extras which brand CSS layer + font stack to load
-  # (see the module's layouts/partials/custom/head-end.html). "oss" loads
-  # brand-oss.css and Open Sans; "enterprise" loads brand-enterprise.css.
+  description: Документация agentgateway 1.7 для автономного режима (standalone).
   themeExtras:
     brand: oss
-    # Canonical production host (scheme + hostname, no trailing slash, no path).
-    # Read by the docs-theme-extras module's `utils/prod-host` partial and reused
-    # across layouts (copy-markdown, llms.txt, page-to-markdown) that emit
-    # absolute URLs which need to resolve when pasted outside the build's
-    # preview URL. Set explicitly here because agw-oss's prod baseURL doesn't
-    # include the host.
-    prodHost: "https://agentgateway.dev"
-
-  # "Download all docs (PDF)" in the Copy-as-Markdown menu on docs pages, added by
-  # the module's copy-markdown.html. Setting `distribution` turns the item on and
-  # selects the solo-io/docs-pdfs release-asset URL shape, which the module
-  # supplies so it is not repeated per consumer:
-  #
-  #   .../releases/download/{product}-{distribution}-{version}/{product}-{distribution}-{version}.pdf
-  #
-  # `{version}` resolves to `kubernetes-latest` or `standalone-latest`, NOT to
-  # `latest`. This site registers `params.sections`, so the theme prefixes the
-  # version segment with the section — without that, both deployment modes ship a
-  # `latest` line and would resolve to one URL, and the workflow uploads with
-  # --clobber, so whichever rendered last would silently sit behind the link on
-  # both. Only /latest/ opts into `book`, so the frozen version trees and /main/
-  # show no item at all.
-  #
-  # `product` is set explicitly because it is otherwise read from
-  # `params.currentProduct` or `params.folder`, and this site sets neither.
-  #
-  # The item is derived from the build, not hand-written: it renders only where
-  # the tree it belongs to carries the `book` output format.
-  pdfDownload:
-    distribution: oss
-    product: agentgateway
-
   navbar:
-    displayTitle: false
-    displayLogo: true
-    logo:
-      path: /logo.svg
-      dark: /logo-dark.svg
-      link: /
-      width: 494
-      height: 100
+    displayTitle: true
+    displayLogo: false
     width: wide
-  images:
-    - /ogimage.png
-
   page:
     width: wide
-    # Tab groups with the same tab names switch together, and the reader's
-    # choice carries across pages (for example, UI vs. Config file).
     tabs:
       sync: true
-
   theme:
     default: light
     displayToggle: true
-
   footer:
     enable: true
     displayCopyright: true
     displayPoweredBy: false
     width: wide
-
-  # Hide the visible "Last updated on <date>" footer; the git date still feeds
-  # the sitemap <lastmod> for SEO.
   displayUpdatedDate: false
-  dateFormat: "January 2, 2006"
-
-  # Search
-  # flexsearch is enabled by default
   search:
     enable: true
     type: flexsearch
-
     flexsearch:
-      # index page by: content | summary | heading | title
-      # `content` indexes the full body keyed by heading anchors, so users
-      # can find terms anywhere on a page (not just in the description) and
-      # results link directly to the matching section.
       index: content
-
   feedback:
-    enable: true
-    issueRepo: agentgateway/website
-
-  llms:
-    docsIntro: agentgateway is an open source proxy and gateway that unifies HTTP, gRPC, LLM, MCP, and A2A traffic in one data plane.
-
+    enable: false
   editURL:
     enable: false
-
-  blog:
-    list:
-      displayTags: true
-
   comments:
     enable: false
-    type: giscus
-
-    giscus:
-      repo: imfing/hextra
-      repoId:
-      category: General
-      categoryId:
-
-  searchbot:
-    urls:
-      websites: https://searchbot.tryhelix.ai/
-      bots: https://searchbot.tryhelix.ai/bots
-
-  # Section tab navigation (docs-theme-extras `docTabs`). Each `id` is a real
-  # directory under EVERY version root — content/docs/<section>/<version>/<id>/ —
-  # and a tab owns every page inside it, so the left nav shows one group at a
-  # time instead of the whole version tree. The band renders only where two or
-  # more of these directories exist in a version, so the content partition and
-  # this config have to land together: `integrations` and `reference` already
-  # existed in every version, so adding this alone would switch tabs on for a
-  # version with no `documentation` directory to root the nav in.
   docTabs:
-    - name: Documentation
+    - name: Документация
       id: documentation
       default: true
-    - name: Integrations
+    - name: Интеграции
       id: integrations
-    - name: Reference
+    - name: Справочник
       id: reference
-    - name: Release notes
+    - name: Примечания к выпуску
       id: release-notes
-
-  # THE version list — the only one. Newest first. Every entry names the
-  # sections it applies to. The contract, in full, with a TOML and a YAML
-  # template: docs-theme-extras USAGE.md, "Versions and sections".
-  #
-  # Both sections happen to ship both versions, so the tags are identical — they
-  # are still written out, because omitting `sections` means "every section" and
-  # would silently claim any section added later ships these too.
   versions:
-    - version: "1.8.x"
-      dropdown: "main"
-      linkVersion: "main"
-      sections: ["kubernetes", "standalone"]
     - version: "1.7.x"
-      dropdown: "1.7 (latest)"
-      linkVersion: "latest"
-      sections: ["kubernetes", "standalone"]
-
-  # Section registry, alphabetical. A section exists because it is a key here.
-  # See docs-theme-extras USAGE.md, "Versions and sections".
+      # Whitespace hides the redundant single-version mobile selector.
+      dropdown: " "
+      linkVersion: latest
+      sections: [standalone]
   sections:
-    kubernetes: {}
     standalone: {}
-
-  gtmContainerID: "GTM-MDMTFJQC"

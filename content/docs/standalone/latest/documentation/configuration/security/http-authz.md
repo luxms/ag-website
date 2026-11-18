@@ -1,40 +1,40 @@
 ---
-title: HTTP authorization
+title: Авторизация HTTP
 weight: 12
-description: Define allow, deny, and require rules using CEL expressions.
+description: "Задавайте правила allow, deny и require с помощью выражений CEL."
 ---
 
-Attaches to: {{< badge content="Route" path="/documentation/configuration/routes/">}}
+Применяется к: {{< badge content="Маршрут" path="/documentation/configuration/routes/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-HTTP {{< gloss "Authorization (AuthZ)" >}}authorization{{< /gloss >}} allows defining rules to allow or deny requests based on their properties, using [CEL expressions]({{< link-hextra path="/reference/cel/" >}}).
+{{< gloss "Authorization (AuthZ)" >}}Авторизация{{< /gloss >}} HTTP позволяет разрешать или запрещать запросы по их свойствам с помощью [выражений CEL]({{< link-hextra path="/reference/cel/" >}}).
 
 > [!NOTE]
-> Try out CEL expressions in the built-in [CEL playground]({{< link-hextra path="/reference/cel/playground/" >}}) in the agentgateway UI before using them in your configuration.
+> Проверяйте выражения CEL во встроенной [песочнице CEL]({{< link-hextra path="/reference/cel/playground/" >}}) веб-интерфейса agentgateway перед использованием в конфигурации.
 
-Policies can define `allow`, `deny`, and `require` rules. Rules are evaluated in this order of precedence:
-1. If there are no rules, the request is allowed.
-2. If any `deny` rule matches, the request is denied.
-3. If any `require` rule does not match, the request is denied. All `require` rules must match for the request to proceed.
-4. If any `allow` rule matches, the request is allowed.
-5. If no rule matched the request, the outcome depends on whether any `allow` rules are configured:
-   - If no `allow` rules are configured, the request is allowed (denylist semantics: `deny` and `require` rules act as a gate, and anything not blocked is permitted).
-   - If `allow` rules are configured, the request is denied (allowlist semantics: only explicitly allowed requests are permitted).
+Политики могут задавать правила `allow`, `deny` и `require`. Порядок проверки:
+1. Если правил нет, запрос разрешается.
+2. Если совпадает любое правило `deny`, запрос отклоняется.
+3. Если любое правило `require` не совпадает, запрос отклоняется. Для продолжения должны совпасть все правила `require`.
+4. Если совпадает любое правило `allow`, запрос разрешается.
+5. Если ни одно правило не совпало, результат зависит от наличия правил `allow`:
+   - Если правил `allow` нет, запрос разрешается: правила `deny` и `require` работают как список запретов, разрешая всё, что не заблокировано.
+   - Если правила `allow` есть, запрос отклоняется: список разрешений пропускает только явно разрешённые запросы.
 
 > [!WARNING]
-> A CEL expression that cannot be evaluated is treated as `false`. For example, if the expression refers to `jwt.aud`, but the request has no JWT. The effect depends on the rule type:
-> - A `require` expression that is `false` (or errors) denies the request (fail-closed).
-> - A `deny` expression that errors does not match, so it does not deny the request (fail-open).
-> - An `allow` expression that errors does not match, so it does not allow the request.
+> Невычислимое выражение CEL трактуется как `false`. Например, выражение может ссылаться на `jwt.aud`, когда запрос не содержит JWT. Результат зависит от типа правила:
+> - Выражение `require`, вернувшее `false` или ошибку, отклоняет запрос (fail-closed).
+> - Ошибка в выражении `deny` означает отсутствие совпадения, поэтому правило не отклоняет запрос (fail-open).
+> - Ошибка в выражении `allow` означает отсутствие совпадения, поэтому правило не разрешает запрос.
 
-You can configure authorization rules in the UI or in your configuration file.
+Правила авторизации можно настроить через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-The following steps add the same `authorization` policy as the **Simplified (LLM)** example in the **Config file** tab.
+Следующие действия добавляют ту же политику `authorization`, что и пример **Упрощённая конфигурация (LLM)** на вкладке **Файл конфигурации**.
 
-1. Create a configuration with an LLM model, but no authorization policy. You add the policy in the UI.
+1. Создайте конфигурацию с моделью LLM без политики авторизации. Политику вы добавите через веб-интерфейс.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    llm:
@@ -44,30 +44,30 @@ The following steps add the same `authorization` policy as the **Simplified (LLM
        params:
          apiKey: "$OPENAI_API_KEY"
    ```
-2. Start agentgateway with this configuration.
-3. Open [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**), and click the **Authorization** tile.
-4. Add each of the following rules. For each rule, click **Add rule**, select the effect from the rule's dropdown, and replace the example expression in the editor.
+2. Запустите agentgateway с этой конфигурацией.
+3. Откройте [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**) и нажмите плитку **Authorization**.
+4. Добавьте каждое из следующих правил. Для каждого нажмите **Add rule**, выберите действие в раскрывающемся списке и замените пример выражения в редакторе.
 
-   | Effect | Expression |
+   | Действие | Выражение |
    |--------|------------|
    | **Allow** | `request.path == "/authz/public"` |
    | **Deny** | `request.path == "/authz/deny"` |
    | **Require** | `jwt.aud == "my-service"` |
    | **Allow** | `request.headers["x-allow"] == "true"` |
 
-   {{< reuse-image src="img/ui-llm-policy-authorization.png" srcDark="img/ui-llm-policy-authorization-dark.png" alt="Authorization policy drawer with allow, deny, require, and allow rules" >}}
+   {{< reuse-image src="img/ui-llm-policy-authorization.png" srcDark="img/ui-llm-policy-authorization-dark.png" alt="Панель политики авторизации с правилами allow, deny, require и allow" >}}
 
-5. Click **Save policy**.
+5. Нажмите **Save policy**.
 
-The UI saves every rule as an object with an `allow`, `deny`, or `require` key. A legacy string rule, such as the last rule in the **Config file** tab, is saved as an `allow` rule, which behaves the same. To try out an expression first, click **Playground** on the rule to open it in the CEL playground.
+Веб-интерфейс сохраняет каждое правило как объект с ключом `allow`, `deny` или `require`. Устаревшее строковое правило, например последнее на вкладке **Файл конфигурации**, сохраняется как `allow` с тем же поведением. Для предварительной проверки выражения нажмите **Playground** у правила, чтобы открыть песочницу CEL.
 
-You can also add an authorization policy in **MCP** > **Policies**, or in the **Route policies** section of a route in **Traffic** > **Routes**.
+Политику авторизации также можно добавить в **MCP** > **Policies** или в разделе **Route policies** маршрута в **Traffic** > **Routes**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -86,7 +86,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -106,7 +106,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -129,18 +129,18 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-### Require rules
+### Правила require {#require-rules}
 
-The `require` rule type expresses mandatory conditions more clearly than double-negative `deny` rules, and it fails closed. For example:
+Тип `require` выражает обязательные условия яснее, чем двойное отрицание в `deny`, и запрещает запрос при ошибке. Например:
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. In the **Authorization** policy drawer, click **Add rule**.
-2. Select **Require** from the rule's dropdown.
-3. Replace the example expression with `jwt.aud == "my-service"`.
-4. Click **Save policy**.
+1. В панели политики **Authorization** нажмите **Add rule**.
+2. Выберите **Require** в раскрывающемся списке правила.
+3. Замените пример выражением `jwt.aud == "my-service"`.
+4. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 authorization:
   rules:
@@ -149,7 +149,7 @@ authorization:
 {{% /tab %}}
 {{< /tabs >}}
 
-You might be tempted to express the same intent with a `deny` rule:
+То же намерение можно попытаться выразить правилом `deny`:
 
 ```yaml
 # NOT equivalent when jwt.aud is missing
@@ -158,30 +158,30 @@ authorization:
   - deny: 'jwt.aud != "my-service"'
 ```
 
-These rules behave the same when a JWT with an audience claim is present, but they differ when the claim is missing. With no JWT, `jwt.aud` is undefined and both expressions error:
+Эти правила одинаково работают при наличии JWT с утверждением аудитории, но различаются при его отсутствии. Без JWT значение `jwt.aud` не определено, и оба выражения возвращают ошибку:
 
-- A failed `require` expression denies the request (fail-closed).
-- A failed `deny` expression does not match and therefore does not deny the request (fail-open). The request might be allowed by other rules. 
+- Ошибка выражения `require` отклоняет запрос (fail-closed).
+- Ошибка выражения `deny` означает отсутствие совпадения и не отклоняет запрос (fail-open). Его могут разрешить другие правила.
 
-For mandatory conditions such as "all requests must have a valid audience claim," prefer `require`, which fails closed.
+Для обязательных условий, например наличия действительного утверждения аудитории во всех запросах, используйте `require`, которое отклоняет запрос при ошибке.
 
-Unlike `allow` rules (where any one match permits the request), all `require` rules must match for the request to proceed.
+Для продолжения должны совпасть все правила `require`. Для `allow` достаточно одного совпадения.
 
-## LLM authorization
+## Авторизация LLM {#llm-authorization}
 
-In simplified LLM mode, you can also apply authorization at the policy layer with `llm.policies.authorization.rules` to require every request on the local listener to be authenticated, and at the model layer with `llm.models[].authorization.rules` to restrict access to a specific model.
+В упрощённом режиме LLM авторизацию также можно задать на уровне политик через `llm.policies.authorization.rules`, требуя аутентификации каждого запроса к локальному слушателю, и на уровне модели через `llm.models[].authorization.rules`, ограничивая доступ к конкретной модели.
 
-Each rule in `llm.models[].authorization.rules` uses the same schema as route authorization:
-- A CEL string (legacy shorthand for `allow`)
-- An object with `allow`
-- An object with `deny`
-- An object with `require`
+Правила `llm.models[].authorization.rules` используют ту же схему, что и авторизация маршрута:
+- Строка CEL (устаревшая краткая форма `allow`).
+- Объект с `allow`.
+- Объект с `deny`.
+- Объект с `require`.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-The following steps add the model-level rules from the **Config file** tab to the `gpt-4` model.
+Следующие действия добавляют правила уровня модели с вкладки **Файл конфигурации** к модели `gpt-4`.
 
-1. Create a configuration with the `gpt-4` model, but no authorization rules, and start agentgateway with it.
+1. Создайте конфигурацию с моделью `gpt-4` без правил авторизации и запустите с ней agentgateway.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    llm:
@@ -192,23 +192,23 @@ The following steps add the model-level rules from the **Config file** tab to th
          model: gpt-4o
          apiKey: "$OPENAI_API_KEY"
    ```
-2. Open [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models) (**LLM** > **Models**), and click the **Edit model** icon for the `gpt-4` model.
-3. Expand **Advanced** > **Model policies** > **Authorization**.
-4. Add each of the following rules. For each rule, click **Add rule**, select the effect from the rule's dropdown, and replace the example expression in the editor.
+2. Откройте [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models) (**LLM** > **Models**) и нажмите значок **Edit model** у модели `gpt-4`.
+3. Разверните **Advanced** > **Model policies** > **Authorization**.
+4. Добавьте каждое из следующих правил. Для каждого нажмите **Add rule**, выберите действие в раскрывающемся списке и замените пример выражения в редакторе.
 
-   | Effect | Expression |
+   | Действие | Выражение |
    |--------|------------|
    | **Require** | `jwt.aud == "llm-api"` |
    | **Deny** | `request.headers["x-org"] == "blocked"` |
    | **Allow** | `request.headers["x-org"] == "engineering"` |
 
-   {{< reuse-image src="img/ui-llm-model-authorization.png" srcDark="img/ui-llm-model-authorization-dark.png" alt="Edit model drawer for gpt-4 with the Authorization model policy and its require, deny, and allow rules" >}}
+   {{< reuse-image src="img/ui-llm-model-authorization.png" srcDark="img/ui-llm-model-authorization-dark.png" alt="Панель редактирования модели gpt-4 с политикой Authorization и правилами require, deny и allow" >}}
 
-5. Click **Apply authorization**, and then click **Save model**.
+5. Нажмите **Apply authorization**, затем **Save model**.
 
-The UI saves the last rule as `allow: request.headers["x-org"] == "engineering"` instead of the legacy string form. Both forms behave the same. To add the policy-layer rules in `llm.policies.authorization`, open **LLM** > **Policies**, and click the **Authorization** tile. Add each rule with **Add rule**, and click **Save policy**.
+Веб-интерфейс сохраняет последнее правило как `allow: request.headers["x-org"] == "engineering"` вместо устаревшей строки. Обе формы работают одинаково. Для добавления правил уровня политик в `llm.policies.authorization` откройте **LLM** > **Policies** и нажмите плитку **Authorization**. Добавьте правила через **Add rule** и нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 llm:
   models:
@@ -226,4 +226,4 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-The LLM models endpoint (`/v1/models`) is also gated by authorization. If a caller does not satisfy authorization rules for a model, that model is not returned. This authorization filtering is separate from [`llm.models[].visibility`]({{< link-hextra path="/documentation/llm/virtual-models/#public-and-internal-models" >}}), which controls whether a model is directly exposed or kept as an internal virtual-model target.
+Конечная точка моделей LLM (`/v1/models`) также защищена авторизацией. Модель не возвращается вызывающему клиенту, если он не удовлетворяет её правилам авторизации. Эта фильтрация независима от [`llm.models[].visibility`]({{< link-hextra path="/documentation/llm/virtual-models/#public-and-internal-models" >}}), определяющего, доступна ли модель напрямую или используется как внутренняя цель виртуальной модели.

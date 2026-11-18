@@ -1,33 +1,33 @@
-Configure [Ollama](https://ollama.com/) to serve local models through agentgateway. Agentgateway 1.3 includes the first-class `ollama` provider and automatically uses `http://localhost:11434/v1` unless you override it.
+Настройте [Ollama](https://ollama.com/) для обслуживания локальных моделей через agentgateway. Agentgateway 1.3 содержит встроенный провайдер `ollama` и автоматически использует `http://localhost:11434/v1`, если вы не переопределили адрес.
 
-## Before you begin
+## Перед началом работы {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
 
-2. Install [Ollama](https://ollama.com/download).
+2. Установите [Ollama](https://ollama.com/download).
 
-3. Make sure that you have at least one model pulled locally.
+3. Убедитесь, что локально загружена хотя бы одна модель.
 
    ```sh
    ollama list
    ```
 
-   If not, pull a model.
+   Если моделей нет, загрузите модель.
 
    ```sh
    ollama pull llama3.2
    ```
 
-## Configure agentgateway
+## Настройка agentgateway {#configure-agentgateway}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-You can configure agentgateway in the UI or in your configuration file.
+Настройте agentgateway через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To create the same configuration in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы создать такую же конфигурацию в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия.
 
-1. Create a configuration file with an empty `llm` section, and start agentgateway.
+1. Создайте файл конфигурации с пустым разделом `llm` и запустите agentgateway.
 
    ```sh
    cat > config.yaml <<'EOF'
@@ -37,29 +37,29 @@ To create the same configuration in the [UI]({{< link-hextra path="/documentatio
    agentgateway -f config.yaml
    ```
 
-2. Add the model.
-   1. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-   2. From the **Provider** dropdown, select **Ollama**.
-   3. Keep the default `ollama/*` in the **Incoming model match** field.
-   4. Keep **Unset** for the **Provider API key**.
-   5. If Ollama runs somewhere other than `http://localhost:11434/v1`, enter the **Base URL**, such as `http://192.168.1.20:11434/v1`. Otherwise, leave the field empty.
-   6. For the **Outgoing model**, select **Explicit**, and enter `llama3.2`.
+2. Добавьте модель.
+   1. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+   2. В списке **Provider** выберите **Ollama**.
+   3. Оставьте значение по умолчанию `ollama/*` в поле **Incoming model match**.
+   4. Оставьте **Unset** в поле **Provider API key**.
+   5. Если Ollama доступен не по адресу `http://localhost:11434/v1`, введите **Base URL**, например `http://192.168.1.20:11434/v1`. Иначе оставьте поле пустым.
+   6. В поле **Outgoing model** выберите **Explicit** и введите `llama3.2`.
 
-      {{< reuse-image src="img/ui-llm-add-model-ollama-prefix.png" srcDark="img/ui-llm-add-model-ollama-prefix-dark.png" alt="Add model drawer with the Ollama provider, ollama/* as the incoming model match, no provider API key, and llama3.2 as the explicit outgoing model" >}}
+      {{< reuse-image src="img/ui-llm-add-model-ollama-prefix.png" srcDark="img/ui-llm-add-model-ollama-prefix-dark.png" alt="Панель добавления модели с провайдером Ollama, шаблоном ollama/* для входящих запросов, без ключа API провайдера и с явно заданной исходящей моделью llama3.2" >}}
 
-   7. Click **Save model**.
-3. Serve LLM traffic on port `3000`.
-   1. Open the **Gateway Overview** page, such as [http://localhost:15000/ui/](http://localhost:15000/ui/).
-   2. On the **LLM** row, click **Settings**.
-   3. Enter `3000` for the **Port**, and click **Save settings**.
+   7. Нажмите **Save model**.
+3. Настройте обслуживание трафика LLM на порту `3000`.
+   1. Откройте страницу **Gateway Overview**, например [http://localhost:15000/ui/](http://localhost:15000/ui/).
+   2. В строке **LLM** нажмите **Settings**.
+   3. Введите `3000` в поле **Port** и нажмите **Save settings**.
 
-      {{< reuse-image src="img/ui-llm-settings-port.png" srcDark="img/ui-llm-settings-port-dark.png" alt="LLM Settings drawer with the Gateway binding port set to 3000 and a Save settings button" >}}
+      {{< reuse-image src="img/ui-llm-settings-port.png" srcDark="img/ui-llm-settings-port-dark.png" alt="Панель LLM Settings с портом привязки шлюза 3000 и кнопкой Save settings" >}}
 
-The UI writes the same deprecated `llm.port` field as the **Config file** tab, plus an empty `llm.gateways` list. If your configuration defines `gateways`, the **Settings** drawer shows a **Gateway** dropdown instead of **Port**, and binds LLM traffic to the gateway that you select.
+Веб-интерфейс записывает то же устаревшее поле `llm.port`, что и вкладка **Файл конфигурации**, а также пустой список `llm.gateways`. Если в конфигурации заданы `gateways`, панель **Settings** показывает список **Gateway** вместо **Port** и привязывает трафик LLM к выбранному шлюзу.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/pages/agentgateway/llm/providers/ollama-standalone-config.md" >}}
 {{% /tab %}}
 {{< /tabs >}}
@@ -68,12 +68,12 @@ Whether the UI can save depends on your storage mode. For more information, see 
 {{< reuse "agw-docs/pages/agentgateway/llm/providers/ollama-standalone-config-1.6-earlier.md" >}}
 {{% /version %}}
 
-## Test the configuration
+## Проверка конфигурации {#test-the-configuration}
 
-Send a request to verify that agentgateway routes to Ollama.
+Отправьте запрос, чтобы проверить маршрутизацию agentgateway в Ollama.
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-The model name in the request must start with the `ollama/` prefix. Because the configuration sets `params.model`, every request goes to `llama3.2`.
+Имя модели в запросе должно начинаться с префикса `ollama/`. Поскольку в конфигурации задан `params.model`, все запросы направляются в `llama3.2`.
 
 ```sh
 curl http://localhost:3000/v1/chat/completions \
@@ -90,7 +90,7 @@ curl http://localhost:3000/v1/chat/completions \
 ```
 {{% /version %}}
 {{% version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
-The model name in the request must match a model you already pulled with `ollama pull`.
+Имя модели в запросе должно соответствовать модели, уже загруженной командой `ollama pull`.
 
 ```sh
 curl http://localhost:3000/v1/chat/completions \
@@ -107,53 +107,53 @@ curl http://localhost:3000/v1/chat/completions \
 ```
 {{% /version %}}
 
-## Troubleshooting
+## Устранение неполадок {#troubleshooting}
 
-### Connection refused
+### Отказ в соединении {#connection-refused}
 
-**What's happening:**
+**Что происходит:**
 
-Requests to agentgateway return a 503 response or a connection refused error.
+Запросы к agentgateway возвращают ответ 503 или ошибку отказа в соединении.
 
-**Why it's happening:**
+**Причина:**
 
-Ollama is not running, is listening on a different address, or `params.baseUrl` points to the wrong endpoint.
+Ollama не запущен, слушает другой адрес или `params.baseUrl` указывает неверную конечную точку.
 
-**How to fix it:**
+**Как исправить:**
 
-1. Verify Ollama is reachable directly.
+1. Проверьте прямую доступность Ollama.
 
    ```sh
    curl http://localhost:11434/api/version
    ```
 
-2. If Ollama is not running, start it.
+2. Если Ollama не запущен, запустите его.
 
    ```sh
    ollama serve
    ```
 
-3. If you set `params.baseUrl`, make sure it includes Ollama's `/v1` prefix.
+3. Если вы задали `params.baseUrl`, убедитесь, что он содержит префикс `/v1` Ollama.
 
-### Model not found
+### Модель не найдена {#model-not-found}
 
-**What's happening:**
+**Что происходит:**
 
-The response returns a model not found error.
+В ответе возвращается ошибка отсутствующей модели.
 
-**Why it's happening:**
+**Причина:**
 
-The requested model has not been pulled into your local Ollama instance.
+Запрошенная модель не загружена в локальный экземпляр Ollama.
 
-**How to fix it:**
+**Как исправить:**
 
-1. List available models.
+1. Выведите список доступных моделей.
 
    ```sh
    ollama list
    ```
 
-2. Pull the missing model.
+2. Загрузите отсутствующую модель.
 
    ```sh
    ollama pull llama3.2

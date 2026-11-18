@@ -1,34 +1,34 @@
 ---
 title: Keycloak
 weight: 20
-description: Protect MCP servers with Keycloak as the authorization server.
+description: Защитите серверы MCP с помощью Keycloak в качестве сервера авторизации.
 ---
 
-[Keycloak](https://www.keycloak.org/) is an open source identity and access management solution. Agentgateway includes a native `keycloak` MCP authentication provider so that you can use Keycloak as the authorization server for your MCP servers.
+[Keycloak](https://www.keycloak.org/) — решение с открытым исходным кодом для управления удостоверениями и доступом. Agentgateway включает встроенного провайдера аутентификации MCP `keycloak`, позволяющего использовать Keycloak как сервер авторизации для серверов MCP.
 
-In this guide, you run Keycloak locally, configure a realm for MCP clients, protect a sample MCP server with the `keycloak` provider, and verify that agentgateway rejects unauthenticated requests and admits tokens that Keycloak issues.
+В этом руководстве вы запустите Keycloak локально, настроите область realm для клиентов MCP, защитите тестовый сервер MCP провайдером `keycloak` и убедитесь, что agentgateway отклоняет неаутентифицированные запросы и принимает токены, выданные Keycloak.
 
-## Why the Keycloak provider is needed {#why}
+## Зачем нужен провайдер Keycloak {#why}
 
-MCP clients follow the [MCP authorization specification](https://modelcontextprotocol.io/specification/draft/basic/authorization), which relies on OAuth behaviors that Keycloak implements differently. When you set `provider.keycloak`, agentgateway bridges these gaps as follows:
+Клиенты MCP следуют [спецификации авторизации MCP](https://modelcontextprotocol.io/specification/draft/basic/authorization), которая опирается на поведение OAuth, реализованное в Keycloak иначе. При заданном `provider.keycloak` agentgateway устраняет эти различия следующим образом:
 
-- Fetches keys from `{issuer}/protocol/openid-connect/certs`, the non-standard endpoint that Keycloak uses instead of `{issuer}/.well-known/jwks.json`.
-- Serves authorization server metadata from Keycloak's OpenID Connect discovery document, which works across Keycloak versions. Keycloak 26.4.0 and later also serve RFC 8414 metadata at `/.well-known/oauth-authorization-server/realms/<realm>`.
-- Proxies Dynamic Client Registration through the gateway. Keycloak 26.5.0 added CORS support on its registration endpoint ([keycloak#8863](https://github.com/keycloak/keycloak/issues/8863)), but it is off by default: you must list the MCP client's origin in the realm's **Allowed Registration Web Origins** client registration policy, or supply web origins with an initial access token. Proxying through the gateway avoids that realm configuration and also works on earlier Keycloak versions.
+- Получает ключи из `{issuer}/protocol/openid-connect/certs` — нестандартной конечной точки, которую Keycloak использует вместо `{issuer}/.well-known/jwks.json`.
+- Предоставляет метаданные сервера авторизации из документа обнаружения OpenID Connect Keycloak, что работает в разных версиях Keycloak. Keycloak 26.4.0 и новее также предоставляют метаданные RFC 8414 по адресу `/.well-known/oauth-authorization-server/realms/<realm>`.
+- Проксирует динамическую регистрацию клиентов через шлюз. Keycloak 26.5.0 добавил поддержку CORS в конечную точку регистрации ([keycloak#8863](https://github.com/keycloak/keycloak/issues/8863)), но по умолчанию она отключена: нужно указать источник клиента MCP в политике регистрации клиентов **Allowed Registration Web Origins** области realm или передать веб-источники вместе с начальным токеном доступа. Проксирование через шлюз позволяет обойтись без этой настройки realm и работает также с более ранними версиями Keycloak.
 
-For the underlying `mcpAuthentication` fields, see [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
 
-## Before you begin {#before-you-begin}
+## Перед началом работы {#before-you-begin}
 
-1. [Install the agentgateway binary]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Install [Docker](https://docs.docker.com/get-started/get-docker/) to run Keycloak locally.
-3. Install [Node.js](https://nodejs.org/) so that `npx` can run the sample MCP server.
+1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
+2. Установите [Docker](https://docs.docker.com/get-started/get-docker/) для локального запуска Keycloak.
+3. Установите [Node.js](https://nodejs.org/), чтобы `npx` мог запустить тестовый сервер MCP.
 
-The steps use a local Keycloak instance so that you can complete the guide end to end. To use an existing Keycloak instance instead, skip to [Step 2](#realm) and replace `http://localhost:8080` with your Keycloak URL throughout.
+В шагах используется локальный экземпляр Keycloak, чтобы вы могли пройти руководство целиком. Для использования существующего экземпляра перейдите к [шагу 2](#realm) и везде замените `http://localhost:8080` URL своего Keycloak.
 
-## Step 1: Run Keycloak {#keycloak}
+## Шаг 1: Запустите Keycloak {#keycloak}
 
-1. Start Keycloak in development mode. The `start-dev` command uses an embedded database, which is suitable for testing but not for production.
+1. Запустите Keycloak в режиме разработки. Команда `start-dev` использует встроенную базу данных, подходящую для проверки, но не для рабочей среды.
 
    ```sh
    docker run -d --name keycloak -p 8080:8080 \
@@ -37,7 +37,7 @@ The steps use a local Keycloak instance so that you can complete the guide end t
      quay.io/keycloak/keycloak:{{< reuse "agw-docs/versions/keycloak.md" >}} start-dev
    ```
 
-2. Wait for Keycloak to accept requests.
+2. Дождитесь, пока Keycloak начнёт принимать запросы.
 
    ```sh
    for i in $(seq 1 60); do
@@ -49,11 +49,11 @@ The steps use a local Keycloak instance so that you can complete the guide end t
    done
    ```
 
-## Step 2: Create the realm, client, and user {#realm}
+## Шаг 2: Создайте realm, клиента и пользователя {#realm}
 
-The following steps use `kcadm.sh`, the Keycloak admin CLI, which ships inside the container.
+В следующих шагах используется `kcadm.sh` — административный CLI Keycloak, поставляемый внутри контейнера.
 
-1. Define a helper so that each command is shorter, then log in.
+1. Определите вспомогательную функцию, чтобы сократить команды, затем выполните вход.
 
    ```sh
    kcadm() { docker exec keycloak /opt/keycloak/bin/kcadm.sh "$@"; }
@@ -62,16 +62,16 @@ The following steps use `kcadm.sh`, the Keycloak admin CLI, which ships inside t
      --user admin --password admin
    ```
 
-2. Create a realm named `mcp`. The realm name appears in the issuer URL, which takes the form `http://<keycloak-host>/realms/<realm>`.
+2. Создайте realm с именем `mcp`. Имя realm входит в URL issuer, имеющий вид `http://<keycloak-host>/realms/<realm>`.
 
    ```sh
    kcadm create realms -s realm=mcp -s enabled=true -s sslRequired=NONE
    ```
 
    > [!IMPORTANT]
-   > `sslRequired=NONE` is required for this local setup. Keycloak's default of `external` rejects requests that do not arrive over HTTPS or from a local address, and a container reached through a published port does not count as local. Without this setting, every OIDC endpoint returns `403` with `{"error":"invalid_request","error_description":"HTTPS required"}`. Do not use this setting in production.
+   > Для этой локальной настройки требуется `sslRequired=NONE`. Стандартное значение Keycloak `external` отклоняет запросы, поступающие не по HTTPS и не с локального адреса, а контейнер, доступный через опубликованный порт, не считается локальным. Без этой настройки каждая конечная точка OIDC возвращает `403` с `{"error":"invalid_request","error_description":"HTTPS required"}`. Не используйте эту настройку в рабочей среде.
 
-3. Create a public client for your MCP clients. MCP clients are public clients that use PKCE, because they cannot keep a client secret. The `directAccessGrantsEnabled` setting lets you request a token with a username and password in [Step 6](#token), which keeps the verification steps scriptable.
+3. Создайте публичного клиента для клиентов MCP. Клиенты MCP — публичные клиенты с PKCE, поскольку они не могут хранить секрет клиента. Настройка `directAccessGrantsEnabled` позволяет запросить токен по имени пользователя и паролю на [шаге 6](#token), что позволяет выполнять проверки скриптами.
 
    ```sh
    kcadm create clients -r mcp \
@@ -82,7 +82,7 @@ The following steps use `kcadm.sh`, the Keycloak admin CLI, which ships inside t
      -s 'redirectUris=["http://localhost:*","http://127.0.0.1:*"]'
    ```
 
-4. Add an audience mapper to the client so that the tokens Keycloak mints carry `agentgateway` in the `aud` claim.
+4. Добавьте клиенту сопоставление аудитории, чтобы токены, выдаваемые Keycloak, содержали `agentgateway` в утверждении `aud`.
 
    ```sh
    CLIENT_UUID=$(kcadm get clients -r mcp -q clientId=agentgateway \
@@ -97,9 +97,9 @@ The following steps use `kcadm.sh`, the Keycloak admin CLI, which ships inside t
    ```
 
    > [!IMPORTANT]
-   > The audience mapper is required. By default, Keycloak sets `aud` to `account` and records the client only in the `azp` claim, so the `audiences` value that you configure in [Step 4](#configure) never matches and every request fails validation.
+   > Сопоставление аудитории обязательно. По умолчанию Keycloak задаёт `aud` равным `account` и записывает клиента только в утверждение `azp`, поэтому значение `audiences`, настроенное на [шаге 4](#configure), никогда не совпадает и проверка каждого запроса завершается сбоем.
 
-5. Create a realm role and a user to assign it to. You use this role in [Step 7](#authorization).
+5. Создайте роль realm и пользователя, которому она будет назначена. Вы используете эту роль на [шаге 7](#authorization).
 
    ```sh
    kcadm create roles -r mcp -s name=mcp-admin
@@ -114,20 +114,20 @@ The following steps use `kcadm.sh`, the Keycloak admin CLI, which ships inside t
    ```
 
    > [!NOTE]
-   > Set the email and name fields when you create the user. Keycloak's default user profile requires them, and a user that is missing them cannot get a token: the token endpoint returns `invalid_grant` with `Account is not fully set up`.
+   > При создании пользователя задайте поля электронной почты и имени. Стандартный профиль пользователя Keycloak требует их, и пользователь без них не может получить токен: конечная точка токенов возвращает `invalid_grant` с `Account is not fully set up`.
 
-## Step 3: Allow Dynamic Client Registration {#dcr}
+## Шаг 3: Разрешите динамическую регистрацию клиентов {#dcr}
 
-MCP clients register themselves with the authorization server instead of using a client ID that you configure by hand. Keycloak's default **Trusted Hosts** policy rejects anonymous registration from every host, so allow the local addresses that your MCP clients use.
+Клиенты MCP регистрируются на сервере авторизации самостоятельно, а не используют идентификатор клиента, настроенный вручную. Стандартная политика Keycloak **Trusted Hosts** отклоняет анонимную регистрацию с любого хоста, поэтому разрешите локальные адреса, используемые клиентами MCP.
 
-1. Get the ID of the realm's **Trusted Hosts** client registration policy.
+1. Получите идентификатор политики регистрации клиентов **Trusted Hosts** области realm.
 
    ```sh
    TRUSTED_HOSTS_ID=$(kcadm get components -r mcp -q name="Trusted Hosts" \
      --fields id --format csv --noquotes)
    ```
 
-2. Update the policy to trust the local addresses.
+2. Обновите политику, чтобы разрешить локальные адреса.
 
    ```sh
    kcadm update "components/${TRUSTED_HOSTS_ID}" -r mcp \
@@ -136,19 +136,19 @@ MCP clients register themselves with the authorization server instead of using a
      -s 'config."client-uris-must-match"=["true"]'
    ```
 
-   The following table describes each setting.
+   В следующей таблице описаны настройки.
 
-   | Setting | Description |
+   | Настройка | Описание |
    | ------- | ----------- |
-   | `trusted-hosts` | The hosts that may register clients. `client-uris-must-match` also validates redirect URIs against this list, so it must cover the callback addresses that your MCP clients use. |
-   | `host-sending-registration-request-must-match` | Must be `false`. Agentgateway proxies registration requests, so Keycloak sees the gateway's address rather than the MCP client's, and the check never matches. |
-   | `client-uris-must-match` | Keep `true` so that Keycloak still validates the redirect URIs in each registration request against `trusted-hosts`. |
+   | `trusted-hosts` | Хосты, которым разрешено регистрировать клиентов. `client-uris-must-match` также проверяет URI перенаправления по этому списку, поэтому он должен включать адреса обратных вызовов клиентов MCP. |
+   | `host-sending-registration-request-must-match` | Должно быть `false`. Agentgateway проксирует запросы регистрации, поэтому Keycloak видит адрес шлюза, а не клиента MCP, и проверка никогда не находит совпадения. |
+   | `client-uris-must-match` | Оставьте `true`, чтобы Keycloak по-прежнему проверял URI перенаправления каждого запроса регистрации по `trusted-hosts`. |
 
-   If you skip this step, registration through the gateway returns `403` with `Policy 'Trusted Hosts' rejected request to client-registration service`.
+   Если пропустить этот шаг, регистрация через шлюз возвращает `403` с `Policy 'Trusted Hosts' rejected request to client-registration service`.
 
-## Step 4: Configure and start agentgateway {#configure}
+## Шаг 4: Настройте и запустите agentgateway {#configure}
 
-1. Create a `config.yaml` that exposes a sample MCP server on port 3000 and protects it with the `keycloak` provider.
+1. Создайте `config.yaml`, предоставляющий тестовый сервер MCP на порту 3000 и защищающий его провайдером `keycloak`.
 
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -181,20 +181,20 @@ MCP clients register themselves with the authorization server instead of using a
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-   | Setting | Description |
+   | Настройка | Описание |
    | ------- | ----------- |
-   | `issuer` | The realm URL, in the form `http://<keycloak-host>/realms/<realm>`. This value must match the `iss` claim in the token. |
-   | `audiences` | The audience that your Keycloak realm issues, which is the value that the audience mapper in [Step 2](#realm) adds. Keycloak does not support [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html) resource indicators ([keycloak#10169](https://github.com/keycloak/keycloak/issues/10169)), and agentgateway has no workaround for this, so you must set the audience that the realm already mints. |
-   | `provider.keycloak` | Enables the Keycloak-specific behavior described in [Why the Keycloak provider is needed](#why). Takes no fields. |
-   | `jwks` | Optional. Because `provider.keycloak` is set, agentgateway derives the JWKS URL from the issuer. To fetch keys from somewhere else, such as a local file or an internal mirror, set `jwks` explicitly to override the derived URL. |
+   | `issuer` | URL realm в форме `http://<keycloak-host>/realms/<realm>`. Значение должно совпадать с утверждением `iss` в токене. |
+   | `audiences` | Аудитория, выдаваемая вашей областью realm Keycloak, то есть значение, добавляемое сопоставлением аудитории на [шаге 2](#realm). Keycloak не поддерживает индикаторы ресурсов [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html) ([keycloak#10169](https://github.com/keycloak/keycloak/issues/10169)), и в agentgateway нет обходного решения, поэтому нужно задать аудиторию, которую realm уже выдаёт. |
+   | `provider.keycloak` | Включает специальное поведение Keycloak, описанное в разделе [Зачем нужен провайдер Keycloak](#why). Не принимает полей. |
+   | `jwks` | Необязательно. Поскольку задан `provider.keycloak`, agentgateway вычисляет URL JWKS из issuer. Для получения ключей из другого места, например локального файла или внутреннего зеркала, задайте `jwks` явно, переопределив вычисленный URL. |
 
-2. Start agentgateway.
+2. Запустите agentgateway.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    info  state_manager  loaded config from File("config.yaml")
@@ -202,11 +202,11 @@ MCP clients register themselves with the authorization server instead of using a
    info  proxy::gateway started bind  bind="bind/3000"
    ```
 
-## Step 5: Verify that unauthenticated requests are rejected {#verify}
+## Шаг 5: Проверьте отклонение неаутентифицированных запросов {#verify}
 
-Agentgateway runs in the foreground, so run the following commands in another terminal.
+Agentgateway работает на переднем плане, поэтому выполните следующие команды в другом терминале.
 
-1. Send an MCP `initialize` request without a token.
+1. Отправьте запрос MCP `initialize` без токена.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -215,7 +215,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway returns `401` with a `WWW-Authenticate` header that points MCP clients at the protected resource metadata.
+   Agentgateway возвращает `401` с заголовком `WWW-Authenticate`, который указывает клиентам MCP на метаданные защищённого ресурса.
 
    ```
    HTTP/1.1 401 Unauthorized
@@ -224,25 +224,25 @@ Agentgateway runs in the foreground, so run the following commands in another te
    {"error":"unauthorized","error_description":"JWT token required"}
    ```
 
-2. Follow that pointer to see the metadata that the gateway serves.
+2. Перейдите по этому указателю, чтобы увидеть метаданные, предоставляемые шлюзом.
 
    ```sh
    curl -s http://localhost:3000/.well-known/oauth-protected-resource/mcp
    ```
 
-   Example output:
+   Пример вывода:
 
    ```json
    {"resource":"http://localhost:3000/mcp","authorization_servers":["http://localhost:3000/mcp"],"mcp_protocol_version":"2025-06-18","resource_type":"mcp-server","bearer_methods_supported":["header"],"scopes_supported":["openid"]}
    ```
 
-3. Confirm that agentgateway advertises its own registration endpoint rather than Keycloak's, which is how it proxies Dynamic Client Registration.
+3. Убедитесь, что agentgateway сообщает собственную конечную точку регистрации вместо конечной точки Keycloak: так он проксирует динамическую регистрацию клиентов.
 
    ```sh
    curl -s http://localhost:3000/.well-known/oauth-authorization-server
    ```
 
-   The `registration_endpoint` points back at the gateway, while the other endpoints point at Keycloak.
+   `registration_endpoint` указывает обратно на шлюз, а остальные конечные точки — на Keycloak.
 
    ```json
    ...
@@ -250,7 +250,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
    "authorization_endpoint": "http://localhost:8080/realms/mcp/protocol/openid-connect/auth",
    ```
 
-4. Register a client through that endpoint to confirm that the proxy and the policy from [Step 3](#dcr) work together.
+4. Зарегистрируйте клиента через эту конечную точку, чтобы убедиться в совместной работе прокси и политики из [шага 3](#dcr).
 
    ```sh
    curl -s -X POST http://localhost:3000/.well-known/oauth-authorization-server/client-registration \
@@ -258,16 +258,16 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"client_name":"mcp-inspector","redirect_uris":["http://localhost:6274/oauth/callback"],"grant_types":["authorization_code"],"response_types":["code"],"token_endpoint_auth_method":"none"}'
    ```
 
-   Keycloak returns the registered client, including a generated `client_id`.
+   Keycloak возвращает зарегистрированного клиента, включая сгенерированный `client_id`.
 
    ```json
    ...
    "client_id":"42b59ad1-..."
    ```
 
-## Step 6: Call the MCP server with a token {#token}
+## Шаг 6: Вызовите сервер MCP с токеном {#token}
 
-1. Request a token for `mcpuser`.
+1. Запросите токен для `mcpuser`.
 
    ```sh
    export TOKEN="$(curl -s -X POST \
@@ -277,7 +277,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
      | jq -r .access_token)"
    ```
 
-2. Send the token as a bearer token.
+2. Отправьте токен как токен Bearer.
 
    ```sh
    curl -i -X POST http://localhost:3000/mcp \
@@ -287,7 +287,7 @@ Agentgateway runs in the foreground, so run the following commands in another te
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   Agentgateway validates the token against Keycloak's keys and returns the MCP server's response.
+   Agentgateway проверяет токен по ключам Keycloak и возвращает ответ сервера MCP.
 
    ```
    HTTP/1.1 200 OK
@@ -299,13 +299,13 @@ Agentgateway runs in the foreground, so run the following commands in another te
    ```
 
    > [!TIP]
-   > The password grant is a convenience for this guide. Real MCP clients use the authorization code flow with PKCE, which the gateway advertises through the metadata that you inspected in [Step 5](#verify).
+   > Предоставление доступа по паролю используется здесь для удобства. Настоящие клиенты MCP используют поток authorization code с PKCE, о котором шлюз сообщает через метаданные, проверенные на [шаге 5](#verify).
 
-## Step 7: Restrict access by realm role {#authorization}
+## Шаг 7: Ограничьте доступ по роли realm {#authorization}
 
-Because MCP authentication runs at the route level, you can use claims from the validated Keycloak token in an [authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}) policy.
+Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Keycloak в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}).
 
-1. Add an `authorization` policy alongside `mcpAuthentication` in your `config.yaml` that requires the `mcp-admin` realm role.
+1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую роль realm `mcp-admin`.
 
    ```yaml
      policies:
@@ -328,13 +328,13 @@ Because MCP authentication runs at the route level, you can use claims from the 
          - '"mcp-admin" in jwt.realm_access.roles'
    ```
 
-2. Restart agentgateway to apply the policy. Because `mcpuser` has the `mcp-admin` role, the request from [Step 6](#token) still succeeds.
+2. Перезапустите agentgateway для применения политики. Поскольку `mcpuser` имеет роль `mcp-admin`, запрос из [шага 6](#token) по-прежнему проходит успешно.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-3. To confirm that the rule is enforced, create a user without the role and repeat the request.
+3. Чтобы убедиться в применении правила, создайте пользователя без этой роли и повторите запрос.
 
    ```sh
    kcadm create users -r mcp \
@@ -356,24 +356,24 @@ Because MCP authentication runs at the route level, you can use claims from the 
      -d '{"jsonrpc":"2.0","method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"curl","version":"1.0"}},"id":1}'
    ```
 
-   The token is valid, so authentication succeeds, but the authorization rule denies the request with `403`.
+   Токен действителен, поэтому аутентификация проходит успешно, но правило авторизации отклоняет запрос с кодом `403`.
 
    ```
    Created new user with id '3487ca67-...'
    403
    ```
 
-## Connect an MCP client {#connect}
+## Подключение клиента MCP {#connect}
 
-Point your MCP client at the gateway's MCP endpoint, `http://localhost:3000/mcp`. The client discovers the authorization server through the gateway, registers through the gateway-proxied registration endpoint that you verified in [Step 5](#verify), and redirects the user to Keycloak to log in and consent.
+Направьте клиент MCP на конечную точку MCP шлюза, `http://localhost:3000/mcp`. Клиент обнаружит сервер авторизации через шлюз, зарегистрируется через проксируемую шлюзом конечную точку регистрации, проверенную на [шаге 5](#verify), и перенаправит пользователя в Keycloak для входа и предоставления согласия.
 
-If your MCP client runs in a browser, also add its origin to the realm's **Allowed Registration Web Origins** client registration policy. Keycloak 26.5.0 and later send CORS headers on the registration endpoint only for origins listed in that policy.
+Если клиент MCP работает в браузере, также добавьте его источник в политику регистрации клиентов **Allowed Registration Web Origins** области realm. Keycloak 26.5.0 и новее отправляют заголовки CORS на конечной точке регистрации только для источников, перечисленных в этой политике.
 
-## Run agentgateway and Keycloak with Docker Compose {#docker-compose}
+## Запуск agentgateway и Keycloak с Docker Compose {#docker-compose}
 
-To run both as containers instead of running the agentgateway binary on your host, use the following Compose file with the `config.yaml` from [Step 4](#configure) next to it. Set `issuer` to `http://keycloak:8080/realms/mcp` so that agentgateway resolves Keycloak by its service name.
+Чтобы запустить оба компонента в контейнерах вместо запуска исполняемого файла agentgateway на хосте, используйте следующий файл Compose, разместив рядом `config.yaml` из [шага 4](#configure). Задайте `issuer` равным `http://keycloak:8080/realms/mcp`, чтобы agentgateway находил Keycloak по имени сервиса.
 
-The Compose file mounts `config.yaml` read-only, so agentgateway cannot save a generated MCP session key to it. Generate a key in the `SESSION_KEY` environment variable before you start the containers, so that agentgateway encrypts session IDs. For more information, see [Session key]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
+Файл Compose монтирует `config.yaml` только для чтения, поэтому agentgateway не может сохранить в него сгенерированный ключ сессий MCP. Перед запуском контейнеров сгенерируйте ключ в переменной среды `SESSION_KEY`, чтобы agentgateway шифровал идентификаторы сессий. Подробнее см. [Ключ сессий]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
 
 ```sh
 export SESSION_KEY=$(openssl rand -hex 32)
@@ -403,19 +403,19 @@ services:
     command: start-dev
 ```
 
-Because the issuer hostname differs inside and outside the Compose network, tokens that you request from `http://localhost:8080` carry an `iss` claim that does not match. Request tokens from `http://keycloak:8080` instead, such as from another container on the same network.
+Поскольку имя хоста issuer различается внутри и снаружи сети Compose, токены, запрошенные у `http://localhost:8080`, содержат несовпадающее утверждение `iss`. Запрашивайте токены у `http://keycloak:8080`, например из другого контейнера в той же сети.
 
-## Clean up {#cleanup}
+## Очистка {#cleanup}
 
-Remove the Keycloak container and stop agentgateway.
+Удалите контейнер Keycloak и остановите agentgateway.
 
 ```sh
 docker rm -f keycloak
 ```
 
-## Learn more
+## Дополнительные сведения {#learn-more}
 
-- [Keycloak documentation](https://www.keycloak.org/documentation)
-- [Keycloak as an MCP authorization server](https://www.keycloak.org/securing-apps/mcp-authz-server)
-- [MCP authentication]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [MCP authorization]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Документация Keycloak](https://www.keycloak.org/documentation)
+- [Keycloak как сервер авторизации MCP](https://www.keycloak.org/securing-apps/mcp-authz-server)
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})

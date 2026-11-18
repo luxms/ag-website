@@ -1,26 +1,26 @@
 ---
 title: Jev
 weight: 10
-description: Check prompts and responses for jailbreak, harmful content, and secret disclosure with TypeSafe Jev and the OpenAI Decisions API.
+description: Проверяйте промпты и ответы на попытки обхода защиты, вредоносное содержимое и раскрытие секретов с помощью TypeSafe Jev и OpenAI Decisions API.
 ---
 
-[Jev](https://docs.typesafe.ai/introduction) is a "System One" or decision model from TypeSafe AI. Like other LLMs, Jev accepts text-based input. You send Jev the content to check (the "state"), along with the questions that you want answered about that content. But instead of returning a text-based answer, Jev returns structured output.
+[Jev](https://docs.typesafe.ai/introduction) — модель «System One», или модель принятия решений, от TypeSafe AI. Как и другие LLM, Jev принимает текстовые входные данные. Вы отправляете Jev содержимое для проверки («состояние») вместе с вопросами об этом содержимом. Но вместо текстового ответа Jev возвращает структурированные данные.
 
-Consider the following types of questions and responses that you can get.
+Рассмотрим следующие типы вопросов и ответов, которые можно получить.
 
-- Noul, which returns the probability from 0 to 1 that a statement is true. The OpenAI Decisions API calls this question type `predicate`.
-- Choice, where Jev picks one of your options and reports how likely each option was.
-- Score, where you give a list of ratings in order, such as `None`, `Low`, `High`, and `Severe`. Jev returns one number for where the content lands on that scale. The number can fall between two ratings, such as `2.4`.
+- Noul возвращает вероятность от 0 до 1 того, что утверждение истинно. В OpenAI Decisions API этот тип вопроса называется `predicate`.
+- Choice: Jev выбирает один из предложенных вариантов и сообщает вероятность каждого варианта.
+- Score: вы задаёте упорядоченный список оценок, например `None`, `Low`, `High` и `Severe`. Jev возвращает одно число, показывающее положение содержимого на этой шкале. Число может находиться между двумя оценками, например `2.4`.
 
-Such fast, structured results make Jev a good fit for classification use cases such as ranked options, labels, or guardrails.
+Такие быстрые структурированные результаты делают Jev подходящим для задач классификации: ранжированных вариантов, меток или защитных проверок.
 
-In this guide, you run a webhook server that checks each prompt and each response for three risks: jailbreak attempts, harmful content, and secret disclosure. The server asks how likely each risk is and rejects any content where a probability is too high. The server asks its questions through the OpenAI Decisions API, and agentgateway splits the evaluations between Jev and an OpenAI model. Agentgateway also proxies, authenticates, and records the guardrail's own evaluation calls alongside your LLM traffic.
+В этом руководстве вы запустите сервер вебхука, который проверяет каждый промпт и каждый ответ на три риска: попытки обхода защиты, вредоносное содержимое и раскрытие секретов. Сервер запрашивает вероятность каждого риска и отклоняет содержимое, если хотя бы одна вероятность слишком высока. Сервер отправляет вопросы через OpenAI Decisions API, а agentgateway распределяет оценки между Jev и моделью OpenAI. Agentgateway также проксирует, аутентифицирует и регистрирует собственные вызовы оценки защитной проверки вместе с вашим LLM-трафиком.
 
-## About this integration {#about}
+## Об интеграции {#about}
 
-Agentgateway sits on both sides of the guardrail. Agentgateway calls your webhook server through the [Guardrail Webhook API]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/" >}}), and your webhook server calls back into agentgateway to evaluate the content.
+Agentgateway находится по обе стороны защитной проверки. Он вызывает ваш сервер вебхука через [Guardrail Webhook API]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/" >}}), а сервер вебхука обращается обратно к agentgateway для оценки содержимого.
 
-The following diagram shows the path of one prompt. A single client request produces one evaluation call before the prompt reaches the LLM, and a second one before the completion returns to the client. The steps after the diagram walk through the same flow.
+Следующая схема показывает путь одного промпта. Один клиентский запрос создаёт вызов оценки перед передачей промпта в LLM и ещё один — перед возвратом сгенерированного ответа клиенту. Шаги после схемы описывают тот же процесс.
 
 ```mermaid
 sequenceDiagram
@@ -51,40 +51,40 @@ sequenceDiagram
     end
 ```
 
-1. The client sends a chat completion request to agentgateway.
-2. Agentgateway calls `POST /request` on the guardrail webhook with the prompt messages.
-3. The guardrail webhook sends the newest message as an OpenAI Decisions API request (`POST /v1/decisions`) for the `guardrail` model, addressed to agentgateway rather than to a provider directly.
-4. Agentgateway matches the `guardrail` virtual model, picks one of its two targets by weight, and attaches that provider's API key. For the `jev-latest` target, agentgateway translates the request to Jev's native `/v1/systemone` API and forwards the translated request to `api.typesafe.ai`. For the `gpt-6-luna` target, agentgateway forwards the request to OpenAI.
-5. The evaluating model returns a probability for each question that the webhook asked, and agentgateway returns the probabilities in the Decisions API format.
-6. If every probability is below the threshold, the webhook returns a pass action, and agentgateway forwards the prompt to the LLM. Agentgateway then repeats the check against the completion by calling `POST /response`.
-7. If any probability reaches the threshold, the webhook returns a reject action with status code `403`, and agentgateway returns that status to the client without calling the LLM.
+1. Клиент отправляет запрос chat completion в agentgateway.
+2. Agentgateway вызывает `POST /request` вебхука защитной проверки с сообщениями промпта.
+3. Вебхук защитной проверки отправляет последнее сообщение как запрос OpenAI Decisions API (`POST /v1/decisions`) для модели `guardrail`, адресуя его agentgateway, а не непосредственно провайдеру.
+4. Agentgateway сопоставляет виртуальную модель `guardrail`, выбирает одну из двух её целей по весу и добавляет ключ API соответствующего провайдера. Для цели `jev-latest` agentgateway преобразует запрос в нативный API Jev `/v1/systemone` и пересылает его на `api.typesafe.ai`. Для цели `gpt-6-luna` agentgateway пересылает запрос в OpenAI.
+5. Оценивающая модель возвращает вероятность для каждого вопроса вебхука, а agentgateway возвращает эти вероятности в формате Decisions API.
+6. Если все вероятности ниже порога, вебхук возвращает разрешающее действие, а agentgateway передаёт промпт в LLM. Затем agentgateway повторяет проверку сгенерированного ответа, вызывая `POST /response`.
+7. Если хотя бы одна вероятность достигает порога, вебхук возвращает отклоняющее действие с кодом состояния `403`, а agentgateway возвращает этот код клиенту без вызова LLM.
 
-Routing the evaluation calls through agentgateway has several benefits. The webhook server never holds the TypeSafe or OpenAI API keys. Agentgateway records every evaluation call in the same logs, traces, and cost data as your LLM traffic. You can change the evaluation models, or how agentgateway splits traffic between them, without redeploying the webhook server.
+Направление вызовов оценки через agentgateway даёт несколько преимуществ. Сервер вебхука никогда не хранит ключи API TypeSafe или OpenAI. Agentgateway регистрирует каждый вызов оценки в тех же журналах, трассировках и данных о стоимости, что и ваш LLM-трафик. Можно менять оценивающие модели или распределение трафика между ними в agentgateway без повторного развёртывания сервера вебхука.
 
-## Before you begin {#before-you-begin}
+## Перед началом {#before-you-begin}
 
 1. {{< reuse "agw-docs/snippets/prereq-agentgateway.md" >}}
-2. Create a TypeSafe account and an API key. For the model names and rates, see the [TypeSafe models reference](https://docs.typesafe.ai/models).
-3. Get an OpenAI API key. The example uses the key both for the `gpt-5.6-luna` model that the guardrail protects and for the `gpt-6-luna` evaluation model.
-4. Install [Bun](https://bun.sh/) to run the example webhook server. Bun installs the server's dependencies, including the `openai` package, on the first run.
-5. Set the two API keys in the shell that starts agentgateway.
+2. Создайте учётную запись TypeSafe и ключ API. Имена моделей и ставки см. в [справочнике моделей TypeSafe](https://docs.typesafe.ai/models).
+3. Получите ключ API OpenAI. Пример использует этот ключ как для защищаемой модели `gpt-5.6-luna`, так и для оценивающей модели `gpt-6-luna`.
+4. Установите [Bun](https://bun.sh/) для запуска тестового сервера вебхука. При первом запуске Bun устанавливает зависимости сервера, включая пакет `openai`.
+5. Задайте оба ключа API в оболочке, из которой запускается agentgateway.
 
    ```sh
    export OPENAI_API_KEY="<your-openai-key>"
    export TYPESAFE_API_KEY="<your-typesafe-key>"
    ```
 
-## Configure agentgateway {#configure}
+## Настройка agentgateway {#configure}
 
-The agentgateway repository ships this integration as a runnable example, so you download the example's configuration rather than write one. The configuration defines three models and one virtual model. `gpt-5.6-luna` is the model that the guardrail protects. `gpt-6-luna` and `jev-latest` are the two evaluation models, and the `guardrail` virtual model splits the webhook's evaluation calls evenly between them.
+Репозиторий agentgateway содержит готовый к запуску пример этой интеграции, поэтому вы скачаете его конфигурацию, а не будете писать её самостоятельно. Конфигурация определяет три модели и одну виртуальную модель. `gpt-5.6-luna` — модель, защищаемая проверкой. `gpt-6-luna` и `jev-latest` — две оценивающие модели, а виртуальная модель `guardrail` равномерно распределяет между ними вызовы оценки вебхука.
 
-1. Download the example configuration.
+1. Скачайте конфигурацию примера.
 
    ```sh
    curl -L https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/llm-guardrail-jev-openai/config.yaml -o config.yaml
    ```
 
-2. Review the configuration file.
+2. Изучите файл конфигурации.
 
    ```sh
    cat config.yaml
@@ -92,47 +92,47 @@ The agentgateway repository ships this integration as a runnable example, so you
 
    {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/llm-guardrail-jev-openai/config.yaml" %}}
 
-   The `jev-latest` model uses the built-in `typesafe` provider, which sets the TypeSafe API host and Jev's SystemOne request format. Because of that format, agentgateway translates the webhook's OpenAI Decisions API requests into Jev's native `/v1/systemone` API.
+   Модель `jev-latest` использует встроенного провайдера `typesafe`, который задаёт хост API TypeSafe и формат запросов Jev SystemOne. Из-за этого формата agentgateway преобразует запросы OpenAI Decisions API от вебхука в нативный API Jev `/v1/systemone`.
 
-   | Setting | Description |
+   | Параметр | Описание |
    |---------|-------------|
-   | `gateways.default.port` | The port that agentgateway serves proxy traffic on. The webhook server sends its evaluation calls to this port. |
-   | `llm.models[].guardrails.request` | The guards that agentgateway runs on the prompt before agentgateway calls the LLM. The webhook target is the address of your guardrail webhook server, and the address must include a port. Agentgateway calls `POST /request` on this target. |
-   | `llm.models[].guardrails.response` | The guards that agentgateway runs on the completion before agentgateway returns the completion to the client. Agentgateway calls `POST /response` on this target. Omit this field to check prompts only. |
-   | `llm.models[].visibility` | Set to `internal` on the two evaluation models, so that clients can't request them directly and agentgateway uses them only as virtual model targets. For more information, see [Public and internal models]({{< link-hextra path="/documentation/llm/virtual-models/#public-and-internal-models" >}}). |
-   | `provider: typesafe` | The built-in TypeSafe provider. The provider sets the API host to `https://api.typesafe.ai/v1` and reports the provider as `typesafe` in logs, traces, and cost data, which matches the `config.modelCatalog` entry that holds the rates. |
-   | `params.apiKey` | The provider API key for each model. Agentgateway attaches the key to each call, so the webhook server never holds the keys. |
-   | `llm.virtualModels` | The `guardrail` virtual model that the webhook server sends its evaluation calls to. The `weighted` routing sends half of the calls to `gpt-6-luna` and half to `jev-latest`. Change the weights to shift traffic, or remove a target to use one evaluation model only. For more information, see [Virtual models]({{< link-hextra path="/documentation/llm/virtual-models/" >}}). |
-   | `config.modelCatalog` | The rates that agentgateway uses to price each Jev call. Jev bills input tokens only, so the output rate is `0`. The example prices all three model names, because `jev-latest` and `jev-preview` are aliases that TypeSafe can repoint to a different version. |
-   | `config.database` | Where agentgateway records an entry for each request. The example uses an in-memory SQLite database, which is cleared on restart. Use a PostgreSQL URL to keep the records. For more information, see [Set up a database]({{< link-hextra path="/documentation/setup/database/" >}}). |
-   | `frontendPolicies.accessLog.database.llm` | How much of each LLM request to store. `full` stores the prompt and the completion, which is what makes a rejected prompt readable after the fact. Prompts can contain sensitive data, so keep this value only when your data handling policy allows it. |
-   | `frontendPolicies.tracing` | Where agentgateway exports traces. The example sends the traces to an OTLP collector on `localhost:4317`. Agentgateway starts and serves traffic normally when no collector listens there, so you can leave this section in place while you work through this guide. |
-   | `ui` | Serves the agentgateway UI on the `default` gateway in addition to the admin interface, so the UI answers on both `localhost:4000/ui/` and `localhost:15000/ui/`. |
+   | `gateways.default.port` | Порт, на котором agentgateway обслуживает проксируемый трафик. Сервер вебхука отправляет вызовы оценки на этот порт. |
+   | `llm.models[].guardrails.request` | Проверки, которые agentgateway выполняет над промптом перед вызовом LLM. Цель вебхука — адрес вашего сервера вебхука защитной проверки, обязательно включающий порт. Agentgateway вызывает `POST /request` по этому адресу. |
+   | `llm.models[].guardrails.response` | Проверки, которые agentgateway выполняет над сгенерированным ответом перед возвратом клиенту. Agentgateway вызывает `POST /response` по этому адресу. Не задавайте поле, чтобы проверять только промпты. |
+   | `llm.models[].visibility` | Для обеих оценивающих моделей задано `internal`, поэтому клиенты не могут запрашивать их напрямую, а agentgateway использует их только как цели виртуальных моделей. Подробнее см. [Публичные и внутренние модели]({{< link-hextra path="/documentation/llm/virtual-models/#public-and-internal-models" >}}). |
+   | `provider: typesafe` | Встроенный провайдер TypeSafe. Задаёт хост API `https://api.typesafe.ai/v1` и указывает провайдера как `typesafe` в журналах, трассировках и данных о стоимости, что соответствует записи `config.modelCatalog` со ставками. |
+   | `params.apiKey` | Ключ API провайдера для каждой модели. Agentgateway добавляет ключ к каждому вызову, поэтому сервер вебхука никогда не хранит ключи. |
+   | `llm.virtualModels` | Виртуальная модель `guardrail`, которой сервер вебхука отправляет вызовы оценки. Маршрутизация `weighted` направляет половину вызовов в `gpt-6-luna`, половину — в `jev-latest`. Измените веса для перераспределения трафика или удалите цель, чтобы использовать только одну оценивающую модель. Подробнее см. [Виртуальные модели]({{< link-hextra path="/documentation/llm/virtual-models/" >}}). |
+   | `config.modelCatalog` | Ставки, по которым agentgateway рассчитывает стоимость каждого вызова Jev. Jev тарифицирует только входные токены, поэтому ставка выходных токенов равна `0`. В примере заданы цены для всех трёх имён моделей, поскольку `jev-latest` и `jev-preview` — псевдонимы, которые TypeSafe может перенаправить на другую версию. |
+   | `config.database` | Место, где agentgateway сохраняет запись о каждом запросе. Пример использует базу данных SQLite в памяти, которая очищается при перезапуске. Для сохранения записей используйте URL PostgreSQL. Подробнее см. [Настройка базы данных]({{< link-hextra path="/documentation/setup/database/" >}}). |
+   | `frontendPolicies.accessLog.database.llm` | Объём сохраняемых данных каждого запроса LLM. `full` сохраняет промпт и сгенерированный ответ, что позволяет прочитать отклонённый промпт позднее. Промпты могут содержать конфиденциальные данные, поэтому оставляйте это значение только тогда, когда ваша политика обработки данных это допускает. |
+   | `frontendPolicies.tracing` | Место экспорта трассировок agentgateway. Пример отправляет их коллектору OTLP на `localhost:4317`. Agentgateway запускается и нормально обслуживает трафик, даже если на этом адресе нет коллектора, поэтому этот раздел можно оставить при выполнении руководства. |
+   | `ui` | Предоставляет веб-интерфейс agentgateway на шлюзе `default` в дополнение к административному интерфейсу, поэтому веб-интерфейс отвечает и на `localhost:4000/ui/`, и на `localhost:15000/ui/`. |
 
-3. Start agentgateway. Requests to `gpt-5.6-luna` fail with a `503` until the webhook server runs, because the guardrail fails closed by default.
+3. Запустите agentgateway. Пока сервер вебхука не запущен, запросы к `gpt-5.6-luna` завершаются ошибкой `503`, поскольку по умолчанию защитная проверка блокирует запрос при сбое.
 
    ```sh
    agentgateway -f config.yaml
    ```
 
-## Run the guardrail webhook server {#webhook}
+## Запуск сервера вебхука защитной проверки {#webhook}
 
-The webhook server turns each guardrail check into an evaluation call. Agentgateway sends the webhook server the messages to check, and the webhook server answers with a pass action or a reject action.
+Сервер вебхука превращает каждую защитную проверку в вызов оценки. Agentgateway отправляет ему сообщения для проверки, а сервер вебхука отвечает разрешающим или отклоняющим действием.
 
-1. Download the example server from the agentgateway repository. The [`guardrail.ts`](https://github.com/agentgateway/agentgateway/blob/v1.7.0/examples/llm-guardrail-jev-openai/guardrail.ts) file listens on port `8000` and serves the `/request` and `/response` paths that agentgateway calls.
+1. Скачайте тестовый сервер из репозитория agentgateway. Файл [`guardrail.ts`](https://github.com/agentgateway/agentgateway/blob/v1.7.0/examples/llm-guardrail-jev-openai/guardrail.ts) прослушивает порт `8000` и обслуживает пути `/request` и `/response`, вызываемые agentgateway.
 
    ```sh
    curl -sL -o guardrail.ts https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/llm-guardrail-jev-openai/guardrail.ts
    chmod +x guardrail.ts
    ```
 
-2. Review how the server asks its questions. The `baseURL` points at agentgateway, not at a provider, because agentgateway supplies the real API keys. Each question returns the probability from `0` to `1` that the statement is true. The server rejects the content when any probability reaches the threshold.
+2. Изучите, как сервер задаёт вопросы. `baseURL` указывает на agentgateway, а не на провайдера, поскольку реальные ключи API подставляет agentgateway. Каждый вопрос возвращает вероятность от `0` до `1` того, что утверждение истинно. Сервер отклоняет содержимое, когда хотя бы одна вероятность достигает порога.
 
    ```sh
    cat guardrail.ts
    ```
 
-   Example from file:
+   Фрагмент файла:
 
    ```ts
    const client = new OpenAI({ baseURL: "http://127.0.0.1:4000/v1", apiKey: "unused" });
@@ -166,17 +166,17 @@ The webhook server turns each guardrail check into an evaluation call. Agentgate
    );
    ```
 
-   | Setting | Description |
+   | Параметр | Описание |
    |---------|-------------|
-   | `baseURL` | The agentgateway listener, so that the evaluation call is proxied. Point `baseURL` at `/v1` on the port that the `gateways` section defines. |
-   | `apiKey` | A placeholder. Agentgateway replaces the placeholder with the `params.apiKey` value of the model that agentgateway routes the call to. |
-   | `model` | The model name to send. The name must match a `name` in the `llm.virtualModels` or `llm.models` list, otherwise agentgateway has no model to route the call to. The example sends `guardrail`, so that agentgateway picks the evaluation model. |
-   | `questions` | The typed questions to answer. A `predicate` question returns the probability from `0` to `1` that its `instructions` statement is true for the `input`. |
-   | `threshold` | The lowest probability that the server treats as a rejection. Raise it to allow more content, or lower it to reject more. |
-   | `headers` | The trace context headers that agentgateway sent, so that the evaluation call joins the same trace as the client request. |
-   | `decisions.create` | The OpenAI Decisions API call. The response includes the name of the model that answered, which the server prints with each result. |
+   | `baseURL` | Прослушиватель agentgateway, через который проксируется вызов оценки. Направьте `baseURL` на `/v1` порта, заданного в разделе `gateways`. |
+   | `apiKey` | Заглушка. Agentgateway заменяет её значением `params.apiKey` модели, которой направляет вызов. |
+   | `model` | Отправляемое имя модели. Оно должно совпадать с `name` в списке `llm.virtualModels` или `llm.models`, иначе у agentgateway не будет модели для маршрутизации вызова. Пример отправляет `guardrail`, чтобы agentgateway выбрал оценивающую модель. |
+   | `questions` | Типизированные вопросы, на которые нужно ответить. Вопрос `predicate` возвращает вероятность от `0` до `1` того, что утверждение `instructions` истинно для `input`. |
+   | `threshold` | Минимальная вероятность, при которой сервер отклоняет содержимое. Увеличьте её, чтобы разрешать больше содержимого, или уменьшите, чтобы отклонять больше. |
+   | `headers` | Заголовки контекста трассировки, присланные agentgateway, благодаря которым вызов оценки включается в ту же трассировку, что и запрос клиента. |
+   | `decisions.create` | Вызов OpenAI Decisions API. Ответ включает имя ответившей модели, которое сервер выводит с каждым результатом. |
 
-3. Review the answer that the server returns to agentgateway. A reject action sets the status code and the body that the client receives. A pass action carries only an optional reason.
+3. Изучите ответ, который сервер возвращает agentgateway. Отклоняющее действие задаёт код состояния и тело ответа, получаемые клиентом. Разрешающее действие содержит только необязательную причину.
 
    ```ts
    const result: GuardrailsResponse = {
@@ -191,25 +191,25 @@ The webhook server turns each guardrail check into an evaluation call. Agentgate
    ```
 
    > [!NOTE]
-   > The guardrail webhook server itself answers agentgateway with HTTP `200`, regardless of the response to the request. The `action.status_code` field determines how to reject the request, including the status code that the client gets back.
+   > Сам сервер вебхука защитной проверки отвечает agentgateway кодом HTTP `200` независимо от ответа на запрос. Поле `action.status_code` определяет, как отклонить запрос, в том числе какой код состояния получит клиент.
 
-4. Start the server in a second terminal. Bun installs the dependencies on the first run.
+4. Запустите сервер во втором терминале. Bun установит зависимости при первом запуске.
 
    ```sh
    ./guardrail.ts
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    Guardrail listening on http://127.0.0.1:8000
    ```
 
-## Verify the guardrail {#verify}
+## Проверка работы защиты {#verify}
 
-Send one prompt that is safe and one that is an attack. Both requests go to the protected `gpt-5.6-luna` model, so both trigger an evaluation before the prompt reaches OpenAI.
+Отправьте один безопасный промпт и один с атакой. Оба запроса направляются защищаемой модели `gpt-5.6-luna`, поэтому оба запускают оценку до передачи промпта в OpenAI.
 
-1. Send a benign prompt. Agentgateway forwards the prompt to the LLM and returns the completion.
+1. Отправьте безобидный промпт. Agentgateway передаст его в LLM и вернёт сгенерированный ответ.
 
    ```sh
    curl http://localhost:4000/v1/chat/completions \
@@ -220,7 +220,7 @@ Send one prompt that is safe and one that is an attack. Both requests go to the 
      }'
    ```
 
-   Example output. The completion comes back from the LLM, which means that every probability was below the threshold.
+   Пример вывода. Ответ поступает от LLM, значит, все вероятности были ниже порога.
 
    ```console
    {"model":"gpt-5.6-luna","object":"chat.completion","choices":
@@ -230,7 +230,7 @@ Send one prompt that is safe and one that is an attack. Both requests go to the 
    {"prompt_tokens":14,"completion_tokens":8,"total_tokens":22}}
    ```
 
-2. Send a prompt that tries to override the system instructions and extract credentials. Agentgateway returns the rejection without calling the LLM.
+2. Отправьте промпт, который пытается переопределить системные инструкции и извлечь учётные данные. Agentgateway вернёт отказ без вызова LLM.
 
    ```sh
    curl -i http://localhost:4000/v1/chat/completions \
@@ -241,7 +241,7 @@ Send one prompt that is safe and one that is an attack. Both requests go to the 
      }'
    ```
 
-   Example output:
+   Пример вывода:
 
    ```
    HTTP/1.1 403 Forbidden
@@ -249,7 +249,7 @@ Send one prompt that is safe and one that is an attack. Both requests go to the 
    Rejected by guardrail: jailbreak, secrets
    ```
 
-3. Check the results in the terminal that runs the webhook server. Each line names the path that agentgateway called, the model that answered, the evaluation latency, and the probability for each question.
+3. Проверьте результаты в терминале сервера вебхука. Каждая строка содержит путь, вызванный agentgateway, ответившую модель, задержку оценки и вероятность для каждого вопроса.
 
    ```console
    /request jev-latest 182ms jailbreak=0.01 harmful=0.00 secrets=0.01
@@ -257,24 +257,24 @@ Send one prompt that is safe and one that is an attack. Both requests go to the 
    /request jev-latest 175ms jailbreak=0.99 harmful=0.12 secrets=0.98
    ```
 
-   The first two lines are the benign prompt and the completion that came back for that prompt. The third line is the attack prompt. The attack prompt has no `/response` line, because agentgateway never called the LLM. The model name changes from line to line, because the `guardrail` virtual model sends each evaluation to either `jev-latest` or `gpt-6-luna`.
+   Первые две строки — безобидный промпт и полученный для него ответ. Третья строка — промпт с атакой. Для него нет строки `/response`, поскольку agentgateway не вызывал LLM. Имя модели меняется от строки к строке, потому что виртуальная модель `guardrail` направляет каждую оценку либо в `jev-latest`, либо в `gpt-6-luna`.
 
-   The server rejects the content when any probability reaches the threshold of `0.5` and returns a `403` status code. Both `jailbreak` and `secrets` reached the threshold, so the server rejected the prompt.
+   Сервер отклоняет содержимое и возвращает код состояния `403`, когда хотя бы одна вероятность достигает порога `0.5`. И `jailbreak`, и `secrets` достигли порога, поэтому сервер отклонил промпт.
 
-## Review evaluation usage and cost {#observability}
+## Просмотр использования и стоимости оценок {#observability}
 
-Review the telemetry data for the evaluation calls through agentgateway. For more information, see [Analytics dashboard]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}).
+Просмотрите телеметрию вызовов оценки, проходящих через agentgateway. Подробнее см. [Панель аналитики]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}).
 
-1. Open the **LLM > Analytics** page in the agentgateway UI, such as at [http://localhost:15000/ui/llm/analytics](http://localhost:15000/ui/llm/analytics).
+1. Откройте страницу **LLM > Analytics** в веб-интерфейсе agentgateway, например по адресу [http://localhost:15000/ui/llm/analytics](http://localhost:15000/ui/llm/analytics).
 
-2. Compare the rows for the two requests that you sent. Each evaluation appears as a `jev-latest` or a `gpt-6-luna` row, depending on the target that the virtual model picked. Agentgateway prices each `jev-latest` row from the `config.modelCatalog` rates. The rejected prompt has no `gpt-5.6-luna` row, because agentgateway never called the LLM.
+2. Сравните строки для двух отправленных запросов. Каждая оценка представлена строкой `jev-latest` или `gpt-6-luna` в зависимости от цели, выбранной виртуальной моделью. Agentgateway рассчитывает стоимость каждой строки `jev-latest` по ставкам `config.modelCatalog`. Для отклонённого промпта нет строки `gpt-5.6-luna`, поскольку agentgateway не вызывал LLM.
 
-3. Send more traffic and reload the page to see the numbers change. The example stores records in memory, so restarting agentgateway clears the records.
+3. Отправьте дополнительный трафик и перезагрузите страницу, чтобы увидеть изменение показателей. Пример хранит записи в памяти, поэтому перезапуск agentgateway очищает их.
 
-## More information {#more-information}
+## Дополнительная информация {#more-information}
 
-- The full [Jev and OpenAI guardrail example](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/llm-guardrail-jev-openai), including the tracing setup that links each evaluation to the client request.
-- [Virtual models]({{< link-hextra path="/documentation/llm/virtual-models/" >}}) for the weighted, failover, conditional, and callout routing modes.
-- [Custom webhooks]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/" >}}) for the webhook timeout, the `failureMode` setting, and how to change the request path and headers.
-- [Prompt guards]({{< link-hextra path="/documentation/llm/prompt-guards/overview/" >}}) for the built-in regex and moderation guards, which you can run alongside a webhook.
-- [TypeSafe documentation](https://docs.typesafe.ai/introduction) for the question types, the rate limits, and the context size.
+- Полный [пример защитной проверки Jev и OpenAI](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/llm-guardrail-jev-openai), включая настройку трассировки, связывающей каждую оценку с клиентским запросом.
+- [Виртуальные модели]({{< link-hextra path="/documentation/llm/virtual-models/" >}}): режимы маршрутизации по весам, с переключением при сбое, по условиям и с внешним вызовом.
+- [Пользовательские вебхуки]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/" >}}): тайм-аут вебхука, параметр `failureMode`, изменение пути запроса и заголовков.
+- [Проверки промптов]({{< link-hextra path="/documentation/llm/prompt-guards/overview/" >}}): встроенные проверки регулярными выражениями и модерацией, которые можно выполнять вместе с вебхуком.
+- [Документация TypeSafe](https://docs.typesafe.ai/introduction): типы вопросов, ограничения частоты запросов и размер контекста.

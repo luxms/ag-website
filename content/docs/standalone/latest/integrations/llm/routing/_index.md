@@ -1,5 +1,5 @@
 ---
-title: Routing
+title: Маршрутизация
 weight: 30
-description: Route LLM requests with external routers and model servers.
+description: Направляйте запросы LLM через внешние маршрутизаторы и серверы моделей.
 ---

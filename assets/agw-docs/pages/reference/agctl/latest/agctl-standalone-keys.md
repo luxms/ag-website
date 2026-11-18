@@ -1,16 +1,16 @@
-List and create LLM API keys
+Просмотр и создание ключей API для LLM
 
 ```
 agctl standalone keys [flags]
 ```
 
-### Options
+### Параметры {#options}
 
 ```
   -h, --help   help for keys
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
       --address string      Standalone agentgateway admin address
@@ -18,8 +18,8 @@ agctl standalone keys [flags]
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl standalone](../agctl-standalone/)	 - Manage a standalone agentgateway
-* [agctl standalone keys create](../agctl-standalone-keys-create/)	 - Create an API key and print it
+* [agctl standalone](../agctl-standalone/)	 - Управление agentgateway в автономном режиме
+* [agctl standalone keys create](../agctl-standalone-keys-create/)	 - Создание ключа API и вывод его значения
 

@@ -2,46 +2,46 @@
 title: Anthropic
 weight: 15
 icon: /integrations/providers/bw/anthropic.svg
-description: Route agentgateway LLM traffic to Anthropic's Claude models.
+description: Направляйте трафик LLM из agentgateway к моделям Claude от Anthropic.
 ---
 
-Configure Anthropic (Claude models) as an LLM provider in agentgateway.
+Настройте Anthropic (модели Claude) как провайдера LLM в agentgateway.
 
 > [!NOTE]
-> Anthropic excludes cached tokens from the input count that it reports. The CEL field `llm.inputTokens` adds them back, so telemetry, metrics, and token-based limits count a cache-heavy request higher than the number that Anthropic reports. To read the Anthropic number itself, use `llm.providerInputTokens`. For more information, see [Token usage fields]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}).
+> Anthropic исключает кэшированные токены из сообщаемого числа входных токенов. Поле CEL `llm.inputTokens` добавляет их обратно, поэтому телеметрия, метрики и лимиты по токенам учитывают запрос с большой долей кэша выше, чем сообщает Anthropic. Для исходного значения Anthropic используйте `llm.providerInputTokens`. Подробнее см. [Поля использования токенов]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}).
 
-To add prompt-cache markers to requests automatically, set `promptCaching` on the model. For more information, see [Prompt caching]({{< link-hextra path="/documentation/configuration/traffic-management/llm/#prompt-caching" >}}).
+Для автоматического добавления маркеров кэша промптов задайте модели `promptCaching`. Подробнее см. [Кэширование промптов]({{< link-hextra path="/documentation/configuration/traffic-management/llm/#prompt-caching" >}}).
 
-## Configuration
+## Конфигурация {#configuration}
 
-For the common API key case, use the following config. Use the AWS SigV4 section later in the page only when you need Claude Platform on AWS or custom signing behavior.
+Для обычного подключения с ключом API используйте следующую конфигурацию. Раздел AWS SigV4 ниже нужен только для Claude Platform on AWS или собственного способа подписи.
 
-You can add the model in the UI or in your configuration file.
+Добавьте модель через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To add the model in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same model as the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы добавить модель в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают ту же модель, что и вкладка **Файл конфигурации**.
 
-1. Set your API key in the `ANTHROPIC_API_KEY` environment variable. The UI checks that the variable exists when you save the model.
+1. Задайте ключ API в переменной окружения `ANTHROPIC_API_KEY`. При сохранении модели веб-интерфейс проверяет наличие этой переменной.
 
    ```sh
    export ANTHROPIC_API_KEY='<your-api-key>'
    ```
 
 2. {{< reuse "agw-docs/standalone/llm/providers/ui-start-empty-llm.md" >}}
-3. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-4. From the **Provider** dropdown, select **Anthropic**.
-5. Keep the default `anthropic/*` in the **Incoming model match** field.
-6. For the **Provider API key**, select **Env var**, and enter `ANTHROPIC_API_KEY`.
-7. For **Outgoing model**, keep **Strip anthropic/**. This option removes the `anthropic/` prefix before the request is forwarded. To send every request to one model instead, select **Explicit**, and enter the model name. This option sets `params.model`.
+3. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+4. В списке **Provider** выберите **Anthropic**.
+5. Оставьте значение по умолчанию `anthropic/*` в поле **Incoming model match**.
+6. В поле **Provider API key** выберите **Env var** и введите `ANTHROPIC_API_KEY`.
+7. В поле **Outgoing model** оставьте **Strip anthropic/**. Этот вариант удаляет префикс `anthropic/` перед отправкой запроса. Чтобы направлять все запросы к одной модели, выберите **Explicit** и введите имя модели. Этот вариант задаёт `params.model`.
 
-   {{< reuse-image src="img/ui-llm-add-model-anthropic-prefix.png" srcDark="img/ui-llm-add-model-anthropic-prefix-dark.png" alt="Add model drawer with Anthropic selected as the provider, anthropic/* as the incoming model match, and ANTHROPIC_API_KEY as the environment variable for the provider API key" >}}
+   {{< reuse-image src="img/ui-llm-add-model-anthropic-prefix.png" srcDark="img/ui-llm-add-model-anthropic-prefix-dark.png" alt="Панель добавления модели с провайдером Anthropic, шаблоном anthropic/* для входящих запросов и ключом API из переменной окружения ANTHROPIC_API_KEY" >}}
 
-8. Click **Save model**.
+8. Нажмите **Save model**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений через веб-интерфейс]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 ```yaml
@@ -58,19 +58,19 @@ llm:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | The model name to match in incoming requests. When a client sends `"model": "<name>"`, the request is routed to this provider. The `anthropic/*` pattern matches any model name that starts with `anthropic/`. |
-| `provider` | The LLM provider, set to `anthropic` for Claude models. |
-| `params.model` | The specific Claude model to use. If set, this model is used for all requests. If not set, the request must include the model to use. |
-| `params.apiKey` | The Anthropic API key for authentication. |
-| `transformation.model` | Removes the `anthropic/` prefix from the model name before the request is forwarded, so the provider receives its own model name. |
+| `name` | Имя модели для сопоставления с входящими запросами. Когда клиент отправляет `"model": "<name>"`, запрос направляется этому провайдеру. Шаблон `anthropic/*` соответствует любому имени с префиксом `anthropic/`. |
+| `provider` | Провайдер LLM. Для моделей Claude укажите `anthropic`. |
+| `params.model` | Конкретная модель Claude. Если поле задано, эта модель используется для всех запросов. Иначе модель должна быть указана в запросе. |
+| `params.apiKey` | Ключ API Anthropic для аутентификации. |
+| `transformation.model` | Удаляет префикс `anthropic/` из имени модели перед отправкой запроса, чтобы провайдер получил собственное имя модели. |
 {{% /tab %}}
 {{< /tabs >}}
 
-## Example request
+## Пример запроса {#example-request}
 
-After you run agentgateway with the configuration from the previous section, send a request to the `v1/messages` endpoint. The forwarded request includes the `x-api-key` authorization header. If the client sends no `anthropic-version` header, the request uses the default `2023-06-01` version. If the client sends its own `anthropic-version` header, that value is forwarded to Anthropic. The Anthropic API returns the response to the client.
+После запуска agentgateway с конфигурацией из предыдущего раздела отправьте запрос к `v1/messages`. Пересылаемый запрос содержит заголовок авторизации `x-api-key`. Если клиент не передаёт `anthropic-version`, используется версия `2023-06-01` по умолчанию. Иначе значение клиентского `anthropic-version` передаётся в Anthropic. Anthropic API возвращает ответ клиенту.
 
 ```sh
 curl -X POST http://localhost:4000/v1/messages \
@@ -82,7 +82,7 @@ curl -X POST http://localhost:4000/v1/messages \
   }'
 ```
 
-Example response:
+Пример ответа:
 
 ```json
 {
@@ -112,13 +112,13 @@ Example response:
 }
 ```
 
-## Send inline files through Chat Completions {#send-inline-files-through-chat-completions}
+## Отправка встроенных файлов через Chat Completions {#send-inline-files-through-chat-completions}
 
-In a `/v1/chat/completions` request to Anthropic, agentgateway converts an inline `file` content part to an Anthropic `document` block. For the required `file.file_data` format and the file parts that the conversion rejects, see [File parts on a converted route]({{< link-hextra path="/documentation/llm/api-types/completions/#file-parts-on-a-converted-route" >}}).
+В запросе `/v1/chat/completions` к Anthropic agentgateway преобразует встроенный элемент содержимого `file` в блок `document` Anthropic. Требуемый формат `file.file_data` и отклоняемые файловые элементы описаны в разделе [Файлы при преобразовании маршрута]({{< link-hextra path="/documentation/llm/api-types/completions/#file-parts-on-a-converted-route" >}}).
 
-## Token counting
+## Подсчёт токенов {#token-counting}
 
-Use Anthropic's `count_tokens` API to estimate token usage before you make a request. If the client sends an `anthropic-version` header, the request uses that value. If the client sends no version header, the request uses the default `2023-06-01` version. The request is formatted for Anthropic's API.
+Используйте API `count_tokens` Anthropic для оценки токенов до отправки запроса. Если клиент передаёт заголовок `anthropic-version`, используется его значение. Иначе применяется версия `2023-06-01` по умолчанию. Запрос имеет формат Anthropic API.
 
 ```bash
 curl -X POST http://localhost:4000/v1/messages/count_tokens \
@@ -130,7 +130,7 @@ curl -X POST http://localhost:4000/v1/messages/count_tokens \
   }'
 ```
 
-Example response:
+Пример ответа:
 
 ```json
 {
@@ -138,37 +138,37 @@ Example response:
 }
 ```
 
-## Extended thinking and reasoning
+## Расширенные рассуждения {#extended-thinking-and-reasoning}
 
-Extended thinking and reasoning lets Claude reason through complex problems before generating a response. You can opt in to extended thinking and reasoning by adding specific parameters to your request. 
+Расширенные рассуждения позволяют Claude обдумывать сложные задачи перед формированием ответа. Для включения добавьте соответствующие параметры в запрос.
 
 > [!NOTE]
-> Extended thinking and reasoning requires a Claude model that supports these, such as `claude-opus-4-6`.
+> Расширенные рассуждения требуют модели Claude с их поддержкой, например `claude-opus-4-6`.
 
-This section describes a route that reaches the Anthropic Messages API directly. When a Chat Completions client reaches Anthropic, the request is converted to the Messages format, and thinking history is carried across turns only when the client sends back `reasoning_signature`. For details, see [Reasoning carryover on a converted route]({{< link-hextra path="/documentation/llm/api-types/completions/#reasoning-carryover-on-a-converted-route" >}}).
+Этот раздел описывает маршрут с прямым обращением к Anthropic Messages API. Если клиент Chat Completions обращается к Anthropic, запрос преобразуется в Messages, а история рассуждений переносится между ходами только при возврате клиентом `reasoning_signature`. Подробнее см. [Перенос рассуждений при преобразовании маршрута]({{< link-hextra path="/documentation/llm/api-types/completions/#reasoning-carryover-on-a-converted-route" >}}).
 
-To opt in to extended thinking, include the `thinking.type` field in your request. You can also set the `output_config.effort` field to control how much reasoning the model applies.
+Для включения расширенных рассуждений добавьте в запрос `thinking.type`. Поле `output_config.effort` управляет объёмом рассуждений модели.
 
-The following values are supported: 
+Поддерживаются следующие значения:
 
-**`thinking` field**
-| `type` value | Additional fields | Behavior |
+**Поле `thinking`**
+| Значение `type` | Дополнительные поля | Поведение |
 |---|---|---|
-| `adaptive` | `output_config.effort` | The model decides whether to think and how much. Requires `output_config.effort` to be set. |
-| `enabled` | `budget_tokens: <number>` | Explicitly enables thinking with a fixed token budget. Works standalone without `output_config`. |
-| `disabled` | none | Explicitly disables thinking. |
+| `adaptive` | `output_config.effort` | Модель решает, нужны ли рассуждения и в каком объёме. Требует заданного `output_config.effort`. |
+| `enabled` | `budget_tokens: <number>` | Явно включает рассуждения с фиксированным бюджетом токенов. Работает без `output_config`. |
+| `disabled` | нет | Явно отключает рассуждения. |
 
-**`output_config` field**
+**Поле `output_config`**
 
-`output_config` has two independent sub-fields. You can use either or both.
+У `output_config` два независимых вложенных поля. Используйте одно из них или оба.
 
-| Sub-field | Description |
+| Вложенное поле | Описание |
 |---|---|
-| `effort` | Controls the reasoning effort level. Accepted values: `low`, `medium`, `high`, `max`. |
-| `format` | Constrains the response to a JSON schema. Set `type` to `json_schema` and provide a `schema` object. For more information, see [Structured outputs](#structured-outputs). |
+| `effort` | Управляет уровнем усилий рассуждения. Допустимы `low`, `medium`, `high`, `max`. |
+| `format` | Ограничивает ответ схемой JSON. Задайте `type: json_schema` и объект `schema`. Подробнее см. [Структурированный вывод](#structured-outputs). |
 
 
-The following example request uses adaptive extended thinking. Note that this setting requires the `output_config.effort` field to be set too. 
+Следующий пример использует адаптивные расширенные рассуждения. При этом также необходимо задать поле `output_config.effort`.
 
 ```sh
 curl "localhost:4000/v1/messages" -H content-type:application/json -d '{
@@ -189,7 +189,7 @@ curl "localhost:4000/v1/messages" -H content-type:application/json -d '{
 }' | jq
 ```
 
-Example output:
+Пример вывода:
 ```console
 {
   "id": "msg_01HVEzWf4NJrsKyVeEUDnHNW",
@@ -215,11 +215,11 @@ Example output:
 }
 ```
 
-## Structured outputs
+## Структурированный вывод {#structured-outputs}
 
-Structured outputs constrain the model to respond with a specific JSON schema. You must provide the schema definition in your request. 
+Структурированный вывод ограничивает ответ модели заданной схемой JSON. Определение схемы необходимо передать в запросе.
 
-Provide the JSON schema definition in the `output_config.format` field. 
+Передайте определение схемы JSON в поле `output_config.format`.
 
 ```sh
 curl "localhost:4000/v1/messages" -H content-type:application/json -d '{
@@ -248,7 +248,7 @@ curl "localhost:4000/v1/messages" -H content-type:application/json -d '{
 }' | jq
 ```
 
-Example output:
+Пример вывода:
 ```console
 {
   "id": "msg_01PsCxtLN1vftAKZgvWXhCan",
@@ -271,15 +271,14 @@ Example output:
 ```
 
 
-## Use Claude Platform on AWS
+## Использование Claude Platform on AWS {#use-claude-platform-on-aws}
 
-[Claude Platform on AWS](https://docs.aws.amazon.com/claude-platform/latest/userguide/welcome.html) hosts Anthropic's native Messages API on AWS infrastructure at `aws-external-anthropic.{region}.api.aws`. Because the API is the same Anthropic Messages API, you point the `anthropic` provider at the AWS endpoint and choose either API-key or AWS SigV4 authentication.
+[Claude Platform on AWS](https://docs.aws.amazon.com/claude-platform/latest/userguide/welcome.html) размещает нативный Anthropic Messages API в инфраструктуре AWS по адресу `aws-external-anthropic.{region}.api.aws`. Поскольку это тот же Anthropic Messages API, направьте провайдера `anthropic` к конечной точке AWS и выберите аутентификацию ключом API или AWS SigV4.
 
 {{< tabs >}}
-{{% tab name="API key" %}}
+{{% tab name="Ключ API" %}}
 
-Store your Claude Platform on AWS API key in an environment variable or file and reference it from the provider configuration.
-Override the upstream host to point at the Claude Platform endpoint.
+Сохраните ключ API Claude Platform on AWS в переменной окружения или файле и укажите ссылку в конфигурации провайдера. Переопределите хост бэкенда адресом конечной точки Claude Platform.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -298,16 +297,16 @@ llm:
       baseUrl: https://aws-external-anthropic.us-west-2.api.aws/v1
 ```
 
-| Setting                                     | Description |
+| Параметр                                    | Описание |
 |---------------------------------------------|-------------|
-| `requestHeaders.set.anthropic-workspace-id` | The Anthropic workspace ID that scopes the request. Replace `wrkspc_XXXXX` with your workspace ID. |
-| `params.baseUrl`                            | Full Claude Platform URL, including the scheme and `/v1`: `https://aws-external-anthropic.{region}.api.aws/v1`. |
-| `params.apiKey`                             | API key. |
+| `requestHeaders.set.anthropic-workspace-id` | Идентификатор рабочего пространства Anthropic, определяющего область запроса. Замените `wrkspc_XXXXX` своим идентификатором. |
+| `params.baseUrl`                            | Полный URL Claude Platform со схемой и `/v1`: `https://aws-external-anthropic.{region}.api.aws/v1`. |
+| `params.apiKey`                             | Ключ API. |
 
 {{% /tab %}}
 {{% tab name="AWS SigV4" %}}
 
-Use IAM credentials from the environment (for example IRSA, an EC2 instance profile, or an AWS SSO profile) and let agentgateway sign requests with SigV4. Set `auth.aws.serviceName` to `aws-external-anthropic`, which is the SigV4 service name that Claude Platform expects.
+Используйте учётные данные IAM окружения, например IRSA, профиль экземпляра EC2 или профиль AWS SSO, чтобы agentgateway подписывал запросы SigV4. Задайте `auth.aws.serviceName: aws-external-anthropic` — имя сервиса SigV4, ожидаемое Claude Platform.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -329,23 +328,23 @@ llm:
       model: llmRequest.model.stripPrefix("claude-platform/")
 ```
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | Matches model names that start with `claude-platform/`, so you can route Claude Platform traffic alongside other Anthropic models. |
-| `transformation.model` | Strips `claude-platform/` so the provider receives a name such as `claude-sonnet-4-5`. |
-| `requestHeaders.set.anthropic-workspace-id` | The Anthropic workspace ID that scopes the request. Replace `wrkspc_XXXXX` with your workspace ID. |
-| `params.baseUrl` | The full Claude Platform base URL, including scheme and `/v1` path prefix. |
-| `auth.aws.serviceName` | The SigV4 service name. Claude Platform requires `aws-external-anthropic`. Implicit AWS credentials from the workload environment are used to sign each request. |
+| `name` | Соответствует именам моделей с префиксом `claude-platform/`, позволяя маршрутизировать Claude Platform вместе с другими моделями Anthropic. |
+| `transformation.model` | Удаляет `claude-platform/`, чтобы провайдер получал имя вида `claude-sonnet-4-5`. |
+| `requestHeaders.set.anthropic-workspace-id` | Идентификатор рабочего пространства Anthropic, определяющего область запроса. Замените `wrkspc_XXXXX` своим идентификатором. |
+| `params.baseUrl` | Полный базовый URL Claude Platform со схемой и префиксом пути `/v1`. |
+| `auth.aws.serviceName` | Имя сервиса SigV4. Claude Platform требует `aws-external-anthropic`. Для подписи каждого запроса используются неявные учётные данные AWS из окружения рабочей нагрузки. |
 
 {{% /tab %}}
 {{< /tabs >}}
 
-## Use Claude on Azure AI Foundry
+## Использование Claude в Azure AI Foundry {#use-claude-on-azure-ai-foundry}
 
-To use Claude models through Azure AI Foundry, configure the `azure` provider with `azureResourceType: foundry` and a Claude model name. Agentgateway automatically routes requests to the Anthropic-native endpoint and injects the required headers — no additional configuration is needed.
+Для использования моделей Claude через Azure AI Foundry настройте провайдера `azure` с `azureResourceType: foundry` и именем модели Claude. Agentgateway автоматически направляет запросы нативной конечной точке Anthropic и добавляет необходимые заголовки. Дополнительная настройка не требуется.
 
-For setup instructions, see [Use Claude models on Azure AI Foundry]({{< link-hextra path="/integrations/llm/providers/azure/#use-claude-models-on-azure-ai-foundry" >}}).
+Инструкции по настройке см. в разделе [Использование моделей Claude в Azure AI Foundry]({{< link-hextra path="/integrations/llm/providers/azure/#use-claude-models-on-azure-ai-foundry" >}}).
 
-## Connect to Claude Code
+## Подключение Claude Code {#connect-to-claude-code}
 
-To route Claude Code CLI traffic through agentgateway, see the [Claude Code integration guide]({{< link-hextra path="/integrations/llm/clients/claude-code" >}}).
+О маршрутизации трафика Claude Code CLI через agentgateway см. [Руководство по интеграции Claude Code]({{< link-hextra path="/integrations/llm/clients/claude-code" >}}).

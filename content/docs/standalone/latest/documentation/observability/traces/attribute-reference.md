@@ -1,11 +1,11 @@
 ---
-title: Span attribute reference
+title: Справочник атрибутов спанов
 weight: 20
-description: Reference for the default HTTP, conditional, generative AI, and MCP span attributes emitted by agentgateway, including policy call child spans.
+description: "Атрибуты HTTP, генеративного ИИ и MCP, которые agentgateway добавляет в спаны по умолчанию и при выполнении условий, включая дочерние спаны вызовов политик."
 aliases:
   - ../../../reference/observability/traces/
 ---
 
-The following default attributes are included in each span. Protocol-specific attributes, such as `gen_ai.*` and `mcp.*`, only appear when that type of traffic is processed. You can [add custom attributes]({{< link-hextra path="/documentation/observability/traces/setup/#add-attributes" >}}) to your spans or [remove default ones]({{< link-hextra path="/documentation/observability/traces/setup/#remove-attributes" >}}).
+Каждый спан включает следующие атрибуты по умолчанию. Атрибуты протоколов, например `gen_ai.*` и `mcp.*`, появляются только при обработке соответствующего трафика. Вы можете [добавлять собственные атрибуты]({{< link-hextra path="/documentation/observability/traces/setup/#add-attributes" >}}) в спаны или [удалять стандартные]({{< link-hextra path="/documentation/observability/traces/setup/#remove-attributes" >}}).
 
 {{< reuse "agw-docs/pages/observability/traces/attribute-reference.md" >}}

@@ -1,18 +1,18 @@
 ---
-title: Chat completions
+title: Генерация ответов в чате
 weight: 10
-description: Send chat completion requests through agentgateway using the OpenAI Chat Completions API.
+description: Отправляйте запросы генерации ответов в чате через agentgateway с помощью OpenAI Chat Completions API.
 ---
 
-The OpenAI Chat Completions API (`/v1/chat/completions`) is the primary interface for text generation and chat applications in agentgateway.
+OpenAI Chat Completions API (`/v1/chat/completions`) — основной интерфейс agentgateway для генерации текста и приложений чата.
 
-## About
+## Об API {#about}
 
-The [OpenAI Chat Completions API](https://developers.openai.com/api/docs/guides/text) is the most widely used LLM endpoint. Agentgateway proxies these requests to your configured providers while providing token usage tracking, observability metrics, and policy enforcement.
+[OpenAI Chat Completions API](https://developers.openai.com/api/docs/guides/text) — наиболее распространённая конечная точка LLM. Agentgateway проксирует эти запросы настроенным провайдерам, обеспечивая учёт токенов, метрики наблюдаемости и применение политик.
 
-## Route type configuration
+## Настройка типа маршрута {#route-type-configuration}
 
-In the simplified `llm` configuration, agentgateway automatically maps `/v1/chat/completions` requests to the `completions` route type, so no explicit route configuration is required.
+В упрощённой конфигурации `llm` agentgateway автоматически назначает запросам `/v1/chat/completions` тип маршрута `completions`, поэтому явно настраивать маршрут не требуется.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -24,7 +24,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 
-To configure the route type explicitly, use the `gateways` and `routes` format and set the `completions` route type in the `policies.ai.routes` map.
+Для явной настройки типа маршрута используйте формат `gateways` и `routes` и задайте тип `completions` в отображении `policies.ai.routes`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -46,38 +46,38 @@ routes:
 ```
 
 > [!NOTE]
-> For detailed information about model routing and configuration modes, see [Model routing and aliases]({{< link-hextra path="/documentation/llm/about/" >}}).
+> Подробнее о маршрутизации моделей и режимах конфигурации см. [Маршрутизация моделей и псевдонимы]({{< link-hextra path="/documentation/llm/about/" >}}).
 
-## Reasoning carryover on a converted route
+## Перенос рассуждений при преобразовании маршрута {#reasoning-carryover-on-a-converted-route}
 
-A Chat Completions request does not need a provider that speaks the OpenAI Chat Completions format. When the request is converted to the Anthropic Messages format on the way out, reasoning history is carried across turns, so a client that replays its own assistant messages keeps the model's prior reasoning.
+Для запроса Chat Completions не обязателен провайдер, поддерживающий формат OpenAI Chat Completions. При преобразовании исходящего запроса в формат Anthropic Messages история рассуждений переносится между ходами диалога. Поэтому клиент, повторно передающий свои сообщения ассистента, сохраняет предыдущие рассуждения модели.
 
-On the way out, an assistant message that carries `reasoning_content` together with a non-empty `reasoning_signature` is replayed as a signed `thinking` block, placed ahead of its text and tool calls. An unsigned `reasoning_content` is left out, because the provider rejects a thinking block that has no signature.
+При отправке сообщение ассистента с `reasoning_content` и непустым `reasoning_signature` передаётся как подписанный блок `thinking`, расположенный перед текстом и вызовами инструментов. Неподписанное `reasoning_content` опускается, поскольку провайдер отклоняет блок рассуждений без подписи.
 
-On the way back, the signature of a response thinking block is forwarded as `reasoning_signature`, in both the buffered and the streamed response, so that the client has what it needs to replay the turn. When a buffered response holds more than one thinking block, the thinking text is joined into a single `reasoning_content` and no `reasoning_signature` is sent.
+При возврате подпись блока рассуждений передаётся как `reasoning_signature` и в буферизованном, и в потоковом ответе, чтобы клиент мог повторно передать ход диалога. Если буферизованный ответ содержит несколько блоков рассуждений, их текст объединяется в одно `reasoning_content`, а `reasoning_signature` не отправляется.
 
 > [!NOTE]
-> Send the signature back along with the reasoning. A client that keeps `reasoning_content` but discards `reasoning_signature` loses its thinking history on the next turn, with no error and no warning.
+> Передавайте подпись обратно вместе с рассуждениями. Если клиент сохраняет `reasoning_content`, но отбрасывает `reasoning_signature`, на следующем ходе история рассуждений теряется без ошибки или предупреждения.
 
-For the same behavior in the other direction, where a Messages client reaches a provider that speaks Chat Completions, see [Converting to the Chat Completions format]({{< link-hextra path="/documentation/llm/api-types/messages/#converting-to-the-chat-completions-format" >}}).
+Об аналогичном поведении в обратном направлении, когда клиент Messages обращается к провайдеру Chat Completions, см. [Преобразование в формат Chat Completions]({{< link-hextra path="/documentation/llm/api-types/messages/#converting-to-the-chat-completions-format" >}}).
 
-## File parts on a converted route {#file-parts-on-a-converted-route}
+## Файлы при преобразовании маршрута {#file-parts-on-a-converted-route}
 
-When a Chat Completions user message reaches a provider that takes the Messages format, an inline `file` content part becomes a Messages `document` block. Set `file.file_data` to a base64 `data:` URI, such as `data:application/pdf;base64,<base64>`. The document title comes from `file.filename`. A `prompt_cache_breakpoint` on the file part becomes an ephemeral `cache_control` breakpoint on the document block.
+Когда пользовательское сообщение Chat Completions поступает провайдеру с форматом Messages, встроенный элемент содержимого `file` становится блоком `document` Messages. Задайте `file.file_data` как URI `data:` с base64, например `data:application/pdf;base64,<base64>`. Заголовок документа берётся из `file.filename`. Поле `prompt_cache_breakpoint` у файла преобразуется во временную точку кэширования `cache_control` блока документа.
 
-The conversion rejects file parts that it cannot send inline to the Messages provider. A `file_id`, raw base64 string, remote URL, or file part with no content returns an unsupported conversion error.
+Преобразование отклоняет файлы, которые невозможно передать встроенными провайдеру Messages. Значения `file_id`, необёрнутая строка base64, удалённый URL или файловый элемент без содержимого вызывают ошибку неподдерживаемого преобразования.
 
-## Usage in converted replies
+## Учёт использования в преобразованных ответах {#usage-in-converted-replies}
 
-Chat Completions replies follow OpenAI usage conventions, even when agentgateway converts the upstream provider response from another format. When a provider reports prompt-cache tokens, `usage.prompt_tokens` includes those tokens. When they are available, cache counts are also reported separately in fields such as `usage.prompt_tokens_details.cached_tokens`, `usage.prompt_tokens_details.cache_write_tokens`, `usage.cache_read_input_tokens`, and `usage.cache_creation_input_tokens`.
+Ответы Chat Completions следуют соглашениям OpenAI об учёте использования, даже если agentgateway преобразует ответ провайдера из другого формата. Если провайдер сообщает токены кэша промптов, они включаются в `usage.prompt_tokens`. При наличии данных показатели кэша также передаются отдельно, например в полях `usage.prompt_tokens_details.cached_tokens`, `usage.prompt_tokens_details.cache_write_tokens`, `usage.cache_read_input_tokens` и `usage.cache_creation_input_tokens`.
 
-When a Gemini OpenAI-compatible response reports reasoning tokens separately from `usage.completion_tokens`, the normalized output count includes visible output and reasoning tokens. The converted Messages and Responses replies use this normalized output count in `usage.output_tokens`.
+Если совместимый с OpenAI ответ Gemini сообщает токены рассуждений отдельно от `usage.completion_tokens`, нормализованный счётчик вывода включает видимый вывод и токены рассуждений. Преобразованные ответы Messages и Responses используют это нормализованное значение в `usage.output_tokens`.
 
 {{< reuse "agw-docs/snippets/chat-completions-streamed-usage.md" >}}
 
-## Using the API
+## Использование API {#using-the-api}
 
-Using the Chat Completions API works exactly the same as consuming OpenAI directly, with only a change to the base URL. This allows you to continue using existing code and SDKs.
+Работа с Chat Completions API полностью совпадает с прямым обращением к OpenAI: меняется только базовый URL. Это позволяет сохранить существующий код и SDK.
 
 {{< tabs >}}
 {{% tab name="Curl" %}}
@@ -100,7 +100,7 @@ curl 'http://localhost:4000/v1/chat/completions' \
 {{% tab name="Python" %}}
 
 > [!NOTE]
-> The `api_key` parameter is required in the OpenAI library. Depending on your agentgateway configuration, it may or may not be required, and can be set to a mock value.
+> Библиотека OpenAI требует параметр `api_key`. В зависимости от конфигурации agentgateway настоящий ключ может требоваться или не требоваться; во втором случае можно указать фиктивное значение.
 
 ```python
 import openai
@@ -143,9 +143,9 @@ console.log(response);
 ```
 
 {{% /tab %}}
-{{% tab name="Other" %}}
+{{% tab name="Другие" %}}
 
-[View other LLM client integrations]({{< link-hextra path="/integrations/llm/clients/" >}}).
+[Другие интеграции с клиентами LLM]({{< link-hextra path="/integrations/llm/clients/" >}}).
 
 {{% /tab %}}
 {{< /tabs >}}

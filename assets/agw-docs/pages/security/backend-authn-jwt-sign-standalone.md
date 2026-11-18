@@ -1,6 +1,6 @@
-## About
+## О методе {#about}
 
-Some upstreams do not accept a durable credential at all. The Snowflake SQL API, for example, requires a JWT that is signed with the caller's private key on each call. With `jwtSign`, agentgateway mints the token itself: it loads a PEM-encoded RSA or EC private key, signs a JWT that carries the claims you configure, and writes that token to each request that it forwards to the backend. Nothing is cached, so agentgateway signs every request afresh.
+Некоторые вышестоящие сервисы вообще не принимают постоянные учётные данные. Например, Snowflake SQL API требует при каждом вызове JWT, подписанный закрытым ключом вызывающей стороны. С `jwtSign` agentgateway сам создаёт токен: загружает закрытый ключ RSA или EC в формате PEM, подписывает JWT с заданными утверждениями и добавляет токен в каждый запрос к бэкенду. Кеширования нет: каждый запрос подписывается заново.
 
 ```yaml
 backendAuth:
@@ -18,24 +18,24 @@ backendAuth:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Field | Description |
+| Поле | Описание |
 | -- | -- |
-| `signingKey` | Required PEM-encoded RSA or EC private key. Use `file` to read the key from a path, or set the field to the PEM text itself. |
-| `alg` | JWS signing algorithm: `RS256` (default), `RS384`, `RS512`, `PS256`, `ES256`, or `ES384`. The algorithm must match the key family. The `RS` and `PS` algorithms need an RSA key, and the `ES` algorithms need an EC key. |
-| `kid` | Optional `kid` header that agentgateway stamps on every token. Omit the field and no `kid` header is written. |
-| `claims` | Optional static claims that agentgateway copies into every token, such as `iss`, `sub`, and `aud`. A value can be any JSON value, including a number or an array. |
-| `ttl` | Optional token lifetime used for `exp`. Defaults to `300s`. |
-| `location` | Optional location that the signed token is written to. Defaults to the `Authorization` header with a `Bearer` prefix, and takes the same shape as the `location` field shown earlier on this page. |
+| `signingKey` | Обязательный закрытый ключ RSA или EC в формате PEM. Используйте `file` для чтения ключа по пути или укажите непосредственно текст PEM. |
+| `alg` | Алгоритм подписи JWS: `RS256` (по умолчанию), `RS384`, `RS512`, `PS256`, `ES256` или `ES384`. Он должен соответствовать семейству ключа. Для `RS` и `PS` нужен ключ RSA, для `ES` — ключ EC. |
+| `kid` | Необязательный заголовок `kid`, добавляемый в каждый токен. Если поле не задано, заголовок `kid` не записывается. |
+| `claims` | Необязательные статические утверждения, копируемые в каждый токен, например `iss`, `sub` и `aud`. Допускаются любые значения JSON, включая числа и массивы. |
+| `ttl` | Необязательное время жизни токена для `exp`. По умолчанию `300s`. |
+| `location` | Необязательное место записи подписанного токена. По умолчанию заголовок `Authorization` с префиксом `Bearer`; структура такая же, как у показанного ранее на странице поля `location`. |
 
-Only `signingKey` is required. A policy that sets nothing else signs with `RS256` and a 300-second lifetime, and writes the token to the `Authorization` header.
+Обязательно только `signingKey`. Без остальных настроек политика подписывает токен алгоритмом `RS256` со сроком действия 300 секунд и записывает его в заголовок `Authorization`.
 
-The signer owns the time claims. Agentgateway always sets `iat` and `exp`, and backdates `iat` by 10 seconds so that a validator whose clock trails the proxy still accepts a freshly minted token. A decoded token therefore spans the `ttl` plus 10 seconds, and never carries an `nbf` claim. Setting `iat`, `exp`, or `nbf` under `claims` is rejected when the configuration loads.
+Временные утверждения определяет подписывающая сторона. Agentgateway всегда задаёт `iat` и `exp` и сдвигает `iat` на 10 секунд назад, чтобы проверяющая сторона с отстающими часами принимала новый токен. Поэтому декодированный токен охватывает `ttl` плюс 10 секунд и никогда не содержит утверждения `nbf`. Указание `iat`, `exp` или `nbf` в `claims` отклоняется при загрузке конфигурации.
 
 ```
 Error: jwtSign claim "iat" is reserved for the signer and cannot be configured
 ```
 
-An `alg` that disagrees with the key family is rejected the same way, so a mismatch surfaces before the proxy serves traffic.
+Значение `alg`, не соответствующее семейству ключа, отклоняется так же: несоответствие выявляется до начала обработки трафика прокси.
 
 ```
 Error: failed to parse jwtSign signingKey: failed to load RSA signing key

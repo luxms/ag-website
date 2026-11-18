@@ -1,0 +1,58 @@
+[
+  {
+    "path": "content/docs/standalone/latest/documentation/configuration/security/mcp-authz.md",
+    "english_words": 913
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/configuration/security/mcp-authn.md",
+    "english_words": 1590
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/configuration/security/external-authz.md",
+    "english_words": 1370
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/configuration/egress-proxy.md",
+    "english_words": 1596
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/operations/debug.md",
+    "english_words": 1470
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/observability/metrics/prometheus.md",
+    "english_words": 989
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/observability/traces/setup.md",
+    "english_words": 1114
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/observability/access-logs/view.md",
+    "english_words": 1877
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
+    "english_words": 750
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/observability/access-logs/database.md",
+    "english_words": 1219
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/configuration/resiliency/rate-limits.md",
+    "english_words": 1727
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/matching.md",
+    "english_words": 1141
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/transformations.md",
+    "english_words": 731
+  },
+  {
+    "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/extproc.md",
+    "english_words": 1312
+  }
+]

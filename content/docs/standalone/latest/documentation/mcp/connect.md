@@ -1,7 +1,7 @@
 ---
-title: Servers
+title: Серверы
 weight: 20
-description: See the Integrations tab for servers.
+description: "Список серверов доступен на вкладке интеграций."
 ---
 
 {{< redirect path="/integrations/mcp/servers/" >}}

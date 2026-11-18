@@ -1,2 +1,2 @@
 > [!TIP]
-> **Kind cluster?** Kind does not support `LoadBalancer` services by default. To use this option with a Kind cluster, install and run [`cloud-provider-kind`](https://github.com/kubernetes-sigs/cloud-provider-kind).
+> **Используете кластер Kind?** Kind по умолчанию не поддерживает сервисы `LoadBalancer`. Чтобы использовать этот вариант в кластере Kind, установите и запустите [`cloud-provider-kind`](https://github.com/kubernetes-sigs/cloud-provider-kind).

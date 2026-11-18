@@ -1,10 +1,10 @@
-Collect Agentgateway proxy pprof profiles
+Сбор профилей прокси agentgateway в формате pprof
 
-### Synopsis
+### Описание {#synopsis}
 
-Collect CPU or heap pprof profiles from an Agentgateway proxy admin endpoint.
+Сбор профилей CPU или кучи в формате pprof через административную конечную точку прокси agentgateway.
 
-### Options
+### Параметры {#options}
 
 ```
   -h, --help               help for profile
@@ -14,15 +14,15 @@ Collect CPU or heap pprof profiles from an Agentgateway proxy admin endpoint.
   -p, --port int           Agentgateway proxy admin port (default 15000)
 ```
 
-### Options inherited from parent commands
+### Параметры, унаследованные от родительских команд {#options-inherited-from-parent-commands}
 
 ```
   -k, --kubeconfig string   kubeconfig
 ```
 
-### SEE ALSO
+### См. также {#see-also}
 
-* [agctl proxy](../agctl-proxy/)	 - Inspect and manage the agentgateway proxy
-* [agctl proxy profile cpu](../agctl-proxy-profile-cpu/)	 - Collect a CPU pprof profile
-* [agctl proxy profile heap](../agctl-proxy-profile-heap/)	 - Collect a heap pprof profile
+* [agctl proxy](../agctl-proxy/)	 - Просмотр состояния и управление прокси agentgateway
+* [agctl proxy profile cpu](../agctl-proxy-profile-cpu/)	 - Сбор профиля CPU в формате pprof
+* [agctl proxy profile heap](../agctl-proxy-profile-heap/)	 - Сбор профиля кучи в формате pprof
 

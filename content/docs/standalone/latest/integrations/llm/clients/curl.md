@@ -1,7 +1,7 @@
 ---
 title: curl
 weight: 40
-description: Test and interact with agentgateway using curl
+description: Тестируйте agentgateway и взаимодействуйте с ним с помощью curl.
 ---
 
 {{< reuse "agw-docs/pages/agentgateway/integrations/llm-clients/curl.md" >}}

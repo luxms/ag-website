@@ -1,0 +1,433 @@
+{{/* Russian UI override of docs-theme-extras v0.5.0; rendering behavior is unchanged. */}}
+{{- $context := .context -}}
+{{- $disableSidebar := .disableSidebar | default false -}}
+
+
+{{- $tabsEnabled := false -}}
+{{- $activeTab := "" -}}
+{{- $activeId := "" -}}
+{{- $hideDesktopNav := false -}}
+{{- $docTabsList := slice -}}
+{{- with $context.Store.Get "docTabs" -}}
+  {{- if .enabled -}}
+    {{- $tabsEnabled = true -}}
+    {{- $activeTab = .active -}}
+    {{- $activeId = .activeId -}}
+    {{- $docTabsList = .tabs -}}
+    {{- if .hideSidebar -}}{{- $hideDesktopNav = true -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $displayPlaceholder := .displayPlaceholder | default false -}}
+
+
+{{- $sectionKeys := slice -}}
+{{- range $k, $_ := site.Params.sections -}}
+  {{- $sectionKeys = $sectionKeys | append $k -}}
+{{- end -}}
+{{- $sectionKeys = sort $sectionKeys -}}
+
+
+
+{{- $isDocsIndex := or $context.IsHome (and (eq $context.Section "docs") (eq $context.RelPermalink "/docs/")) -}}
+
+{{- $isSectionLanding := false -}}
+{{- if site.Params.versions -}}
+  {{- with (partial "utils/section-segment.html" $context).segment -}}
+    {{- $urlParts := split (strings.Trim $context.RelPermalink "/") "/" -}}
+    {{- if eq (index $urlParts (sub (len $urlParts) 1)) . -}}
+      {{- $isSectionLanding = true -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $isLandingPage := or $isDocsIndex $isSectionLanding -}}
+
+
+{{- $showOnLanding := false -}}
+{{- with site.Params.sidebar }}{{ $showOnLanding = .showOnLanding | default false }}{{ end -}}
+{{- if $showOnLanding }}{{ $isLandingPage = false }}{{ end -}}
+
+{{- if or $disableSidebar $isLandingPage -}}
+  {{- if $displayPlaceholder -}}
+    <div class="hx:max-xl:hidden hx:h-0 hx:w-64 hx:shrink-0"></div>
+  {{- else -}}
+    <aside class="hx:hidden"></aside>
+  {{- end -}}
+
+  {{- if and $isLandingPage (not $disableSidebar) -}}
+    {{- $landingSections := partial "utils/resolve-sections.html" $context -}}
+    {{- $landingSeg := "" -}}
+    {{- if $isSectionLanding -}}
+      {{- $landingSeg = (partial "utils/section-segment.html" $context).segment -}}
+    {{- end -}}
+    {{- $landingVersions := slice -}}
+    {{- if or $isSectionLanding (lt (len $landingSections) 2) -}}
+      {{- range partial "utils/resolve-section-versions.html" $landingSeg -}}
+        {{- $label := .dropdown | default .version -}}
+
+        {{- if and (ne (trim $label " ") "") (site.GetPage (path.Join $context.Path .linkVersion)) -}}
+          {{- $landingVersions = $landingVersions | append (dict "label" $label "href" (printf "%s%s/" $context.RelPermalink .linkVersion)) -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+    {{- if or (gt (len $landingSections) 1) $landingVersions -}}
+      <div class="sidebar-mobile-overlay" onclick="closeMobileSidebar()"></div>
+      <aside class="sidebar-container hextra-sidebar-container sidebar-mobile-panel sidebar-mobile-only hx:print:hidden">
+        {{- partial "components/sidebar-mobile-logo.html" $context -}}
+        <div class="sidebar-mobile-only sidebar-mobile-header">
+          {{- partial "components/sidebar-section-row.html" $landingSections -}}
+          {{- if $landingVersions -}}
+            <span class="sidebar-mobile-row-label">{{ (T "version") | default "Версия" }}</span>
+            <div class="sidebar-mobile-scroller">
+              <button type="button" class="sidebar-mobile-scroll-arrow sidebar-mobile-scroll-prev" aria-label="Прокрутить версии влево" hidden>&lsaquo;</button>
+              <div class="sidebar-mobile-version-row" data-scroll-track>
+                {{- range $landingVersions -}}
+                <a href="{{ .href }}" class="sidebar-mobile-version-link">{{ .label }}</a>
+                {{- end -}}
+              </div>
+              <button type="button" class="sidebar-mobile-scroll-arrow sidebar-mobile-scroll-next" aria-label="Прокрутить версии вправо" hidden>&rsaquo;</button>
+            </div>
+          {{- end -}}
+        </div>
+      </aside>
+    {{- end -}}
+  {{- end -}}
+{{- else -}}
+
+  {{- $vr := partial "utils/version-root.html" $context -}}
+  {{- $section := $vr.section -}}
+  {{- $versionBase := $vr.versionBase -}}
+  {{- $currentVersion := $vr.currentVersion -}}
+  {{- $isVersionedDocs := $vr.isVersioned -}}
+  {{- $isOSSShape := $vr.isOSSShape -}}
+  {{- $matchedIdx := $vr.matchedIdx -}}
+  {{- $versionPrefix := $vr.versionPrefix -}}
+  {{- $segments := split $context.RelPermalink "/" -}}
+
+  {{- $sectionSegment := (partial "utils/section-segment.html" $context).segment -}}
+
+  <!-- Mobile sidebar overlay (clicking outside the panel closes it) -->
+  <div class="sidebar-mobile-overlay" onclick="closeMobileSidebar()"></div>
+
+  {{- if $isVersionedDocs -}}
+    {{- $docsSection := $vr.docsSection -}}
+
+    {{- if $docsSection -}}
+      <aside class="sidebar-container hextra-sidebar-container sidebar-mobile-panel{{ if $hideDesktopNav }} sidebar-desktop-hidden{{ end }} hx:order-first hx:w-64 hx:shrink-0 hx:hidden hx:xl:block hx:print:hidden">
+
+
+        {{- partial "components/sidebar-mobile-logo.html" $context -}}
+
+
+        {{- with site.Params.sidebar.logo -}}
+          <div class="sidebar-product-logo hx:mb-1 hx:max-xl:hidden">
+            <a href="{{ site.Home.RelPermalink }}">
+              <img class="sidebar-logo-light" src="{{ relURL .path }}" alt="{{ site.Title }}" />
+              {{- with .dark -}}
+                <img class="sidebar-logo-dark" src="{{ relURL . }}" alt="{{ site.Title }}" />
+              {{- end -}}
+            </a>
+          </div>
+        {{- end -}}
+
+
+
+        <div class="sidebar-mobile-only sidebar-mobile-header">
+
+
+          {{- partial "components/sidebar-section-row.html" (partial "utils/resolve-sections.html" $context) -}}
+
+
+          {{- $versions := partial "utils/resolve-section-versions.html" $section -}}
+
+          {{- $related := partial "utils/resolve-related-docs.html" . -}}
+          {{- $filteredVersions := slice -}}
+          {{- range $versions -}}
+            {{- $visible := ne (trim (.dropdown | default .version) " ") "" -}}
+            {{- if $visible -}}
+              {{- $filteredVersions = $filteredVersions | append . -}}
+            {{- end -}}
+          {{- end -}}
+          {{- $versions = $filteredVersions -}}
+          {{- if $versions -}}
+
+            {{- $ownName := "" -}}
+            {{- range $versions -}}
+              {{- if not $ownName -}}{{- $ownName = .productName | default "" -}}{{- end -}}
+            {{- end -}}
+
+            {{- $filteredAfter := add $matchedIdx 1 -}}
+            {{- $filtered := after $filteredAfter $segments -}}
+            {{- $newPath := printf "/%s" (delimit $filtered "/") -}}
+            <span class="sidebar-mobile-row-label">{{ (T "version") | default "Версия" }}</span>
+            <div class="sidebar-mobile-scroller">
+              <button type="button" class="sidebar-mobile-scroll-arrow sidebar-mobile-scroll-prev" aria-label="Прокрутить версии влево" hidden>&lsaquo;</button>
+              <div class="sidebar-mobile-version-row" data-scroll-track>
+
+              {{- range $related.before -}}
+                {{- partial "sidebar-version-related.html" . -}}
+              {{- end -}}
+              {{- if and $related.any $ownName -}}
+                <span class="sidebar-mobile-version-group">{{ $ownName }}</span>
+              {{- end -}}
+              {{- range $versions -}}
+                {{- $isActive := eq $currentVersion .linkVersion -}}
+
+                {{- $href := "" -}}
+                {{- $targetPath := "" -}}
+                  {{- if $isOSSShape -}}
+                    {{- $href = printf "/docs/%s/%s%s" $section .linkVersion $newPath -}}
+                    {{- $targetPath = printf "/docs/%s/%s%s" $section .linkVersion $newPath -}}
+                  {{- else -}}
+
+                    {{- $href = printf "%s/%s%s" $versionBase .linkVersion $newPath -}}
+                    {{- if $sectionSegment -}}
+                      {{- $targetPath = printf "/%s/%s%s" $sectionSegment .linkVersion $newPath -}}
+                    {{- else -}}
+                      {{- $targetPath = printf "/%s%s" .linkVersion $newPath -}}
+                    {{- end -}}
+                  {{- end -}}
+                  {{- if not (site.GetPage $targetPath) -}}
+                    {{- $fallbackPath := cond $isOSSShape (printf "/docs/%s/%s/not-in-version" $section .linkVersion) (cond (ne $sectionSegment "") (printf "/%s/%s/not-in-version" $sectionSegment .linkVersion) (printf "/%s/not-in-version" .linkVersion)) -}}
+                    {{- if site.GetPage $fallbackPath -}}
+                      {{- if $isOSSShape -}}
+                        {{- $href = printf "/docs/%s/%s/not-in-version/" $section .linkVersion -}}
+                      {{- else -}}
+                        {{- $href = printf "%s/%s/not-in-version/" $versionBase .linkVersion -}}
+                      {{- end -}}
+                    {{- else -}}
+
+
+                      {{- $versionLanding := cond $isOSSShape (printf "/docs/%s/%s" $section .linkVersion) (cond (ne $sectionSegment "") (printf "/%s/%s" $sectionSegment .linkVersion) (printf "/%s" .linkVersion)) -}}
+                      {{- $hasSectionRoot := or $isOSSShape (ne $sectionSegment "") -}}
+                      {{- if or (site.GetPage $versionLanding) (not $hasSectionRoot) -}}
+                        {{- if $isOSSShape -}}
+                          {{- $href = printf "/docs/%s/%s/" $section .linkVersion -}}
+                        {{- else -}}
+                          {{- $href = printf "%s/%s/" $versionBase .linkVersion -}}
+                        {{- end -}}
+                      {{- else if $isOSSShape -}}
+                        {{- $href = printf "/docs/%s/" $section -}}
+                      {{- else -}}
+
+                        {{- $href = printf "%s/" $versionBase -}}
+                      {{- end -}}
+                  {{- end -}}
+                {{- end -}}
+                <a href="{{ $href }}"
+                   class="sidebar-mobile-version-link{{ if $isActive }} sidebar-mobile-version-active{{ end }}">
+                  {{ .dropdown }}
+                </a>
+              {{- end -}}
+              {{- range $related.after -}}
+                {{- partial "sidebar-version-related.html" . -}}
+              {{- end -}}
+              </div>
+              <button type="button" class="sidebar-mobile-scroll-arrow sidebar-mobile-scroll-next" aria-label="Прокрутить версии вправо" hidden>&rsaquo;</button>
+            </div>
+          {{- end -}}
+        </div>
+
+
+        <div class="sidebar-nav-wrapper">
+
+          <span class="sidebar-mobile-only sidebar-mobile-row-label">{{ (T "contents") | default "Содержание" }}</span>
+          {{- if and $tabsEnabled $docTabsList -}}
+            <div class="sidebar-mobile-only sidebar-mobile-scroller sidebar-mobile-tab-scroller">
+              <button type="button" class="sidebar-mobile-scroll-arrow sidebar-mobile-scroll-prev" aria-label="Прокрутить разделы влево" hidden>&lsaquo;</button>
+              <div class="sidebar-mobile-tab-row" data-scroll-track>
+                {{- range $docTabsList -}}
+                  {{- $isCurrent := eq .name $activeTab -}}
+                  <a href="{{ .href }}"
+                     class="sidebar-mobile-tab-link{{ if $isCurrent }} sidebar-mobile-tab-active{{ end }}"
+                     data-tab-target="{{ .name }}"
+                     {{ if $isCurrent }}aria-current="true"{{ end }}>{{ .name }}</a>
+                {{- end -}}
+              </div>
+              <button type="button" class="sidebar-mobile-scroll-arrow sidebar-mobile-scroll-next" aria-label="Прокрутить разделы вправо" hidden>&rsaquo;</button>
+            </div>
+          {{- end -}}
+
+          {{- $navRoot := $docsSection -}}
+          {{- with $activeId -}}
+            {{- with site.GetPage (printf "%s%s" $vr.lookupPath .) -}}{{- $navRoot = . -}}{{- end -}}
+          {{- end -}}
+          <nav class="sidebar-nav" data-tab-panel="{{ $activeTab }}" aria-label="{{ (T "docsNavigation") | default "Docs" }}">
+            {{- template "render-sidebar-tree" (dict "page" $navRoot "current" $context "versionPrefix" $versionPrefix "depth" 0 "emptyRootLink" $tabsEnabled) -}}
+          </nav>
+
+          {{- if and $tabsEnabled $docTabsList -}}
+            {{- range $docTabsList -}}
+              {{- if ne .name $activeTab -}}
+                {{- $panelRoot := $docsSection -}}
+                {{- with .id -}}
+                  {{- with site.GetPage (printf "%s%s" $vr.lookupPath .) -}}{{- $panelRoot = . -}}{{- end -}}
+                {{- end -}}
+                <nav class="sidebar-nav sidebar-mobile-tree-panel" data-tab-panel="{{ .name }}" aria-label="{{ (T "docsNavigation") | default "Docs" }}" aria-hidden="true">
+                  {{- template "render-sidebar-tree" (dict "page" $panelRoot "current" $context "versionPrefix" $versionPrefix "depth" 0 "emptyRootLink" true) -}}
+                </nav>
+              {{- end -}}
+            {{- end -}}
+          {{- end -}}
+        </div>
+      </aside>
+    {{- else -}}
+      <aside class="sidebar-container hextra-sidebar-container hx:order-first hx:hidden hx:w-64 hx:shrink-0 hx:xl:block hx:print:hidden"></aside>
+    {{- end -}}
+  {{- else -}}
+
+    {{- if templates.Exists "partials/hextra/sidebar.html" -}}
+      {{- partial "hextra/sidebar.html" (dict "context" $context) -}}
+    {{- else -}}
+      {{- $navRoot := cond (eq site.Home.Type "docs") site.Home $context.FirstSection -}}
+
+
+      {{- $sections := slice -}}
+      {{- $orphan := false -}}
+      {{- if not site.Params.versions -}}
+        {{- $sections = partial "utils/resolve-sections.html" $context -}}
+        {{- with $sectionSegment -}}
+          {{- $sectionRoot := site.GetPage (printf "/%s" .) -}}
+          {{- if not $sectionRoot -}}
+            {{- $sectionRoot = site.GetPage (printf "/docs/%s" .) -}}
+          {{- end -}}
+          {{- with $sectionRoot -}}{{- $navRoot = . -}}{{- end -}}
+        {{- end -}}
+
+        {{- if and (gt (len $sections) 1) (eq $sectionSegment "") -}}
+          {{- $orphan = true -}}
+        {{- end -}}
+      {{- end -}}
+
+      {{- if $orphan -}}
+      <aside class="sidebar-container hextra-sidebar-container hx:order-first hx:hidden hx:w-64 hx:shrink-0 hx:xl:block hx:print:hidden"></aside>
+      {{- else -}}
+      <aside class="sidebar-container hextra-sidebar-container sidebar-mobile-panel hx:order-first hx:w-64 hx:shrink-0 hx:hidden hx:xl:block hx:print:hidden">
+        {{- with site.Params.sidebar.logo -}}
+          <div class="sidebar-product-logo hx:mb-1 hx:max-xl:hidden">
+            <a href="{{ site.Home.RelPermalink }}">
+              <img class="sidebar-logo-light" src="{{ relURL .path }}" alt="{{ site.Title }}" />
+              {{- with .dark -}}
+                <img class="sidebar-logo-dark" src="{{ relURL . }}" alt="{{ site.Title }}" />
+              {{- end -}}
+            </a>
+          </div>
+        {{- end -}}
+
+        {{- if gt (len $sections) 1 -}}
+          <div class="sidebar-mobile-only sidebar-mobile-header">
+            {{- partial "components/sidebar-section-row.html" $sections -}}
+          </div>
+        {{- end -}}
+        <div class="sidebar-nav-wrapper">
+
+          {{- if gt (len $sections) 1 -}}
+            <span class="sidebar-mobile-only sidebar-mobile-row-label">{{ (T "contents") | default "Содержание" }}</span>
+          {{- end -}}
+          <nav class="sidebar-nav" aria-label="{{ (T "docsNavigation") | default "Docs" }}">
+            {{- template "render-sidebar-tree" (dict "page" $navRoot "current" $context "versionPrefix" "" "depth" 0) -}}
+          </nav>
+        </div>
+      </aside>
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+
+{{- define "render-sidebar-tree" -}}
+  {{- $page := .page -}}
+  {{- $current := .current -}}
+  {{- $versionPrefix := .versionPrefix -}}
+  {{- $depth := .depth | default 0 -}}
+
+  {{- $emptyRootLink := .emptyRootLink | default false -}}
+
+  {{- $maxDepth := 20 -}}
+
+
+  {{- $children := slice -}}
+  {{- range $page.Pages -}}
+    {{- $include := true -}}
+    {{- if ne $versionPrefix "" -}}
+      {{- $include = hasPrefix .RelPermalink $versionPrefix -}}
+    {{- end -}}
+    {{- if $include -}}{{- $children = $children | append . -}}{{- end -}}
+  {{- end -}}
+
+  {{- if gt (len $children) 0 -}}
+    <ul class="sidebar-list sidebar-list-depth-{{ $depth }}">
+      {{- range $children -}}
+        {{- $childIsActive := eq .RelPermalink $current.RelPermalink -}}
+        {{- $childIsAncestor := $current.IsDescendant . -}}
+        {{- $childIsExpanded := or $childIsActive $childIsAncestor -}}
+
+        {{- $grandchildren := slice -}}
+        {{- range .Pages -}}
+          {{- $include := true -}}
+          {{- if ne $versionPrefix "" -}}
+            {{- $include = hasPrefix .RelPermalink $versionPrefix -}}
+          {{- end -}}
+          {{- if $include -}}{{- $grandchildren = $grandchildren | append . -}}{{- end -}}
+        {{- end -}}
+        {{- $hasChildren := gt (len $grandchildren) 0 -}}
+
+
+
+        {{- $navLabel := .LinkTitle -}}
+        {{- if and (not $navLabel) .File -}}{{- $navLabel = .File.LogicalName -}}{{- end -}}
+        {{- $icon := .Params.icon | default "" -}}
+
+        <li class="hx:relative"{{ if $hasChildren }} data-sidebar-item data-expanded="{{ $childIsExpanded }}"{{ end }}>
+          <div class="sidebar-link-wrapper">
+            <a href="{{ .RelPermalink }}"
+               class="sidebar-link {{ if $childIsActive }}sidebar-active-item{{ end }}"
+               {{ if $childIsActive }}aria-current="page"{{ end }}>
+              {{- with $icon -}}
+                {{- partial "utils/render-icon.html" (dict "icon" . "class" "sidebar-icon" "svgClass" "sidebar-icon sidebar-icon-svg") -}}
+              {{- end -}}
+              <span class="hx:flex-1">{{ $navLabel }}
+                {{- if .Params.enterprise }} <span class="sidebar-badge sidebar-badge-enterprise">Enterprise</span>{{ end -}}
+                {{- if .Params.oss }} <span class="sidebar-badge sidebar-badge-oss">Open Source</span>{{ end -}}
+              </span>
+            </a>
+            {{- if $hasChildren -}}
+              <button type="button" class="sidebar-toggle"
+                      aria-label="Развернуть или свернуть подраздел {{ $navLabel }}"
+                      aria-expanded="{{ $childIsExpanded }}">
+                <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+            {{- end -}}
+          </div>
+
+          {{- if and $hasChildren (lt $depth $maxDepth) -}}
+            <div class="sidebar-children"{{ if not $childIsExpanded }} hidden{{ end }}>
+              {{- template "render-sidebar-tree" (dict "page" . "current" $current "versionPrefix" $versionPrefix "depth" (add $depth 1)) -}}
+            </div>
+          {{- end -}}
+        </li>
+      {{- end -}}
+    </ul>
+  {{- else if and $emptyRootLink (eq $depth 0) -}}
+
+    {{- $navLabel := $page.LinkTitle | default $page.Title -}}
+    {{- $icon := $page.Params.icon | default "" -}}
+    {{- $isActive := eq $page.RelPermalink $current.RelPermalink -}}
+    <ul class="sidebar-list sidebar-list-depth-0">
+      <li class="hx:relative">
+        <div class="sidebar-link-wrapper">
+          <a href="{{ $page.RelPermalink }}"
+             class="sidebar-link {{ if $isActive }}sidebar-active-item{{ end }}"
+             {{ if $isActive }}aria-current="page"{{ end }}>
+            {{- with $icon -}}
+              {{- partial "utils/render-icon.html" (dict "icon" . "class" "sidebar-icon" "svgClass" "sidebar-icon sidebar-icon-svg") -}}
+            {{- end -}}
+            <span class="hx:flex-1">{{ $navLabel }}</span>
+          </a>
+        </div>
+      </li>
+    </ul>
+  {{- end -}}
+{{- end -}}

@@ -1,36 +1,36 @@
 ---
-title: External authorization
+title: Внешняя авторизация
 weight: 20
-description: Delegate authorization decisions to external services like OPA.
+description: "Передайте принятие решений об авторизации внешним сервисам, например OPA."
 ---
 
-Attaches to: {{< badge content="Listener" path="/documentation/configuration/listeners/">}} {{< badge content="Route" path="/documentation/configuration/routes/">}} {{< badge content="Backend" path="/documentation/configuration/backends/">}}
+Применяется к: {{< badge content="Слушатель" path="/documentation/configuration/listeners/">}} {{< badge content="Маршрут" path="/documentation/configuration/routes/">}} {{< badge content="Бэкенд" path="/documentation/configuration/backends/">}}
 
 {{< reuse "agw-docs/snippets/config-styles-note.md" >}}
 
-When {{< gloss "Authorization (AuthZ)" >}}authorization{{< /gloss >}} decisions need to be made out-of-process, use an external authorization policy.
-This policy has agentgateway send the request to an external server, such as [Open Policy Agent](https://www.openpolicyagent.org/docs/envoy) which decides whether the request is allowed or denied.
-You can configure agentgateway to do this by using the [External Authorization gRPC service](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/auth/v3/external_auth.proto) or by using HTTP requests.
+Если решения об {{< gloss "Authorization (AuthZ)" >}}авторизации{{< /gloss >}} принимаются вне процесса, используйте политику внешней авторизации.
+Эта политика отправляет запрос из agentgateway внешнему серверу, например [Open Policy Agent](https://www.openpolicyagent.org/docs/envoy), который разрешает или запрещает запрос.
+Настройте для этого [gRPC-сервис внешней авторизации](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/auth/v3/external_auth.proto) или HTTP-запросы.
 
-## gRPC External Authorization
+## Внешняя авторизация gRPC {#grpc-external-authorization}
 
-The [Envoy External Authorization gRPC service](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/auth/v3/external_auth.proto) provides a standardized API to make authorization decisions.
-Agentgateway is API-compatible with the Envoy External Authorization gRPC service.
+[gRPC-сервис внешней авторизации Envoy](https://www.envoyproxy.io/docs/envoy/latest/api-v3/service/auth/v3/external_auth.proto) предоставляет стандартный API для принятия решений об авторизации.
+Agentgateway совместим с API gRPC-сервиса внешней авторизации Envoy.
 
 > [!NOTE]
-> gRPC refers to the protocol of the external authorization service. The service can authorize both gRPC and HTTP requests from the user.
+> gRPC обозначает протокол сервиса внешней авторизации. Он может авторизовывать пользовательские запросы как gRPC, так и HTTP.
 
-When an ExtAuthz server returns header modifications, agentgateway uses `insert` instead of `append` for response headers. This ensures headers are properly set rather than potentially duplicated.
+Когда сервер ExtAuthz возвращает изменения заголовков, agentgateway использует `insert` вместо `append` для заголовков ответа. Это корректно задаёт заголовки, избегая возможного дублирования.
 
-By default, gRPC external authorization calls time out after 2 seconds. To use a different timeout, set `policies.http.requestTimeout`.
+По умолчанию вызовы внешней авторизации gRPC имеют тайм-аут 2 секунды. Для другого значения задайте `policies.http.requestTimeout`.
 
-You can configure gRPC external authorization in the UI or in your configuration file.
+Внешнюю авторизацию gRPC можно настроить через веб-интерфейс или файл конфигурации.
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-The following steps add the same `extAuthz` policy as the **Simplified (LLM)** example in the **Config file** tab.
+Следующие действия добавляют ту же политику `extAuthz`, что и пример **Упрощённая конфигурация (LLM)** на вкладке **Файл конфигурации**.
 
-1. Create a configuration with an LLM model, but no external authorization policy. You add the policy in the UI.
+1. Создайте конфигурацию с моделью LLM без внешней авторизации. Политику вы добавите через веб-интерфейс.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    llm:
@@ -40,23 +40,23 @@ The following steps add the same `extAuthz` policy as the **Simplified (LLM)** e
        params:
          apiKey: "$OPENAI_API_KEY"
    ```
-2. Start agentgateway with this configuration.
-3. Open [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**), and click the **External authz** tile.
-4. In the **Target** section, replace the default **Host** with `localhost:9000`.
-5. In the **Authorization behavior** section, keep **gRPC** for the **Protocol** and **Deny** for the **Failure mode**.
-6. Optional: In the **gRPC details** section, add the metadata to send to the authorization service. In **Metadata**, enter `dev.agentgateway.jwt` as the key and `{"claims": jwt}` as the CEL expression, and click **Add**.
+2. Запустите agentgateway с этой конфигурацией.
+3. Откройте [http://localhost:15000/ui/llm/policies](http://localhost:15000/ui/llm/policies) (**LLM** > **Policies**) и нажмите плитку **External authz**.
+4. В разделе **Target** замените **Host** по умолчанию на `localhost:9000`.
+5. В **Authorization behavior** оставьте **gRPC** в **Protocol** и **Deny** в **Failure mode**.
+6. Необязательно: в **gRPC details** добавьте метаданные для сервиса авторизации. В **Metadata** введите ключ `dev.agentgateway.jwt` и выражение CEL `{"claims": jwt}`, затем нажмите **Add**.
 
-   {{< reuse-image src="img/ui-llm-policy-ext-authz-grpc.png" srcDark="img/ui-llm-policy-ext-authz-grpc-dark.png" alt="External authorization drawer with the gRPC details and the dev.agentgateway.jwt metadata entry" >}}
+   {{< reuse-image src="img/ui-llm-policy-ext-authz-grpc.png" srcDark="img/ui-llm-policy-ext-authz-grpc-dark.png" alt="Панель внешней авторизации с параметрами gRPC и метаданными dev.agentgateway.jwt" >}}
 
-7. Click **Save policy**.
+7. Нажмите **Save policy**.
 
-You can also add an external authorization policy in **MCP** > **Policies**, or in the **Route policies** section of a route in **Traffic** > **Routes**.
+Политику внешней авторизации также можно добавить в **MCP** > **Policies** или в **Route policies** маршрута в **Traffic** > **Routes**.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения в веб-интерфейсе зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< tabs >}}
-{{< tab name="Simplified (LLM)" >}}
+{{< tab name="Упрощённая конфигурация (LLM)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -76,7 +76,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
-{{< tab name="Simplified (MCP)" >}}
+{{< tab name="Упрощённая конфигурация (MCP)" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 mcp:
@@ -97,7 +97,7 @@ mcp:
       args: ["@modelcontextprotocol/server-everything"]
 ```
 {{< /tab >}}
-{{< tab name="Routing-based" >}}
+{{< tab name="На основе маршрутов" >}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 gateways:
@@ -121,26 +121,26 @@ routes:
 {{% /tab %}}
 {{< /tabs >}}
 
-The remaining examples in this section show only the `extAuthz` policy. Attach each one to a listener, route, or backend as needed.
+Остальные примеры раздела показывают только `extAuthz`. При необходимости применяйте их к слушателю, маршруту или бэкенду.
 
-### Cache authorization results
+### Кэширование результатов авторизации {#cache-authorization-results}
 
-You can cache gRPC external authorization decisions with `extAuthz.cache`. Caching is supported only for `protocol.grpc`; HTTP external authorization requests are always sent to the authorization service.
+Кэшируйте решения внешней авторизации gRPC через `extAuthz.cache`. Кэширование поддерживается только для `protocol.grpc`; HTTP-запросы всегда отправляются сервису авторизации.
 
 > [!WARNING]
-> The cache key must include every request property that your authorization service uses to make a decision. For example, if the service evaluates both the request path and the `Authorization` header, include both values in `cache.key`. Otherwise, agentgateway can incorrectly reuse one request's authorization result for another request.
+> Ключ кэша должен включать все свойства запроса, используемые сервисом для решения. Если сервис проверяет путь и `Authorization`, включите оба значения в `cache.key`. Иначе результат авторизации одного запроса может ошибочно использоваться для другого.
 
-If any `cache.key` expression fails to evaluate or returns an unsupported value, agentgateway still sends the request to the authorization service, but skips both the cache lookup and the cache write for that request.
+Если выражение `cache.key` не вычисляется или возвращает неподдерживаемое значение, agentgateway отправляет запрос сервису, но пропускает чтение и запись кэша для этого запроса.
 
-Use the following fields to configure the cache:
+Настройте кэш следующими полями:
 
-| Field | Description |
+| Поле | Описание |
 |---|---|
-| `cache.key` | Required ordered list of 1-16 CEL expressions used to build the cache key. |
-| `cache.ttl` | Required expiration for cached results. Set this to a duration such as `"5m"`, to a CEL expression that returns a duration, or to a CEL expression that returns the timestamp when the cached result expires. The expression is evaluated after the authorization response has been applied to the request. |
-| `cache.maxEntries` | Optional maximum number of cached authorization results. If unset, agentgateway defaults to `10000`. |
+| `cache.key` | Обязательный упорядоченный список из 1–16 выражений CEL для построения ключа кэша. |
+| `cache.ttl` | Обязательный срок действия результата. Укажите длительность, например `"5m"`, выражение CEL, возвращающее длительность, или выражение CEL, возвращающее время истечения. Выражение вычисляется после применения ответа авторизации к запросу. |
+| `cache.maxEntries` | Необязательное максимальное число результатов в кэше. По умолчанию `10000`. |
 
-Example configuration:
+Пример конфигурации:
 
 ```yaml
 extAuthz:
@@ -158,32 +158,32 @@ extAuthz:
     maxEntries: 20000
 ```
 
-## HTTP External Authorization
+## Внешняя авторизация HTTP {#http-external-authorization}
 
-HTTP External Authorization allows sending plain HTTP requests to an authorization service.
-If the service returns a 2xx status code, the request is allowed. Otherwise, it is denied.
+Внешняя авторизация HTTP отправляет обычные HTTP-запросы сервису авторизации.
+Если сервис возвращает код 2xx, запрос разрешается. Иначе он отклоняется.
 
-By default, HTTP external authorization calls time out after 2 seconds. To use a different timeout, set `policies.http.requestTimeout`.
+По умолчанию вызовы внешней авторизации HTTP имеют тайм-аут 2 секунды. Для другого значения задайте `policies.http.requestTimeout`.
 
-Example configuration: For the full set of options, see the [configuration reference]({{< link-hextra path="/reference/configuration" >}}).
+Пример конфигурации: Полный набор параметров см. в [справочнике конфигурации]({{< link-hextra path="/reference/configuration" >}}).
 
 {{< tabs >}}
 {{% tab name="UI" %}}
-1. Open the **External authz** policy drawer, such as in **LLM** > **Policies**.
-2. In the **Target** section, enter `localhost:9000` for the **Host**.
-3. In the **Authorization behavior** section, select **HTTP** for the **Protocol**.
-4. In **Include request headers**, enter `cookie`, and click **Add**. By default, only the `Authorization` header is included.
+1. Откройте панель политики **External authz**, например в **LLM** > **Policies**.
+2. В разделе **Target** введите `localhost:9000` в **Host**.
+3. В **Authorization behavior** выберите **HTTP** в **Protocol**.
+4. В **Include request headers** введите `cookie` и нажмите **Add**. По умолчанию добавляется только `Authorization`.
 
-   {{< reuse-image src="img/ui-llm-policy-ext-authz-http.png" srcDark="img/ui-llm-policy-ext-authz-http-dark.png" alt="External authorization drawer with the HTTP protocol and the cookie request header" >}}
+   {{< reuse-image src="img/ui-llm-policy-ext-authz-http.png" srcDark="img/ui-llm-policy-ext-authz-http-dark.png" alt="Панель внешней авторизации с протоколом HTTP и заголовком запроса cookie" >}}
 
-5. In the **HTTP details** section, enter `"/auth" + request.path` for the **Path expression**. This expression sends the authorization request to `/auth/<original request path>`.
-6. In **Include response headers**, enter `x-auth-request-user`, and click **Add**. This step is optional. It passes the user from the authorization response to the upstream service.
+5. В **HTTP details** введите `"/auth" + request.path` в **Path expression**. Выражение отправляет запрос авторизации по пути `/auth/<original request path>`.
+6. В **Include response headers** введите `x-auth-request-user` и нажмите **Add**. Этот необязательный шаг передаёт пользователя из ответа авторизации вышестоящему сервису.
 
-   {{< reuse-image src="img/ui-llm-policy-ext-authz-http-details.png" srcDark="img/ui-llm-policy-ext-authz-http-details-dark.png" alt="External authorization drawer with the HTTP path expression and the x-auth-request-user response header" >}}
+   {{< reuse-image src="img/ui-llm-policy-ext-authz-http-details.png" srcDark="img/ui-llm-policy-ext-authz-http-details-dark.png" alt="Панель внешней авторизации с выражением HTTP-пути и заголовком ответа x-auth-request-user" >}}
 
-7. Click **Save policy**.
+7. Нажмите **Save policy**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 extAuthz:
   host: localhost:9000
@@ -203,24 +203,24 @@ extAuthz:
 {{% /tab %}}
 {{< /tabs >}}
 
-For advanced cases, configure settings for the request to the authorization service, as well as the response from the authorization service.
-For example, configure `redirect` to redirect users to a sign-in page, and `metadata` to extract information from the authorization response to include in logs. Review the following table for more advanced options.
+Для сложных сценариев настройте параметры запроса к сервису авторизации и его ответа.
+Например, `redirect` перенаправляет пользователя на страницу входа, а `metadata` извлекает сведения из ответа авторизации для журналов. Дополнительные параметры приведены в таблице.
 
-|Option|Description|
+|Параметр|Описание|
 |---|---|
-|`protocol.http.path`|CEL expression to construct the request path|
-|`protocol.http.includeResponseHeaders`|Specific headers from the authorization response will be copied into the request to the backend.|
-|`protocol.http.addRequestHeaders`|Specific headers to add in the authorization request, based on the CEL expression|
-|`protocol.http.redirect`|When server returns "unauthorized", redirect to the URL resolved by the provided expression rather than directly returning the error.|
-|`protocol.http.metadata`|Metadata to include under the `extauthz` variable, based on the authorization response.|
-|`includeRequestHeaders`|Specific headers to include in the authorization request.<br>If unset, the gRPC protocol sends all request headers. The HTTP protocol sends only 'Authorization'.|
-|`includeRequestBody`|Options for including the request body in the authorization request|
-|`includeRequestBody.maxRequestBytes`|Maximum size of request body to buffer (default: 8192)|
-|`includeRequestBody.allowPartialMessage`|If true, send partial body when the body exceeds `maxRequestBytes`|
+|`protocol.http.path`|Выражение CEL для построения пути запроса|
+|`protocol.http.includeResponseHeaders`|Указанные заголовки ответа авторизации копируются в запрос к бэкенду.|
+|`protocol.http.addRequestHeaders`|Заголовки для добавления в запрос авторизации на основе выражения CEL|
+|`protocol.http.redirect`|При ответе сервера "unauthorized" перенаправляет на URL из выражения вместо прямого возврата ошибки.|
+|`protocol.http.metadata`|Метаданные из ответа авторизации для переменной `extauthz`.|
+|`includeRequestHeaders`|Заголовки для включения в запрос авторизации.<br>Если не задано, gRPC отправляет все заголовки, а HTTP — только 'Authorization'.|
+|`includeRequestBody`|Параметры включения тела исходного запроса в запрос авторизации|
+|`includeRequestBody.maxRequestBytes`|Максимальный размер буферизуемого тела запроса (по умолчанию 8192)|
+|`includeRequestBody.allowPartialMessage`|При true отправляет часть тела, если оно превышает `maxRequestBytes`|
 
-## Backend connection policies
+## Политики соединения с бэкендом {#backend-connection-policies}
 
-You can configure connection policies on the `extAuthz` field to secure or tune how agentgateway connects to the external authorization service. This includes TLS, authentication, and connection timeouts.
+Настройте политики соединения в `extAuthz` для защиты и настройки подключения agentgateway к сервису внешней авторизации: TLS, аутентификацию и тайм-ауты.
 
 ```yaml
 extAuthz:
@@ -238,16 +238,16 @@ extAuthz:
     grpc: {}
 ```
 
-| Field | Description |
+| Поле | Описание |
 |-------|-------------|
-| `policies.backendTLS` | TLS settings for the connection to the authorization service. Use `root` to specify a CA cert, `hostname` to override the SNI hostname, `insecure: true` to skip certificate verification (not recommended for production). |
-| `policies.backendAuth` | Credentials to authenticate to the authorization service. Supports `key` (API key from file or inline), `gcp`, `aws`, and `azure` auth. |
-| `policies.http.requestTimeout` | Request-level timeout as a duration string (for example, `"5s"`). If unset, external authorization calls time out after 2 seconds for both the gRPC and HTTP protocols. |
-| `policies.tcp.connectTimeout` | Connection timeout as a duration string, such as `3s`. |
+| `policies.backendTLS` | Параметры TLS подключения к сервису авторизации. `root` задаёт сертификат центра сертификации, `hostname` переопределяет имя SNI, `insecure: true` отключает проверку сертификата (не рекомендуется для промышленной среды). |
+| `policies.backendAuth` | Учётные данные для сервиса авторизации. Поддерживаются `key` (API-ключ из файла или напрямую), `gcp`, `aws` и `azure`. |
+| `policies.http.requestTimeout` | Тайм-аут запроса в виде строки длительности, например `"5s"`. По умолчанию вызовы внешней авторизации gRPC и HTTP имеют тайм-аут 2 секунды. |
+| `policies.tcp.connectTimeout` | Тайм-аут подключения в виде строки длительности, например `3s`. |
 
-## Backend-level external authorization
+## Внешняя авторизация на уровне бэкенда {#backend-level-external-authorization}
 
-You can also attach an `extAuthz` policy directly to a backend. Backend-level external authorization runs after agentgateway selects the backend, so the policy applies even when a route load-balances or fails over across multiple backends. Attach at the backend level when the authorization service shapes the outgoing request, for example by inserting a token, rather than only deciding whether the incoming request is allowed.
+Политику `extAuthz` также можно применить непосредственно к бэкенду. Она выполняется после выбора бэкенда и действует даже при балансировке или переключении маршрута между бэкендами. Используйте этот уровень, когда сервис авторизации меняет исходящий запрос, например добавляет токен, а не только разрешает входящий.
 
 ```yaml
 gateways:
@@ -263,23 +263,23 @@ routes:
           grpc: {}
 ```
 
-## Conditional execution
+## Условное выполнение {#conditional-execution}
 
-To choose between multiple external authorization servers based on the request, use the `conditional` field. For example, you can send admin paths to a stricter authorization server and route every other request to a standard one. For details, see [Conditional policies]({{< link-hextra path="/documentation/configuration/policies/conditional-policies" >}}).
+Для выбора сервера внешней авторизации по запросу используйте `conditional`. Например, направляйте административные пути на более строгий сервер, а остальные — на обычный. Подробнее см. [Условные политики]({{< link-hextra path="/documentation/configuration/policies/conditional-policies" >}}).
 
-## Connection-level external authorization {#network-extauthz}
+## Внешняя авторизация соединений {#network-extauthz}
 
-The `extAuthz` policy calls the authorization service once for each HTTP request. To call it once for each downstream connection instead, use the `networkExtAuthz` frontend policy.
+Политика `extAuthz` вызывает сервис один раз на HTTP-запрос. Для одного вызова на клиентское соединение используйте политику входящих соединений `networkExtAuthz`.
 
-Scoping external authorization to a downstream connection is useful in the following cases.
+Авторизация клиентского соединения полезна в следующих случаях.
 
-- The gateway carries TCP traffic that has no HTTP requests to authorize.
-- The connection is long-lived, and a callout on every request costs more than the decision is worth.
+- Шлюз передаёт TCP-трафик без HTTP-запросов для авторизации.
+- Соединение длительное, а служебный вызов для каждого запроса слишком затратен относительно ценности решения.
 
-Configure connection-level authorization under the `frontendPolicies.networkExtAuthz` section. The section takes the same fields as `extAuthz`, with one restriction.
+Настройте авторизацию соединений в `frontendPolicies.networkExtAuthz`. Раздел принимает те же поля, что и `extAuthz`, с одним ограничением.
 
 > [!IMPORTANT]
-> The `networkExtAuthz` policy calls the authorization service over HTTP only, so you must set `protocol.http` explicitly. The `protocol` field defaults to `grpc`, which means that a configuration that omits it fails to start with `frontendPolicies.networkExtAuthz only supports protocol.http`.
+> Политика `networkExtAuthz` обращается к сервису только по HTTP, поэтому явно задайте `protocol.http`. По умолчанию `protocol` равен `grpc`: конфигурация без этого поля не запускается с ошибкой `frontendPolicies.networkExtAuthz only supports protocol.http`.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -297,7 +297,7 @@ routes:
   - host: localhost:8080
 ```
 
-Because the policy runs before protocol handling, it also applies to a gateway that carries non-HTTP traffic.
+Политика выполняется до обработки протокола, поэтому действует и на шлюз с трафиком без HTTP.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -317,19 +317,19 @@ tcpRoutes:
   - host: localhost:8080
 ```
 
-### Choose between request-level and connection-level authorization {#network-extauthz-compare}
+### Выбор авторизации запросов или соединений {#network-extauthz-compare}
 
-A gateway can carry an `extAuthz` policy, a `networkExtAuthz` policy, or both, so decide which policy a decision belongs in. The following table compares the request-level `extAuthz` policy that the rest of this page covers with the connection-level `networkExtAuthz` policy. The two policies differ in where they attach, in what the authorization service sees, and in what a denial affects.
+Шлюз может использовать `extAuthz`, `networkExtAuthz` или обе политики. Определите, какой политике принадлежит решение. Таблица сравнивает описанную выше авторизацию запросов `extAuthz` с авторизацией соединений `networkExtAuthz`: место применения, доступные сервису данные и последствия отказа.
 
 | | `extAuthz` | `networkExtAuthz` |
 | -- | -- | -- |
-| Runs | Once per HTTP request | Once per downstream connection |
-| Attaches to | Listener, route, or backend | Gateway or listener, under `frontendPolicies` |
-| Gateway protocol | HTTP gateways only | Any gateway protocol, including `TCP` |
-| Callout protocol | `grpc` (default) or `http` | `http` only |
-| Request data available | Method, path, headers, and body | Connection attributes only, because no request has been read yet |
-| A denial rejects | The single request | The whole connection, including every request that would have followed |
+| Выполнение | Один раз на HTTP-запрос | Один раз на клиентское соединение |
+| Применение | Слушатель, маршрут или бэкенд | Шлюз или слушатель в `frontendPolicies` |
+| Протокол шлюза | Только HTTP | Любой, включая `TCP` |
+| Протокол вызова | `grpc` (по умолчанию) или `http` | Только `http` |
+| Доступные данные | Метод, путь, заголовки и тело | Только атрибуты соединения: запрос ещё не прочитан |
+| Последствия отказа | Отклоняется один запрос | Отклоняется всё соединение со всеми последующими запросами |
 
-You can set both policies at once. Use `networkExtAuthz` for a coarse decision that the connection either passes or fails, and `extAuthz` for a per-request decision that needs the path or the headers.
+Обе политики можно задать одновременно. Используйте `networkExtAuthz` для общего разрешения или запрета соединения, а `extAuthz` — для отдельных запросов, требующих пути или заголовков.
 
-For a CEL-based decision on the connection that does not call an external service, use [network authorization]({{< link-hextra path="/documentation/configuration/security/network-authz/" >}}) instead.
+Для решения по соединению на основе CEL без внешнего сервиса используйте [сетевую авторизацию]({{< link-hextra path="/documentation/configuration/security/network-authz/" >}}).

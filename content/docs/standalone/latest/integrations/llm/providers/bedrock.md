@@ -2,55 +2,55 @@
 title: Amazon Bedrock
 weight: 15
 icon: /integrations/providers/bw/bedrock.svg
-description: Route agentgateway LLM traffic to foundation models on Amazon Bedrock.
+description: Направляйте LLM-трафик agentgateway к базовым моделям Amazon Bedrock.
 ---
 
-Configure Amazon Bedrock as an LLM provider in agentgateway.
+Настройте Amazon Bedrock как провайдера LLM в agentgateway.
 
 > [!NOTE]
-> Bedrock excludes cached tokens from the input count that it reports. The CEL field `llm.inputTokens` adds them back, so telemetry, metrics, and token-based limits count a cache-heavy request higher than the number that Bedrock reports. To read the Bedrock number itself, use `llm.providerInputTokens`. For more information, see [Token usage fields]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}).
+> Bedrock исключает кешированные токены из сообщаемого числа входных токенов. Поле CEL `llm.inputTokens` добавляет их обратно, поэтому телеметрия, метрики и ограничения по токенам учитывают для запроса с интенсивным использованием кеша больше токенов, чем сообщает Bedrock. Чтобы получить именно число Bedrock, используйте `llm.providerInputTokens`. Подробнее см. [Поля использования токенов]({{< link-hextra path="/documentation/llm/observability/#token-usage-fields" >}}).
 
 > [!NOTE]
-> Agentgateway accepts requests in one of the supported [API formats]({{< link-hextra path="/documentation/llm/api-types/" >}}) (such as the `/v1/chat/completions` request body shape) and returns responses in that format.
-> Agentgateway translates between these formats and Bedrock formats internally using Bedrock's [Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-call.html).
-> Directly sending `Converse` or `Invoke` request shapes are not directly supported; see [passthrough](#passthrough) for more information if you need these APIs.
+> Agentgateway принимает запросы в одном из поддерживаемых [форматов API]({{< link-hextra path="/documentation/llm/api-types/" >}}) (например, со структурой тела запроса `/v1/chat/completions`) и возвращает ответы в этом формате.
+> Agentgateway выполняет внутреннее преобразование между этими форматами и форматами Bedrock с помощью [Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-call.html) Bedrock.
+> Непосредственная отправка запросов в формате `Converse` или `Invoke` не поддерживается; если вам нужны эти API, подробнее см. [Сквозная передача](#passthrough).
 
-Bedrock conversion turns the prompt-cache markers in `/v1/messages` and `/v1/chat/completions` requests into Bedrock cache points, including markers on content that the conversion does not send. In `/v1/messages` requests, the Anthropic `cache_control.ttl` value becomes the TTL of the cache point. For where a marker on dropped content goes, see [Converting to the Bedrock Converse format]({{< link-hextra path="/documentation/llm/api-types/messages/#converting-to-the-bedrock-converse-format" >}}). In `/v1/chat/completions` requests, a text part that contains only whitespace is not sent, and the marker on that text part moves to the end of the content before the text part in the same message.
+При преобразовании для Bedrock маркеры кеширования промптов в запросах `/v1/messages` и `/v1/chat/completions` превращаются в точки кеширования Bedrock, включая маркеры на содержимом, которое преобразование не отправляет. В запросах `/v1/messages` значение Anthropic `cache_control.ttl` становится TTL точки кеширования. О том, куда переносится маркер исключённого содержимого, см. [Преобразование в формат Bedrock Converse]({{< link-hextra path="/documentation/llm/api-types/messages/#converting-to-the-bedrock-converse-format" >}}). В запросах `/v1/chat/completions` текстовая часть, состоящая только из пробельных символов, не отправляется, а её маркер переносится в конец содержимого, предшествующего этой части в том же сообщении.
 
-If a request already has prompt-cache markers, the `promptCaching` policy adds no cache points. For more information, see [Prompt caching]({{< link-hextra path="/documentation/configuration/traffic-management/llm/#prompt-caching" >}}).
+Если запрос уже содержит маркеры кеширования промптов, политика `promptCaching` не добавляет точек кеширования. Подробнее см. [Кеширование промптов]({{< link-hextra path="/documentation/configuration/traffic-management/llm/#prompt-caching" >}}).
 
-## Authentication
+## Аутентификация {#authentication}
 
-Before you can use Bedrock as an LLM provider, you must authenticate by using the standard [AWS authentication sources](https://docs.aws.amazon.com/sdkref/latest/guide/creds-config-files.html).
-Agentgateway will automatically detect the local ambient credentials, but these can be explicitly configured with `auth.aws`.
+Прежде чем использовать Bedrock как провайдера LLM, необходимо пройти аутентификацию с помощью стандартных [источников учётных данных AWS](https://docs.aws.amazon.com/sdkref/latest/guide/creds-config-files.html).
+Agentgateway автоматически обнаруживает локальные учётные данные из окружения, но их можно явно настроить через `auth.aws`.
 
-## Configuration
+## Конфигурация {#configuration}
 
-You can add the model in the UI or in your configuration file.
+Модель можно добавить в веб-интерфейсе или в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-To add the model in the [UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), follow these steps. The steps create the same model as the **Config file** tab.
+{{% tab name="Веб-интерфейс" %}}
+Чтобы добавить модель в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), выполните следующие действия. Они создают ту же модель, что и на вкладке **Файл конфигурации**.
 
-1. Set up AWS credentials in the terminal where you run agentgateway, such as an AWS profile or environment variables.
+1. Настройте учётные данные AWS в терминале, где запускается agentgateway, например профиль AWS или переменные окружения.
 2. {{< reuse "agw-docs/standalone/llm/providers/ui-start-empty-llm.md" >}}
-3. Open **LLM** > **Models**, such as [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), and click **Add model**.
-4. From the **Provider** dropdown, select **Amazon Bedrock**.
-5. Keep the default `bedrock/*` in the **Incoming model match** field.
-6. Keep **Ambient** for the **AWS credentials**. To enter an access key instead, select **Static**. This option writes the key to an `auth.aws` block.
-7. For the **AWS region**, enter or select `us-west-2`.
-8. Keep **Prefer Runtime**, the default, in the **Bedrock endpoint** dropdown. The UI saves `params.bedrockEndpointPreference` only after you select a value. For more information, see [Bedrock Mantle](#bedrock-mantle).
-9. For **Outgoing model**, keep **Strip bedrock/**. This option removes the `bedrock/` prefix before the request is forwarded. To send every request to one model instead, select **Explicit**, and enter the model ID. This option sets `params.model`.
+3. Откройте **LLM** > **Models**, например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models), и нажмите **Add model**.
+4. В раскрывающемся списке **Provider** выберите **Amazon Bedrock**.
+5. Сохраните значение по умолчанию `bedrock/*` в поле **Incoming model match**.
+6. Для **AWS credentials** оставьте **Ambient**. Чтобы вместо этого ввести ключ доступа, выберите **Static**. Этот вариант записывает ключ в блок `auth.aws`.
+7. В поле **AWS region** введите или выберите `us-west-2`.
+8. В раскрывающемся списке **Bedrock endpoint** оставьте значение по умолчанию **Prefer Runtime**. Веб-интерфейс сохраняет `params.bedrockEndpointPreference` только после выбора значения. Подробнее см. [Bedrock Mantle](#bedrock-mantle).
+9. Для **Outgoing model** оставьте **Strip bedrock/**. Этот вариант удаляет префикс `bedrock/` перед пересылкой запроса. Чтобы вместо этого отправлять все запросы одной модели, выберите **Explicit** и введите идентификатор модели. Этот вариант задаёт `params.model`.
 
-   {{< reuse-image src="img/ui-llm-add-model-bedrock-runtime.png" srcDark="img/ui-llm-add-model-bedrock-runtime-dark.png" alt="Add model drawer with Amazon Bedrock selected as the provider, bedrock/* as the incoming model match, Ambient as the AWS credentials, us-west-2 as the AWS region, and Prefer Runtime as the Bedrock endpoint" >}}
+   {{< reuse-image src="img/ui-llm-add-model-bedrock-runtime.png" srcDark="img/ui-llm-add-model-bedrock-runtime-dark.png" alt="Панель Add model: провайдер Amazon Bedrock, сопоставление входящей модели bedrock/*, учётные данные AWS Ambient, регион AWS us-west-2 и конечная точка Bedrock Prefer Runtime" >}}
 
-10. Click **Save model**.
+10. Нажмите **Save model**.
 
-The UI writes `bedrockEndpointPreference: runtimePreferred` in addition to the fields in the **Config file** tab. Runtime is also the default when the field is not set, so both configurations behave the same.
+Помимо полей на вкладке **Файл конфигурации**, веб-интерфейс записывает `bedrockEndpointPreference: runtimePreferred`. Если поле не задано, Runtime также используется по умолчанию, поэтому обе конфигурации ведут себя одинаково.
 
-Whether the UI can save depends on your storage mode. For more information, see [Save changes from the UI]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+Возможность сохранения через веб-интерфейс зависит от режима хранения. Подробнее см. [Сохранение изменений из веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
 ```yaml
@@ -67,24 +67,24 @@ llm:
 
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
-| Setting | Description |
+| Параметр | Описание |
 |---------|-------------|
-| `name` | The model name to match in incoming requests. When a client sends `"model": "<name>"`, the request is routed to this provider. The `bedrock/*` pattern matches any model name that starts with `bedrock/`. |
-| `provider` | The LLM provider, set to `bedrock` for Amazon Bedrock models. |
-| `params.model` | The specific Bedrock model to use. If set, this model is used for all requests. If not set, the request must include the model to use. |
-| `params.awsRegion` | The AWS region where the Bedrock model is hosted. |
-| `transformation.model` | Removes the `bedrock/` prefix from the model name before the request is forwarded, so the provider receives its own model name. |
+| `name` | Имя модели для сопоставления во входящих запросах. Когда клиент отправляет `"model": "<name>"`, запрос направляется этому провайдеру. Шаблон `bedrock/*` соответствует любому имени модели, начинающемуся с `bedrock/`. |
+| `provider` | Провайдер LLM; для моделей Amazon Bedrock задайте `bedrock`. |
+| `params.model` | Конкретная модель Bedrock. Если задана, используется для всех запросов. Если не задана, запрос должен содержать модель для использования. |
+| `params.awsRegion` | Регион AWS, в котором размещена модель Bedrock. |
+| `transformation.model` | Удаляет префикс `bedrock/` из имени модели перед пересылкой запроса, чтобы провайдер получил собственное имя модели. |
 {{% /tab %}}
 {{< /tabs >}}
 
-## Passthrough
+## Сквозная передача {#passthrough}
 
-If your applications directly use the AWS `Converse` or `Invoke` APIs, Agentgateway cannot translate these APIs to other providers.
-However, it can pass the request through to Bedrock itself following the [passthrough]({{< link-hextra path="/documentation/llm/api-types/passthrough/" >}}) approach.
+Если ваши приложения напрямую используют API AWS `Converse` или `Invoke`, agentgateway не может преобразовать эти API для других провайдеров.
+Однако он может передать запрос самому Bedrock, используя подход [сквозной передачи]({{< link-hextra path="/documentation/llm/api-types/passthrough/" >}}).
 
-This can provide telemetry data for these requests.
+Это позволяет получать данные телеметрии для таких запросов.
 
-First, setup passthrough mode:
+Сначала настройте режим сквозной передачи:
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -97,7 +97,7 @@ llm:
     passthrough: detect
 ```
 
-Then, you can send native Converse and Invoke requests:
+Затем можно отправлять нативные запросы Converse и Invoke:
 
 {{< tabs >}}
 {{% tab name="Converse" %}}
@@ -162,29 +162,29 @@ print(body)
 
 
 > [!NOTE]
-> Model translations are not supported with passthrough, so avoid using a model match like `aws/*`, as it cannot be transformed.
+> При сквозной передаче преобразование моделей не поддерживается, поэтому избегайте сопоставления вида `aws/*`: его нельзя преобразовать.
 
-## Claude Platform on AWS
+## Claude Platform on AWS {#claude-platform-on-aws}
 
-See [here](../anthropic/#use-claude-platform-on-aws) for connect to [Claude Platform on AWS](https://docs.aws.amazon.com/claude-platform/latest/userguide/welcome.html).
+Инструкции по подключению к [Claude Platform on AWS](https://docs.aws.amazon.com/claude-platform/latest/userguide/welcome.html) см. [здесь](../anthropic/#use-claude-platform-on-aws).
 
-## Bedrock Mantle
+## Bedrock Mantle {#bedrock-mantle}
 
-Bedrock serves models on two API surfaces: the Runtime endpoint, which carries the Converse and Invoke APIs, and the [Mantle](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-responses-api.html) endpoint, which carries the native OpenAI and Anthropic APIs. Some models are served on only one of the two.
+Bedrock обслуживает модели через два интерфейса API: конечную точку Runtime с API Converse и Invoke и конечную точку [Mantle](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-responses-api.html) с нативными API OpenAI и Anthropic. Некоторые модели доступны только через одну из них.
 
-For chat requests, the endpoint is chosen per model from the `runtime` and `mantle` tags in the [model cost catalog]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}). The built-in catalog that ships with {{< reuse "agw-docs/snippets/agentgateway.md" >}} already tags the Amazon Bedrock models. To tag models that are newer than your agentgateway version, run `agctl catalog import`. Its default sources include `aws-bedrock-mantle`, which reads the tags from the AWS model cards. A model with neither tag falls back to the preference alone.
+Для запросов чата конечная точка выбирается для каждой модели по тегам `runtime` и `mantle` в [каталоге стоимости моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}). Встроенный каталог, поставляемый с {{< reuse "agw-docs/snippets/agentgateway.md" >}}, уже содержит теги моделей Amazon Bedrock. Чтобы добавить теги моделей, появившихся позже вашей версии agentgateway, выполните `agctl catalog import`. Его источники по умолчанию включают `aws-bedrock-mantle`, который считывает теги из карточек моделей AWS. Для модели без обоих тегов используется только заданное предпочтение.
 
-Set `params.bedrockEndpointPreference` to choose how the tags are applied. You can set the preference in the UI or in your configuration file.
+Задайте `params.bedrockEndpointPreference`, чтобы выбрать способ применения тегов. Предпочтение можно задать в веб-интерфейсе или в файле конфигурации.
 
 {{< tabs >}}
-{{% tab name="UI" %}}
-1. Open **LLM** > **Models**, and click the **Edit model** icon for the Bedrock model. To create a model, click **Add model**, and select **Amazon Bedrock** from the **Provider** dropdown.
-2. From the **Bedrock endpoint** dropdown, select an option. **Prefer Runtime** writes `runtimePreferred`, **Prefer Mantle** writes `mantlePreferred`, **Runtime only (advanced)** writes `runtimeOnly`, and **Mantle only (advanced)** writes `mantleOnly`.
-3. Click **Save model**.
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте **LLM** > **Models** и нажмите значок **Edit model** у модели Bedrock. Для создания модели нажмите **Add model** и выберите **Amazon Bedrock** в раскрывающемся списке **Provider**.
+2. Выберите вариант в раскрывающемся списке **Bedrock endpoint**. **Prefer Runtime** записывает `runtimePreferred`, **Prefer Mantle** — `mantlePreferred`, **Runtime only (advanced)** — `runtimeOnly`, а **Mantle only (advanced)** — `mantleOnly`.
+3. Нажмите **Save model**.
 
-The **Bedrock endpoint** dropdown is also in the **Add provider** drawer on the **LLM** > **Providers** page.
+Раскрывающийся список **Bedrock endpoint** также доступен на панели **Add provider** страницы **LLM** > **Providers**.
 {{% /tab %}}
-{{% tab name="Config file" %}}
+{{% tab name="Файл конфигурации" %}}
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
@@ -198,75 +198,75 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
-| Value | Endpoint selection |
+| Значение | Выбор конечной точки |
 |-------|--------------------|
-| `runtimePreferred` | Use Runtime, except for a model tagged `mantle` but not `runtime`. This value is the default. |
-| `mantlePreferred` | Use Mantle, except for a model tagged `runtime` but not `mantle`. |
-| `runtimeOnly` | Always use Runtime, whatever the tags say. |
-| `mantleOnly` | Always use Mantle, whatever the tags say. |
+| `runtimePreferred` | Использовать Runtime, кроме моделей с тегом `mantle`, но без `runtime`. Это значение по умолчанию. |
+| `mantlePreferred` | Использовать Mantle, кроме моделей с тегом `runtime`, но без `mantle`. |
+| `runtimeOnly` | Всегда использовать Runtime независимо от тегов. |
+| `mantleOnly` | Всегда использовать Mantle независимо от тегов. |
 
-Inline Bedrock guardrails are available only on route and `backends` AI backends, through the `ai.provider.bedrock.guardrailIdentifier` and `guardrailVersion` fields. Those backends set the preference in `ai.provider.bedrock.endpointPreference`. `llm.models` and `llm.providers` have no inline guardrail fields, and a `params.guardrailIdentifier` setting fails to load with an unknown field error. An inline guardrail requires the Runtime endpoint:
+Встроенные защитные проверки Bedrock доступны только для AI-бэкендов маршрутов и `backends`, через поля `ai.provider.bedrock.guardrailIdentifier` и `guardrailVersion`. Эти бэкенды задают предпочтение в `ai.provider.bedrock.endpointPreference`. В `llm.models` и `llm.providers` нет полей встроенных защитных проверок, а настройка `params.guardrailIdentifier` приводит к ошибке загрузки из-за неизвестного поля. Встроенной защитной проверке требуется конечная точка Runtime:
 
-- If either guardrail field is set together with `mantlePreferred` or `mantleOnly`, the configuration fails to load with `Bedrock guardrails cannot be used with MantlePreferred or MantleOnly`.
-- With `runtimePreferred`, an inline guardrail keeps requests on Runtime even when the model tags would choose Mantle.
+- Если любое из полей защитной проверки задано вместе с `mantlePreferred` или `mantleOnly`, конфигурация не загружается с ошибкой `Bedrock guardrails cannot be used with MantlePreferred or MantleOnly`.
+- При `runtimePreferred` встроенная защитная проверка сохраняет запросы на Runtime, даже если теги модели указывают на Mantle.
 
-To apply Bedrock Guardrails with either endpoint, including on `llm.models`, use a [Bedrock Guardrails prompt guard]({{< link-hextra path="/documentation/llm/prompt-guards/bedrock-guardrails/" >}}) in `guardrails.request[].bedrockGuardrails` or `guardrails.response[].bedrockGuardrails`.
+Чтобы применять Bedrock Guardrails с любой из конечных точек, в том числе в `llm.models`, используйте [проверку промптов Bedrock Guardrails]({{< link-hextra path="/documentation/llm/prompt-guards/bedrock-guardrails/" >}}) в `guardrails.request[].bedrockGuardrails` или `guardrails.response[].bedrockGuardrails`.
 
-The Kubernetes API takes the same four values capitalized, such as `RuntimePreferred`, under `spec.ai.provider.bedrock.endpointPreference`. A value that you copy from one mode to the other fails to load.
+API Kubernetes принимает те же четыре значения с заглавной буквы, например `RuntimePreferred`, в `spec.ai.provider.bedrock.endpointPreference`. Значение, скопированное из одного режима в другой, приводит к ошибке загрузки.
 
-In the agentgateway UI, the **LLM Models** and **LLM Providers** editors do not set `bedrockEndpointPreference` when you change an entry's provider to **Amazon Bedrock**. A Bedrock entry that does not set `bedrockEndpointPreference` shows **Prefer Runtime** in the **Bedrock endpoint** selector and keeps the `runtimePreferred` default. The UI writes the field only after you choose a value and save the entry.
+В веб-интерфейсе agentgateway редакторы **LLM Models** и **LLM Providers** не задают `bedrockEndpointPreference`, когда вы меняете провайдера записи на **Amazon Bedrock**. Для записи Bedrock без `bedrockEndpointPreference` в списке **Bedrock endpoint** отображается **Prefer Runtime** и сохраняется значение по умолчанию `runtimePreferred`. Веб-интерфейс записывает поле только после того, как вы выберете значение и сохраните запись.
 
-The preference applies to four route types: chat completions, messages, responses, and Anthropic token counting. Every other route type ignores the preference and uses a fixed endpoint.
+Предпочтение применяется к четырём типам маршрутов: chat completions, messages, responses и подсчёту токенов Anthropic. Все остальные типы маршрутов игнорируют предпочтение и используют фиксированную конечную точку.
 
-- Model listing always uses Mantle.
-- Embeddings, realtime, Gemini token counting, detection, passthrough, and content generation always use Runtime.
-- Reranking uses a separate Bedrock agent-runtime host rather than the Runtime or Mantle endpoint.
+- Получение списка моделей всегда использует Mantle.
+- Эмбеддинги, realtime, подсчёт токенов Gemini, обнаружение, сквозная передача и генерация содержимого всегда используют Runtime.
+- Ранжирование использует отдельный хост Bedrock agent-runtime вместо конечной точки Runtime или Mantle.
 
-Whether the preference changes the request format that a model accepts depends on the endpoint that it selects. A model that resolves to Runtime accepts the Bedrock Converse format only, and its chat format tags do not apply. A model that resolves to Mantle accepts the formats in its tags, except for `anthropic.claude*` models, which always take the Anthropic Messages format. For more information, see [Chat format tags]({{< link-hextra path="/documentation/llm/cost-controls/costs/#chat-format-tags" >}}).
+Влияние предпочтения на формат запросов, принимаемый моделью, зависит от выбранной конечной точки. Модель, для которой выбран Runtime, принимает только формат Bedrock Converse, а её теги форматов чата не применяются. Модель, для которой выбран Mantle, принимает форматы из своих тегов, кроме моделей `anthropic.claude*`, которые всегда принимают формат Anthropic Messages. Подробнее см. [Теги форматов чата]({{< link-hextra path="/documentation/llm/cost-controls/costs/#chat-format-tags" >}}).
 
-When a `/v1/messages` or `/v1/messages/count_tokens` request reaches Bedrock Mantle in the Anthropic Messages format, the request keeps the client `anthropic-version` header. If the client sends no version header, the request uses the default `2023-06-01` version.
+Когда запрос `/v1/messages` или `/v1/messages/count_tokens` поступает в Bedrock Mantle в формате Anthropic Messages, в нём сохраняется клиентский заголовок `anthropic-version`. Если клиент не отправил заголовок версии, используется версия по умолчанию `2023-06-01`.
 
 > [!NOTE]
-> Requests to the Mantle endpoint are signed for the `bedrock-mantle` service rather than `bedrock`. If you scope an IAM policy by service name, grant both before you switch a route to Mantle.
+> Запросы к конечной точке Mantle подписываются для службы `bedrock-mantle`, а не `bedrock`. Если политика IAM ограничивает доступ по имени службы, предоставьте доступ к обеим, прежде чем переключать маршрут на Mantle.
 
-## Tool choice
+## Выбор инструмента {#tool-choice}
 
-When a chat request goes to Bedrock Runtime, the `tool_choice` value from the client request is converted to the Bedrock Converse `toolChoice` field.
+Когда запрос чата направляется в Bedrock Runtime, значение `tool_choice` из клиентского запроса преобразуется в поле `toolChoice` Bedrock Converse.
 
-| Client `tool_choice` | Bedrock `toolChoice` |
+| Клиентский `tool_choice` | `toolChoice` Bedrock |
 |---|---|
 | `auto` | `auto` |
-| `required` (Chat Completions, Responses) or `any` (Messages) | `any` |
-| A named function or tool | `tool`, with that name |
-| `none`, or omitted | Omitted. Bedrock Converse has no `none` option. The tools are still sent, so the model can still call them. |
+| `required` (Chat Completions, Responses) или `any` (Messages) | `any` |
+| Именованная функция или инструмент | `tool` с этим именем |
+| `none` или не задано | Не передаётся. В Bedrock Converse нет варианта `none`. Инструменты всё равно отправляются, поэтому модель по-прежнему может вызывать их. |
 
-The Bedrock model decides which values it accepts. If the model rejects forced tool use, such as `any` or a named tool, the client receives the Bedrock error. For example, Anthropic models reject forced tool use when [extended thinking](https://platform.claude.com/docs/en/build-with-claude/thinking#thinking-with-tool-use) is enabled. The tool choice is not changed for requests that use extended thinking.
+Модель Bedrock определяет, какие значения она принимает. Если модель отклоняет принудительное использование инструмента, например `any` или именованный инструмент, клиент получает ошибку Bedrock. Например, модели Anthropic отклоняют принудительное использование инструментов, когда включено [расширенное размышление](https://platform.claude.com/docs/en/build-with-claude/thinking#thinking-with-tool-use). Для запросов с расширенным размышлением выбор инструмента не изменяется.
 
-## Service tier {#service-tier}
+## Уровень обслуживания {#service-tier}
 
-For `/v1/chat/completions` and `/v1/responses` requests to Bedrock Runtime, agentgateway converts OpenAI `service_tier` to Converse `serviceTier`. This selects the Bedrock [service tier](https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html).
+В запросах `/v1/chat/completions` и `/v1/responses` к Bedrock Runtime agentgateway преобразует OpenAI `service_tier` в Converse `serviceTier`. Это выбирает [уровень обслуживания](https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html) Bedrock.
 
-| Client `service_tier` | Bedrock `serviceTier` |
+| Клиентский `service_tier` | `serviceTier` Bedrock |
 |---|---|
 | `priority` | `{"type": "priority"}` |
 | `default` | `{"type": "default"}` |
 | `flex` | `{"type": "flex"}` |
-| `auto`, or omitted | Omitted. Bedrock uses its default tier. |
-| `scale`, `fast`, or `ultrafast` | Omitted. Bedrock uses its default tier. For `/v1/chat/completions` requests, these values also trigger the warning `service tier is not supported by Bedrock`. |
-| Any other value | For `/v1/chat/completions` requests, omitted with the same warning. For `/v1/responses` requests, the request fails with `400` before it reaches Bedrock. For example: ``unknown variant `bogus` ``. |
+| `auto` или не задано | Не передаётся. Bedrock использует уровень по умолчанию. |
+| `scale`, `fast` или `ultrafast` | Не передаётся. Bedrock использует уровень по умолчанию. Для запросов `/v1/chat/completions` эти значения также вызывают предупреждение `service tier is not supported by Bedrock`. |
+| Любое другое значение | Для запросов `/v1/chat/completions` не передаётся, с тем же предупреждением. Запросы `/v1/responses` завершаются ошибкой `400` до обращения к Bedrock. Например: ``unknown variant `bogus` ``. |
 
-A `/v1/messages` request does not set a Bedrock service tier.
+Запрос `/v1/messages` не задаёт уровень обслуживания Bedrock.
 
-If the Bedrock model does not support the requested tier, the request fails with `400`. For example: `The provided service tier is not supported for this model`.
+Если модель Bedrock не поддерживает запрошенный уровень, запрос завершается ошибкой `400`. Например: `The provided service tier is not supported for this model`.
 
-Earlier versions omitted the tier and used the standard tier. To keep that behavior, omit `service_tier` or set it to `auto`.
+В более ранних версиях уровень не передавался и использовался стандартный уровень. Чтобы сохранить это поведение, не задавайте `service_tier` или установите `auto`.
 
-Bedrock reports the served tier in the `x-amzn-bedrock-service-tier` response header. Agentgateway normalizes it as `llm.serviceTier` to select model catalog rates. The built-in catalog has no Bedrock service-tier rates. To price Bedrock tiers differently, add `serviceTier` tiers for your Bedrock models to your own catalog. For more information, see [Service tiers]({{< link-hextra path="/documentation/llm/cost-controls/costs/#service-tiers" >}}).
+Bedrock сообщает фактически использованный уровень в заголовке ответа `x-amzn-bedrock-service-tier`. Agentgateway нормализует его в `llm.serviceTier` для выбора ставок из каталога моделей. Во встроенном каталоге нет ставок уровней обслуживания Bedrock. Чтобы назначить разную стоимость уровням Bedrock, добавьте уровни `serviceTier` для своих моделей Bedrock в собственный каталог. Подробнее см. [Уровни обслуживания]({{< link-hextra path="/documentation/llm/cost-controls/costs/#service-tiers" >}}).
 
-## Token counting
+## Подсчёт токенов {#token-counting}
 
-Bedrock supports token counting for Anthropic models via the `count_tokens` endpoint.
-Agentgateway automatically handles the required formatting for Bedrock's count-tokens endpoint.
+Bedrock поддерживает подсчёт токенов для моделей Anthropic через конечную точку `count_tokens`.
+Agentgateway автоматически выполняет необходимое форматирование для конечной точки подсчёта токенов Bedrock.
 
 ```bash
 curl -X POST http://localhost:4000/v1/messages/count_tokens \
@@ -278,7 +278,7 @@ curl -X POST http://localhost:4000/v1/messages/count_tokens \
   }'
 ```
 
-Example response:
+Пример ответа:
 
 ```json
 {
@@ -286,30 +286,30 @@ Example response:
 }
 ```
 
-## Extended thinking and reasoning
+## Расширенное размышление и рассуждения {#extended-thinking-and-reasoning}
 
-Extended thinking and reasoning lets models reason through complex problems before generating a response. To opt in, add the OpenAI `reasoning_effort` field to your request. The value is added to the `additionalModelRequestFields` of the Bedrock request, in a form that depends on the model family. The family is chosen by matching the model ID.
+Расширенное размышление и рассуждения позволяют моделям обдумывать сложные задачи перед формированием ответа. Чтобы включить эту возможность, добавьте в запрос поле OpenAI `reasoning_effort`. Значение добавляется в `additionalModelRequestFields` запроса Bedrock в форме, зависящей от семейства моделей. Семейство выбирается по совпадению с идентификатором модели.
 
-| Model ID contains | What the Bedrock request receives |
+| Идентификатор модели содержит | Что получает запрос Bedrock |
 |---|---|
-| `gpt-oss` or `deepseek` | `reasoning_effort`, with the value from your request unchanged. |
-| `openai.`, other than `gpt-oss` models | `reasoning.effort`, with the value from your request unchanged. |
-| `amazon.nova-2-` | `reasoningConfig` with `maxReasoningEffort` set to `low`, `medium`, or `high`. If you set `none` or omit `reasoning_effort`, no reasoning configuration is sent. Any other value is rejected. |
-| Anything else | Claude thinking fields, as described in the rest of this section. |
+| `gpt-oss` или `deepseek` | `reasoning_effort` со значением из вашего запроса без изменений. |
+| `openai.`, кроме моделей `gpt-oss` | `reasoning.effort` со значением из вашего запроса без изменений. |
+| `amazon.nova-2-` | `reasoningConfig` со значением `maxReasoningEffort`, равным `low`, `medium` или `high`. Если задать `none` или не указать `reasoning_effort`, конфигурация рассуждений не отправляется. Любое другое значение отклоняется. |
+| Всё остальное | Поля размышления Claude, описанные далее в этом разделе. |
 
-For Claude models that support adaptive thinking, the request is sent with `thinking.type` set to `adaptive` and the effort level in `output_config.effort`, instead of a token budget. The value `minimal` is sent as `low`. Which models take this form depends on the `adaptive_thinking` tag in the [model cost catalog]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}). The built-in catalog sets this tag for these models.
+Для моделей Claude, поддерживающих адаптивное размышление, запрос отправляется с `thinking.type`, равным `adaptive`, и уровнем усилий в `output_config.effort` вместо бюджета токенов. Значение `minimal` отправляется как `low`. Модели, использующие эту форму, определяются тегом `adaptive_thinking` в [каталоге стоимости моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}). Встроенный каталог задаёт этот тег для таких моделей.
 
-Other Claude models, such as `us.anthropic.claude-opus-4-20250514-v1:0`, receive a thinking budget.
+Другие модели Claude, например `us.anthropic.claude-opus-4-20250514-v1:0`, получают бюджет размышления.
 
-| `reasoning_effort` value | Thinking budget |
+| Значение `reasoning_effort` | Бюджет размышления |
 |---|---|
-| `minimal` or `low` | 1,024 tokens |
-| `medium` | 2,048 tokens |
-| `high` | 4,096 tokens |
-| `xhigh` | 8,192 tokens |
-| `max` | 16,384 tokens |
+| `minimal` или `low` | 1,024 токена |
+| `medium` | 2,048 токенов |
+| `high` | 4,096 токенов |
+| `xhigh` | 8,192 токена |
+| `max` | 16,384 токена |
 
-Note that `max_tokens` must be greater than the thinking budget, and the minimum thinking budget is 1,024 tokens.
+Обратите внимание: `max_tokens` должен превышать бюджет размышления, а минимальный бюджет размышления составляет 1,024 токена.
 
 ```sh
 curl "localhost:4000/v1/chat/completions" -H content-type:application/json -d '{
@@ -325,29 +325,29 @@ curl "localhost:4000/v1/chat/completions" -H content-type:application/json -d '{
 }' | jq
 ```
 
-### Encrypted reasoning
+### Зашифрованные рассуждения {#encrypted-reasoning}
 
-Some Bedrock models return encrypted reasoning in a `reasoningContent.redactedContent` block instead of reasoning text. How agentgateway returns encrypted reasoning in a buffered reply depends on the API that the client sends.
+Некоторые модели Bedrock возвращают зашифрованные рассуждения в блоке `reasoningContent.redactedContent` вместо текста рассуждений. Способ возврата зашифрованных рассуждений agentgateway в буферизованном ответе зависит от API, используемого клиентом.
 
-| Client API | Encrypted reasoning in the reply | Replay on the next turn |
+| API клиента | Зашифрованные рассуждения в ответе | Повторная передача на следующем шаге |
 |---|---|---|
-| `/v1/messages` | A `redacted_thinking` block. | Send the block back in the message history. The next Bedrock request includes it as `reasoningContent.redactedContent`. |
-| `/v1/responses` | A reasoning item with `encrypted_content`. Treat the value as opaque. It holds the full reasoning block: the reasoning text and its signature, or Bedrock's encrypted payload. The reasoning text is not encrypted, and response guardrails do not mask it. | Send the reasoning item back in the input. The next Bedrock request includes signed reasoning as `reasoningContent.reasoningText` with its signature, and encrypted reasoning as `reasoningContent.redactedContent`. Agentgateway needs only `encrypted_content` to replay the item, so a client that sends back only `encrypted_content` still works. |
-| `/v1/chat/completions` | Omitted, because the Chat Completions format has no field for encrypted reasoning. Signed reasoning text still arrives in `reasoning_content` and `reasoning_signature`. | Not possible. |
+| `/v1/messages` | Блок `redacted_thinking`. | Отправьте блок обратно в истории сообщений. Следующий запрос Bedrock включает его как `reasoningContent.redactedContent`. |
+| `/v1/responses` | Элемент рассуждений с `encrypted_content`. Рассматривайте значение как непрозрачное. Оно содержит полный блок рассуждений: текст рассуждений и его подпись либо зашифрованные данные Bedrock. Текст рассуждений не зашифрован, и защитные проверки ответа его не маскируют. | Отправьте элемент рассуждений обратно во входных данных. Следующий запрос Bedrock включает подписанные рассуждения как `reasoningContent.reasoningText` с подписью, а зашифрованные — как `reasoningContent.redactedContent`. Для повторной передачи элемента agentgateway достаточно только `encrypted_content`, поэтому клиент, возвращающий лишь `encrypted_content`, тоже работает. |
+| `/v1/chat/completions` | Не передаётся, поскольку в формате Chat Completions нет поля для зашифрованных рассуждений. Подписанный текст рассуждений по-прежнему поступает в `reasoning_content` и `reasoning_signature`. | Невозможно. |
 
-Replay streamed encrypted reasoning the same way as buffered reasoning. Stream events depend on the client API.
+Повторно передавайте зашифрованные рассуждения из потоковых ответов так же, как из буферизованных. События потока зависят от API клиента.
 
-| Client API | Streamed reasoning |
+| API клиента | Потоковая передача рассуждений |
 |---|---|
-| `/v1/messages` | Text uses `thinking_delta` events; the signature uses `signature_delta`. Encrypted reasoning arrives as one `redacted_thinking` block after Bedrock finishes the block. |
-| `/v1/responses` | Each reasoning block becomes a `reasoning` output item before the `message` item. Text uses `response.reasoning_text.delta` events. The item's `response.output_item.done` event carries `encrypted_content`, the same opaque carrier of the full reasoning as in a buffered reply. |
-| `/v1/chat/completions` | Text uses `reasoning_content`; the signature uses `reasoning_signature`. Encrypted reasoning is omitted. |
+| `/v1/messages` | Текст передаётся событиями `thinking_delta`, подпись — `signature_delta`. Зашифрованные рассуждения поступают одним блоком `redacted_thinking` после завершения блока Bedrock. |
+| `/v1/responses` | Каждый блок рассуждений становится выходным элементом `reasoning` перед элементом `message`. Текст передаётся событиями `response.reasoning_text.delta`. Событие `response.output_item.done` этого элемента содержит `encrypted_content` — такое же непрозрачное представление полных рассуждений, как в буферизованном ответе. |
+| `/v1/chat/completions` | Текст передаётся в `reasoning_content`, подпись — в `reasoning_signature`. Зашифрованные рассуждения не передаются. |
 
-For `/v1/messages` streams, agentgateway buffers encrypted reasoning until the block ends. If the buffered fragments exceed the LLM buffer limit, the stream emits an `api_error` event with `Stream processing error` and stops. The limit is 32 MiB unless you set `frontendPolicies.http.maxBufferSize`. For more information, see [Body buffering]({{< link-hextra path="/documentation/configuration/traffic-management/buffer/" >}}).
+Для потоков `/v1/messages` agentgateway буферизует зашифрованные рассуждения до завершения блока. Если буферизованные фрагменты превышают ограничение буфера LLM, поток выдаёт событие `api_error` с сообщением `Stream processing error` и останавливается. Ограничение равно 32 MiB, если вы не задали `frontendPolicies.http.maxBufferSize`. Подробнее см. [Буферизация тела]({{< link-hextra path="/documentation/configuration/traffic-management/buffer/" >}}).
 
-## Structured outputs
+## Структурированные ответы {#structured-outputs}
 
-Structured outputs constrain the model to respond with a specific JSON schema. Provide the schema definition in the OpenAI `response_format` field of your request. Agentgateway translates this to Bedrock's native format automatically.
+Структурированные ответы ограничивают вывод модели заданной схемой JSON. Передайте определение схемы в поле OpenAI `response_format` запроса. Agentgateway автоматически преобразует его в нативный формат Bedrock.
 
 ```sh
 curl "localhost:4000/v1/chat/completions" -H content-type:application/json -d '{

@@ -1,12 +1,11 @@
 ---
-title: Benchmarking
+title: Тесты производительности
 weight: 30
-description: Explore performance benchmarks, methodology, and reproduction guidance for agentgateway inference routing.
+description: Изучите тесты производительности, методику и инструкции по воспроизведению для маршрутизации инференса agentgateway.
 aliases:
   - ../benchmarking/
 ---
 
 {{< reuse "agw-docs/pages/agentgateway/benchmarking/standalone.md" >}}
 
-For the other deployment mode, see the
-[Kubernetes Gateway API benchmarks](/docs/kubernetes/latest/documentation/llm/inference/benchmarking/).
+Для другого режима развёртывания см. [Тесты Kubernetes Gateway API](/docs/kubernetes/latest/documentation/llm/inference/benchmarking/).

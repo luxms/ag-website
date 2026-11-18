@@ -1,5 +1,5 @@
 ---
 title: MCP
 weight: 10
-description: Connect agentgateway to MCP servers and the clients that consume them.
+description: Подключайте agentgateway к серверам MCP и их клиентам.
 ---

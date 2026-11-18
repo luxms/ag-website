@@ -1,7 +1,7 @@
 ---
 title: Docker
 weight: 20
-description: Install and run agentgateway as a Docker container, on its own or with Docker Compose.
+description: Установите и запустите agentgateway в контейнере Docker — отдельно или с помощью Docker Compose.
 aliases:
   - ../../../deployment/docker/
   - ../../../integrations/platforms/docker/

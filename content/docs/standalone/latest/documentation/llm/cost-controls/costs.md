@@ -1,7 +1,7 @@
 ---
-title: Model costs
+title: Стоимость моделей
 weight: 20
-description: Price LLM requests with a model cost catalog and expose realized USD costs in logs, traces, metrics, and CEL policies.
+description: Рассчитывайте стоимость запросов LLM по каталогу цен моделей и предоставляйте фактическую стоимость в долларах США в журналах, трассировках, метриках и политиках CEL.
 # This page absorbed the old `llm/spending.md`. Aliases are relative to the parent
 # of this page's URL, so a copied version tree redirects inside itself. Do not write
 # `/docs/<section>/<version>/...`: that prefix goes stale when the tree is copied

@@ -1,6 +1,6 @@
-Use `--exclude-providers` to omit source provider IDs, including when `--providers` selects a broader set. As with `--providers`, use the IDs expected by each source. Exclusions apply during import; a later overlay can add a provider again.
+Используйте `--exclude-providers` для исключения идентификаторов провайдеров из источника, в том числе когда `--providers` выбирает более широкий набор. Как и для `--providers`, используйте идентификаторы, ожидаемые конкретным источником. Исключения применяются при импорте; последующий дополнительный слой может снова добавить провайдера.
 
-Use `--overlay` to merge a local YAML catalog after all imported sources. For example, save custom tags in `catalog-overrides.yaml`.
+Используйте `--overlay` для объединения локального каталога YAML после всех импортированных источников. Например, сохраните собственные теги в `catalog-overrides.yaml`.
 
 ```yaml
 providers:
@@ -10,7 +10,7 @@ providers:
         tags: [team-approved]
 ```
 
-Then generate a catalog with those overrides.
+Затем сгенерируйте каталог с этими переопределениями.
 
 ```sh
 agctl catalog import \
@@ -20,4 +20,4 @@ agctl catalog import \
   --pretty --out ./catalog.json
 ```
 
-The overlay can set rates, tiers, or tags. It is merged into the generated output, which still has `metadata.generatedAt` and is loaded as a base catalog. The `--overlay` flag does not produce a separate runtime overlay. To maintain a runtime overlay independently of imported catalog timestamps, load a catalog without `metadata` as a separate source.
+Дополнительный слой может задавать тарифы, уровни цен и теги. Он объединяется со сгенерированным результатом, который по-прежнему содержит `metadata.generatedAt` и загружается как базовый каталог. Флаг `--overlay` не создаёт отдельного слоя времени выполнения. Чтобы поддерживать такой слой независимо от временных меток импортированного каталога, загрузите каталог без `metadata` как отдельный источник.

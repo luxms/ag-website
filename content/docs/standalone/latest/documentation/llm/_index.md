@@ -1,10 +1,10 @@
 ---
-title: LLM consumption
+title: Работа с LLM
 weight: 30
-description: Overview of LLM provider integration and consumption patterns
+description: Обзор интеграции с провайдерами LLM и способов их использования.
 prev: /configuration/security
 next: /docs/observability
 ---
 
-Agentgateway can act as a feature rich AI/LLM gateway, acting as a proxy between your applications and LLM providers.
-This enables connecting to thousands of LLM model through a unified interface providing governance, observability, and reliability controls.
+Agentgateway может выступать многофункциональным шлюзом ИИ/LLM, проксируя запросы между вашими приложениями и провайдерами LLM.
+Это позволяет подключаться к тысячам моделей LLM через единый интерфейс с управлением, наблюдаемостью и средствами обеспечения надёжности.
