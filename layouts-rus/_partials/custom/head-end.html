@@ -1,1 +1,5 @@
 {{ partial "themeExtras/head-end.html" . }}
+{{- $embeddedCSS := resources.Get "css/embedded-docs.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $embeddedCSS.RelPermalink }}" />
+{{- $embeddedJS := resources.Get "js/embedded-docs.js" | minify | fingerprint -}}
+<script src="{{ $embeddedJS.RelPermalink }}"></script>

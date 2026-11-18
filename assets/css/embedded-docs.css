@@ -1,0 +1,47 @@
+/* Keep the documentation tree beside the article inside the gateway's frame.
+   The theme switches to an off-canvas drawer below 1280px, which is too wide
+   when the gateway also occupies a sidebar. Standalone pages and phone-sized
+   frames retain the theme's layout. Prefer the tree over the right-hand TOC
+   in this narrower desktop layout. */
+@media screen and (min-width: 768px) and (max-width: 1279px) {
+  .embedded-docs .sidebar-container.sidebar-mobile-panel {
+    position: sticky !important;
+    top: var(--solo-rail-top) !important;
+    left: auto !important;
+    bottom: auto !important;
+    width: 16rem !important;
+    max-height: calc(100dvh - var(--solo-rail-top) - env(safe-area-inset-bottom));
+    z-index: auto !important;
+    transform: none;
+    transition: none;
+    visibility: visible;
+    padding-top: 0;
+    overflow: hidden;
+  }
+
+  .embedded-docs .sidebar-nav-wrapper {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+
+  .embedded-docs .sidebar-mobile-only,
+  .embedded-docs .sidebar-mobile-logo,
+  .embedded-docs .sidebar-mobile-overlay,
+  .embedded-docs .solo-sidebar-mobile-trigger,
+  .embedded-docs .sidebar-desktop-hidden,
+  .embedded-docs .hextra-toc {
+    display: none !important;
+  }
+
+  /* Restore the article's tree after resizing an open mobile drawer. */
+  .embedded-docs .sidebar-nav.tree-panel-inactive {
+    display: flex;
+  }
+
+  .embedded-docs .sidebar-mobile-tree-panel.tree-panel-active {
+    display: none;
+  }
+}
