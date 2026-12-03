@@ -161,7 +161,7 @@ unsupported: custom_section: Unrecognized LiteLLM top-level field was not emitte
 
 | Конфигурация LiteLLM | Результат в agentgateway |
 | -- | -- |
-| Распространённые префиксы провайдеров | Встроенные провайдеры OpenAI, Azure OpenAI, Azure AI Foundry, Anthropic, Bedrock, Gemini, Vertex AI, Ollama, Cohere, Hugging Face, Groq, Mistral, OpenRouter, Together AI, xAI, DeepInfra, DeepSeek, Fireworks и Perplexity |
+| Распространённые префиксы провайдеров | Встроенная поддержка OpenAI, Azure OpenAI, Azure AI Foundry, Anthropic, Bedrock, Gemini, Vertex AI, Ollama, Cohere, Hugging Face, Groq, Mistral, OpenRouter, Together AI, xAI, DeepInfra, DeepSeek, Fireworks, Perplexity, Nebius Token Factory и CoreWeave Serverless Inference |
 | `model_name` и `litellm_params.model` | Публичные имена моделей и имена вышестоящих моделей у провайдера |
 | Несколько развёртываний с одинаковым `model_name` | Внутренние модели за созданной виртуальной моделью |
 | `credential_list` и `litellm_credential_name` | Многократно используемые провайдеры, если учётные данные можно безопасно разделить; иначе поддерживаемые значения задаются непосредственно |
@@ -176,6 +176,7 @@ unsupported: custom_section: Unrecognized LiteLLM top-level field was not emitte
 | `router_settings.max_fallbacks` | Ограничение глубины цепочек переключения, создаваемых `default_fallbacks`. `0` отключает все резервные варианты. Без `default_fallbacks` любое другое значение отмечается как `manual`. |
 | Маршрутизация `simple-shuffle` | Созданная маршрутизация с замечанием `approximate` из-за различий семантики |
 | Публичные имена моделей с символами подстановки | Точное `*`, префиксные шаблоны вроде `gpt-*` и суффиксные вроде `*-preview` |
+| `litellm_settings.cache` и `litellm_settings.cache_params`, а также настройки кэша и Redis в `router_settings` | Не преобразуются. Для каждой настройки импорт формирует результат `manual` с пояснением, что настроить вручную, например хранилище кэша, подключение, TTL или пространство имён. Параметры Redis для маршрутизации отмечаются отдельно, поскольку LiteLLM также использует их для общего состояния маршрутизации. Неизвестные ключи `cache_params` получают отметку `unsupported`. |
 
 При тождественных соответствиях, например публичной модели `*` с целью `openai/*`, agentgateway сохраняет запрошенную клиентом модель, не отправляя провайдеру буквальный символ подстановки.
 

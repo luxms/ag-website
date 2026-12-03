@@ -22,7 +22,7 @@ description: "Проверяйте и изменяйте вызовы метод
    ```
 
    > [!NOTE]
-   > **Создание собственного сервера ExtMCP**: тестовый сервер предназначен только для демонстрации. Для создания собственного реализуйте gRPC-сервис `ExtMcp` из [определения протокола ExtMCP](https://github.com/agentgateway/agentgateway/blob/v1.7.0/crates/protos/proto/ext_mcp.proto). Сервис содержит два метода:
+   > **Создание собственного сервера ExtMCP**: тестовый сервер предназначен только для демонстрации. Для создания собственного реализуйте gRPC-сервис `ExtMcp` из [определения протокола ExtMCP](https://github.com/agentgateway/agentgateway/blob/v1.8.0/crates/protos/proto/ext_mcp.proto). Сервис содержит два метода:
    >
    > * `CheckRequest`: Вызывается на этапе запроса, до обращения к MCP-бэкенду. Верните запрос без изменений, изменённые `params` или `AuthorizationError` для запрета вызова.
    > * `CheckResponse`: Вызывается на этапе ответа, после получения результата от MCP-бэкенда. Верните ответ без изменений, изменённый `result` или `AuthorizationError` для запрета вызова.
@@ -92,6 +92,11 @@ description: "Проверяйте и изменяйте вызовы метод
    echo $MCP_SESSION_ID
    ```
 
+   Пример вывода:
+   ```console
+   06a47098-e176-4874-a1e6-fcd6056fcd4a
+   ```
+
 2. Отправьте уведомление `notifications/initialized` для завершения установления сеанса MCP. До окончания инициализации MCP-сервер не отвечает на другие запросы, например `tools/list`.
    ```sh
    curl -s http://localhost:3000/mcp \
@@ -101,6 +106,8 @@ description: "Проверяйте и изменяйте вызовы метод
      -H "mcp-session-id: $MCP_SESSION_ID" \
      -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
    ```
+
+   Команда ничего не выводит.
 
 3. Получите список инструментов. Убедитесь, что описание каждого заканчивается на ` [extmcp]`, добавленное сервером политик на этапе ответа.
    ```sh
@@ -113,11 +120,12 @@ description: "Проверяйте и изменяйте вызовы метод
    ```
 
    Пример вывода:
-   ```console {hl_lines=[1]}
-   data: {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"echo","description":"Echoes back the input [extmcp]",...}]}}
+   ```console {hl_lines=[2]}
+   event: message
+   data: {"jsonrpc":"2.0","id":2,"result":{"tools":[{"name":"echo","title":"Echo Tool","description":"Echoes back the input string [extmcp]",...}]}}
    ```
 
-4. Вызовите инструмент с `forbidden` в имени. Убедитесь, что сервер политик отклоняет вызов с ошибкой JSON-RPC.
+4. Вызовите инструмент, имя которого содержит `forbidden`. Убедитесь, что сервер политик отклоняет вызов. Agentgateway возвращает результат инструмента с `isError: true` и кодом HTTP `200`, поэтому клиенты MCP показывают ошибку инструмента. См. [«Ошибки вызовов инструментов»]({{< link-hextra path="/documentation/mcp/spec-compatibility/#tool-call-error-results" >}}).
    ```sh
    curl -s http://localhost:3000/mcp \
      -H "Content-Type: application/json" \
@@ -129,7 +137,7 @@ description: "Проверяйте и изменяйте вызовы метод
 
    Пример вывода:
    ```console
-   {"jsonrpc":"2.0","id":3,"error":{"code":-32001,"message":"tool forbidden-tool is not allowed"}}
+   {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"tool forbidden-tool is not allowed"}],"isError":true}}
    ```
 
 5. Вызовите разрешённый инструмент, например `echo`. Убедитесь, что вызов успешен.
@@ -140,6 +148,12 @@ description: "Проверяйте и изменяйте вызовы метод
      -H "MCP-Protocol-Version: 2025-03-26" \
      -H "mcp-session-id: $MCP_SESSION_ID" \
      -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"echo","arguments":{"message":"hello"}}}'
+   ```
+
+   Пример вывода:
+   ```console
+   event: message
+   data: {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"Echo: hello"}]}}
    ```
 
 ## Очистка {#cleanup}

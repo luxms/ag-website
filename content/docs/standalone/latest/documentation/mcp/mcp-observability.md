@@ -15,19 +15,25 @@ description: "Отслеживайте вызовы инструментов MCP
 На конечной точке метрик agentgateway доступны метрики MCP, например число выполненных вызовов инструментов.
 
 1. Откройте [конечную точку метрик](http://localhost:15020/metrics).
-2. Найдите метрику `mcp_requests_total`. Она считает обработанные agentgateway запросы MCP и содержит метки с описанием каждого запроса, например:
+2. Найдите метрику `agentgateway_mcp_requests_total`. Она учитывает обработанные agentgateway запросы MCP и содержит метки, описывающие каждый запрос:
    * `server`: MCP-сервер, использованный для запроса.
    * `method`: Вызванный метод MCP, например `tools/call` или `tools/list`.
    * `resource`: Имя вызванного инструмента или запрошенного ресурса.
    * `resource_type`: Тип ресурса, например `tool`, `prompt` или `resource`.
+   * `outcome`: результат запроса. Agentgateway проверяет условия в указанном порядке и использует первое совпадение. Например, ответ с кодом HTTP 5xx и ошибкой JSON-RPC учитывается как `gateway_error`.
+     1. `gateway_error`: agentgateway вернул ошибку запроса или ответ имеет статус HTTP 4xx либо 5xx.
+     2. `protocol_error`: ответ содержит ошибку JSON-RPC.
+     3. `tool_error`: запрос `tools/call`, в результате инструмента указано `isError: true`.
+     4. `success`: запрос `tools/call` вернул результат без `isError: true`, либо запрос с другим методом получил код HTTP 2xx.
+     5. `unknown`: ни одно из предыдущих условий не выполнено. Например, `tools/call` без результата инструмента учитывается как `unknown` даже при коде HTTP 2xx.
 
-   Для подсчёта только вызовов инструментов отфильтруйте метрику по метке `method`.
+   Чтобы считать только вызовы инструментов, отфильтруйте метрику по метке `method`. Чтобы найти ошибки инструментов, используйте метку `outcome`, например `outcome="tool_error"`.
 
 ## Просмотр трассировок {#view-traces}
 
 1. {{< reuse "agw-docs/snippets/jaeger.md" >}}
 
-2. Настройте прокси agentgateway для создания трассировок и их отправки встроенному агенту сбора OpenTelemetry. Пример использует политику трассировки входящего трафика. Параметры выборки и экспорта см. в разделе [Настройка трассировки]({{< link-hextra path="/documentation/observability/traces/setup/" >}}).
+2. Настройте прокси agentgateway на отправку трассировок встроенному коллектору OpenTelemetry. В этом примере используется политика трассировки фронтенда. О параметрах выборки и экспорта см. [«Настройка трассировки»]({{< link-hextra path="/documentation/observability/traces/setup/" >}}). В этом примере слушателю MCP также назначена политика `cors`. Песочница работает в браузере на порту 15000 и обращается к слушателю MCP на порту 3000, поэтому слушатель должен разрешать этот источник. Источник должен точно совпадать с адресом в браузере. Если вместо `localhost` вы открываете `http://127.0.0.1:15000`, измените `allowOrigins` соответственно.
    ```yaml
    cat <<EOF > config.yaml
    # yaml-language-server: \$schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -38,6 +44,17 @@ description: "Отслеживайте вызовы инструментов MCP
        randomSampling: true
    mcp:
      port: 3000
+     policies:
+       cors:
+         allowOrigins:
+         - http://localhost:15000
+         allowMethods:
+         - GET
+         - POST
+         allowHeaders:
+         - "*"
+         exposeHeaders:
+         - Mcp-Session-Id
      targets:
      - name: everything
        stdio:
@@ -51,7 +68,7 @@ description: "Отслеживайте вызовы инструментов MCP
    agentgateway -f config.yaml
    ```
 
-4. Откройте [песочницу agentgateway](http://localhost:15000/ui/mcp/playground/) и нажмите **Connect**. Затем выберите инструмент, например `echo`, введите сообщение и нажмите **Run Tool**.
+4. Откройте [веб-интерфейс agentgateway](http://localhost:15000/ui/) и перейдите к **MCP** > **Tool Playground**. Нажмите **Initialize**. Выберите инструмент, например `echo`, из списка **Tool**, введите любое сообщение и нажмите **Call tool**.
 
 5. Откройте [веб-интерфейс Jaeger](http://localhost:16686/search) и выберите операцию `tools/call everything_echo`. Убедитесь, что видны трассировки вызова инструмента MCP. Имена операций имеют формат `<method> <target>_<tool>`.
 

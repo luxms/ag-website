@@ -47,7 +47,7 @@ Agentgateway — единая плоскость данных, написанн�
 
 Не нашли своего провайдера? Многие LLM предоставляют API, совместимые с OpenAI. Agentgateway может направлять запросы к **любому провайдеру**, который поддерживает формат API OpenAI, включая:
 
-- **Cohere**, **Fireworks**, **Groq**{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}, **Meta**{{< /version >}}, **Mistral**{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}, **Nebius Token Factory**{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}, **Perplexity**{{< /version >}}, **Together AI**
+- **Cohere**{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}, **CoreWeave Serverless Inference**{{< /version >}}, **Fireworks**, **Groq**{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,2.2.x" >}}, **Meta**{{< /version >}}, **Mistral**{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}, **Nebius Token Factory**{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}, **Perplexity**{{< /version >}}, **Together AI**
 - **Ollama**, **LM Studio**, **vLLM**, **llama.cpp** (локальные модели)
 - Любую пользовательскую или самостоятельно размещённую конечную точку с `/v1/chat/completions`, совместимой с OpenAI
 

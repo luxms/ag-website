@@ -1,6 +1,6 @@
 ---
-linkTitle: "Версия 1.7"
-title: agentgateway 1.7 — автономный режим
+linkTitle: "Версия 1.8"
+title: agentgateway 1.8 — автономный режим
 description: Использование agentgateway в автономном режиме (standalone).
 outputs: ["html", "markdown"]
 ---

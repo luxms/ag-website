@@ -32,7 +32,7 @@ export HTTPS_PROXY=http://127.0.0.1:3000
 > [!NOTE]
 > Политики слушателя привязки `tunnelProtocol: connect` не действуют на CONNECT: режим туннеля обрабатывает запрос до выбора маршрута. Для аутентификации клиентов используйте режим маршрута.
 
-По умолчанию динамические бэкенды запрещают подключения к адресам обратной петли и локального канала. Подробнее см. [Адреса обратной петли и локального канала](#loopback-destinations).
+Динамические бэкенды по умолчанию отклоняют подключения к loopback- и link-local-адресам. Проверка действует в обоих режимах. В режиме маршрута запрос CONNECT к запрещённому адресу завершается ответом `403`. См. [«Loopback- и link-local-адреса»](#loopback-destinations).
 
 ## Перед началом {#before-you-begin}
 
@@ -422,8 +422,9 @@ tcpRoutes:
 * **Проверка после разрешения DNS.** Имена, разрешающиеся в запрещённые адреса, например `localhost`, тоже блокируются. Проверка включает IPv4-отображённые формы, например `::ffff:127.0.0.1`.
 * **Частные сети остаются доступны.** Для ограничения диапазонов `10.0.0.0/8` и `192.168.0.0/16` используйте списки разрешений `hostnames` маршрутов.
 * **Проверяются только динамические бэкенды.** Бэкенд с фиксированным адресом, например `host: localhost:8080`, по-прежнему подключается к обратной петле.
+* **Запросы CONNECT проверяются.** И в режиме туннеля, и в режиме маршрута agentgateway проверяет направленный маршрутом к динамическому бэкенду запрос CONNECT перед подключением к назначению.
 
-Отклонённый запрос получает `503` с телом `backend not allowed`. В журнале причина записывается как `dynamic backend resolved to a loopback or link-local address`.
+Отклонённый запрос завершается ответом `403` с телом `backend not allowed`. В журнале запросов указывается причина `dynamic backend resolved to a prohibited address`.
 
 ### Разрешение адресов обратной петли {#allow-dynamic-loopback}
 
@@ -464,7 +465,7 @@ tcpRoutes:
 
    Пример вывода:
    ```console
-   HTTP/1.1 503 Service Unavailable
+   HTTP/1.1 403 Forbidden
    content-type: text/plain
    content-length: 19
 
@@ -473,7 +474,7 @@ tcpRoutes:
 
    Журнал agentgateway фиксирует причину.
    ```console
-   error	request gateway=default/default listener=forward route=default/local-services endpoint=localhost:15021 ... http.status=503 protocol=http error="dynamic backend resolved to a loopback or link-local address" reason=NoHealthyBackend
+   error	request gateway=default/default listener=forward route=default/local-services endpoint=localhost:15021 ... http.status=403 protocol=http error="dynamic backend resolved to a prohibited address" reason=Authorization
    ```
 
 4. Остановите agentgateway. Добавьте `config.backend.allowDynamicLoopback` в начало файла конфигурации.

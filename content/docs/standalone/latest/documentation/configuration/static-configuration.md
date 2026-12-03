@@ -29,11 +29,15 @@ config:
 
 Переменные среды `CONNECTION_MIN_TERMINATION_DEADLINE` и `CONNECTION_TERMINATION_DEADLINE` имеют приоритет над этими полями. Задавайте их как длительности, например `10s`.
 
+## Ограничение времени хранения записей в кэше DNS {#dns-max-ttl}
+
+{{< reuse "agw-docs/pages/setup/dns-max-ttl.md" >}}
+
 ## Схема файла статической конфигурации {#static-configuration-file-schema}
 
 В следующей таблице приведена схема раздела `config` для статических параметров запуска. Полную схему динамической и статической конфигурации agentgateway см. в [справочной документации]({{< link-hextra path="/reference/configuration/schema/" >}}).
 
-{{% github-table url="https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.7.0/schema/config.md" 
+{{% github-table url="https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.8.0/schema/config.md"
    section="Configuration File Schema"
    exclude="^\\|.(gateways|routes|tcpRoutes|ui|binds|frontendPolicies|policies|services|workloads|backends|llm|mcp|routeGroups)"
    timeout="120s"

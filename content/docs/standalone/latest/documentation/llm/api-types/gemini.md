@@ -117,7 +117,7 @@ curl -X POST 'http://localhost:4000/v1beta/models/gemini-2.5-flash:countTokens' 
 
 ## Потоковая передача {#streaming}
 
-Потоковая передача использует суффикс `:streamGenerateContent` и требует параметр запроса `alt=sse`.
+Для потоковой передачи используется суффикс `:streamGenerateContent`. Чтобы получать события SSE, добавьте параметр запроса `alt=sse`.
 
 ```shell
 curl -N 'http://localhost:4000/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse' \
@@ -132,16 +132,6 @@ curl -N 'http://localhost:4000/v1beta/models/gemini-2.5-flash:streamGenerateCont
   }'
 ```
 
-Без `alt=sse` Gemini API передаёт поток в виде массива JSON вместо событий сервера. Agentgateway не может разбирать такой ответ по частям. Чтобы избежать ошибки в процессе получения ответа, agentgateway отклоняет запрос до обращения к провайдеру.
-
-```json
-{
-  "error": {
-    "code": 400,
-    "message": "streamGenerateContent requires alt=sse; the JSON-array streaming variant is not supported",
-    "status": "INVALID_ARGUMENT"
-  }
-}
-```
+Без `alt=sse` нативный API Gemini передаёт поток в виде массива JSON вместо событий SSE. Если запрос не содержит `alt=sse`, учёт потребления и защитные проверки могут обрабатывать поток, поскольку запрос к провайдеру всё равно использует SSE. Клиент получает ответ в виде массива JSON.
 
 Настройки провайдеров Gemini описаны в руководствах [Gemini]({{< link-hextra path="/integrations/llm/providers/gemini/" >}}) и [Vertex AI]({{< link-hextra path="/integrations/llm/providers/vertex/" >}}).

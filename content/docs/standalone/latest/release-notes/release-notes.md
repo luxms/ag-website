@@ -9,367 +9,323 @@ description: Новые возможности, изменения и испра
 > [!NOTE]
 > Подробнее см. [примечания к выпускам в репозитории agentgateway на GitHub](https://github.com/agentgateway/agentgateway/releases).
 
-## ✨ Главное {#v17-highlights}
+## ✨ Главное {#v18-highlights}
 
-В выпуске 1.7 agentgateway знает о ваших моделях и трафике больше, чем в предыдущих версиях. Ознакомьтесь с основными нововведениями, затем перейдите к разделу [несовместимых изменений](#v17-breaking-changes).
+Ознакомьтесь с основными нововведениями выпуска agentgateway 1.8, затем перейдите к разделу [несовместимых изменений](#v18-breaking-changes).
 
-- **[Метаданные моделей и стоимость уровней обслуживания](#v17-catalog)**: Каталог моделей содержит сведения о контекстном окне, модальностях и возможностях каждой модели и предоставляет их через `/v1/models` и CEL. Стоимость учитывает уровень обслуживания каждого запроса.
-- **[Новые API и провайдеры LLM](#v17-llm)**: Agentgateway напрямую поддерживает API OpenAI Decisions и TypeSafe SystemOne, добавляет Perplexity и позволяет виртуальным моделям выбирать целевую модель через ваш собственный сервис маршрутизации.
-- **[Расширенные защитные проверки](#v17-guardrails)**: Защитные проверки сторонних поставщиков поддерживают `scope`, результаты инструментов проверяются по умолчанию, а трафик MCP можно фильтровать с помощью CEL.
-- **[Сессии агентов и аналитика](#v17-observability)**: Agentgateway автоматически определяет сессии агентов, а новый интерфейс командной строки `agctl standalone` сводит данные о токенах, стоимости, доле попаданий в кэш и задержках по модели, пользователю или любому записанному атрибуту.
-- **[OIDC для браузеров и клиентов API](#v17-security)**: Одна политика OIDC может принимать как браузерные сессии, так и ID-токены Bearer.
+- **[Нативные конечные точки Bedrock](#v18-bedrock-runtime-uses-native-endpoints-by-default)**: Чат-запросы к Bedrock Runtime по умолчанию используют нативный API каждой модели, что позволяет избежать преобразования формата для таких клиентов, как Claude Code и Codex.
+- **[Предпочтительные конечные точки при обнаружении моделей](#v18-llm)**: `/v1/models` перечисляет предпочтительный API каждой модели, чтобы клиенты могли выбрать API, не требующий преобразования.
+- **[Decisions и SystemOne повсюду](#v18-decisions)**: Decisions и SystemOne работают с Gemini, Azure OpenAI и Copilot. CoreWeave и Nebius добавлены как встроенные провайдеры.
+- **[Конечные точки MCP и Skills](#v18-mcp)**: Упрощённая конфигурация `mcp` может обслуживать несколько конечных точек MCP, а расширение MCP Skills позволяет агентам обнаруживать и загружать навыки через шлюз.
+- **[Эксплуатация](#v18-observability)**: Журналы доступа могут записывать каждый исходящий вызов, новая политика сжимает ответы, пути запросов можно нормализовать, а веб-интерфейс — размещать под любым префиксом пути.
 
-## 🔥 Несовместимые изменения {#v17-breaking-changes}
+## 🔥 Несовместимые изменения {#v18-breaking-changes}
 
-Перед обновлением изучите несовместимые изменения. В частности, автономные развёртывания теперь по умолчанию шифруют сессии MCP, защитные проверки промптов по умолчанию проверяют результаты инструментов, а динамические бэкенды больше не могут обращаться к адресам loopback или link-local.
+Перед обновлением изучите несовместимые изменения. В частности, Bedrock теперь по умолчанию использует нативные конечные точки, для которых может потребоваться дополнительное разрешение IAM; при определении пользователя по умолчанию приоритет отдаётся email из JWT, а параметр `passthrough` модели снова принудительно включает сквозную передачу для любого пути.
 
-### В автономном режиме сессии MCP по умолчанию шифруются ключом {#v17-session-key}
+### Bedrock по умолчанию использует нативные конечные точки {#v18-bedrock-runtime-uses-native-endpoints-by-default}
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4031 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4300 -->
 
-Agentgateway позволяет задать ключ сессий MCP, который шифрует их идентификаторы. Управляющий компонент agentgateway для Kubernetes уже генерировал этот ключ. Теперь так же работают и автономные развёртывания.
+Чат-запросы к Bedrock Runtime теперь направляются на нативные конечные точки Anthropic Messages, OpenAI Chat Completions и Responses в Bedrock Runtime вместо преобразования в Converse. Например, модели Claude получают запросы Anthropic Messages по пути `/anthropic/v1/messages`. Это позволяет избежать преобразования формата для таких клиентов, как Claude Code и Codex. Agentgateway по-прежнему использует Converse там, где возможностей нативных API недостаточно, например для запросов Responses к моделям Claude, или для моделей без нативного API, таких как Amazon Nova.
 
-Если не задан ни `SESSION_KEY`, ни `config.session.key`, agentgateway генерирует ключ. В режиме хранения `file`, используемом по умолчанию, agentgateway записывает ключ в `config.session.key` в файле конфигурации. В режиме `hybrid` ключ сохраняется в базе данных. В режиме `readOnly` или когда agentgateway не может записать файл конфигурации, например в режиме `readonly`, используемом по умолчанию в Helm-чарте, идентификаторы сессий остаются незашифрованными, а agentgateway записывает предупреждение в журнал.
+Для авторизации нативных конечных точек используются те же действия `bedrock:InvokeModel` и `bedrock:InvokeModelWithResponseStream`, что и для Converse. Однако запросам, которые теперь направляются на нативную конечную точку OpenAI Responses, например запросам Messages и Responses к моделям `openai.*`, также требуется `bedrock:InvokeModel` для проекта Bedrock по умолчанию в вашей учётной записи. Поэтому роль, разрешающая эти действия только для ресурсов моделей, может получить отказ. Нативный Runtime также не принимает некоторые возможности, которые поддерживал Converse: инструменты `web_search` в запросах Messages и бета-возможности `oauth-*` удаляются. Возможности, доступные только в Converse, например метаданные отдельных запросов для атрибуции, не применяются к запросам через нативную конечную точку.
 
-Если agentgateway генерирует ключ во время обновления, сессии MCP, установленные до обновления, отклоняются, и клиенты должны создать новые сессии.
+**Что нужно сделать**:
 
-**Необходимые действия**:
+* Перед обновлением убедитесь, что роль AWS шлюза разрешает `bedrock:InvokeModel` не только для моделей, но и для проекта по умолчанию. Подробнее см. [Responses API](https://docs.aws.amazon.com/bedrock/latest/userguide/inference-responses-api.html) в документации AWS.
+* Чтобы сохранить поведение версии 1.7, при котором каждый чат-запрос Runtime преобразуется в Converse, задайте переменной окружения `AGENTGATEWAY_BEDROCK_RUNTIME_CONVERSE` значение `true` в окружении процесса agentgateway и перезапустите agentgateway. Только точное значение `true` отключает новое поведение. Другие значения, например `1` и `TRUE`, сохраняют использование нативных конечных точек.
 
-* Если файл конфигурации хранится в системе контроля версий, задайте `SESSION_KEY` перед обновлением, чтобы agentgateway не записал секрет в этот файл.
-* Если вы устанавливаете Helm-чарт в стандартном режиме `readonly`, задайте `session.secretName`, чтобы шифровать идентификаторы сессий. Подробнее см. [Использование существующего Secret с ключом сессий]({{< link-hextra path="/documentation/setup/install/helm/#helm-session-secret" >}}).
-* Чтобы оставить сессии незашифрованными, задайте для `SESSION_KEY` или `config.session.key` значение `disabled`.
+Подробнее см. [Bedrock Mantle]({{< link-hextra path="/integrations/llm/providers/bedrock/#bedrock-mantle" >}}).
 
-Подробнее см. [Ключ сессий]({{< link-hextra path="/integrations/mcp/servers/http/#session-key" >}}).
+### При определении пользователя по умолчанию приоритет отдаётся email из JWT {#v18-default-user-jwt-email}
 
-### Защитные проверки промптов по умолчанию проверяют результаты инструментов {#v17-prompt-guard-scope}
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4430 -->
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3975 -->
+Если `config.standardAttributes.user` не задан, `agentgateway.user` теперь определяется сначала по `jwt.email`, затем по `jwt.sub`, а затем по метаданным API-ключа (`agentgateway.dev/owner`, `user`, `owner`). Поле `name` API-ключа больше не используется, поскольку оно обозначает ключ, а не пользователя.
 
-Все защитные проверки промптов запросов, кроме вебхуков, теперь учитывают `scope`, включая `openAIModeration`, `googleModelArmor` и `azureContentSafety`. Область проверки запросов по умолчанию теперь также включает `toolOutput`, поэтому каждая проверка запросов со стандартной областью проверяет и результаты инструментов. Проверки ответов по-прежнему проверяют `messages` по умолчанию.
+Это означает следующее:
 
-Это изменение может приводить к новым отклонениям или маскированию. Оно также увеличивает объём содержимого, которое agentgateway отправляет в API защитных проверок сторонних поставщиков.
+* Пользователи JWT записываются по email вместо `sub`, поэтому история журналов запросов и аналитики одного человека разделяется на периоды до и после обновления.
+* Для новых API-ключей, создаваемых в веб-интерфейсе, владельцем становится email создателя. Существующие ключи сохраняют владельца на основе `sub`.
+* Запросы, содержащие и JWT, и API-ключ, относятся к пользователю JWT, а не к владельцу ключа.
 
-**Необходимые действия**: Чтобы сохранить поведение версии 1.6, явно задайте область каждой проверки запросов.
+**Что нужно сделать**: Чтобы сохранить поведение версии 1.7, задайте для `config.standardAttributes.user` прежнее выражение:
 
 ```yaml
-scope:
-- systemPrompt
-- messages
+config:
+  standardAttributes:
+    user: 'coalesce(apiKey["agentgateway.dev/owner"], apiKey.user, apiKey.name, apiKey.owner, jwt.sub, jwt.email, basicAuth.username, source.identity.namespace + "/" + source.identity.serviceAccount, source.subjectCn, null)'
 ```
 
-Проверки через вебхуки не поддерживают `scope`. Они всегда проверяют системный промпт и сообщения. Подробнее см. [Область проверки]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
+### `passthrough` модели принудительно включает сквозную передачу {#v18-passthrough-path-model-transformations}
 
-### Обращение к заголовку в CEL возвращает все значения повторяющегося заголовка {#v17-cel-headers}
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4185 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4188 -->
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3778 -->
+Параметр `passthrough` модели снова означает «всегда передавать без обработки», как указано в документации. В версии 1.7 он применялся только к путям, которые agentgateway не распознавал, поэтому известные API, например `/v1/chat/completions`, по-прежнему разбирались. Теперь модели с заданным `passthrough` передают каждый запрос без разбора.
 
-Обращение в CEL вида `request.headers["x-example"]` теперь возвращает список, если заголовок встречается в запросе более одного раза. Раньше результат зависел от того, мог ли agentgateway внутренне оптимизировать выражение. Одно и то же обращение могло возвращать одно значение в одном выражении и список в другом. Выражения, читающие заголовки, встречающиеся только один раз, не затронуты.
+Преобразования моделей также переписывают идентификатор модели в пути запросов Bedrock, Vertex AI и Gemini, а не только поле `model` в теле запроса.
 
-**Необходимые действия**: Проверьте выражения CEL, читающие заголовки запросов, которые клиент может повторить, например в правилах авторизации и преобразованиях. Убедитесь, что выражения обрабатывают значения-списки. Сравнение вида `request.headers["x-role"] == "guest"` возвращает `false` для повторяющегося заголовка, поэтому клиент может обойти запрещающее правило, отправив заголовок дважды. Чтобы прочитать первое значение, используйте `request.headers.raw()["x-role"][0]`. Подробнее см. [Повторяющиеся заголовки запросов]({{< link-hextra path="/reference/cel/variables/#repeated-headers" >}}).
+**Что нужно сделать**: Чтобы известные API обрабатывались, удалите параметр `passthrough` из модели. Подробнее см. [сквозная передача и определение конечных точек]({{< link-hextra path="/documentation/configuration/traffic-management/llm/#llm-passthrough-precedence" >}}).
 
-### Динамические бэкенды не могут подключаться к адресам loopback или link-local {#v17-dynamic-loopback}
+### Повторяются запросы с более крупными телами {#v18-retry-body-buffer}
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3889 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4140 -->
 
-Динамические бэкенды теперь отклоняют назначения, которые разрешаются в адреса loopback, link-local или неопределённые адреса, например серверы метаданных облачных платформ. Agentgateway проверяет адрес после разрешения DNS и возвращает `503` для отклонённого запроса.
+Ранее повторные попытки применялись только к запросам с телом до 64 Кб. Теперь тела размером до ограничения буфера запросов (`frontendPolicies.http.maxBufferSize`, по умолчанию 2 Мб или 32 Мб для запросов LLM) буферизуются и отправляются повторно, что увеличивает потребление памяти на маршрутах с повторными попытками.
 
-**Необходимые действия**: Если динамический бэкенд должен обращаться к сервису, локальному для шлюза, задайте `config.backend.allowDynamicLoopback: true`. Подробнее см. [Назначения loopback и link-local]({{< link-hextra path="/documentation/configuration/egress-proxy/#loopback-destinations" >}}).
+**Что нужно сделать**: Чтобы ограничить потребление памяти, уменьшите `maxBufferSize`. Подробнее см. [повторные попытки запросов с большими телами]({{< link-hextra path="/documentation/configuration/resiliency/retries/#large-bodies" >}}).
 
-### Ответы с ошибками скрывают внутренние сведения {#v17-error-details}
+### Строгая проверка полей аутентификации бэкенда {#v18-strict-validation-for-backend-authentication-fields}
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/2162 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4514 -->
 
-Ответы с ошибками, создаваемые agentgateway, теперь содержат общее сообщение вместо внутренней причины ошибки. Это предотвращает раскрытие клиентам внутренних сведений, таких как идентификаторы ключей подписи, пути к файлам и адреса вышестоящих серверов. Коды состояния HTTP не изменились. Поле `error` журнала доступа и трассировки запросов по-прежнему содержат полную причину.
+Конфигурации автономного режима с неизвестными полями или опечатками в полях `backendAuth` теперь приводят к ошибке запуска вместо загрузки с игнорированием этих полей. Сокращённая форма `backendAuth.key`, например `key: main-key`, также может содержать записи `credentials` на том же уровне. Подробнее см. [статические ключи и сквозная передача]({{< link-hextra path="/documentation/configuration/security/backend-authn/key/" >}}).
 
-{{< reuse "agw-docs/pages/operations/client-error-messages.md" >}}
+### Другие изменения поведения {#v18-behavior-changes}
 
-**Необходимые действия**: Если клиенты, тесты или оповещения разбирают тела ответов с ошибками или сопоставляют их текст, обновите их для работы с общими сообщениями либо используйте код состояния. Чтобы найти причину ошибки, проверьте журнал доступа. Чтобы возвращать клиентам полные сведения при отладке в доверенной среде, задайте переменной среды `AGENTGATEWAY_UNSAFE_EXPOSE_ERROR_DETAILS` значение `true`. Не используйте эту настройку в рабочей среде. Подробнее см. [Безопасные для клиентов ответы с ошибками]({{< link-hextra path="/documentation/operations/debug/#client-safe-error-responses" >}}).
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4250 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4316 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4341 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4226 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4305 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4405 -->
 
-### Удалено {#v17-removed}
+- **Причины ответов**: Ответы, сформированные политиками, записываются в журнал с конкретной причиной, например `ExtAuth`, `ExtProc`, `Authorization`, `InvalidRequest` или `ModelRouting`, вместо `DirectResponse`. Обновите панели мониторинга и оповещения, которые фильтруют по `DirectResponse`. Отказы внешней авторизации бэкенда MCP также возвращают статус и ответ сервиса авторизации вместо `500`.
+- **Ошибки ограничения буфера**: При превышении ограничения буфера телом запроса или ответа теперь записывается ошибка и возвращается ответ `413` или `502` с телом `request body too large` или `upstream response too large`.
+- **Маршрутизация инференса на этапе ответа**: Немедленный ответ компонента выбора конечной точки на этапе ответа теперь отправляется клиенту, а не игнорируется.
+- **Стандартные атрибуты**: Стандартные атрибуты, например `agentgateway.user`, всегда включаются в журналы доступа.
+- **Маскирование защитной проверкой через вебхук**: Если защитная проверка через вебхук маскирует сообщения и возвращает то же число сообщений с теми же ролями, изменения применяются на месте. Вызовы инструментов, изображения и маркеры `cache_control` сохраняются.
+- **Ошибки gRPC**: Локальные ошибки, например отсутствие сервиса или бэкенда, передаются клиентам gRPC как `UNAVAILABLE` вместо `UNKNOWN`, чтобы клиенты могли повторить запрос.
+- **Тайм-аут запросов MCP через stdio**: Запросы к целевому серверу MCP типа `stdio` теперь по умолчанию завершаются по тайм-ауту через 10 секунд, а клиент получает ответ `504`. В версии 1.7 запросы `stdio` не имели предельного времени выполнения. Чтобы дать длительным вызовам инструментов больше времени, задайте `mcp.policies.timeout.backendRequestTimeout`. В конфигурации на основе маршрутов вместо этого задайте `routes[].policies.timeout.backendRequestTimeout`. Подробнее см. [stdio]({{< link-hextra path="/integrations/mcp/servers/stdio/" >}}).
+- **Стоимость bcrypt выше `14` игнорируется**: При загрузке учётных данных базовая аутентификация игнорирует записи htpasswd со стоимостью bcrypt выше `14`, поэтому запросы с учётными данными этих пользователей теперь получают ответ `401`. Чтобы восстановить доступ, повторно хешируйте соответствующие пароли со стоимостью `14` или ниже.
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4072 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4080 -->
+## 🔒 Безопасность {#v18-security-advisories}
 
-- **Предпочтение преобразования Messages в Completions**: Переменная среды `AGENTGATEWAY_MESSAGES_PREFER_COMPLETIONS` удалена, как и планировалось в версии 1.6. Если провайдер поддерживает оба формата, agentgateway всегда преобразует запросы Anthropic Messages в формат OpenAI Responses. Для OpenAI-совместимого сервера, который не реализует `/v1/responses`, настройте провайдер `custom`, объявляющий только формат `completions`. Подробнее см. [Преобразование форматов провайдера]({{< link-hextra path="/documentation/llm/api-types/messages/#provider-format-conversion" >}}).
+В этом выпуске исправлены следующие уязвимости:
 
-### Другие изменения поведения {#v17-behavior-changes}
+- **Средняя (4.3):** [Обход ограничений loopback и link-local для динамических бэкендов в режиме маршрута CONNECT](https://github.com/agentgateway/agentgateway/security/advisories/GHSA-8qfj-9cv9-8898) <!-- ref: https://github.com/agentgateway/agentgateway/pull/4528 -->
+- **Средняя (4.2):** [Сессии MCP с сохранением состояния могут сохранять учётные данные бэкенда между маршрутами](https://github.com/agentgateway/agentgateway/security/advisories/GHSA-gghm-86rw-mm23) <!-- ref: https://github.com/agentgateway/agentgateway/pull/4532 -->
+- **Низкая (3.1):** [Неограниченные метки Prometheus](https://github.com/agentgateway/agentgateway/security/advisories/GHSA-jpww-24cc-55hq) <!-- ref: https://github.com/agentgateway/agentgateway/pull/4530 -->
+- **Низкая:** [Запросы обновления до h2c могут туннелироваться в обход политик маршрута при некорректных бэкендах](https://github.com/agentgateway/agentgateway/security/advisories/GHSA-865q-jmwq-g7g3) <!-- ref: https://github.com/agentgateway/agentgateway/pull/4533 -->
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3864 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3661 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4061 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3826 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3812 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4029 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4002 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3964 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3925 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4011 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3973 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3815 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3802 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3873 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3897 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3793 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3957 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3928 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3831 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4090 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4091 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4097 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4163 -->
+## 🌟 Новые возможности {#v18-new-features}
 
-- **Переменные среды прокси**: Вызовы внешних сервисов, например получение JWKS, запросы внешней авторизации и получение учётных данных AWS и Azure, теперь используют переменные среды `HTTPS_PROXY`, `HTTP_PROXY`, `ALL_PROXY` и `NO_PROXY`, если `config.callouts.tunnel` не задан. В версии 1.6 эти переменные использовались только при получении учётных данных Google Cloud Platform (GCP). Если среда, в которой работает agentgateway, экспортирует эти переменные для других инструментов, после обновления вызовы внешних сервисов пойдут через этот прокси. Чтобы сохранить прямые вызовы, задайте `NO_PROXY` значение `*`. Подробнее см. [Прокси для вызовов внешних сервисов]({{< link-hextra path="/documentation/configuration/callout-proxy/" >}}).
-- **Нормализованный уровень обслуживания**: `llm.serviceTier` теперь принимает одно из значений `standard`, `flex`, `priority` или `reserved` независимо от названия у провайдера. Если agentgateway не распознаёт уровень провайдера, значение остаётся незаданным. Обновите выражения CEL и панели мониторинга, которые сравнивают его со значениями конкретного провайдера, такими как `default`. Подробнее см. [Уровни обслуживания]({{< link-hextra path="/documentation/llm/cost-controls/costs/#service-tiers" >}}).
-- **Миграция базы журнала запросов**: При запуске agentgateway добавляет столбцы аналитики в базу журнала запросов, SQLite или PostgreSQL, и заполняет их из существующих строк. На больших базах миграция может занять некоторое время. После миграции более ранняя версия, например 1.6, не запускается с мигрированной базой PostgreSQL, пока вы не удалите новые записи о миграции. Подробнее см. [Миграции схемы]({{< link-hextra path="/documentation/observability/access-logs/database/#schema-migrations" >}}).
-- **Веб-интерфейс принимает ID-токены Bearer**: Политика OIDC в `ui.policies.oidc` теперь по умолчанию использует `credentials: sessionOrBearer`. Помимо браузерной сессии, веб-интерфейс принимает ID-токен Bearer в заголовке `Authorization`. Чтобы принимать только браузерные сессии, как в версии 1.6, задайте в политике `credentials: session`. Подробнее см. [Защита веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/secure-ui/" >}}).
-- **Имя операции GenAI**: Атрибут `gen_ai.operation.name` в журналах доступа и трассировках теперь отражает тип запроса, например `generate_content`, `embeddings`, `rerank`, `realtime`, `decisions` или `count_tokens`. Для запросов на маршруте типа `detect` записывается операция, соответствующая пути запроса, например `ocr` или `image_generation`, либо `unknown`, если agentgateway не распознаёт путь. В версии 1.6 для всех запросов, кроме Embeddings, записывалось `chat`. Обновите запросы и панели мониторинга, фильтрующие по `chat`. Подробнее см. [Имена операций]({{< link-hextra path="/documentation/observability/traces/attribute-reference/#operation-names" >}}).
-- **`tool_choice` и уровень обслуживания в Bedrock**: Клиентские настройки `tool_choice` и значения OpenAI `service_tier` теперь передаются в Bedrock Converse, а не отбрасываются без уведомления. Запросы, принуждающие модель к использованию инструментов, когда она это не поддерживает, например при расширенном размышлении, или запрашивающие неподдерживаемый моделью уровень обслуживания, теперь возвращают ошибку Bedrock. Подробнее см. [Уровень обслуживания]({{< link-hextra path="/integrations/llm/providers/bedrock/#service-tier" >}}).
-- **Ограничения частоты по токенам для API, не связанных с чатом**: Ограничения частоты LLM на основе токенов теперь учитывают использование в запросах Embeddings, Rerank, Decisions и SystemOne.
-- **Размер буфера LLM**: Стандартный буфер запроса LLM размером 32 МиБ теперь применяется до выполнения политик запросов, а не после.
-- **Ответы защитных проверок через вебхуки**: Ответ вебхука `pass`, содержащий любое поле, кроме `reason`, теперь считается ошибкой. То же относится к ответу `mask`, сообщения которого содержат дополнительные поля: раньше такой ответ пропускал содержимое без маскирования. Ошибка обрабатывается согласно `failureMode` проверки. Подробнее см. [Пропуск содержимого вебхуком]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/#pass" >}}).
-- **Ошибки Google Model Armor**: Неуспешный ответ Model Armor теперь считается сбоем проверки и обрабатывается согласно её `failureMode`.
-- **Зеркалирование на бэкенде**: Зеркалирование запросов, прикреплённое к бэкенду, теперь выполняется после политик бэкенда, поэтому запросы, отклонённые авторизацией бэкенда, больше не зеркалируются. Зеркалирование, прикреплённое к маршруту, по-прежнему выполняется до политик бэкенда.
-- **Пути MCP OpenAPI**: Некорневой путь в URL `host` или поле `path` цели OpenAPI MCP теперь переопределяет префикс пути сервера из схемы. Ранее этот путь игнорировался. Если путь не указан, пустой или корневой, путь сервера из схемы сохраняется. Подробнее см. [Переопределение пути сервера из схемы]({{< link-hextra path="/integrations/mcp/servers/openapi/#override-schema-server-path" >}}).
-- **Ответы MCP OpenAPI**: Ответы цели OpenAPI MCP в формате, отличном от JSON, возвращаются как типизированное содержимое MCP, например текст, аудио или двоичный ресурс, вместо оболочки `{code, message}`. Код состояния HTTP ответа `4xx` больше не входит в результат инструмента. Подробнее см. [Содержимое ответа инструмента]({{< link-hextra path="/integrations/mcp/servers/openapi/#tool-response-content" >}}).
-- **Ошибки сессий MCP**: Запросы MCP с сохранением состояния и идентификатором сессии, который прокси не может декодировать, например после смены ключа сессий, теперь возвращают `404` вместо `400`. После этого клиенты начинают новую сессию.
-- **Состояние gRPC**: Для ошибок, которые сам agentgateway возвращает клиентам gRPC, теперь записывается `grpc-status`. Только серверные ошибки gRPC, такие как `UNAVAILABLE` или `INTERNAL`, помечают бэкенд как неработоспособный. Клиентский статус gRPC от провайдера LLM больше не исключает цель из группы переключения при отказе. Это изменение соответствует обработке ответов HTTP `5xx` и `4xx` в agentgateway.
-- **Вызовы политик gRPC**: Если вызов политики gRPC, например к серверу внешней обработки, завершается сбоем до достижения сервиса, agentgateway теперь сообщает соответствующий статус gRPC вместо `UNKNOWN`. Например, ошибки DNS, отказ в соединении и тайм-ауты приводят к `UNAVAILABLE`.
-- **Заголовок версии Anthropic**: Agentgateway пересылает клиентский заголовок `anthropic-version`, а не заменяет его. Если клиент не отправляет этот заголовок, agentgateway по-прежнему задаёт значение по умолчанию `2023-06-01`.
-- **Запросы Decisions и SystemOne к пользовательским провайдерам**: Провайдер `custom`, в том числе без `formats`, теперь отклоняет запросы `/v1/decisions` и `/v1/systemone` с кодом `400`, если не объявляет формат `decisions` или `systemOne`. В версии 1.6 agentgateway пересылал их без преобразования. Подробнее см. [Пользовательские провайдеры без формата Decisions]({{< link-hextra path="/documentation/llm/api-types/decisions/#custom-provider-requirements" >}}).
-- **Проверки `Origin` в CSRF**: Для запроса без заголовка `Sec-Fetch-Site` политика CSRF теперь отклоняет `Origin: null`, если `additionalOrigins` не включает `null`. В версии 1.6 agentgateway считал `Origin: null` отсутствующим источником и разрешал запрос. Проверка совпадения источника теперь сравнивает только хост и игнорирует схему, поэтому прокси, завершающий TLS перед agentgateway, больше не вызывает ложных отклонений. Подробнее см. [CSRF]({{< link-hextra path="/documentation/configuration/security/csrf/" >}}).
-- **Переменные среды в гибридном режиме**: В режиме хранения `hybrid` выражение `${VAR}` в ресурсах, сохраняемых через веб-интерфейс или API, теперь остаётся буквальным, кроме поля `params.apiKey` провайдера или модели LLM. В версии 1.6 agentgateway выполнял подстановку. Вводите буквальные значения либо задавайте эти поля в файле конфигурации. Подробнее см. [Режим `hybrid`]({{< link-hextra path="/documentation/setup/storage/#binary-hybrid" >}}).
-- **Проверка фильтров**: Неверные настройки фильтров теперь вызывают ошибку проверки конфигурации, а не каждого запроса. Например, больше не загружается конфигурация, в которой `percentage` зеркалирования запросов выходит за диапазон от `0.0` до `1.0`, например `percentage: 50`, или прямой ответ содержит одновременно `body` и `bodyExpression`. Неверные имена или значения заголовков и неверные пути перенаправления или перезаписи также отклоняются. Подробнее см. [Зеркалирование]({{< link-hextra path="/documentation/configuration/resiliency/mirroring/" >}}).
-- **Потоки Chat Completions всегда включают сведения об использовании**: Потоковые ответы Chat Completions теперь всегда заканчиваются фрагментом со сведениями об использовании перед `data: [DONE]`, и отключить этот фрагмент нельзя. В версии 1.6 установка `stream_options.include_usage` в `false` отключала его. Убедитесь, что клиентский код обрабатывает этот фрагмент. Он содержит пустой массив `choices`, поэтому код, читающий `choices[0]` из каждого фрагмента, выдаёт ошибку при его получении. Подробнее см. [Сведения об использовании в потоковых ответах]({{< link-hextra path="/documentation/llm/api-types/completions/#usage-in-streamed-replies" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4156 -->
+### API и провайдеры LLM {#v18-llm}
 
-## 🌟 Новые возможности {#v17-new-features}
-
-### API и провайдеры LLM {#v17-llm}
-
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3832 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3839 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3852 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3928 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4018 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3771 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3769 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3823 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4030 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3828 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3776 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4010 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3912 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4152 -->
-
-- **OpenAI Decisions и TypeSafe SystemOne**: Agentgateway напрямую поддерживает API OpenAI Decisions и TypeSafe SystemOne и преобразует запросы между ними. Задайте `provider: typesafe` для подключения к TypeSafe. Подробнее см. [Decisions]({{< link-hextra path="/documentation/llm/api-types/decisions/" >}}) и [TypeSafe]({{< link-hextra path="/integrations/llm/providers/typesafe/" >}}).
-- **Провайдер Perplexity**: Задайте `provider: perplexity` в записи `llm.models`, чтобы подключиться к Perplexity со встроенными настройками по умолчанию. Провайдер принимает запросы Responses и Messages, но не Chat Completions. Подробнее см. [Perplexity]({{< link-hextra path="/integrations/llm/providers/perplexity/" >}}).
-- **Внешний маршрутизатор для виртуальных моделей**: Виртуальная модель может выбирать целевую модель вызовом внешнего HTTP-сервиса. Задайте `routing.callout` в записи `llm.virtualModels`; при необходимости укажите резервную модель и кэш ответов. Подробнее см. [Маршрутизация через внешний сервис]({{< link-hextra path="/documentation/llm/virtual-models/#callout-routing" >}}).
-- **Преобразования HTTP для отдельных моделей**: Задайте `requestTransformation` в записи `llm.models` или в `llm.providers[].defaults` для всех моделей провайдера, чтобы изменять заголовки, тело и метаданные запросов. Значение модели заменяет значение по умолчанию для провайдера. Подробнее см. [Преобразование запросов LLM]({{< link-hextra path="/documentation/llm/transformations/#llm-request-transformation" >}}).
-- **Улучшенное преобразование форматов**: Рассуждения от vLLM, OpenRouter и Bedrock сохраняются при большем числе преобразований. Запросы Chat Completions к Anthropic отправляют встроенные части `file` как документы, а не отбрасывают их; часть файла без встроенных данных, например `file_id`, приводит к `400`. Подробнее см. [Зашифрованные рассуждения]({{< link-hextra path="/integrations/llm/providers/bedrock/#encrypted-reasoning" >}}).
-- **Больше возможностей CEL в политиках запросов**: Выражения CEL фазы запроса для трафика LLM могут читать `llm.requestModel` до переопределений провайдера и `llmRequest` с разобранным JSON-телом запроса. Подробнее см. [Переменные и функции]({{< link-hextra path="/reference/cel/variables/" >}}).
-- **Конечные точки аудио**: Agentgateway распознаёт запросы `/v1/audio/transcriptions`, `/v1/audio/translations` и `/v1/audio/speech`, поэтому политики, журналы и метрики применяются и к аудиотрафику. Для запросов транскрипции и перевода записывается `audio_seconds`, а стоимость может рассчитываться за минуту аудио по новому тарифу каталога `perAudioMinute`. В CEL доступны `llm.audioSeconds`, `llm.costRates.perAudioMinute` и `llm.cost.audioDuration`. Встроенный каталог включает поминутные тарифы для некоторых моделей транскрипции OpenAI, таких как `whisper-1`. Использование запросов синтеза речи не измеряется. Подробнее см. [Аудио]({{< link-hextra path="/documentation/llm/api-types/audio/" >}}).
-
-### Каталог моделей и стоимость {#v17-catalog}
-
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3960 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4016 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3965 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3981 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3661 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3825 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3977 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3970 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4088 -->
-
-Каталог моделей теперь содержит их описание наряду с тарифами. Записи каталога могут включать отображаемое имя, дату выпуска, статус жизненного цикла, ограничения токенов, модальности, возможности и настройки рассуждений.
-
-- **Метаданные моделей в `/v1/models`**: `/v1/models` возвращает метаданные каталога, чтобы клиенты могли узнать возможности каждой модели. Клиенты могут ограничить список параметром запроса `limit` или получить одну модель по адресу `/v1/models/<model-id>`. Ниже приведён фрагмент записи.
+- **Провайдеры CoreWeave и Nebius**: CoreWeave Serverless Inference и Nebius Token Factory доступны как встроенные провайдеры с ценами в каталоге. Задайте `provider: coreweave` или `provider: nebius`. Подробнее см. [CoreWeave Serverless Inference]({{< link-hextra path="/integrations/llm/providers/coreweave/" >}}) и [Nebius Token Factory]({{< link-hextra path="/integrations/llm/providers/nebius/" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4463 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4225 -->
+- **Эмбеддинги Copilot**: `/v1/embeddings` работает с Copilot, в том числе для клиентов, отправляющих `input` одной строкой. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4240 -->
+- **Предпочтительные конечные точки**: `/v1/models` перечисляет `preferred_endpoints` для каждой модели, чтобы клиенты могли выбрать API, не требующий преобразования. Записи каталога могут использовать `endpoints` для обозначения моделей, не предназначенных для чата, например моделей эмбеддингов или изображений. Подробнее см. [модели]({{< link-hextra path="/documentation/llm/api-types/models/" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4272 -->
 
   ```json
   {
-    "id": "gpt-5.5",
-    "object": "model",
-    "owned_by": "openai",
-    "name": "GPT-5.5",
-    "context_window": 1050000,
-    "max_input_tokens": 922000,
-    "max_tokens": 128000,
-    "architecture": {"input_modalities": ["text", "image", "file"], "output_modalities": ["text"]},
-    "capabilities": {"reasoning": true, "structured_outputs": true, "tools": true, "temperature": false},
-    "supported_parameters": ["max_tokens", "reasoning", "reasoning_effort", "response_format", "structured_outputs", "tool_choice", "tools"]
+    "id": "claude-opus-5-5",
+    "owned_by": "aws.bedrock",
+    "preferred_endpoints": ["/messages"]
   }
   ```
 
-  Подробнее см. [Модели]({{< link-hextra path="/documentation/llm/api-types/models/" >}}).
-- **Метаданные моделей в CEL**: Запись каталога модели, обслужившей запрос, доступна в CEL как `llm.model`, например `llm.model.limits.context`. Agentgateway задаёт `llm.model` при расчёте стоимости ответа. Если записи модели в каталоге нет, значение остаётся незаданным. Подробнее см. [Использование данных о стоимости]({{< link-hextra path="/documentation/llm/cost-controls/costs/#use-cost-data" >}}).
-- **Стоимость по уровню обслуживания**: При расчёте стоимости теперь учитывается уровень обслуживания каждого запроса. Agentgateway записывает его как `llm.serviceTier` для OpenAI, Azure, Anthropic, Bedrock, Vertex AI и Gemini. Уровень тарификации в каталоге может задавать `serviceTier` вместе с `contextOver`, чтобы запросы flex или priority оценивались по фактическим тарифам. Встроенный каталог включает тарифы по уровням обслуживания для моделей, в частности OpenAI, Azure и Vertex AI, а `agctl catalog import` добавляет тарифы уровней Vertex AI Gemini из своего стандартного источника `vertex-pricing`. Вы можете настроить тарифы для других моделей.
+- **Вложенные виртуальные модели**: Виртуальная модель может ссылаться на другую виртуальную модель как на целевую. Подробнее см. [виртуальные модели]({{< link-hextra path="/documentation/llm/virtual-models/" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4216 -->
+- **Метаданные переключения при отказе**: Виртуальные модели с переключением при отказе перечисляют в `/v1/models` контекстное окно, ограничения токенов и модальности своих целевых моделей, как модели со взвешенным и условным выбором. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4313 -->
+- **Повторные попытки в `llm.policies`**: `llm.policies` принимает `retry`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4424 -->
 
   ```yaml
-  tiers:
-  - serviceTier: priority
-    rates: {input: "2.5", output: "15"}
-  - serviceTier: priority
-    contextOver: 272000
-    rates: {input: "5", output: "22.5"}
+  llm:
+    policies:
+      retry:
+        attempts: 2
+        codes: [429]
+        backoff: 5s
   ```
 
-  Подробнее см. [Стоимость моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/#advanced-catalog-format" >}}).
-- **Тарифы кэша на 1 час и 12 часов**: Записи в кэш с увеличенным временем жизни (TTL), например на 1 час у Anthropic и на 12 часов у OpenAI, тарифицируются по новым ставкам `cacheWriteDetails`, ключами которых служат значения TTL, например `1h` и `12h`. Если для TTL нет ставки, применяется ставка `cacheWrite`. В CEL стоимость для TTL читается с помощью квадратных скобок, например `llm.cost.cacheWriteDetails['1h']`. Подробнее см. [Дополнительно: формат каталога]({{< link-hextra path="/documentation/llm/cost-controls/costs/#advanced-catalog-format" >}}).
-- **Бюджеты без окна**: Бюджет ключа API без `window` накапливает использование за весь срок действия, задавая фиксированный лимит расходов. Подробнее см. [Бюджеты отдельных ключей]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/per-key/" >}}).
+- **Улучшения преобразования форматов**:
+  - Документы, изображения и файлы преобразуются, а не молча отбрасываются при преобразовании Messages в Responses, Responses в Chat Completions, а также Chat Completions или Messages в Bedrock. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4127 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4529 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4199 -->
+  - Ошибки Anthropic в середине потока доходят до клиентов Chat Completions как фрагменты с ошибкой вместо обрыва потока. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4270 -->
+  - Поддерживаются нативные запросы Gemini `:streamGenerateContent` без `?alt=sse`; в ответ они получают массив JSON. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4554 -->
+  - Схемы структурированного вывода поступают в Gemini и Vertex AI без изменений как `responseJsonSchema`, поэтому стандартные ключевые слова JSON Schema, например `$defs`, `$ref` и `anyOf`, сохраняются. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4261 -->
+  - Gemma 4 и Gemini 4 получают `thinkingLevel` вместо `thinkingBudget`, поэтому `reasoning_effort` больше не вызывает ошибок бюджета рассуждений Google. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4151 -->
+  - Бета-возможность `advanced-tool-use` в Claude Code сопоставляется с эквивалентами Bedrock, а Vertex AI удаляет неподдерживаемые значения `anthropic-beta`. Чтобы переопределить список, задайте `AGENTGATEWAY_VERTEX_ANTHROPIC_BETA_HEADERS`. Подробнее см. [бета-заголовки Anthropic]({{< link-hextra path="/integrations/llm/providers/vertex/#anthropic-beta-headers" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4420 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4416 -->
+  - Подсчёт токенов Anthropic работает с Bedrock и с путём Vertex AI `count-tokens:rawPredict`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4555 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4556 -->
 
-### Защитные проверки {#v17-guardrails}
+### Decisions и SystemOne повсюду {#v18-decisions}
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3732 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3711 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4402 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4277 -->
+<!-- ref: https://github.com/agentgateway/agentgateway/pull/4222 -->
 
-- **Рассуждения и область проверки ответов**: Защитные проверки сканируют открытый текст рассуждений и размышлений в рамках области `messages`. Защитные проверки промптов ответов поддерживают `scope`. Подробнее см. [Область проверки]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
-- **Обработчик CEL для защитных проверок MCP**: Используйте `kind: expression` в `mcpGuardrails.processors`, чтобы отклонять или преобразовывать запросы и ответы MCP с помощью CEL. Внешний сервер политик не требуется.
+В версии 1.7 agentgateway нативно поддерживал OpenAI Decisions и TypeSafe SystemOne и преобразовывал запросы между ними. Версия 1.8 добавляет Gemini, Azure OpenAI и GitHub Copilot как бэкенды. Клиенты продолжают использовать свой API, а agentgateway преобразует запрос и ответ, включая ошибки, для бэкенда, обслуживающего модель.
+
+| Бэкенд | Клиент Decisions (`/v1/decisions`) | Клиент SystemOne (`/v1/systemone`) |
+| --- | --- | --- |
+| OpenAI | Нативно | С преобразованием |
+| TypeSafe | С преобразованием | Нативно |
+| Gemini (новый) | С преобразованием | С преобразованием |
+| Azure OpenAI (новый) | Нативно | Нативно (Foundry) |
+| GitHub Copilot (новый) | С преобразованием | Нативно |
+
+Например, клиент OpenAI Decisions может использовать модель решений Gemini без каких-либо изменений.
+
+```yaml
+llm:
+  models:
+  - name: gemini-decision-1
+    provider: gemini
+```
+
+```sh
+curl localhost:4000/v1/decisions -d '{
+  "model": "gemini-decision-1",
+  "input": "The package was left in the rain and the box is soaked through.",
+  "questions": [{"type": "predicate", "name": "visible_damage", "instructions": "Does the customer report visible damage?"}]
+}'
+```
+
+Подробнее см. [поддерживаемые провайдеры]({{< link-hextra path="/documentation/llm/api-types/decisions/#supported-providers" >}}).
+
+### Каталог моделей и стоимость {#v18-catalog}
+
+- **Уровни fast и ultrafast**: Быстрый режим Anthropic и запросы OpenAI ultrafast записываются как уровни обслуживания `fast` и `ultrafast` и тарифицируются по их ставкам. Подробнее см. [уровни обслуживания]({{< link-hextra path="/documentation/llm/cost-controls/costs/#service-tiers" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4363 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4259 -->
+- **Имена моделей с датой**: Имена моделей с суффиксом даты, например `gpt-5.5-2026-10-01`, и короткие имена Claude в Vertex AI сопоставляются с записями каталога для определения стоимости. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4549 -->
+- **Исходная модель**: `llm.originalModel` хранит модель, запрошенную клиентом до применения виртуальной модели, псевдонима или переписывания тела. При поиске стоимости сначала используется модель ответа, затем модель запроса, затем исходная модель. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4215 -->
+
+### MCP {#v18-mcp}
+
+- **Конечные точки MCP в упрощённой конфигурации**: Блок `mcp` принимает `endpoints`, поэтому для нескольких путей MCP, каждый со своими серверами и политиками, больше не требуется полная конфигурация `binds`. Конечные точки наследуют настройки и политики верхнего уровня. Политика конечной точки заменяет общую политику того же типа, кроме правил авторизации, которые объединяются. В веб-интерфейсе серверы MCP группируются по конечным точкам, политики MCP можно применять к конкретной конечной точке, а в среде тестирования можно выбрать конечную точку. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4473 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4527 -->
 
   ```yaml
-  mcpGuardrails:
-    processors:
-    - kind: expression
-      methods: {"tools/call": request}
-      condition: mcp.params.name == 'restricted_tool'
-      reject: "This tool is unavailable"
+  mcp:
+    targets: [time]               # served at /mcp
+    policies:
+      mcpAuthorization:
+        rules: [{deny: 'mcp.tool.name == "delete_db"'}]
+    endpoints:
+    - path: /sales/mcp
+      targets: [crm]
+      policies:
+        mcpAuthorization:
+          rules: [{allow: 'jwt.team == "sales"'}]   # added to the shared rules
   ```
 
-  Подробнее см. [Настройка защитных проверок CEL]({{< link-hextra path="/documentation/mcp/guardrails/cel/" >}}).
+- **Расширение Skills**: Agentgateway поддерживает расширение MCP Skills, в том числе для мультиплексированных целевых серверов, чтобы агенты могли обнаруживать и загружать навыки через шлюз. Подробнее см. [навыки MCP]({{< link-hextra path="/documentation/mcp/spec-compatibility/#skills" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4214 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4490 -->
+- **Предварительно зарегистрированные клиенты с любым IdP**: `clientId` работает с каждым провайдером аутентификации MCP, в том числе при отсутствии провайдера, что позволяет использовать IdP без динамической регистрации клиентов, например Auth0 и PingFederate. Подробнее см. [поддерживаемые провайдеры]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn/#providers" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4477 -->
+- **Истёкшие токены субъекта**: Истёкшие токены субъекта OAuth отклоняются с `401` до обмена токенами, в том числе для Cross App Access (ID-JAG), чтобы клиенты обновили токены и повторили запрос. Ранее клиенты получали ошибки HTTP `500` в течение примерно 60 секунд после истечения токена. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4006 -->
+- **Метрики результатов запросов**: Метрики MCP имеют метку `outcome` (`success`, `tool_error`, `protocol_error`, `gateway_error` или `unknown`), позволяющую отслеживать ошибки инструментов, возвращаемые с HTTP `200`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4182 -->
+- **Защитные проверки задач**: Обработчики запросов `mcpGuardrails` охватывают методы `tasks/*`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4493 -->
 
-### Безопасность и идентификация {#v17-security}
+### Управление трафиком {#v18-traffic-management}
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3826 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3903 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3821 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3936 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3864 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4158 -->
+- **Сжатие**: Новая политика `compression` сжимает ответы с помощью gzip, brotli, deflate или zstd и может распаковывать тела запросов до выполнения политик, анализирующих тело. Подробнее см. [сжатие]({{< link-hextra path="/documentation/configuration/traffic-management/compression/" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4178 -->
 
-- **OIDC с токенами Bearer**: Задайте `credentials: sessionOrBearer` в политике OIDC, чтобы принимать ID-токен Bearer наряду с браузерной сессией. Тогда одна политика охватывает браузерные клиенты и клиенты API. С `credentials: permissive` браузеры по-прежнему проходят вход, а остальные запросы передаются другим политикам аутентификации. Используйте `permissive` вместе с политикой `authorization`, поскольку сам по себе этот режим не отклоняет неаутентифицированные запросы. Подробнее см. [Токены Bearer для клиентов API]({{< link-hextra path="/documentation/configuration/security/oidc/#bearer-id-tokens" >}}).
-- **Учётные данные бэкенда из CEL**: Ключ аутентификации бэкенда можно вычислять выражением CEL, например из значения, возвращённого сервером внешней авторизации. Задайте `backendAuth.key.expression` или `expression` в записи `backendAuth.credentials`. Подробнее см. [Вычисление ключа из запроса]({{< link-hextra path="/documentation/configuration/security/backend-authn/key/#key-expression" >}}).
-- **Аутентификация MCP с передачей токена**: Аутентификация MCP теперь работает с политикой JWT, задающей `preserveToken: true`. Подробнее см. [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn/" >}}).
-- **Вызовы внешних сервисов через прокси**: Направляйте запросы, которые agentgateway выполняет от своего имени, например получение JWKS, обнаружение OIDC, внешнюю авторизацию и получение учётных данных облачных провайдеров, через HTTP-прокси. Задайте `config.callouts.tunnel` или используйте стандартные переменные среды прокси. Подробнее см. [Прокси для вызовов внешних сервисов]({{< link-hextra path="/documentation/configuration/callout-proxy/" >}}).
-- **Авторизация MCP без ID**: Agentgateway теперь отклоняет запросы MCP, кроме `notifications/*`, с кодом `400`, если у них нет пригодного JSON-RPC `id`. В версии 1.6 запрос `tools/call` без `id` достигал сервера MCP без авторизации MCP. Подробнее см. [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz/" >}}).
-
-### Наблюдаемость {#v17-observability}
-
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3850 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4061 -->
-
-- **Сессии агентов**: Agentgateway определяет сессию агента, к которой относится запрос, по известным заголовкам агентов, например `x-claude-code-session-id`. Выражения CEL могут читать идентификатор сессии как `request.agent.session`, а база журнала запросов записывает его как `agentgateway.session`. Чтобы определять сессии самостоятельно, задайте для `config.standardAttributes.session` выражение CEL. Подробнее см. [Сессии агентов]({{< link-hextra path="/reference/cel/variables/#agent-sessions" >}}).
-- **Расширенная аналитика**: База журнала запросов записывает токены чтения и записи кэша, токены рассуждений, время до первого токена и время на выходной токен. `agctl standalone analytics` сводит данные о запросах, ошибках, токенах, стоимости, времени до первого токена, токенах в секунду и доле попаданий в кэш. Результаты можно группировать по провайдеру, модели, статусу, пользователю или любому записанному атрибуту, а также распределять по временным интервалам или гистограммам задержек.
-
-  ```sh
-  agctl standalone analytics --by provider,model --since 168h
-  agctl standalone analytics --by agentgateway.user --provider openai
-  agctl standalone analytics --by model,ttft
+  ```yaml
+  policies:
+    compression:
+      response:
+        compress:
+          algorithms: [zstd, gzip]
+      request:
+        decompress: {}
   ```
 
-  Подробнее см. [Запрос аналитики с помощью agctl]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/#cli" >}}).
+- **Нормализация путей**: `frontendPolicies.http.normalize` нормализует пути запросов до маршрутизации с помощью `mergeSlash`, `dotSegment`, `decodeUnreserved`, `rejectEscapedSlash` и `unescapeSlash`. Подробнее см. [нормализация путей перед сопоставлением]({{< link-hextra path="/documentation/configuration/traffic-management/matching/#normalize-paths" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4253 -->
+- **Интервал обновления DNS**: `config.dns.maxTtl` ограничивает время использования разрешённого адреса для бэкендов, чьи адреса меняются быстрее, чем истекает объявленный TTL. Подробнее см. [ограничение времени кэширования DNS]({{< link-hextra path="/documentation/configuration/static-configuration/#dns-max-ttl" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4304 -->
 
-### MCP {#v17-mcp}
+### Наблюдаемость {#v18-observability}
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3976 -->
+- **Исходящие вызовы в CEL**: Журналы доступа могут читать `upstreamCalls`, где записывается каждый исходящий вызов, включая запросы MCP и вызовы политик, например обмен токенами, с его целью, заголовками запроса, статусом и длительностью. Например, чтобы записывать аудиторию токена, отправленного каждому целевому серверу MCP: <!-- ref: https://github.com/agentgateway/agentgateway/pull/4044 -->
 
-- **Очистка сессий между репликами**: Запросы `DELETE` протокола Streamable HTTP с сохранением состояния теперь возобновляют сессию до того, как agentgateway закрывает сессии вышестоящих серверов. Любая реплика с тем же ключом сессий может закрыть эти сессии.
+  ```yaml
+  frontendPolicies:
+    accessLog:
+      add:
+        mcp_token_aud: 'upstreamCalls.filter(c, c.subtype == "Mcp").map(c, unvalidatedJwtPayload(c.request.headers.authorization.split(" ")[1]).aud)'
+  ```
 
-### Управление трафиком и эксплуатация {#v17-operations}
+  Подробнее см. [запись исходящих вызовов в журналы доступа]({{< link-hextra path="/reference/cel/yaml-and-examples/#log-outbound-calls-from-access-logs" >}}).
+- **Дополнительные атрибуты LLM**: Спаны LLM включают `gen_ai.response.id` и `gen_ai.response.finish_reasons`. В CEL добавлены `llm.responseId`, `llm.finishReasons` и `llm.params.reasoning_effort`; последний нормализует запрошенный клиентом уровень усилий рассуждения для OpenAI, Anthropic и Gemini. Подробнее см. [атрибуты генеративного ИИ]({{< link-hextra path="/documentation/observability/traces/attribute-reference/#generative-ai-attributes-llm" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4483 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4186 -->
+- **Метрики активных запросов и соединений**: `agentgateway_requests_active` и `agentgateway_upstream_connections_active` отражают выполняющиеся запросы и соединения с бэкендами для каждого бэкенда. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4187 -->
+- **Журналы доступа OTLP**: Записи журналов OTLP включают тело, например `POST /v1/messages 200`, и временную метку. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4312 -->
+- **Обнаружение моделей в журналах**: Запросы к `/v1/models` сохраняются в базе журналов запросов с `gen_ai.operation.name: model_discovery`, а веб-интерфейс Logs показывает их как записи **Model discovery**. Подробнее см. [имена операций]({{< link-hextra path="/documentation/observability/traces/attribute-reference/#operation-names" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4500 -->
+- **Хранение журналов запросов можно отключить**: Задайте `config.logging.database.enabled: false`, чтобы прекратить сохранение журналов запросов в базе данных, сохранив `config.database` для других функций среды выполнения, например гибридного хранения конфигурации и бюджетов API-ключей. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4334 -->
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3797 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3833 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4012 -->
+### Безопасность и идентификация {#v18-security}
 
-- **Сбор нативных гистограмм**: PodMonitor автономного Helm-чарта поддерживает сбор нативных гистограмм, переназначение меток и переназначение меток метрик. Сбор нативных гистограмм отключён по умолчанию и требует Prometheus v3.8.0 или новее и Prometheus Operator v0.88.0 или новее. Подробнее см. [Сбор нативных гистограмм]({{< link-hextra path="/documentation/observability/metrics/prometheus/#native-histograms" >}}).
-- **Плавное завершение соединений HTTP/1**: Когда agentgateway завершает активные соединения или соединение достигает максимальной длительности, клиенты HTTP/1 получают `Connection: close` в следующем ответе, чтобы корректно закрыть соединение. Подробнее см. [Остановка и завершение соединений]({{< link-hextra path="/documentation/configuration/static-configuration/#shutdown-drain" >}}).
-- **Назначения по имени хоста от сервиса выбора конечной точки**: Задайте `destinationMode: passthrough` в `inferenceRouting`, чтобы сервис выбора конечной точки (EPP) мог выбрать DNS-имя хоста, например балансировщик нагрузки в другом кластере. Подробнее см. [Назначения по имени хоста]({{< link-hextra path="/documentation/llm/inference/#hostname-destinations" >}}).
+- **Обход вложенных полей CEL**: `recurse(field)` проходит по вложенному полю на любую глубину. Например, правило может проверить каждого актора в цепочке делегирования RFC 8693. Подробнее см. [примеры выражений CEL]({{< link-hextra path="/reference/cel/yaml-and-examples/#authorization" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4365 -->
 
-### Интерфейс командной строки и веб-интерфейс {#v17-cli-ui}
+  ```yaml
+  authorization:
+    rules:
+    - require: 'has(jwt.act) && jwt.act.recurse("act").all(a, a.sub in ["agent-a", "agent-b"])'
+  ```
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4032 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3994 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4008 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4004 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4013 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3803 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4020 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3923 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3919 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3038 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3179 -->
+- **Токены GCP в списках учётных данных бэкенда**: Списки учётных данных для аутентификации бэкенда могут получать токен доступа или ID-токен Google Cloud с помощью `credentials[].gcp`, например чтобы отправить токен Google в `Proxy-Authorization`, пока другой метод сохраняет клиентский заголовок `Authorization`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4279 -->
 
-- **`agctl standalone`**: Управляйте автономным agentgateway через его административный API. Используйте `get`, `apply` и `delete` для ресурсов, таких как модели, политики и цели MCP. Используйте `keys` и `budgets` для управления ключами API и проверки их бюджетов. Подробнее см. [Управление ресурсами с помощью agctl]({{< link-hextra path="/documentation/operations/config-resources/#agctl" >}}).
-- **Резервные варианты и периоды ожидания LiteLLM**: `agentgateway import --from litellm` преобразует `default_fallbacks` LiteLLM в переключение при отказе на основе приоритетов, а `allowed_fails` и `cooldown_time` — в исключение неработоспособных моделей. Подробнее см. [Импорт резервных вариантов]({{< link-hextra path="/documentation/configuration/import/#fallbacks" >}}).
-- **Редактирование исходного YAML**: Редакторы форм в веб-интерфейсе имеют режим исходного YAML. Поля, которые форма не поддерживает, сохраняются при сохранении. Подробнее см. [Редактирование ресурса в YAML]({{< link-hextra path="/documentation/setup/ui/launch-ui/#raw-mode" >}}).
-- **Другие улучшения веб-интерфейса**: Обязательные поля, справка по схеме и ошибки отображаются рядом с каждым полем. Страница верхнего уровня **Settings** объединяет общие настройки шлюза, Client Setup включает инструкцию для Continue, ключ API можно ротировать с автоматически сгенерированным значением, а фильтры на страницах **Logs** и **Analytics** поддерживают поиск. Подробнее см. [Settings]({{< link-hextra path="/documentation/setup/ui/launch-ui/#tour-settings" >}}).
+### CLI и веб-интерфейс {#v18-cli-ui}
 
-## 🐛 Исправления {#v17-fixes}
+- **Веб-интерфейс под префиксом пути**: Задайте `ui.basePath`, чтобы разместить веб-интерфейс за обратным прокси, удаляющим префикс, например `/team/agentgateway`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4266 -->
+- **Установщик Windows**: Установка в Windows с помощью PowerShell, без Git Bash и других инструментов. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4478 -->
 
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3746 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3940 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3773 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3721 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3759 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3764 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3853 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3920 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3676 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3899 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3888 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3893 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3774 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3786 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3894 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4062 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4057 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3892 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3863 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4050 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4067 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4096 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4059 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3878 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3966 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4105 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/4109 -->
-<!-- ref: https://github.com/agentgateway/agentgateway/pull/3898 -->
+  ```powershell
+  irm https://agentgateway.dev/install.ps1 | iex
+  ```
+
+- **Отображаемые имена моделей**: Задайте `llm.models[].displayName`, чтобы различать в веб-интерфейсе модели с одинаковым шаблоном, например `*`. Элементы выбора моделей и фрагмент curl также включают заголовки точного совпадения, если выбранная модель их требует. Подробнее см. [запуск веб-интерфейса]({{< link-hextra path="/documentation/setup/ui/launch-ui/#client-setup" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4203 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4204 -->
+- **API ресурсов конфигурации**: API ресурсов конфигурации описывает JSON-схему каждого вида ресурса, возвращает стабильный, управляемый сервером `uid` для сохранённых ресурсов и поддерживает ресурсы MCP в области конкретной конечной точки с идентификаторами вида `/sales/mcp:crm`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4167 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4464 -->
+- **Другие улучшения веб-интерфейса**: Защитные проверки MCP на CEL можно редактировать в веб-интерфейсе; ошибки инструментов MCP отображаются в среде тестирования; ошибки показываются на панели редактора; форма локального ограничения частоты запросов поясняет, что в гибридном режиме ограничения действуют отдельно для каждого экземпляра. Подробнее см. [ограничение частоты запросов]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#rate-limit-types" >}}). <!-- ref: https://github.com/agentgateway/agentgateway/pull/4364 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4138 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4324 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4466 -->
+
+## 🐛 Исправления {#v18-fixes}
 
 **Управление трафиком**
 
-- Внешняя авторизация с `includeRequestBody` без `maxRequestBytes` больше не отклоняет каждый запрос с телом кодом `413`. По умолчанию лимит составляет 8192 байта.
-- Вызовы CEL, такие как `contains(a, b)`, `startsWith`, `endsWith` и `matches`, теперь читают второй аргумент. Раньше они игнорировали его, поэтому `contains(x, y)` всегда возвращал `true`.
-- Политики повторных попыток могут задавать `attempts: 0`, чтобы отключить повторные попытки; если число попыток не указано, по-прежнему выполняется одна повторная попытка. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4180 -->
-<!-- Held for the 1.8 release cut, not in the triage keep list. Restore or delete then:
-- External authorization and rate-limit trace logs no longer include response header, query-parameter, or body values that might contain credentials. (ref: https://github.com/agentgateway/agentgateway/pull/4139)
-- Substrate TLS passthrough egress that does not match an allowed destination is blocked at ClientHello instead of completing TLS and returning HTTP `403`. (ref: https://github.com/agentgateway/agentgateway/pull/4093)
--->
+- Политики буферизации теперь используют ту же иерархию, что и другие политики трафика, поэтому приоритет настроек буфера определяется наследованием с переопределением. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4491 -->
+- Отключение клиента больше не ухудшает оценку работоспособности бэкенда, а работоспособность TCP-соединений определяется ошибками подключения к бэкенду, а не статусом ответа HTTP. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4441 -->
+- Пул соединений HBONE больше не попадает во взаимную блокировку, когда параллельные запросы ожидают один и тот же туннель рабочей нагрузки. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4436 -->
+- Запросы CONNECT шлюза HBONE теперь могут направляться на имя хоста Kubernetes Service на порту слушателя; для неразрешённых имён хостов по-прежнему возвращается HTTP `400`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4516 -->
+- HTTP-запросы, поступающие через внешний туннель TLS CONNECT, теперь сохраняют схему `http` внутреннего слушателя, поэтому динамические бэкенды используют порт `80`, если заголовок Host не содержит порт. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4546 -->
+- Передача соединений HTTP/2 больше не вызывает взаимную блокировку, когда ожидающий запрос отменяется в момент передачи соединения пулом. Ранее такая блокировка могла привести к зависанию прокси. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4323 --> <!-- ref: https://github.com/agentgateway/agentgateway/issues/4317 -->
+- Запросы с несколькими строками заголовка `Host` теперь возвращают HTTP `400`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4401 -->
+- Маршруты и слушатели сопоставляют имена хостов запросов без учёта регистра, а перенаправляемые запросы сохраняют исходный регистр заголовка `Host`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4233 -->
+- Если сервер HTTP/2 объявляет меньшее ограничение потоков, чем ожидалось, пул открывает ещё одно соединение вместо постановки следующего запроса в очередь за заполненным соединением. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4273 -->
+- Когда балансировка power-of-two-choices переходит к резервному выбору после выборки непригодных конечных точек, она теперь выбирает пригодную активную конечную точку в более поздней группе локальности раньше, чем отклонённую конечную точку в более ранней группе. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4497 -->
+- При отключении клиента внешняя обработка теперь отменяет свои выполняющиеся внешние вызовы и прекращает чтение потокового тела ответа бэкенда. Ранее запрос, ожидавший в очереди компонента выбора конечной точки, например в llm-d, удерживал место в очереди до истечения тайм-аута внешнего вызова, а потоковый ответ модели продолжал генерироваться до `max_tokens`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4174 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4285 -->
 
 **LLM**
 
-- Использование и стоимость теперь включают токены рассуждений OpenAI-совместимых ответов, например Gemini, входные токены и токены кэша потоковых ответов Anthropic на маршрутах `detect`, а также каждую итерацию ответов Anthropic, сообщающих `usage.iterations`, например при уплотнении на стороне сервера. Ранее эти токены не учитывались.
-- Преобразование Bedrock сохраняет маркеры кэша промптов при удалении неподдерживаемого содержимого, передаёт TTL кэша Anthropic точкам кэширования Bedrock и больше не делает кэш промптов недействительным из-за системных сообщений посреди потока.
-- Встроенные OpenAI-совместимые провайдеры, такие как Groq и DeepInfra, больше не дублируют базовый путь, например `/v1/v1/...`, на маршрутах Detect и Passthrough.
-- Схемы инструментов Gemini, использующие `oneOf`, больше не возвращают пустые вызовы инструментов. Запросы Messages и Responses сохраняют подпись рассуждений Gemini 3, поэтому циклы вызова инструментов больше не завершаются ошибкой `400`.
-- Passthrough больше не завершается сбоем на потоках SSE с незавершённым последним событием.
-- Модели Claude в Azure AI Foundry теперь следуют соглашению Anthropic о токенах кэша промптов при нормализации количества токенов и стоимости.
-- Бюджет ключа API на уровне маршрута больше не заменяет бюджет на уровне шлюза.
-- Встроенный каталог моделей сохраняет устаревшие модели, которые провайдеры ещё обслуживают, чтобы стоимость запросов к ним продолжала рассчитываться. `agctl catalog import` теперь включает устаревшие модели по умолчанию. Чтобы исключить их, задайте `--legacy=false`.
-
-**MCP**
-
-- Правила авторизации бэкенда для запросов MCP оценивают преобразованные имена инструментов после выполнения преобразований тела на уровне маршрута.
-- Повторяющиеся имена целей MCP теперь вызывают ошибку проверки конфигурации. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4160 -->
-- Аутентификация MCP формирует URL JWKS без двойной косой черты, если значение issuer оканчивается на `/`.
-- Запросы `POST` MCP Streamable HTTP могут перечислять `application/json` и `text/event-stream` в отдельных строках заголовка `Accept`, а не в одном значении через запятую.
-- Ответы MCP теперь учитывают тайм-аут отсутствия данных в ответе `responseIdleTimeout`, который раньше не применялся на маршрутах MCP. Ответ, в том числе поток SSE, теперь завершается, если не передаёт данные дольше этого тайм-аута.
-- Условия целей MCP теперь проверяются для каждого запроса сессии, а не только при её инициализации. Запрос, условия которого выбирают другие цели, чем у сессии, возвращает `404`, и клиент начинает новую сессию. Подробнее см. [Условия целей]({{< link-hextra path="/integrations/mcp/servers/virtual/#target-conditions" >}}).
-- Перезагрузка конфигурации, совпавшая по времени с созданием сессии MCP, больше не приводит к зависанию agentgateway.
-- Повторно используемые сессии MCP с сохранением состояния теперь применяют защитные проверки MCP текущего маршрута, как уже происходило с авторизацией MCP. Запрос с зашифрованным идентификатором сессии, выданным другим бэкендом MCP, возвращает `404`, и клиент начинает новую сессию. Раньше сессия могла пропустить защитные проверки другого маршрута или попасть на другой бэкенд.
-
-**Веб-интерфейс**
-
-- Песочницы MCP и LLM больше не отправляют неявно учётные данные сессии пользователя, выполнившего вход.
+- Применение ресурса конфигурации `llm.policy` в режиме `hybrid` теперь успешно выполняется, даже если в базовом файле нет раздела `llm` или ресурса `llm.settings`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4492 -->
+- При поиске стоимости модели Azure сначала проверяется обслужившая запрос модель из заголовка ответа `x-ms-served-model`, а записи каталога сопоставляются без учёта регистра, в том числе записи без даты версии Azure в конце. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4408 -->
+- Потоковые ответы Bedrock Invoke передают число входных, выходных, записанных в кэш и прочитанных из кэша токенов из `amazon-bedrock-invocationMetrics` в метрики использования LLM и расчёт стоимости. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4297 -->
+- Запросы Bedrock теперь сохраняют настройку Anthropic `thinking.display` и передают её значение моделям Claude без изменений. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4211 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4459 -->
+- При разборе и преобразовании формата ответов Chat Completions без поля `model` верхнего уровня теперь сохраняется модель запроса. Потоковые фрагменты без `model` принимаются, поэтому данные об использовании из последнего фрагмента по-прежнему учитываются. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4181 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4265 -->
+- При поиске пользовательского провайдера в каталоге моделей веб-интерфейс использует сначала `custom.providerOverride`, затем имя указанного провайдера и наконец `custom`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4406 -->
+- При повторной передаче Messages в Bedrock удаляются блоки `thinking` ассистента с пустым `signature`, чтобы Bedrock не получал некорректное содержимое рассуждений. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4115 -->
+- Ответы Mistral с рассуждениями, передающие `message.content` или `delta.content` как части `thinking` и `text`, проходят через Chat Completions без изменений. Преобразованные ответы Messages и Responses сохраняют только текстовые части. Ранее непотоковые ответы завершались ошибкой `502`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/3729 -->
+- Настройка схемы бюджетов PostgreSQL использует миграции с рекомендательной блокировкой, поэтому несколько прокси могут запускаться с одной базой бюджетов без конфликтов схемы. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4368 -->
+- При переключении провайдера после отказа оценки работоспособности провайдера и конечной точки теперь остаются раздельными, если выбор конечной точки Service или InferencePool завершается ошибкой, в том числе при продолжении маршрутизации инференса после ошибки в режиме fail-open. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4469 -->
+- Трафик Realtime WebSocket теперь использует настроенное ограничение буфера ответов при разборе кадров для учёта токенов и выполнения защитных проверок. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4535 -->
+- Запросы к провайдеру GitHub Copilot теперь включают заголовок `copilot-integration-id`, который Copilot требует для некоторых моделей, например Gemini. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4499 -->
+- Преобразования потоковых ответов LLM могут читать CEL-поля запроса, например `llm.provider`, `llm.requestModel` и `llm.streaming`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4241 -->
+- Защитные проверки потоковых ответов продолжают проверять последующие события server-sent events после слишком большого события, а разделённые окончания строк CRLF, LF и CR больше не мешают проверке этих событий. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4502 -->
+- При изменении скользящего окна бюджета ключа запоздалые записи использования из старых непересекающихся окон не заменяют сохранённое окно бюджета. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4503 -->
 
 **Эксплуатация**
 
-- При перезагрузке конфигурации в автономном режиме теперь отслеживаются файлы, которые agentgateway читает при разборе, например файлы сертификатов `backendTLS.root`, файлы `params.apiKey`, файлы htpasswd, учётные данные GCP и учётные данные клиента OAuth, поэтому последующие изменения файлов подхватываются без перезапуска процесса.
-- `/config_dump` теперь скрывает URL баз данных, в которых ранее отображался пароль.
-- Конечная точка метрик теперь по умолчанию задаёт заголовок `Content-Type` равным `application/openmetrics-text`. Ранее сборщики, не запрашивавшие OpenMetrics, получали `Content-Type: text/plain` и могли разбирать ответ как классический текстовый формат Prometheus. Например, Datadog Agent без `use_latest_spec: true` отбрасывал все метрики-счётчики без ошибки. Браузеры по-прежнему получают `text/plain`, чтобы отображать метрики. Подробнее см. [Формат метрик]({{< link-hextra path="/documentation/observability/metrics/overview/#metrics-format" >}}).
+- Ответы со списком ресурсов конфигурации из файла теперь включают записи `llm.settings` и `mcp.settings` для полей, заданных в файле конфигурации. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4487 -->
+- Установки Helm с отключённым сбором нативных гистограмм больше не формируют `scrapeNativeHistograms`, поэтому установка может успешно выполняться с версиями Prometheus Operator до v0.88.0. Ранее установка могла завершиться ошибкой только при включённом PodMonitor. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4370 -->
+- В режиме хранения `hybrid` с PostgreSQL запись через API ресурсов больше не зависает примерно на 30 секунд с последующей ошибкой `500` из-за тайм-аута пула после трафика LLM. Обработчик базы журналов запросов больше не блокирует среду выполнения базы данных в ожидании новых записей, а миграции схемы журналов запросов игнорируют `statement_timeout`, заданный на уровне роли. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4398 --> <!-- ref: https://github.com/agentgateway/agentgateway/pull/4448 -->
+- В Windows, если `XDG_CONFIG_HOME` не задана, поиск конфигурации теперь определяет домашний каталог по `USERPROFILE` либо по `HOMEDRIVE` вместе с `HOMEPATH`, поэтому файл конфигурации по умолчанию находится без передачи `--config` или `--file`. Agentgateway больше не читает `HOME` в Windows, поэтому `USERPROFILE` имеет приоритет, даже если `HOME` задана. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4264 -->
+- Хранилище журналов запросов PostgreSQL теперь заменяет символы NUL в текстовых и JSON-полях на `U+FFFD`, поэтому промпт, ответ модели или пользовательский атрибут больше не вызывает откат всей группы записей. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4274 -->
+- Сгенерированный справочник API теперь описывает поля журналов запросов и состояния бюджетов, включая фильтры, итоговые значения аналитики и окна использования бюджета. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4444 -->
+- Панель LLM Settings в веб-интерфейсе теперь сохраняет изменения в гибридном режиме. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4374 -->
+
+**MCP**
+
+- Карточки агентов A2A больше не дублируют пути интерфейсов, уже содержащие публичный маршрут шлюза, когда переписывание URL меняет путь бэкенда. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4329 -->
+- Устаревшие SSE-запросы `POST` к `/sse` теперь могут заполнять CEL-переменные MCP для политик этапа запроса; нарушения ограничения частоты на этой конечной точке по-прежнему возвращают ошибки HTTP. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4534 -->
+- Устаревшие потоки событий Streamable HTTP `GET /mcp` теперь возобновляют сессии MCP с сохранением состояния по закодированному идентификатору сессии, поэтому любая реплика с тем же ключом сессий может обслуживать поток. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4437 -->
+- Локальные целевые серверы OpenAPI MCP теперь не проходят проверку конфигурации, если у операции отсутствует `operationId` или используются параметры cookie, вместо ошибки при инициализации инструментов клиентом. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4511 -->
+- Целевые серверы OpenAPI MCP теперь формируют список инструментов при загрузке конфигурации; некорректные схемы приводят к ошибке загрузки до того, как клиентские сессии начнут использовать целевой сервер. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4551 -->
+- Серверы MCP на основе OpenAPI теперь согласуют версию протокола `initialize`, поддерживающую установление соединения, в том числе для клиентов, запрашивающих `2025-11-25`. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4328 -->
+
+**Безопасность**
+
+- Ключи кэша обмена токенами OAuth теперь включают все поля запроса обмена, поэтому запросы, различающиеся только расположением исходных параметров или параметров цепочки, больше не используют один кэшированный токен. <!-- ref: https://github.com/agentgateway/agentgateway/pull/4468 -->

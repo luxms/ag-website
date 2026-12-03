@@ -1,12 +1,16 @@
 ## О методе {#about}
 
-Метод аутентификации в бэкенде `azure` получает токен Microsoft Entra ID и записывает его в заголовок `Authorization` каждого запроса к бэкенду. Agentgateway запрашивает токен для области Azure Cognitive Services или Azure AI, если бэкенд — конечная точка Azure AI Foundry, и кеширует учётные данные после первого успешного использования.{{< version exclude-if="1.5.x" >}} Для аутентификации в Microsoft Graph или другом бэкенде, защищённом Microsoft Entra, настройте области доступа токена.{{< /version >}}
+Метод аутентификации бэкенда `azure` получает токен Microsoft Entra ID и записывает его в заголовок `Authorization` каждого запроса к бэкенду. Agentgateway запрашивает токен с областью Azure Cognitive Services либо с областью Azure AI для конечной точки Azure AI Foundry и кэширует учётные данные после первого успешного использования.{{< version exclude-if="1.5.x,1.6.x" >}} Запросы Decisions и SystemOne к ресурсу Azure AI Foundry направляются на `{resourceName}.cognitiveservices.azure.com`. Если `scopes` не задано, для них запрашивается область Azure Cognitive Services `https://cognitiveservices.azure.com/.default`.{{< /version >}}{{< version exclude-if="1.5.x" >}} Для аутентификации в Microsoft Graph или другом бэкенде под защитой Microsoft Entra настройте области токена.{{< /version >}}
 
 У метода три формы.
 
 * **`implicit`** определяет учётные данные из окружения через полную цепочку `DefaultAzureCredential`. Используйте в промышленной эксплуатации, когда удостоверение предоставляет хост, например виртуальная машина с управляемым удостоверением.
 * **`developerImplicit`** использует только вход Azure CLI. Подходит для рабочей станции: быстро сообщает об ошибке, не перебирая сначала производственные источники.
 * **`explicitConfig`** явно указывает один источник учётных данных: субъект-службу, управляемое удостоверение или удостоверение рабочей нагрузки.
+
+{{< version exclude-if="1.5.x,1.6.x" >}}
+Если настроен [прокси служебных запросов]({{< link-hextra path="/documentation/configuration/callout-proxy/" >}}), agentgateway отправляет через прямой прокси собственные запросы токенов Microsoft Entra ID, например для секрета клиента или удостоверения рабочей нагрузки. Запросы токенов к адресам обратной петли и локального канала, в том числе к службе метаданных экземпляра `169.254.169.254`, [идут напрямую]({{< link-hextra path="/documentation/configuration/callout-proxy/#destinations-that-bypass-the-proxy" >}}). Azure CLI и Azure Developer CLI запрашивают токены самостоятельно, поэтому `config.callouts.tunnel` на них не распространяется.
+{{< /version >}}
 
 > [!NOTE]
 > Эта страница описывает `azure` как общий метод аутентификации в бэкенде, работающий с любым сервисом Azure. Для маршрутизации к Azure OpenAI или Azure AI Foundry как провайдеру LLM см. [Azure]({{< link-hextra path="/integrations/llm/providers/azure/" >}}), где те же методы рассмотрены вместе с настройками провайдера.

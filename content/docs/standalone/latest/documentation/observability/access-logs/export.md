@@ -77,7 +77,7 @@ description: "Экспортируйте журналы доступа agentgate
    ```sh
    docker logs otel-collector
    ```
-   Каждый проксированный запрос появляется как запись `LogRecord` в выводе коллектора. Найдите блок, начинающийся с `LogRecord #`, с атрибутами `gateway`, `http.request.method`, `url.path` и `http.response.status_code`. Атрибуты HTTP используют имена семантических соглашений OpenTelemetry. Записи принадлежат области инструментирования `agentgateway.access`, которую коллектор выводит в строке `InstrumentationScope` содержащего запись блока `ScopeLogs`.
+   Каждый проксированный запрос отображается в выводе коллектора как запись `LogRecord` с отметкой времени и телом. Отметка указывает время формирования записи. В теле указаны метод запроса, путь и код ответа. Найдите блок, начинающийся с `LogRecord #`. Он содержит атрибуты, например `gateway`, `http.request.method`, `url.path` и `http.response.status_code`. Для атрибутов HTTP используются имена из семантических соглашений OpenTelemetry. Записи относятся к области инструментирования `agentgateway.access`, которую коллектор выводит в строке `InstrumentationScope` блока `ScopeLogs`.
 
 5. По завершении удалите контейнер OTel Collector.
    ```sh
@@ -145,7 +145,7 @@ description: "Экспортируйте журналы доступа agentgate
    ```sh
    kubectl logs -n monitoring deployment/otel-collector
    ```
-   Каждый проксированный запрос появляется как запись `LogRecord`. Найдите блок, начинающийся с `LogRecord #`, с атрибутами `gateway`, `http.request.method`, `url.path` и `http.response.status_code`. Атрибуты HTTP используют имена семантических соглашений OpenTelemetry. Записи принадлежат области инструментирования `agentgateway.access`, которую коллектор выводит в строке `InstrumentationScope` содержащего запись блока `ScopeLogs`.
+   Каждый проксированный запрос отображается как запись `LogRecord` с отметкой времени и телом. Отметка указывает время формирования записи, а тело содержит метод запроса, путь и код ответа. Найдите блок, начинающийся с `LogRecord #`. Он содержит атрибуты, например `gateway`, `http.request.method`, `url.path` и `http.response.status_code`. Записи относятся к области инструментирования `agentgateway.access`, которую коллектор выводит в строке `InstrumentationScope` блока `ScopeLogs`.
 
 8. По завершении удалите OTel Collector и пространство имён мониторинга.
    ```sh

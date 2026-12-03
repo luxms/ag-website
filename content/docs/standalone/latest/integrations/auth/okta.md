@@ -21,7 +21,7 @@ description: Защитите серверы MCP с помощью Okta в ка�
 > [!IMPORTANT]
 > В отличие от других провайдеров, Okta требует явно задать `jwks`. Okta публикует ключи по адресу `{issuer}/v1/keys`, но agentgateway вычисляет `{issuer}/.well-known/jwks.json` для провайдера `okta`, а этот адрес Okta не обслуживает. Если не задать `jwks`, проверка токена завершится сбоем, поскольку agentgateway не сможет получить ключи подписи.
 
-Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}}).
 
 ## Перед началом работы {#before-you-begin}
 
@@ -230,7 +230,7 @@ Agentgateway работает на переднем плане, поэтому �
 
 ## Шаг 5: Ограничьте доступ по группе {#authorization}
 
-Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Okta в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}). Okta включает принадлежность пользователя к группам в утверждение `groups`, если вы добавили утверждение групп в сервер авторизации, как на [шаге 1](#register).
+Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Okta в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}}). Okta включает принадлежность пользователя к группам в утверждение `groups`, если вы добавили утверждение групп в сервер авторизации, как на [шаге 1](#register).
 
 1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую членство в группе `AI-Users`.
 
@@ -302,5 +302,5 @@ Agentgateway работает на переднем плане, поэтому �
 ## Дополнительные сведения {#learn-more}
 
 - [Документация Okta для разработчиков](https://developer.okta.com/)
-- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}})

@@ -47,7 +47,7 @@ export AZURE_API_KEY='<your-api-key>'
 export GH_COPILOT_TOKEN='<your-token>'
 ```
 {{% /tab %}}
-{{% tab name="Custom" %}}
+{{% tab name="Собственный провайдер" %}}
 ```sh
 export CUSTOM_PROVIDER_API_KEY='<your-api-key>'
 ```
@@ -150,7 +150,7 @@ info  app  serving UI at http://localhost:4000/ui
 
 {{< tabs >}}
 {{% tab name="OpenAI" %}}
-1. В **Incoming model match** введите `gpt-3.5-turbo`.
+1. В **Incoming model match** введите `{{< reuse "agw-docs/snippets/openai-model.md" >}}`.
 2. В **Provider** выберите **OpenAI**.
 3. В **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`.
 4. Нажмите **Save model**.
@@ -208,7 +208,7 @@ info  app  serving UI at http://localhost:4000/ui
 
 {{< reuse-image src="img/ui-llm-add-model-copilot.png" >}}
 {{% /tab %}}
-{{% tab name="Custom" %}}
+{{% tab name="Собственный провайдер" %}}
 1. В **Incoming model match** введите `my-model`.
 2. В **Provider** выберите **Custom**.
 3. В **Provider API key** выберите **Env var** и введите `CUSTOM_PROVIDER_API_KEY`.
@@ -334,7 +334,7 @@ info  app  serving UI at http://localhost:4000/ui
 curl http://localhost:4000/v1/chat/completions \
   -H 'content-type: application/json' \
   -d '{
-    "model": "gpt-3.5-turbo",
+    "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
     "messages": [
       {
         "role": "user",
@@ -434,7 +434,7 @@ curl http://localhost:4000/v1/chat/completions \
   }'
 ```
 {{% /tab %}}
-{{% tab name="Custom" %}}
+{{% tab name="Собственный провайдер" %}}
 ```sh
 curl http://localhost:4000/v1/chat/completions \
   -H 'content-type: application/json' \
@@ -651,7 +651,7 @@ curl http://localhost:4000/v1/chat/completions \
 {{< tabs >}}
 {{% tab name="OpenAI" %}}
 1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
-2. В **Model** выберите `gpt-3.5-turbo`.
+2. В **Model** выберите `{{< reuse "agw-docs/snippets/openai-model.md" >}}`.
 3. В **User message** введите `Reply with exactly: OpenAI through agentgateway works`.
 4. Нажмите **Send**.
 {{% /tab %}}
@@ -691,7 +691,7 @@ curl http://localhost:4000/v1/chat/completions \
 3. В **User message** введите `Reply with exactly: GitHub Copilot through agentgateway works`.
 4. Нажмите **Send**.
 {{% /tab %}}
-{{% tab name="Custom" %}}
+{{% tab name="Собственный провайдер" %}}
 1. Откройте [площадку LLM](http://localhost:4000/ui/llm/playground/).
 2. В **Model** выберите `my-model`.
 3. В **User message** введите `Reply with exactly: Custom through agentgateway works`.

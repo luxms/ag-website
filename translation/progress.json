@@ -1,16 +1,22 @@
 {
   "status": "translated_pending_review",
-  "source_commit": "33cf4cdf4b4c1d02119b7cef788fcf2eca953ac9",
-  "total_content_pages": 288,
-  "total_shared_assets": 226,
-  "complete_content_pages": 288,
-  "complete_shared_assets": 226,
+  "source_commit": "e463ace87078db8dd8c9498798398220083825a2",
+  "total_content_pages": 297,
+  "total_shared_assets": 240,
+  "complete_content_pages": 297,
+  "complete_shared_assets": 240,
   "files": [
     {
       "path": "assets/agw-docs/pages/agentgateway/agent/agentcore-standalone.md",
       "owner": "reviewer",
       "status": "translated",
       "source_sha256": "c1265a0df850271a091006d14c14fc1a472689c791be1598cb23c83477ad4b2b"
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/ai-assistant.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "88f7fca1bec4debdae2eaa36db48291a6f304f49fc0004cc3c538aa4d73ce2ab"
     },
     {
       "path": "assets/agw-docs/pages/agentgateway/benchmarking/environment.md",
@@ -175,12 +181,6 @@
       "source_sha256": "6a74c183276c17e5bd31ef77d8774b3cd31fd41f3835bb71654b9e5139f3c5d0"
     },
     {
-      "path": "assets/agw-docs/pages/agentgateway/llm/providers/ollama-standalone-config-1.6-earlier.md",
-      "owner": "translator-a",
-      "status": "translated",
-      "source_sha256": "088db0d58e70ff50355e4bd5a024b9ca35c7e3ef9de6f46211816e452487fde8"
-    },
-    {
       "path": "assets/agw-docs/pages/agentgateway/llm/providers/ollama-standalone-config.md",
       "owner": "translator-a",
       "status": "translated",
@@ -194,27 +194,27 @@
     },
     {
       "path": "assets/agw-docs/pages/agentgateway/mcp/apps.md",
-      "owner": "translator-b",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "de98001d88857334bae0c35e450a0faed5d56ce3fb0a95b12452ecdaacf78c3f"
+      "source_sha256": "5bb49289488ed007093c8f15121e589a861c4d1b5e3dfb4aa7b986f11d7fcb5a"
     },
     {
       "path": "assets/agw-docs/pages/agentgateway/mcp/mcp-guardrails-overview.md",
-      "owner": "translator-b",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "19c17695d40d6ef80a652774241ffac478a479e87f7f7693e40d1d3c8fb5d03b"
+      "source_sha256": "0a24f4b8e4e9c71db942fbecf0d71dff80781a6c46f2a3b7eb884d775aa1eebc"
     },
     {
       "path": "assets/agw-docs/pages/agentgateway/mcp/mcp-guardrails-processors.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "b127a5b93842a50cf6132d788f67054bf4463e51fa2be1a6e8f59acf24b5ecc9"
+      "source_sha256": "fd5f9ad7c2ecc2dd512587e0fc588107870ec4f7ef431df01cfff2e9defff093"
     },
     {
       "path": "assets/agw-docs/pages/agentgateway/mcp/spec-compatibility.md",
-      "owner": "translator-b",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "fea7677f15729d7356e29c5afc4d080c5b1cad01e58ae14f2c84eb40a96f3ba6"
+      "source_sha256": "0c669ce80af161676a6560ae970946dcb7dffe60fa3f7b5bb2321785382e906b"
     },
     {
       "path": "assets/agw-docs/pages/conditional-policies.md",
@@ -236,9 +236,9 @@
     },
     {
       "path": "assets/agw-docs/pages/landing.md",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "6863023232d556aa54c30c5df3a2355bb10377490e3248798f58762d2694d190",
-      "owner": "pilot"
+      "source_sha256": "66989a31a9540f51a8502534f2285db2ac6402ba22b6ca286b87017922687e7b"
     },
     {
       "path": "assets/agw-docs/pages/not-in-version.md",
@@ -247,16 +247,28 @@
       "source_sha256": "bb661063ca04d3061b6c6cded8a4fb783c03b5fd0528c2f8751d95f6e0c915b8"
     },
     {
-      "path": "assets/agw-docs/pages/observability/traces/attribute-reference.md",
-      "owner": "translator-b",
+      "path": "assets/agw-docs/pages/observability/metrics/dataplane-mcp-outcome.md",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "d6a823c43efff0504103474530ded2d89c0034bdff821123d5a81cc94aa846f7"
+      "source_sha256": "1b0dec222aafc5fd77aa6d48f79eacc466079621c115eac4bcf3b274ab00aca1"
+    },
+    {
+      "path": "assets/agw-docs/pages/observability/metrics/dataplane-runtime.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "770060d8a47d181507e4970fc6cc7209ddddcdfda0f2692507d35d356dfd0ef6"
+    },
+    {
+      "path": "assets/agw-docs/pages/observability/traces/attribute-reference.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "2d20c9f43c9a37cd20d4094a819587f902db3415336d673970eacfd837031b40"
     },
     {
       "path": "assets/agw-docs/pages/observability/traces/configs/datadog-standalone.md",
-      "owner": "lead",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "204cd84397e588207b8bbd9e65c0adb7d48734ad330aab4c0881ee028d60d1a0"
+      "source_sha256": "3c4f9de32094cb151e96002fc18a70dfadb25dbfd986358e809bf89744365c37"
     },
     {
       "path": "assets/agw-docs/pages/observability/traces/configs/datadog-verify.md",
@@ -278,9 +290,9 @@
     },
     {
       "path": "assets/agw-docs/pages/operations/config-resources-standalone.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "d095daeaee80e029910435250315666187ac7b5128fef04affcd4a41498ff0b9"
+      "source_sha256": "4303613e42227482fdee2c16fc2671c9897d6f0d694102ca741f40060b5ac1dd"
     },
     {
       "path": "assets/agw-docs/pages/operations/inspect-config-standalone.md",
@@ -362,9 +374,9 @@
     },
     {
       "path": "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-get.md",
-      "owner": "lead",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "dc0f5f755845470be0f3f02c4832722c59cd2b5fce299e81ea9e679cf0ef764c"
+      "source_sha256": "2fd43a093437988e89729b5904a5c5c682ccc3df8eddd7a6960da3b132c27dd2"
     },
     {
       "path": "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-keys-create.md",
@@ -415,16 +427,22 @@
       "source_sha256": "f366fcdcc5f9cff7833bb8b0ad866943392f15b062a2e833156734e906d8eb72"
     },
     {
-      "path": "assets/agw-docs/pages/security/backend-authn-aws-standalone.md",
-      "owner": "reviewer",
+      "path": "assets/agw-docs/pages/resiliency/connection-limits.md",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "a6fbf514b74216372289f966c65c8f9b253099e474c31b8c379c01f4733d67bf"
+      "source_sha256": "8f9d4bc02b5b630054757921d80a8c60c5939108757b73876415a39b992af6b2"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-aws-standalone.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "fcfee66a0d35754933f7f9a0dcb0ab8d89ebac0f1bc2a203620b36a4948d11bd"
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-azure-standalone.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "91047155373868e1e92d723bcf2aeb2e0359e85ccc02cb326f0e496fb53e9345"
+      "source_sha256": "1d29d516e9d52d9ad4367b13440b5c0c8b5ae4ff9f96c218e44ada625c43b975"
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-config-standalone.md",
@@ -440,33 +458,33 @@
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-cross-app-access-standalone.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "085821254332b69235e19884db4077eb1a0e7ae6e769777fa66fdb1a305efca5"
+      "source_sha256": "d92181f962678a09dac74e2cbc9266bb080f5bbe9ed6797c0ef7bf4df110419c"
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-gcp-standalone.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "d73d9ae4791b5cb34c14e6a0cf0fc8133e1de9a68cec7f3d9101d9dfe958625e"
+      "source_sha256": "c46efea4fd7a92c45a3f3c0178dfa7635caa3e6a4e2716d1b1295cffbb21e074"
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-index.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "ea1dddc8d168b13d75dbc7f93796b991314db2c31597613a3e54538f49b9aba1"
+      "source_sha256": "9acf342c46fa0b9a253896b965f81c0dd0212a4314b12eb05e14803d8c73a8a8"
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-jwt-sign-standalone.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "e41e0bed5fd58fe813335baafeffefb13519e0e65f9a1229404f2fba86e558e2"
+      "source_sha256": "852224211f7a22f25dbb445db8ac35721ad0ca2c7219bb6c51f2fbccb0ef0bbe"
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-key-standalone.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "67c135b30a3b73fe7ce76362e606f2af99c51370454c0ca60882e8bf4189a6a2"
+      "source_sha256": "16b83954aa3c9a20c5fde3abce792099d64f475f9c3069b3cb5f1ff06e904cee"
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-mode-differences.md",
@@ -482,15 +500,15 @@
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-te-google-standalone.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "289ec57ab43115d14a79ad2d3c8330cd783242f5e972a71dae2dc41dc8416f67"
+      "source_sha256": "40aa5bece2bc60e8bb55d6470b2bdc437437b0b3807c56de15e1ba0cfbdd6550"
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-te-idps-index.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "e5203564a79a06a17781569b3d2cef06a12f2e1a1d086da8ce629805a5e6f836"
+      "source_sha256": "2c69724cfaafbfaa0f8d92dcb5922062cc9014670c9a03bd012a057a0aa2a17b"
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-te-index.md",
@@ -512,15 +530,27 @@
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-te-okta-standalone.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "b31c7f979bf7b715dfddd6448937c05b6b18cccbd124bc46013b58876d3d7aa9"
+      "source_sha256": "5a3670dfcd51bc17b37590e40191655ee777665f29dfd1fed029ce72a489fecf"
     },
     {
       "path": "assets/agw-docs/pages/security/backend-authn-te-standard-standalone.md",
       "owner": "reviewer",
       "status": "translated",
       "source_sha256": "2d08a6c71d00c491f82100dd4405aada41b43db0805f3682eeddc2151ff67750"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/path-normalization.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "0fb1afc8226d66207e40fb1f2d544962a12f7bad0f2c1f79992abcea00a5cbdc"
+    },
+    {
+      "path": "assets/agw-docs/pages/setup/dns-max-ttl.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "9e5d9ba5cc2a4c463010369bd7e2f91ea7a26d0d274144742ce66e8b858e2817"
     },
     {
       "path": "assets/agw-docs/snippets/about-agw.md",
@@ -554,27 +584,27 @@
     },
     {
       "path": "assets/agw-docs/snippets/agentgateway-capital.md",
-      "owner": "reviewer",
-      "status": "reviewed_no_prose",
+      "owner": "translator-a",
+      "status": "translated",
       "source_sha256": "83b9bfc7b067fa7eec1709eb2dd943de9038f9f7909d054182901928e0e15d2b"
     },
     {
       "path": "assets/agw-docs/snippets/agentgateway.md",
-      "owner": "reviewer",
-      "status": "reviewed_no_prose",
+      "owner": "translator-a",
+      "status": "translated",
       "source_sha256": "56e57ada05a8887e0a051408ae8950a8e1c9b1674dee493591de94bf4d3e2dde"
     },
     {
-      "path": "assets/agw-docs/snippets/agentgatewaymodel.md",
-      "owner": "reviewer",
-      "status": "reviewed_no_prose",
-      "source_sha256": "47fde6bd0afb617bd4ce6677175a6c3c7e5a2e1a621cdff725e4db93b8291d66"
+      "path": "assets/agw-docs/snippets/ai-assistant-quickstart.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "71d368049691740487b3c836da46ee03990b8f03faa67b60b388801630650b4a"
     },
     {
-      "path": "assets/agw-docs/snippets/api-version.md",
-      "owner": "translator-b",
-      "status": "reviewed_no_prose",
-      "source_sha256": "08b1c892fb1a56c000bfaadfe16ebcb18a36d20c95285d7800a06d2ab87c71ad"
+      "path": "assets/agw-docs/snippets/azure-foundry-least-privilege-role.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "c6a8c9a7e77c722b5918fec3828c94db316212ec26a02412fbd1a99b5b327339"
     },
     {
       "path": "assets/agw-docs/snippets/azure-monitor-cleanup.md",
@@ -584,9 +614,9 @@
     },
     {
       "path": "assets/agw-docs/snippets/azure-monitor-collector-manifest.md",
-      "owner": "lead",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "4833bc8798f9d24741c4cf478789e6c5a0c5466b5b18095c2e1683f55b463811"
+      "source_sha256": "77e6ae9d25ef7048437abd6943c9aef86706dab84b9580ef5db1ecc938bf2c26"
     },
     {
       "path": "assets/agw-docs/snippets/azure-monitor-container-insights-workspace.md",
@@ -608,9 +638,15 @@
     },
     {
       "path": "assets/agw-docs/snippets/backend.md",
-      "owner": "reviewer",
-      "status": "reviewed_no_prose",
+      "owner": "translator-a",
+      "status": "translated",
       "source_sha256": "b2eeb0b36fa635a871194ae093016e4b7cde8acaa7413866075ddd7317ce046f"
+    },
+    {
+      "path": "assets/agw-docs/snippets/cel-upstream-calls-access-log.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "52147f8ad202ffa768659630bea50d52e5c4b72a4d92ff561b078e24e9d09574"
     },
     {
       "path": "assets/agw-docs/snippets/chat-completions-streamed-usage.md",
@@ -638,15 +674,45 @@
     },
     {
       "path": "assets/agw-docs/snippets/cleanup.md",
-      "owner": "translator-b",
+      "owner": "translator-a",
       "status": "translated",
       "source_sha256": "8df0bd11b4626b85bc6a0e81a6ef715749f86ba128e34ac0329a8c5239f96f75"
     },
     {
+      "path": "assets/agw-docs/snippets/compression-about.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "4c45d56150c5b011581aa91d64d2337136dacd319dcd6c0c95cec7eb64215742"
+    },
+    {
+      "path": "assets/agw-docs/snippets/compression-prereq-binary.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "1dd9e478300ec6a010fb9329828bc99414ecd290d972ee25a4563d135903d69c"
+    },
+    {
       "path": "assets/agw-docs/snippets/config-styles-note.md",
-      "owner": "translator-b",
+      "owner": "translator-a",
       "status": "translated",
       "source_sha256": "46773868ef5ef39315cbedff7ac8ac16517dc56739c58d769580db47e043b1fb"
+    },
+    {
+      "path": "assets/agw-docs/snippets/cost-dashboard-group-by-measure.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "9a85da55d782373f1139c1df87382895ddacf7b6c5743c9aa0e23bc96155d208"
+    },
+    {
+      "path": "assets/agw-docs/snippets/decisions-about.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "07ebf77bb033ca2b1ef4aec27711835da9948693e513f3d732ec107abd2c4554"
+    },
+    {
+      "path": "assets/agw-docs/snippets/decisions-format-conversion.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "637845e670b1337ccede8122ff2c0804d4b55516db33c56ad37e6095a07ffbf5"
     },
     {
       "path": "assets/agw-docs/snippets/example-basic-mcp.md",
@@ -661,16 +727,22 @@
       "source_sha256": "4f70a4bb33e3f094d84c3e5615775c62defd52014e59b066cc404be0c88145ac"
     },
     {
-      "path": "assets/agw-docs/snippets/gatewayparameters.md",
-      "owner": "translator-b",
-      "status": "reviewed_no_prose",
-      "source_sha256": "320efec1eb565df8032456b69ccf97d2532c91490da0ee3d0981f7a3dd13f860"
+      "path": "assets/agw-docs/snippets/gemini-decisions-limits.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "27b8d1d91f736944201338b505cb9f735136360eccba15dba08ef8187d414f71"
     },
     {
-      "path": "assets/agw-docs/snippets/group.md",
-      "owner": "translator-b",
-      "status": "reviewed_no_prose",
-      "source_sha256": "8098f3579ed8e65aadb9a5c203bdd89e439ae6ad6325c5bbdfc079c57e8cbd68"
+      "path": "assets/agw-docs/snippets/gemini-reasoning-effort.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "498aeed2e4702fc544b137af7b8e1a0888a339d94e61a58ea6c069634f6bbf0c"
+    },
+    {
+      "path": "assets/agw-docs/snippets/gemini-structured-outputs.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "4850b63f64f7b1669f9d43d751430d595d25ba154c3bf3ed1adafb3b12cafffc"
     },
     {
       "path": "assets/agw-docs/snippets/jaeger.md",
@@ -710,9 +782,9 @@
     },
     {
       "path": "assets/agw-docs/snippets/llm-comparison.md",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "4692f167feba521ef7ffd65bb61e23385452877ec3b8c72836a6bd10f41f1137",
-      "owner": "pilot"
+      "source_sha256": "af7e374043cc36f6564697035d1a667fdb926b1ba358812a98edbf772320632e"
     },
     {
       "path": "assets/agw-docs/snippets/llm-provider-key-flow.md",
@@ -722,9 +794,15 @@
     },
     {
       "path": "assets/agw-docs/snippets/mcp-policy-note.md",
-      "owner": "translator-b",
+      "owner": "translator-a",
       "status": "translated",
       "source_sha256": "6a3e669e28abe44de3ad372b75b1fa6ba42da1ed18eadeb4781c72a10a88791b"
+    },
+    {
+      "path": "assets/agw-docs/snippets/metrics-data-plane-latest.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "0d58a8a8859d591cd13118bad5be179d1a7aa70f9393d5fbfe91c416fad1e089"
     },
     {
       "path": "assets/agw-docs/snippets/metrics-format.md",
@@ -740,15 +818,15 @@
     },
     {
       "path": "assets/agw-docs/snippets/model-catalog-json-format.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "3bebdf0cabbd302be4fb037701fbb34ec792890d7852a9b070063fea2c947dca"
+      "source_sha256": "144ef2df75727b2e607299d4eb1e701ca5204fc82b35efdddb02d62290971a0f"
     },
     {
       "path": "assets/agw-docs/snippets/model-catalog-tags.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "5d179f727ff32e71fe59c0a6466eadf426f7b9982849ea45b1f303a340aca637"
+      "source_sha256": "cc6f6e7b554ab81d61e72ad513d3b0575482e9f0bc1af9ba22a1487aae816082"
     },
     {
       "path": "assets/agw-docs/snippets/model-exposure-patterns-tip.md",
@@ -758,8 +836,8 @@
     },
     {
       "path": "assets/agw-docs/snippets/namespace.md",
-      "owner": "reviewer",
-      "status": "reviewed_no_prose",
+      "owner": "translator-a",
+      "status": "translated",
       "source_sha256": "12c17c7a7b7cf1d350be8701189e902afc0f35ddb68c5cc5fee1445985d97f34"
     },
     {
@@ -770,27 +848,27 @@
     },
     {
       "path": "assets/agw-docs/snippets/oauth-te-fields-standalone.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "719a24e091de45cdc336597ca485b5e6a185d1afed13ca9a3e2244d5bf1a5bbe"
+      "source_sha256": "2556a98ba29ccac332de7e69a889ee24685546282c51d83b1a958ac65a99cd87"
     },
     {
       "path": "assets/agw-docs/snippets/oauth-te-prereq-standalone.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "913a441a653d0d1b07726190500565c401570774466cf4333553e2d5b6bb5c97"
+      "source_sha256": "e369155e9dc81e8a756d39b776e2602a746252225350ff45fec08190def15175"
     },
     {
-      "path": "assets/agw-docs/snippets/oauth-token-exchange-fields.md",
-      "owner": "reviewer",
+      "path": "assets/agw-docs/snippets/openai-model-version.md",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "349315abdd69702ca2e133739ea8866c1477859a05b8be62a9bf7761d9809988"
+      "source_sha256": "3655075cd04cc1ccc5f05e08f1d1c3f3cd833c4838314436e42471d726f406e6"
     },
     {
       "path": "assets/agw-docs/snippets/openai-model.md",
       "owner": "translator-a",
-      "status": "reviewed_no_prose",
-      "source_sha256": "744814b5b3011642470e6bdcb61792a561073f5ccdec0dbb84d4f3bfc6438c88"
+      "status": "translated",
+      "source_sha256": "d4694a1a86fa83f597b0a7bab1bffa246de2fdb3f1b58bfddd6550e96ea76ecd"
     },
     {
       "path": "assets/agw-docs/snippets/policies-gateway-api.md",
@@ -806,13 +884,13 @@
     },
     {
       "path": "assets/agw-docs/snippets/policy.md",
-      "owner": "reviewer",
-      "status": "reviewed_no_prose",
+      "owner": "translator-a",
+      "status": "translated",
       "source_sha256": "06f5fdd1b7cee6d91064719380f18ed51ba21eb59a7a77ec7535cc3a3defe9f9"
     },
     {
       "path": "assets/agw-docs/snippets/prereq-agentgateway.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
       "source_sha256": "7d993d09c22a67d9d1c7edbc52def7e1724bcb0df7354321fc0ea7d2897046d0"
     },
@@ -830,9 +908,9 @@
     },
     {
       "path": "assets/agw-docs/snippets/provider-azure-base-configuration.md",
-      "owner": "lead",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "c09e19a1fd83a7a9d5919cab1904d9a842e950f3c7691b7b66431353b00ccc43"
+      "source_sha256": "e909075069d42b25a4296e30e9f279f14333089c0d48e689365dddf86862bffd"
     },
     {
       "path": "assets/agw-docs/snippets/ratelimit-key-buckets.md",
@@ -842,9 +920,9 @@
     },
     {
       "path": "assets/agw-docs/snippets/ratelimit-requesttime.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "eb35f7da6c0c5f2da1a08e66081bd316ab0d46b1b7a539501d484fba34818685"
+      "source_sha256": "25cabf2f0c0a14624edb384304a742e41c0a5d93ca6422a15b1c92887173380a"
     },
     {
       "path": "assets/agw-docs/snippets/ratelimit-responsetime.md",
@@ -854,20 +932,20 @@
     },
     {
       "path": "assets/agw-docs/snippets/review-configuration.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
       "source_sha256": "ca05f53e07cae4f0bbcb9e3e6db08e2e1ed0e4d79f83375091dd36cf6e0cb975"
     },
     {
       "path": "assets/agw-docs/snippets/review-table.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
       "source_sha256": "c3284e69d921517c3112bb758d8ded09d7dd126fd061ba2dfc4d3100d0dd1201"
     },
     {
       "path": "assets/agw-docs/snippets/schema.md",
-      "owner": "reviewer",
-      "status": "reviewed_no_prose",
+      "owner": "translator-a",
+      "status": "translated",
       "source_sha256": "4d3250c653871782ea574eabf132971b2581ce0a481b59e43ee190705d323ee0"
     },
     {
@@ -968,9 +1046,9 @@
     },
     {
       "path": "assets/agw-docs/standalone/cost-catalog.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "948a45f0e553a4269a1bc651c518ab748f7368769f2326acb506c82c9d5cea8b"
+      "source_sha256": "53d2e9a9cddafbefa75d73136bd63bdcfeb3d9a4ee71af872e3fae1411b34ad2"
     },
     {
       "path": "assets/agw-docs/standalone/helm-postgres-deploy.md",
@@ -1003,6 +1081,12 @@
       "source_sha256": "495a79d08c64896b1d5446da654ebbf029576ed6415f788c3c9aa8124d90522c"
     },
     {
+      "path": "assets/agw-docs/standalone/helm-standalone-scaling-session.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "1e0e20b6e5db0d11a72d3e4701f7b3ac78ab06c8bdd7f9f0bacc2ae0513a4132"
+    },
+    {
       "path": "assets/agw-docs/standalone/helm-standalone-values-table.md",
       "owner": "translator-b",
       "status": "translated",
@@ -1021,6 +1105,18 @@
       "source_sha256": "c7ac29f9324d68fefd8badff5b6ce11621bbb25bb5ca719d73ac27d94b8efc70"
     },
     {
+      "path": "assets/agw-docs/standalone/image-tag-default.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "5e1e2bcac305958b27077ca136f35f0abae7cf38c9af678f7d220ed0cb51d4f8"
+    },
+    {
+      "path": "assets/agw-docs/standalone/image-tag-prefix.md",
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080"
+    },
+    {
       "path": "assets/agw-docs/standalone/install-url.md",
       "owner": "translator-b",
       "status": "reviewed_no_prose",
@@ -1028,21 +1124,21 @@
     },
     {
       "path": "assets/agw-docs/standalone/llm/arize.md",
-      "owner": "lead",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "8c8b3faa5623b1e588b4e6d1d471f672fb05d4358dc4c937122301aa137e4da4"
+      "source_sha256": "c43472a8f1ce7da2b903eacadf7b9c3ba26e973cfcfe0366a60225cee0885bcf"
     },
     {
       "path": "assets/agw-docs/standalone/llm/axiom.md",
-      "owner": "lead",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "0bb5f7d3f83a0182665b0e0b62af84dc6bb8ba4aa39281f41c011f25b7527802"
+      "source_sha256": "79ae663bb9e6c5d9e9457edbaf8e68d8d952555402d627f58aba4992c743fe6c"
     },
     {
       "path": "assets/agw-docs/standalone/llm/azure-monitor.md",
-      "owner": "lead",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "372d3e5a81a27e7ba6d9b93654c7adace18ed765e8db9f8652b89caffb1853d8"
+      "source_sha256": "55de82e66c76783bef447e83d81fbd51c3251d18f65e08952fb48061bcc88d78"
     },
     {
       "path": "assets/agw-docs/standalone/llm/clients/ui-openai-port-3000.md",
@@ -1079,12 +1175,6 @@
       "owner": "translator-a",
       "status": "reviewed_no_prose",
       "source_sha256": "af528437be862bb15c589e2644224ae135d939558c263ed4bcba0b3f8ef35b3e"
-    },
-    {
-      "path": "assets/agw-docs/standalone/llm/providers/meta-config-1.6-earlier.md",
-      "owner": "translator-a",
-      "status": "translated",
-      "source_sha256": "e1b6db9cba59df015ec978c18d0b97cd810547346804480cf5f5c5e3c635f84e"
     },
     {
       "path": "assets/agw-docs/standalone/llm/providers/meta-config.md",
@@ -1124,9 +1214,9 @@
     },
     {
       "path": "assets/agw-docs/standalone/operations/upgrade-binary-install.md",
-      "owner": "translator-b",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "379d07f234949ab1e1f5107aef991486c2c92c7eeb91af87a5336e997313b616"
+      "source_sha256": "f094cbe7ab5902aeb92b76413bd713aff76166c9beaaff8584c4de247a760325"
     },
     {
       "path": "assets/agw-docs/standalone/operations/upgrade-release-notes.md",
@@ -1136,21 +1226,15 @@
     },
     {
       "path": "assets/agw-docs/standalone/operations/upgrade.md",
-      "owner": "translator-b",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "889fe04d4aeaa0489aa7ebee2a372c0c6bb0bb1165a38b63535696387e619c8c"
+      "source_sha256": "4a7efdcf320a84d727e4db34f2698797c6582836405d9dcdfe0d663fa5fecb53"
     },
     {
       "path": "assets/agw-docs/standalone/prereq-mcp-clients.md",
       "owner": "translator-a",
       "status": "translated",
       "source_sha256": "ea3bdda253d51cd9ef2ffe6ca33f1d154f6cec054aecfe7664c4fc65fcf993ec"
-    },
-    {
-      "path": "assets/agw-docs/standalone/quickstart/1.5-earlier/llm-ui-providers.md",
-      "owner": "reviewer",
-      "status": "translated",
-      "source_sha256": "3bd3a903afd31f8b4115ef8656fbdc02dbd276b8c15c4b826a60aec134970637"
     },
     {
       "path": "assets/agw-docs/standalone/quickstart/get-started.md",
@@ -1166,15 +1250,15 @@
     },
     {
       "path": "assets/agw-docs/standalone/quickstart/llm-ui-providers.md",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "342c8abf661c758933466df4be58d7c96c28d4b975eb7e7554ac525785c1c58e",
-      "owner": "pilot"
+      "source_sha256": "e6fd28de394570fde05732b7410f335de53bcae2be60480452ca9791c52f1e53"
     },
     {
       "path": "assets/agw-docs/standalone/quickstart/llm.md",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "5f30caaf06072d84120348364be68cf88095d7e70b3680c80c4e582d3cf28887",
-      "owner": "pilot"
+      "source_sha256": "7350a01985ef8c10929cc779efb94ed4610f0c8defaf39e638ec636b35cf4825"
     },
     {
       "path": "assets/agw-docs/standalone/quickstart/mcp.md",
@@ -1184,9 +1268,9 @@
     },
     {
       "path": "assets/agw-docs/standalone/quickstart/non-agentic-http.md",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "afcedbbd5ef723155aa39230dc6b41e5105400433921b65216c053894468192d",
-      "owner": "pilot"
+      "source_sha256": "9200f8e9cc088d599bcf0eccd87acddbdf54dbd9508cbf1721b381e27c875913"
     },
     {
       "path": "assets/agw-docs/standalone/reference/helm.md",
@@ -1202,9 +1286,9 @@
     },
     {
       "path": "assets/agw-docs/standalone/setup/database.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "5d4a659c600f73901555605e9b500224edebe655f7e5fe654b92d885df69c465"
+      "source_sha256": "418a847b0264817fec2c06ac3805ea9cdd7b1ba363cf8839e1c1b5b7ed7daf47"
     },
     {
       "path": "assets/agw-docs/standalone/setup/docker.md",
@@ -1214,9 +1298,9 @@
     },
     {
       "path": "assets/agw-docs/standalone/setup/helm.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "7982cf23273b7460f35cadfc2c9021667a4fb78fc28fa7fb5c8dd69af1ee6c3b"
+      "source_sha256": "f955fc480ba3180048e5520876978c1627e009e9c8ddeffacbcec80b863f2e62"
     },
     {
       "path": "assets/agw-docs/standalone/setup/install-overview.md",
@@ -1232,9 +1316,9 @@
     },
     {
       "path": "assets/agw-docs/standalone/setup/storage.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "b98a709aa1d7cdd39ad5bbe65465b75af7a21f318fa743af26c172472e44f18a"
+      "source_sha256": "86c712b65d1812fc24ee9bc02aa769beddcfb8373f20bbde41dd1b94897b5d21"
     },
     {
       "path": "assets/agw-docs/standalone/setup/ui/expose-config.md",
@@ -1244,9 +1328,9 @@
     },
     {
       "path": "assets/agw-docs/standalone/setup/ui/expose.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "c245b1bb54d53009ea542cc852e350b679f60e72f3fd7ef59afecd204e2a7b9f"
+      "source_sha256": "8ebd23c4218eede2d94df21a2186f8984dade3ad2b5eed178754c00767bfd66f"
     },
     {
       "path": "assets/agw-docs/standalone/setup/ui/gateway-config.md",
@@ -1262,9 +1346,9 @@
     },
     {
       "path": "assets/agw-docs/standalone/setup/ui/launch.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "1f16762d5cda474fe104bace188cf40183e74b2ec1a72ef4b14dbfcc55df8aef"
+      "source_sha256": "02eb192612ce112f1d52693cced7a1426d62378e749fa187d64c33a981636456"
     },
     {
       "path": "assets/agw-docs/standalone/setup/ui/overview.md",
@@ -1286,21 +1370,21 @@
     },
     {
       "path": "assets/agw-docs/standalone/setup/ui/secure.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "0373e265fe4ebc5aed4047a374fcbc29149acdda8c38818dfbad19db4aeb6817"
+      "source_sha256": "e51adfbc9b62e3564653d6116974e748e61729ad83c306d8518fddbf40783369"
     },
     {
       "path": "assets/agw-docs/standalone/setup/update.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "075094c0b8f945d6b506ec431ce36cf61ce31bd593b5c8de4565276cf8350ce2"
+      "source_sha256": "403f9ed98575afab15b0e52b8e99a64540ad7a9107b4e7e5a5f1ccb05eddbe5c"
     },
     {
       "path": "assets/agw-docs/standalone/virtual-keys.md",
-      "owner": "reviewer",
+      "owner": "translator-a",
       "status": "translated",
-      "source_sha256": "73492197cae5e27eec006774c9017fd8210bd539e5e51d2b1446245ec2c95d8e"
+      "source_sha256": "7389c08e9542bf16340976050f2657b084fb357befb3ad40315870e8388b78f7"
     },
     {
       "path": "assets/agw-docs/versions/agctl-catalog-cmd.md",
@@ -1322,15 +1406,15 @@
     },
     {
       "path": "assets/agw-docs/versions/keycloak.md",
-      "owner": "reviewer",
-      "status": "reviewed_no_prose",
-      "source_sha256": "9ab9d270ff35a38b79c5bd9452420d7df249210b4b23a53061e0e84d3f0ee9da"
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "b8e2ec38ed4e8d84c5dcbea7ee10bd33553131ce472dab59a0c500750c85807e"
     },
     {
       "path": "assets/agw-docs/versions/n-patch.md",
-      "owner": "reviewer",
-      "status": "reviewed_no_prose",
-      "source_sha256": "1d232a476cb25c85efac711f8c3c602e5fa1dfdc946231aec57730bb0914c81a"
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "d0eda9d7dab679c084b5f59871c28f118d3e2ee616bf4a04332d8fe3b53e4ca6"
     },
     {
       "path": "assets/agw-docs/versions/patch-dev.md",
@@ -1340,21 +1424,21 @@
     },
     {
       "path": "assets/agw-docs/versions/patch_n+1.md",
-      "owner": "translator-b",
-      "status": "reviewed_no_prose",
-      "source_sha256": "d360f175871bbd2a1407a0cf9c774462686132708e3f310f31ad359e3b467dd0"
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "e25e8b31e095a7872afbd778441b18e1ea0b34c7c77b267638e5bcedc3f766d9"
     },
     {
       "path": "assets/agw-docs/versions/patch_n-1.md",
-      "owner": "translator-b",
-      "status": "reviewed_no_prose",
-      "source_sha256": "35abfc400075369fe8946a5cd2b9db9d6aca51e17f5fd0fbd4b9e24b989c678a"
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "da5ce228d1a2d3f95bb37c1523de2958f990226ed1caa21fb14297e2c28db987"
     },
     {
       "path": "assets/agw-docs/versions/postgres.md",
-      "owner": "translator-b",
-      "status": "reviewed_no_prose",
-      "source_sha256": "ebcb562827b0bb52ea2b1100bd065b5142c3e4ca1b61ce73aa0fc09aec1bc9f8"
+      "owner": "translator-a",
+      "status": "translated",
+      "source_sha256": "3591a88f385bb4711edb2bf6d7ae34e468b03203efd15f6868a720db54429d4f"
     },
     {
       "path": "assets/agw-docs/versions/release-tag.md",
@@ -1364,9 +1448,9 @@
     },
     {
       "path": "content/docs/standalone/latest/_index.md",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "84e5e7e9ac835ee6559b03813626fb1109ca097f03def8e0a231918f2d2d7f02",
-      "owner": "pilot"
+      "source_sha256": "587d9919c027a7b7f199995c48ff5a8195e31902a9482ca2d2c47703b4fe450e"
     },
     {
       "path": "content/docs/standalone/latest/documentation/_index.md",
@@ -1388,9 +1472,9 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/about/introduction.md",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "64d24de8b3e17ca8ff5d5c37212289f9d86fad9bbe62f51d562381932cfc3004",
-      "owner": "pilot"
+      "source_sha256": "0b292ba6f8c0ac238d362effda376ef683c2ea31f5ee2358bb28d996c87a4dcd"
     },
     {
       "path": "content/docs/standalone/latest/documentation/agent/_index.md",
@@ -1402,7 +1486,7 @@
       "path": "content/docs/standalone/latest/documentation/agent/a2a.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "8367658f60fd1c9ab2a6f648c1bac6ae40a1f76f6ac0b859b8b86079721b5e62"
+      "source_sha256": "9ce20c15f2308ead082ffc3e1e6b355581c3d8fa6a8c3291863f5d1a842adc80"
     },
     {
       "path": "content/docs/standalone/latest/documentation/agent/about.md",
@@ -1426,43 +1510,43 @@
       "path": "content/docs/standalone/latest/documentation/configuration/backends.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "e41c34203dc4caaa18f7f661cf86877c25fdfa85b563a2307086c04dcdfbeace"
+      "source_sha256": "4f241baab1337a37214e11dbc02e94d3d8886c4120272daba75342e4f2f33c8a"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/callout-proxy.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "fb17002babf588bae8cff895ae61d7d96e8fb0ec2dba4c239029171ac5ed03e7"
+      "source_sha256": "32d8af6c88fe3238d64ead56d054efff9c65afa8139c0bb5f5565cf934ffe5fd"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/egress-proxy.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "0aa31b6580627fc0a5173a4546103884fb083b95609c2807e5d64b61ad5d6b7d"
+      "source_sha256": "adfd48e702e9ee86c2b64a7f739bb72b73a5dd45a632216b039d29373384c97e"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/gateways.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "9e19c702f99000a63dce36e9a001f6559f40dfe4d55bf8aedf2c6913a6e7ec74"
+      "source_sha256": "0d831d3be5c31e23e36e29819e71b0e2c9a147ecf562193fc4d1583ece78ae6e"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/import.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "31aafe09b7da2f85b11acddeb73a888ee8f6f37b090c1ca8028708539c625664"
+      "source_sha256": "b086779a870720e9841bcdce0ca3a2647d48ab0e6c523f8147cc8e997fc27a2d"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/listeners.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "57c383f95124bbc8e36dd67efb9b8529523ff09358f217c35add7e2dbc9fbe1c"
+      "source_sha256": "e089dbaa3b1b93f3a5502f2675c052df50c8f7b292d669075d1bec89caa66a31"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/overview.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "7e349262dc73912019700beb45056789d972f621b4f13d818506e50d9e870f7e"
+      "source_sha256": "7b8f7726f9c5d2469e7fde96349a23991ba1e95ac3d76a94bc5cf1604b8998a5"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/policies/_index.md",
@@ -1489,6 +1573,12 @@
       "source_sha256": "1f89e5b5336a7f87530efd97022176d24dd0f4e9c961b547722e8ee8436e44e0"
     },
     {
+      "path": "content/docs/standalone/latest/documentation/configuration/resiliency/connection-limits.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "1a947d280aeef5b9d72c6b13a8ea6892931e118706548d644dfa4f74eb262ed5"
+    },
+    {
       "path": "content/docs/standalone/latest/documentation/configuration/resiliency/fault-injection.md",
       "owner": "translator-b",
       "status": "translated",
@@ -1502,27 +1592,27 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/resiliency/rate-limits.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "e8a84ea6f9b3c4d490136dbc1ed7b307ec6e3e6d2a548674efec5237cb78121b"
+      "source_sha256": "ffc19feda1781ef40cc496c5e1d8aa2fb86f690acea4b6d616e894f5c388d53e"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/resiliency/retries.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "3844163541d3094c7af8378fc91dbc51c50f7c14f3f8ab0957020fc213db4b75"
+      "source_sha256": "de2da13765f808e30dbf3481ff14e856dc2b216876dadc762ae9dcfcf4ffbc8d"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/resiliency/timeouts.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "d2b085ef85825e5f3d82087cfbe6401c47d65122988de8eb788619d2c69944a5"
+      "source_sha256": "1068473de9873405adda385d7dc88af0cbc9f528f21b66629c7e940164645c08"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/routes.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "b56d347338637240e95669cdb1d47262734e51e0629e0083ec006005d2fa5c6b"
+      "source_sha256": "0eae135ab68a09e8049354c7747c966d7fb2ec18386b556c0e0ee284a1d9799f"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/security/_index.md",
@@ -1531,16 +1621,82 @@
       "source_sha256": "2988ab38b28910d624378e2f98ee8cbf99d835a0d29bbc843cae7746dc6faeff"
     },
     {
-      "path": "content/docs/standalone/latest/documentation/configuration/security/apikey-authn.md",
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authentication/_index.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "d8fa991a50d6ec621502df9e7ffddbeeaca9538cb3708934fccb45fade7faf10"
+      "source_sha256": "e6f149e6c9624111cfc830e1b46fe407b9ed0a8f0781aba58d3c7b2b69681d9c"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authentication/apikey-authn.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "8d26bff421b9b6b3650a589254b2f0fb335a4a6fabad73f4a17930723ea33696"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authentication/basic-authn.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "039c5f6de2977149c598cb1220235200158a45252bac5beb477339ba6c87de7e"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authentication/jwt-authn.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "ae1ddebe5fc3797d63d301470b886631147738bb4d5d6bc4eb1de3f6d25aaa8a"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authentication/mcp-authn.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "65fe62b842e9725a4d02cd58e114325113e3603112045711b7f32302083e7b31"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authentication/oidc.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "177f58875333e3c7506e567a96dbdc189aff8952f6e56ec466c3e75f1aeb6323"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authentication/virtual-keys.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "74462e61c1490fd1c12704c25f605f4efff6510df1d5d5c942adc024f3066ed6"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authorization/_index.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "a5641345ee2cccf438f277a2f46c93e040453837d5628b53f4ded40494dbb10e"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authorization/external-authz.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "2a3906af2a36beb4bed8bd023d94da0ff5fa78e9ee210e4f2a73ed10ec117876"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authorization/http-authz.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "b26075227587b3194fef8bc17634c241563f85bbcdd85312b3c50e867806fcb1"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authorization/mcp-authz.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "e16d2f9067b47509a233453ef8d252eac00e52c02733109dc693ea83a5cafc93"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authorization/network-authz.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "5567e7b24bb5c027d504b8df8cea034444a6a9e9f5e56d41870846115a6f790f"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/_index.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "2d3211d751e26c6af26f54323d422b061e3322a6d1ba702fcf7246b2c6973c3c"
+      "source_sha256": "c3727fd74691060aba2145eed022fdf2c2709ad63e422afef78fda35b209a24e"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/security/backend-authn/jwt-sign.md",
@@ -1636,85 +1792,49 @@
       "path": "content/docs/standalone/latest/documentation/configuration/security/backend-tls.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "3dcd76d7e2407a41f3e175d61ee1a885a641a8898c374768f350c382c27a9c23"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/configuration/security/basic-authn.md",
-      "owner": "translator-b",
-      "status": "translated",
-      "source_sha256": "3b9040ef8260256dedf68cfe4afd4a781a50cb88239b9297a2e4663e5333da26"
+      "source_sha256": "6e8687e93e60bdd9828268886a22310cebc9dcb9c514c9e2928f1cfdae1d9349"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/security/cors.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "aec1038f767707cf403f7179ae56dfc8877dc41c194da0d5c6e0eb439bc3cc0d"
+      "source_sha256": "c93c03ba4ede3043c862c53cb8d915fafc9fc4c2c6bc982301a3283521615f9a"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/security/csrf.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "72135988b1cbe349fc18dbe00ef2e2b7f9945f151ca054422431fc490e98c834"
+      "source_sha256": "b0a3c559208671f43217b12bd19515f415440a97ca424dfa3306e61f31f2c873"
     },
     {
-      "path": "content/docs/standalone/latest/documentation/configuration/security/external-authz.md",
+      "path": "content/docs/standalone/latest/documentation/configuration/security/path-normalization.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "063fb476c05a96638a7ec3d29efb6799a90bb1eecd64139fb35169408ff2ed4b"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/configuration/security/http-authz.md",
-      "owner": "translator-b",
-      "status": "translated",
-      "source_sha256": "ccea60849a775cb25bb90b8c81e4b1f643c4b188a3e72d194c47924ee1de5055"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/configuration/security/jwt-authn.md",
-      "owner": "translator-b",
-      "status": "translated",
-      "source_sha256": "a0475b472091038bbec521c36ec4761b498ab427702c7786970b1c0219b25c08"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/configuration/security/mcp-authn.md",
-      "owner": "lead",
-      "status": "translated",
-      "source_sha256": "1b57d204a3136a1da9952ed22b0e45dbed291ebce8b00d008951a0d402b280f3"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/configuration/security/mcp-authz.md",
-      "owner": "translator-b",
-      "status": "translated",
-      "source_sha256": "357ca58d1cf9547bb53359d3182f2c7b5dc2f7ab192410c1129fb0be55e5fed5"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/configuration/security/network-authz.md",
-      "owner": "translator-b",
-      "status": "translated",
-      "source_sha256": "a0e8a3615a50f24b29e7b87912a33fee987ae5b4498f8c2ba8d96b9e8d1b559c"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/configuration/security/oidc.md",
-      "owner": "translator-b",
-      "status": "translated",
-      "source_sha256": "9b6933a545e4e241fa5ecae3c4d0fcf4007ecb19e30eb08063fcb049f4250a0b"
+      "source_sha256": "603a87b9b834b7af5dc0208d4f96d53fded02ff62ad80e1681bcb2e3b0a0da24"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/static-configuration.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "6ec39aaf6a4a9d80e07b91d9c3821362e91859e21fff98e214e1ce741ddcbd16"
+      "source_sha256": "84c0f40af9e474871154b450d33c4e36ef2d0a26ddbd469fb329855d60a25a62"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/_index.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "95af9b35423f5b0c459cb9aadb826ba9212e729677258367f684b7d203fe6c26"
+      "source_sha256": "e780f958a1eafeb49b623f1929f50541552da1ac85574c12e9b983d215f4ab6a"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/buffer.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "abf7ebc2500f987a50c1c2b871697a9449be5fb680a62976ec2f6ae31d73aae2"
+      "source_sha256": "ecd1539473d98db12bb9582d2b58b51667c2fa1d5e4522e3b742424c1a2fc807"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/compression.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "97aecbc969b78860fdcd7ae3451b1339cf6cebd75f5b2797bfc5b8fcea68cd91"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/direct-response.md",
@@ -1724,15 +1844,15 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/extproc.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "5fb3b5ba43d2697e173513385a9a765cd7369823cfe8b46cfb4bc8e086dbcafd"
+      "source_sha256": "1f03878d11956b0304447c5598b5c99d32daba7d75ab1b67ec752e7f0033b91e"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/llm.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "8576ea618dac09033424d77e227653439c981b52f21ec5561af1ad109d603fe0"
+      "source_sha256": "3aa9cef54e641478a9719d9c34085592724cd91b30f4c741e32b516cc64cf909"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/manipulation.md",
@@ -1742,15 +1862,15 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/matching.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "b0fb706920b184c563ff24c1563fd3c9dc2fe6a40da0ec3f6ddca2bff4e9aab8"
+      "source_sha256": "663fcf0b18a994f86f9a61f5783291f5a5e7c6613aa807ad2f476a544b42f940"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/redirects.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "ff2dd5c9a410de1d59939860c2320ee2ff0aacfd6cde8875004c4690357387f6"
+      "source_sha256": "5310470c36f3961c4e084a387569f7656b7f417682f309d7184c279b58231a09"
     },
     {
       "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/rewrites.md",
@@ -1768,7 +1888,7 @@
       "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/transformations.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "6c2741416ca0b0d0a6eee1f0482753f460ea98d95a1246eab0c6ba50d25f4fc0"
+      "source_sha256": "5fffc34deb8acbcb483cee61d591055fa3f4a9b346dec9c54225cca72ba2051f"
     },
     {
       "path": "content/docs/standalone/latest/documentation/faqs.md",
@@ -1784,9 +1904,9 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/about.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "0c278675f423a5dd82d51e75d97bbea23760f0195c81311dd4b836c427d34340"
+      "source_sha256": "94da18f88d8475294894aa2181a0aba4bf30f5cd68b8d823c5a84c0808d2c877"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/api-keys.md",
@@ -1808,39 +1928,39 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/api-types/completions.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "b6be83d713d3bb151dc656a528f9f1783665bf63131072ca619355f82ee4a31b"
+      "source_sha256": "5c4ff370d23d52c4d74dd981f6e9f1d1a19de6c711aa2441b995942747807aa3"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/api-types/decisions.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "d558748ad94f9c6d935afb69f0d77c4327f3dbf79b5d247daaf4b4a3c1c7afa3"
+      "source_sha256": "594a2adf0ef614fe93522529a507192658a9e8d467fe77bd8a577e89d669ee73"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/api-types/embeddings.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "457b651924618f02640af2f6efabdc2f5dfc4c22288d3550e3316845587a3327"
+      "source_sha256": "61b6b620274a5cdd157b0c25c4d7bb0e1f8f408bb61b025af3c8cdfb54ec317e"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/api-types/gemini.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "be68d6dc8c366ae6d778720938b281f6b213b441dcb13a265626b22b1dbbc91b"
+      "source_sha256": "017fd6dde98822a26689023833443432af2620f657da4594fff1aadf83aa1ee4"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/api-types/messages.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "25300fc6f597f82487e21bc832a521d2597f287a93a7ab29cad7b8026dbedf23"
+      "source_sha256": "e4a69d7ed620ad4c3a667b8f943902a986443cfc127918825de8b94208ba235a"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/api-types/models.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "89dcd0e060fa668efd446977d41c740ec0a0ff5a17bb25a91c7a0c73b5207c3f"
+      "source_sha256": "b0ce49b4d88e0264b9cb01fe9d8ab144d6e415b8a2099a6a4b65fed4054aa275"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/api-types/passthrough.md",
@@ -1862,21 +1982,21 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/api-types/responses.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "4c0ee68a080b1b7ea2e2bca5c884fea820d533d12a85637e29863fec555e9000"
+      "source_sha256": "4079e961a1b21ad8c3803aaac7754c0943fffe6b7447fab680caa50cb733e4e6"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/api-types/token-count.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "7d53d0db5b9872f2177f6bda1054828c186bd4ca385ad07701bebf352449e284"
+      "source_sha256": "1bd0711ee80838945468f81c61fbe1cfe518fc494ecb9db88d68273690de3d3b"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/configuration-modes.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "64ea623843f00460db857db6d380872e5b878a29ade660a210efd2ffe39b1ba2"
+      "source_sha256": "1367213193209502914fbb196b9f544c15d0e07d0e9c3326123445ae993ce0d8"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/cost-controls/_index.md",
@@ -1892,21 +2012,21 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/_index.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "c633de7feb3266226846de57659ef85d7580bf8a229c92913e979fbc4a4ef91c"
+      "source_sha256": "1129cb3e9a88889fa987488e176ed68ed124c5cfa1ad199df98a189263dc5e9a"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/per-key.md",
-      "owner": "reviewer",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "374d27f77f304575ddfd761ebb59f2e40aee5b4d28773e0044b90d4623b8b255"
+      "source_sha256": "20ca70c4df983f4b2e3129832d0ce49a7135bd9ae46ee9ba63661bd5ea6d68d1"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/rate-limit.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "220ae4341dccb4cb7e6e9dd36e5a3637b684296ae924c9a02582ca356a91d0ac"
+      "source_sha256": "b8ad27e55fb0e8fdebd743979f9737a250ba90c34fc6e04561f25459159f45da"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/cost-controls/costs.md",
@@ -1916,9 +2036,9 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/cost-controls/dashboard.md",
-      "owner": "reviewer",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "90a6e3a3aa1affb31bb1fa912c590e3b2745cb107977a863c0c214193ef53ad2"
+      "source_sha256": "87062e13b811321fe4a895d37fd2ff292e460b33d5657d247467491e3b5c03bf"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/cost-controls/virtual-keys.md",
@@ -1928,9 +2048,9 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/inference/_index.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "0c210990acf889d963e09aa9d7e98f37ba10965f77d5563abca029f8db2ed90b"
+      "source_sha256": "065a2f41ee50fa397228f66a2dfcbdb1fffa80e66509bcde9dac3ca2db5340b3"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/inference/benchmarking.md",
@@ -1940,15 +2060,15 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/observability.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "65fe38295abd8f1ad76dbd9e93093f0b291ec73985b8007a874f4e13db83d88f"
+      "source_sha256": "c30f1c046c4af6b6e24261997d829160db5d6d474f38cf27401372399062b40b"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/playground.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "7868f925a4d79a3e9f0d0c48f432e126577427733617dc45164433382bac07e0"
+      "source_sha256": "35779801d3fe4659cddcbc3ea8e961e4f436972ce0ec97c5bdb40375ff408f79"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/_index.md",
@@ -1958,51 +2078,51 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/azure-content-safety.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "cca6709be39a286f6b72dec0934ad601bb380c2c934b0d8d564c04503a689019"
+      "source_sha256": "e8ba94e8f7a38e9d9c5d962ad082cacabedaf604f4c299ec7982bef0a1ce2e4d"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/bedrock-guardrails.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "85e74924abf313940879cae8686e939ace75800d6e70979de7a5e8fe2f820050"
+      "source_sha256": "d096c4190fb4c9d91901a787e277016161c21f50b8cf0ebc64ff9ad3d36c0c39"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/google-model-armor.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "fba5fa94d6b1c7d7000cb4e55100281686bcb111195512c87345fdf2b8d5bfca"
+      "source_sha256": "b0d1116e6864f9a91b4f1750d6a67770eeb1cfa4fed8eec074db4b31eeabfa50"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/moderation.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "1f728b75c46b041b81b619a21b3d10cfa4c354196926e697e084033be1677527"
+      "source_sha256": "24b0b25a8a6f9945e7a18a51543578986e254690f71d9a4ec8c98cacbd7ac5f5"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/multi-layer.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "b02547ee02512e5dabba62527f640949b81e7e5e5362d140a1c7273a752b9943"
+      "source_sha256": "024d62d512ca799cbdbbdb3da40d0d2947d1e9771d26780e71931cdab7eefd90"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/overview.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "4b44f0ca7ddc0c20dfa839e925e41d0327cb4240ecb7e8eda82fb6c1e92839c3"
+      "source_sha256": "07ad6f3f72169cb5813fa821d4022c72f1a22a328d3ee2182a1e20d9978b824a"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/regex.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "dac2c754c4d94ec9776669dfc86b730eb2d2e2b8b48a85549cebbc8b6267538b"
+      "source_sha256": "64029c069ad4a70dbadb595ce6e9bb897609d355dd13f08aa32c17a0df8f5b96"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/prompt-guards/webhooks.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "67e596e5aaf010e06f3e55bff21bc052cdcb55aef96de768faf2da8c97b4146b"
+      "source_sha256": "7fec02c1cf307db376a370c50f5303eee0c9ba40ed3e284c82073b454712519c"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/providers.md",
@@ -2012,15 +2132,15 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/transformations.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "71c9f348d1635c4c7576505d3a9ae701a2f59e48465dd7946bea7d3931f3307e"
+      "source_sha256": "3734eac65106ef94b008bbc9f292a5c5cffccdfd2358cdb5543d97e5dfe6d4fc"
     },
     {
       "path": "content/docs/standalone/latest/documentation/llm/virtual-models.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "6591d2089b3b63035d96bd7dcc669c00b0909d3467dbc1891966fefba945d786"
+      "source_sha256": "04b869befe22fc6aeb84ca91ab71919bf6ce4d215e37b334a1f83cb3781e2bc4"
     },
     {
       "path": "content/docs/standalone/latest/documentation/mcp/_index.md",
@@ -2044,7 +2164,7 @@
       "path": "content/docs/standalone/latest/documentation/mcp/configuration-modes.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "26b4e04b963327949aac328c93d2969ea400d52865c00251af4eca8bb4991fdc"
+      "source_sha256": "fb17040b37f8a858ed1887675da4558455ec8df258a9fae6898c882d201ac045"
     },
     {
       "path": "content/docs/standalone/latest/documentation/mcp/connect.md",
@@ -2068,7 +2188,7 @@
       "path": "content/docs/standalone/latest/documentation/mcp/guardrails/cel.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "9cd251ef6eb943c5774838c0883299df8dfbdd9fde2d8f43de412317bbc55ce0"
+      "source_sha256": "1492064928371dc3b720a61620751b3ff14496acea8da9a35c1bb77df3ec93f9"
     },
     {
       "path": "content/docs/standalone/latest/documentation/mcp/guardrails/processors.md",
@@ -2080,31 +2200,31 @@
       "path": "content/docs/standalone/latest/documentation/mcp/guardrails/setup.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "c8dc492535540e8db7c85a029904ec01141e0a64a5665c0aa904a003a29acbbc"
+      "source_sha256": "87a3af84a867ab5caf7d159209b438ab8c8a4a75b8094bdd683294c6d4d3fe2e"
     },
     {
       "path": "content/docs/standalone/latest/documentation/mcp/mcp-authn.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "ed798bdb14273aa0611b90cf66548fcfd82c95b545788b471de1b48dae0b5226"
+      "source_sha256": "b1619c4df4dcf5a43b30df5bb11b08fe1aa3ec70582e864abe54250c2742ce3b"
     },
     {
       "path": "content/docs/standalone/latest/documentation/mcp/mcp-authz.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "c68fb00a1cb75fe577747a52a949fb7c458502b4e3673efea5e9e822d620d3a6"
+      "source_sha256": "afb92a8ca14036d53cd46d835934d10567b18f7084d99c8113c5ac6e143e4a81"
     },
     {
       "path": "content/docs/standalone/latest/documentation/mcp/mcp-observability.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "c10d33ac3b2a4484199e717d0bf6a0430cb3dccf9721415af17df46340a79695"
+      "source_sha256": "04f4b6e83427a44a6c77edbf7749a20359c917c294666d171ee4df33b869fcdc"
     },
     {
       "path": "content/docs/standalone/latest/documentation/mcp/mcp-target-policies.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "84444fbfaa297e70a0b33fdcf2bbe054df8d06ebb9c8a88b3b439465b032a8ea"
+      "source_sha256": "32c054cde37f955dd253dcbd44c531202ef58e81d96e67f88d9f8828c9827abc"
     },
     {
       "path": "content/docs/standalone/latest/documentation/mcp/spec-compatibility.md",
@@ -2128,19 +2248,19 @@
       "path": "content/docs/standalone/latest/documentation/observability/access-logs/database.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "a894ea543c512513f35ce581af652f0186392bd6754d71fb2511f90ecf363a16"
+      "source_sha256": "755fbdc8daae281b4eba16960d01e664e5b27ebd78619dbeb12378fc744f5152"
     },
     {
       "path": "content/docs/standalone/latest/documentation/observability/access-logs/export.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "d694e1598010de868833acde4dcacc49937e0b05989aa8fa3201e18c73abe176"
+      "source_sha256": "da8f8569b82125f859d5ab9ab04499997c55665b73ce53120ad40bb88b4993e4"
     },
     {
       "path": "content/docs/standalone/latest/documentation/observability/access-logs/view.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "e8a4d364e804e2af242ba76c39791a73a04476bca1e9b6c15c7be449784e45d7"
+      "source_sha256": "9c9f777d02e2e4f1117931921576fbd58f3e065b75782dad61d201fa03034c1a"
     },
     {
       "path": "content/docs/standalone/latest/documentation/observability/metrics/_index.md",
@@ -2152,7 +2272,7 @@
       "path": "content/docs/standalone/latest/documentation/observability/metrics/grafana.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "8e4d5831ab928caafba0a36979767afe05c6f1d3c2919b5007685a3b99886a4e"
+      "source_sha256": "03cec5c41907aa201449abf6447199f703fd18142e232cccd37c966ed0367b70"
     },
     {
       "path": "content/docs/standalone/latest/documentation/observability/metrics/overview.md",
@@ -2170,7 +2290,7 @@
       "path": "content/docs/standalone/latest/documentation/observability/metrics/reference.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "9730d1a11b51f73c947a2e28916ae59eb65e94dd9698861a3cd24b057264de9d"
+      "source_sha256": "aa9b6351e33e9d86afe87b1508915cbfbe478c24816f8606eb5751b2bcd58077"
     },
     {
       "path": "content/docs/standalone/latest/documentation/observability/traces/_index.md",
@@ -2212,7 +2332,7 @@
       "path": "content/docs/standalone/latest/documentation/observability/traces/configs/otel.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "ae71c501694a5e2eb514fe5aa4a3c64ba68e012a536a23e6c3a2e555f8efb8b2"
+      "source_sha256": "30801479151713a558651540145ed602419d402fa0baa84581d7edc61af1f7c5"
     },
     {
       "path": "content/docs/standalone/latest/documentation/observability/traces/setup.md",
@@ -2264,9 +2384,15 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/quickstart/_index.md",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "84312c8c652cde57ae00f49613430994e0adca9f95a85439320812fcfa69f299",
-      "owner": "pilot"
+      "source_sha256": "d2bec7d30f5c3bdcb34b837a7a2bc4a9676a02032dadadeb8423f180f3b0d151"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/quickstart/ai-assistant.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "67d22758ad88595eee924b00397ffebff4348001d0b8e1c4f4a163baab95b9d6"
     },
     {
       "path": "content/docs/standalone/latest/documentation/quickstart/llm.md",
@@ -2300,27 +2426,27 @@
     },
     {
       "path": "content/docs/standalone/latest/documentation/setup/install/_index.md",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "c75d0bfff8a2ccba4a75321fb1cde0bbf34e74ee19c35ac75158e77cbe96625f",
-      "owner": "pilot"
+      "source_sha256": "9f4a82dbcd4efad7c063dc3ea8b7e6dc8aca4daecb88fc39c92b3bff7cff1434"
     },
     {
       "path": "content/docs/standalone/latest/documentation/setup/install/binary.md",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "4691588fbc42f4d7166096c31f4cef3f6b11d8efd9d0f13a0b96a37f651417db",
-      "owner": "pilot"
+      "source_sha256": "139628c26db06b623ecff300c18bf1985c83e0b8e06a77bdf19071a4e87d812f"
     },
     {
       "path": "content/docs/standalone/latest/documentation/setup/install/docker.md",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "62c0dfd9c6d631aa847f61a68c8d7b92d4bd40ac0eaae164573959a070446e97",
-      "owner": "pilot"
+      "source_sha256": "77fb205dec32f92f077bb48ad88f41a352953215912c137e014440dfcdc1b904"
     },
     {
       "path": "content/docs/standalone/latest/documentation/setup/install/helm.md",
       "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "06bee8d76fd448ef1a29f8ea556dcfc2e8014220c678a33c0e5a719637de3ff8"
+      "source_sha256": "895b91c7be67573c82fd36e7cd7987b886f62710b703902696d575d7215e5485"
     },
     {
       "path": "content/docs/standalone/latest/documentation/setup/install/kubernetes.md",
@@ -2378,57 +2504,57 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/auth/_index.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "9e33780c60d540237e9074dc7160e08f7456e8dc3430e909caa92f0c0ebee10b"
+      "source_sha256": "1d37880a989d36a3b0343c7b57e8ba4cd401fc5131ba27182ea7dfdd646db817"
     },
     {
       "path": "content/docs/standalone/latest/integrations/auth/auth0.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "bc4e628cf86b63c773b3e240d97b79a381153e9d92b42a28dbfa0f9f8e6d2b16"
+      "source_sha256": "841a396b9216a891127e33c3254268975191150f1c87f318c968bc3818d417b5"
     },
     {
       "path": "content/docs/standalone/latest/integrations/auth/authentik.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "5c2c8ca7c24cfa1f97d5f093e63e72e205986b1f0eb0fd9e2440ba52858c4e83"
+      "source_sha256": "c3fb0f0f57b10b7f86373b57a49528154cae470b4f13ceedb0c916da6033ed28"
     },
     {
       "path": "content/docs/standalone/latest/integrations/auth/descope.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "4d05912eb2809da7dfc785139c18db764847773d7bf0d6a56809ba7e8066b86d"
+      "source_sha256": "ab5404b0509a839def3208db96672bde6acc36c308d4e8ed8dac941606d7063d"
     },
     {
       "path": "content/docs/standalone/latest/integrations/auth/entra.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "b1a55b41ce234cdac28665093d661279d91d42893559864ffa9cb27e1ce2c0c4"
+      "source_sha256": "79293d3684f1cce6eeeacbd4eaaa6435b5e9b80a30705ab9bc3cb20ba8dd976c"
     },
     {
       "path": "content/docs/standalone/latest/integrations/auth/keycloak.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "adcbc823c1bdd5160414a40bdaa92b548cce79bc988b94b512cbaeb334ed5a48"
+      "source_sha256": "1e6202a1e270d6d1d113a868cff06b1893602f3b0851899b41f249a32561ddc7"
     },
     {
       "path": "content/docs/standalone/latest/integrations/auth/oauth2-proxy.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "dcf62b3a35e2fa7c417db3b20b79ce2033646a38811f8e0f06c33ca33070a0bc"
+      "source_sha256": "2bdca5f6e3bab43c6725230d91ce3a70a424fd606f37d8208de54b7ee190efba"
     },
     {
       "path": "content/docs/standalone/latest/integrations/auth/okta.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "328b7482180cf0201ea140160cf2f86a93c823f2f5a2beada65af3da8540ddfc"
+      "source_sha256": "7c9228d79acf09ad1c50ef81fe79052423723d985564d897348b0e7eeab01090"
     },
     {
       "path": "content/docs/standalone/latest/integrations/auth/tailscale.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "848c3e91c84f639ef7adb103eef729c46763bb26ef417910580dbe8caf56fc48"
+      "source_sha256": "c3ff2a1f743649db16d45634ba3df973f5f3c313ed0175405d4ac23f7a6fcf9f"
     },
     {
       "path": "content/docs/standalone/latest/integrations/cloud-providers/_index.md",
@@ -2540,15 +2666,15 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/guardrails/deepkeep.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "1588bb569b74d22ca4ed107b040c7beb2f1b5df8f2a875a5e6e4955454bcbbeb"
+      "source_sha256": "433c46caaf245a349374c357d4f2c3ba6fa796a90ff4fb3f63a729abb141fd93"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/guardrails/jev.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "bd759f66c2765e4bd295527b20c5c774ac5386a99074abb5d5fdd65c457965a4"
+      "source_sha256": "e31fc8b49f3141341b63824f9e24a48ef569b960b7900a539a2c70b78d67c029"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/observability/_index.md",
@@ -2576,9 +2702,9 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/observability/braintrust.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "04909e2f88c9aa7da627063b878988438a843e44d2d861d3ef5767de3b5a5a76"
+      "source_sha256": "174f1d039cc17cff98a710cfec4dc737ed2dd5ffbae4f420e269ea351155d92c"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/observability/datadog.md",
@@ -2588,27 +2714,27 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/observability/langfuse.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "e757e7b2684324f8ec09990d5844db150607dfba081afcea3a099f1441d86526"
+      "source_sha256": "5fbfcd3177ef745cff043585e88cfdaff8cc42c70f846819365c8b73d47f2341"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/observability/langsmith.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "743992dd1001e99c5feb6d0d934bd4c8b64e2331a83699f265564961e11a5523"
+      "source_sha256": "99222bfb3280e254aafb5e5bc791492ad76496fb23596b1e4b347f29eac43070"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/observability/phoenix.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "aa44367baa0d1ede72b30d8ec9ae1dfe41d3cd1ba0816ff87c9e905870ee5a0c"
+      "source_sha256": "8befebb29556aa54624237e24d8e409ad360d08a2d0e79dec3b8cbb93bfd5e0c"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/_index.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "e011b21ed8a086fec829285873ca2268dbfcb6931a8a3ea2bab88fa31060451c"
+      "source_sha256": "fa03cb9ceef8ab7f6de82d11febc26daf0c1cd6b081781acc3ccd7f3151674fd"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/anthropic.md",
@@ -2618,9 +2744,9 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/azure.md",
-      "owner": "lead",
+      "owner": "reviewer",
       "status": "translated",
-      "source_sha256": "1f79f9d5980e645a91a50b5a71c6359922ce2f1451fcb8724f6054c38c17c7aa"
+      "source_sha256": "61d086f1a117582c8bb2aae21268cfcadddcec08b741418e32f32ee5d55ae486"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/baseten.md",
@@ -2630,9 +2756,9 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/bedrock.md",
-      "owner": "lead",
+      "owner": "reviewer",
       "status": "translated",
-      "source_sha256": "8e82ee852c4fc2dfce4b239918604da2c51e1396011d5fd22d5e4ecf9786a0ad"
+      "source_sha256": "09cf204aded6bd17f84982e5d707572fccb81fff4d6ff687ac30186582c5ee9c"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/cerebras.md",
@@ -2648,15 +2774,21 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/copilot.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "e8b9171a16bf63ab021d721d453ea2f9a5c82e23c7036225e1bafb6ae614b6f3"
+      "source_sha256": "40bc39addc786b1351e16afb632f31890cd17c788119b4368d75c1c6246169ab"
+    },
+    {
+      "path": "content/docs/standalone/latest/integrations/llm/providers/coreweave.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "d936db15f7482f03e48d67c0d9caa7d12b13497563846c843e8a62568441e07f"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/custom.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "91181c408f19b2b361e8aa60d58c98aa312d785d904d2b201fb38cf11027d09e"
+      "source_sha256": "fc07a81224b645c54f3edfdd0873985bd943980a0798d6a745bb3e7635cdda23"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/deepinfra.md",
@@ -2678,9 +2810,9 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/gemini.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "eced0942874950c08afdb1e8c937e71672b565beb8c37bdf662214fced547d5d"
+      "source_sha256": "28ad72af588cd4ad006101539d3a605f7a593904f609afe234bbe3dc973e7686"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/groq.md",
@@ -2708,9 +2840,15 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/multiple-llms.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "30a80edeafc52609260d7b3c16ac85c22d447950ebedbc5da71cbba2b288277d"
+      "source_sha256": "9a0f37480d6e20be95b151383862f680d0c7c4fd3ef708f0da8d79b64fd09585"
+    },
+    {
+      "path": "content/docs/standalone/latest/integrations/llm/providers/nebius.md",
+      "owner": "translator-b",
+      "status": "translated",
+      "source_sha256": "43123f43ae25556f85d27c949b39496829187375fdb2dbb4288ae20983957445"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/ollama.md",
@@ -2744,15 +2882,15 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/typesafe.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "22c14aa02726b2667afc2018e38b700d2f3a355e942899a70570fdc3c0726cd1"
+      "source_sha256": "351a4c2597cc494c84adaef5192fef04514a6543cd80fec5ffda574299f099ff"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/vertex.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "e235b58822fe2b546da7e639b4bab7b48a4c69db123f5397128c26ad8a8bfa0d"
+      "source_sha256": "2fe160e4245166f7c102857581c2c2f5a56f2dce4651dda4a48989a3f8944b6e"
     },
     {
       "path": "content/docs/standalone/latest/integrations/llm/providers/xai.md",
@@ -2792,9 +2930,9 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/mcp/clients/claude.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "b5f054883ac54dc3a74de370bf645b6f830a42e18669c058971c7e8d57b0a8ba"
+      "source_sha256": "d752a9dcf4851f9afc125eeefc214349fdb255969d80abbae084b691fa29f96f"
     },
     {
       "path": "content/docs/standalone/latest/integrations/mcp/clients/cursor.md",
@@ -2816,9 +2954,9 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/mcp/clients/vscode.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "fb9f374d75ee64937175321535a41860fef3c7fe430ebfe7dc029fa6986095a0"
+      "source_sha256": "026ea6106727df994ec6967e95b46c81237b5a29af366313710c4b4c0dfe17d2"
     },
     {
       "path": "content/docs/standalone/latest/integrations/mcp/servers/_index.md",
@@ -2828,27 +2966,27 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/mcp/servers/http.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "0d73f35142186dabe73c302ca43782773cd37d2b3d44ef5835de760e1847d5a5"
+      "source_sha256": "f2b023b964486cfde5f268d79777ebc4642f7ec0afde79c360727a653a899c93"
     },
     {
       "path": "content/docs/standalone/latest/integrations/mcp/servers/openapi.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "995833c20d38631bd5fdbcd92ee682a6e515f50e881ec0969dc8e25fab5bfb7e"
+      "source_sha256": "d0bf61cdef92f2aebbaa9bd1d3be3d57ce6576292279c881a013e17d566fe548"
     },
     {
       "path": "content/docs/standalone/latest/integrations/mcp/servers/stdio.md",
-      "owner": "translator-a",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "25872fca4ead476aec6d0fcd8a339347861ecf7282a36be5539f723e01431c81"
+      "source_sha256": "e81b3616a3c40615e491ba94df608d7e6804e9722b482f86426aaaa7cff286e4"
     },
     {
       "path": "content/docs/standalone/latest/integrations/mcp/servers/virtual.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "cbdf2e0896f5cf1514fe8a506a71b32ae9cd68031591aac632eeefb4e16f104e"
+      "source_sha256": "8f33b40f9932a2c5a4945e432246ddc312e7fb5632108b59b24fa6d65a061c18"
     },
     {
       "path": "content/docs/standalone/latest/integrations/netbird.md",
@@ -2864,15 +3002,15 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/networking/cert-manager.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "881f06c2c5f3772ad612707938bb794970e27769a0761e0954ff3694813f0bce"
+      "source_sha256": "dca33795b38eebf542af3b3e1c4b9dc092a37e669d744b2c459a304906e982f8"
     },
     {
       "path": "content/docs/standalone/latest/integrations/networking/external-dns.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "96b85e45b821ebbf3c4a9f7880357a4d660946b0b7a966b662b62f390ed60a76"
+      "source_sha256": "9d3705b1bb6c017ff5933a3edaae90155929fbdc7e00690a35fe7b8abe35d6c8"
     },
     {
       "path": "content/docs/standalone/latest/integrations/web-uis/_index.md",
@@ -2900,9 +3038,9 @@
     },
     {
       "path": "content/docs/standalone/latest/integrations/web-uis/open-webui.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "6894a42eded1a21210c81a962a7a200adb8a95c37154745fce4ca9cedc104b86"
+      "source_sha256": "7d30cea106d43d228b1d7740e469982df22aa884d70231888713c76230e886e0"
     },
     {
       "path": "content/docs/standalone/latest/not-in-version.md",
@@ -3050,15 +3188,15 @@
     },
     {
       "path": "content/docs/standalone/latest/reference/cel/variables.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "6e6ba456f422afe830caea89b916f6a0a803d6a5e9e16d2f78a4de2c2d7d038f"
+      "source_sha256": "c27d7a3b9651ab154798f3de7e6bfda5a2750e0768984cff31c7e62f3828ac3f"
     },
     {
       "path": "content/docs/standalone/latest/reference/cel/yaml-and-examples.md",
-      "owner": "lead",
+      "owner": "translator-b",
       "status": "translated",
-      "source_sha256": "b577dda3053113f4e06231326cd5af31e49a1e01cd39cb064666acc08bbcd732"
+      "source_sha256": "4fa765b814ac6d2d44286edb611e49f81660420ea22273f56f9c5a404f086ada"
     },
     {
       "path": "content/docs/standalone/latest/reference/configuration/_index.md",
@@ -3086,9 +3224,9 @@
     },
     {
       "path": "content/docs/standalone/latest/release-notes/release-notes.md",
-      "owner": "lead",
+      "owner": "reviewer",
       "status": "translated",
-      "source_sha256": "d7f4f83507c05a3381bec7013b5c5bef656f382dd249e35c0e82902d34c63ee5"
+      "source_sha256": "220337af85d8bf97cfcf2d4e5c4bd14d356634dad12317c245a0cff6c2838844"
     }
   ]
 }

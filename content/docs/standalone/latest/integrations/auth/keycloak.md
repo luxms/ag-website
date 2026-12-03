@@ -16,12 +16,12 @@ description: Защитите серверы MCP с помощью Keycloak в �
 - Предоставляет метаданные сервера авторизации из документа обнаружения OpenID Connect Keycloak, что работает в разных версиях Keycloak. Keycloak 26.4.0 и новее также предоставляют метаданные RFC 8414 по адресу `/.well-known/oauth-authorization-server/realms/<realm>`.
 - Проксирует динамическую регистрацию клиентов через шлюз. Keycloak 26.5.0 добавил поддержку CORS в конечную точку регистрации ([keycloak#8863](https://github.com/keycloak/keycloak/issues/8863)), но по умолчанию она отключена: нужно указать источник клиента MCP в политике регистрации клиентов **Allowed Registration Web Origins** области realm или передать веб-источники вместе с начальным токеном доступа. Проксирование через шлюз позволяет обойтись без этой настройки realm и работает также с более ранними версиями Keycloak.
 
-Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}}).
 
 ## Перед началом работы {#before-you-begin}
 
 1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Установите [Docker](https://docs.docker.com/get-started/get-docker/) для локального запуска Keycloak.
+2. Установите [Docker](https://docs.docker.com/get-docker/), чтобы запустить Keycloak локально.
 3. Установите [Node.js](https://nodejs.org/), чтобы `npx` мог запустить тестовый сервер MCP.
 
 В шагах используется локальный экземпляр Keycloak, чтобы вы могли пройти руководство целиком. Для использования существующего экземпляра перейдите к [шагу 2](#realm) и везде замените `http://localhost:8080` URL своего Keycloak.
@@ -303,7 +303,7 @@ Agentgateway работает на переднем плане, поэтому �
 
 ## Шаг 7: Ограничьте доступ по роли realm {#authorization}
 
-Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Keycloak в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}).
+Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Keycloak в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}}).
 
 1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую роль realm `mcp-admin`.
 
@@ -382,7 +382,7 @@ export SESSION_KEY=$(openssl rand -hex 32)
 ```yaml
 services:
   agentgateway:
-    image: {{< reuse "agw-docs/standalone/image-ref.md" >}}:latest
+    image: {{< reuse "agw-docs/standalone/image-ref.md" >}}:{{< reuse "agw-docs/standalone/image-tag-default.md" >}}
     ports:
       - "3000:3000"
     volumes:
@@ -417,5 +417,5 @@ docker rm -f keycloak
 
 - [Документация Keycloak](https://www.keycloak.org/documentation)
 - [Keycloak как сервер авторизации MCP](https://www.keycloak.org/securing-apps/mcp-authz-server)
-- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}})

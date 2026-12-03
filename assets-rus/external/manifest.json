@@ -1,35 +1,38 @@
 [
   {
-    "url": "https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.7.0/schema/cel-functions.md",
+    "url": "https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.8.0/schema/cel-functions.md",
     "section": "Functions",
     "exclude": "",
-    "asset": "external/v1.7.0/cel-functions.md",
-    "source_sha256": "e5a5d9f8587e9c6785beb18c5dfcfb928ed2f78be9486d064af8c3b2f1057fdf",
-    "extracted_source": "translation/sources/external/v1.7.0/cel-functions.md",
-    "extracted_sha256": "90f17405d1d403ebdcdc74bce24323ccc0447b1e972aea7249398a98d15ae918",
+    "asset": "external/v1.8.0/cel-functions.md",
+    "source_sha256": "3c60674b3db9265a7f5ccb57864a399b97d5df7696c6b09df73d7310b65f9a37",
+    "extracted_source": "translation/sources/external/v1.8.0/cel-functions.md",
+    "extracted_sha256": "a4eb97edc4b64ab5c4dfc099fcd672cd1d43a210bbecb8e1075d5c9bc1e534f8",
     "extraction": "github-table section regex, followed by the original exclude regex",
-    "version": "v1.7.0"
+    "version": "v1.8.0",
+    "source_commit": "131238ca603537775c76456586825f280f00a32f"
   },
   {
-    "url": "https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.7.0/schema/cel-functions.md",
+    "url": "https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.8.0/schema/cel-functions.md",
     "section": "Standard Functions",
     "exclude": "",
-    "asset": "external/v1.7.0/cel-standard-functions.md",
-    "source_sha256": "e5a5d9f8587e9c6785beb18c5dfcfb928ed2f78be9486d064af8c3b2f1057fdf",
-    "extracted_source": "translation/sources/external/v1.7.0/cel-standard-functions.md",
+    "asset": "external/v1.8.0/cel-standard-functions.md",
+    "source_sha256": "3c60674b3db9265a7f5ccb57864a399b97d5df7696c6b09df73d7310b65f9a37",
+    "extracted_source": "translation/sources/external/v1.8.0/cel-standard-functions.md",
     "extracted_sha256": "0cf6157296e38fc5f54ec3ccfc1b46ed4be6a90152398cdb65df231bc26ff823",
     "extraction": "github-table section regex, followed by the original exclude regex",
-    "version": "v1.7.0"
+    "version": "v1.8.0",
+    "source_commit": "131238ca603537775c76456586825f280f00a32f"
   },
   {
-    "url": "https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.7.0/schema/config.md",
+    "url": "https://raw.githubusercontent.com/agentgateway/agentgateway/refs/tags/v1.8.0/schema/config.md",
     "section": "Configuration File Schema",
     "exclude": "^\\\\|.(gateways|routes|tcpRoutes|ui|binds|frontendPolicies|policies|services|workloads|backends|llm|mcp|routeGroups)",
-    "asset": "external/v1.7.0/config-static.md",
-    "source_sha256": "e4efcd83eec3f4ef09e4eb93baae978f93ff83239ee0d271bed7e123b9a16085",
-    "extracted_source": "translation/sources/external/v1.7.0/config-static.md",
-    "extracted_sha256": "a34b2d7508959bdac06cbadef51d40ea4f8012b891d57cab5673ba1b316600fb",
+    "asset": "external/v1.8.0/config-static.md",
+    "source_sha256": "4c70992a7ef59f5074cf49ea5e7f202eaec236d61864d2bfc1814e0c675bd8bc",
+    "extracted_source": "translation/sources/external/v1.8.0/config-static.md",
+    "extracted_sha256": "d35273120528b9b746a4dfb304544f669e7b41632c727955aef0aa35d34c8c1d",
     "extraction": "Extract Configuration File Schema; filter complete top-level rows with corrected anchored regex ^\\|.(gateways|routes|tcpRoutes|ui|binds|frontendPolicies|policies|services|workloads|backends|llm|mcp|routeGroups). The caller contains a double-escaped regex that corrupts rows in the upstream renderer; it is preserved only as an exact lookup key.",
-    "version": "v1.7.0"
+    "version": "v1.8.0",
+    "source_commit": "131238ca603537775c76456586825f280f00a32f"
   }
 ]

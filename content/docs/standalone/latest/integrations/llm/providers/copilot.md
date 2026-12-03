@@ -65,6 +65,50 @@ curl -X POST http://localhost:4000/v1/chat/completions \
   }'
 ```
 
+Чтобы получить эмбеддинги, отправьте запрос к `/v1/embeddings` с моделью эмбеддингов Copilot, например `text-embedding-3-small`. Поле `input` принимает строку или массив строк. Перед отправкой запроса на конечную точку Copilot `/embeddings` agentgateway помещает строку в массив и добавляет в ответ отсутствующие поля OpenAI `object` и `model`.
+
+```bash
+curl -X POST http://localhost:4000/v1/embeddings \
+  -H "Content-Type: application/json" \
+  -d '{
+    "input": "Hello from GitHub Copilot!",
+    "model": "text-embedding-3-small"
+  }'
+```
+
+Чтобы обрабатывать задачи классификации с моделью `microsoft-decision-1`, отправьте запрос [Decisions API]({{< link-hextra path="/documentation/llm/api-types/decisions/" >}}) к `/v1/decisions` или нативный запрос SystemOne к `/v1/systemone`. Agentgateway преобразует запросы и ответы между `/v1/decisions` и конечной точкой Copilot `/v1/systemone`, а запросы к `/v1/systemone` передаёт без изменений.
+
+```bash
+curl -X POST http://localhost:4000/v1/decisions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "microsoft-decision-1",
+    "input": "I was charged twice for my subscription.",
+    "questions": [
+      {
+        "name": "billing",
+        "type": "predicate",
+        "instructions": "Is this a billing issue?"
+      }
+    ]
+  }'
+```
+
+```bash
+curl -X POST http://localhost:4000/v1/systemone \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "microsoft-decision-1",
+    "state": "I was charged twice for my subscription.",
+    "questions": {
+      "billing": {
+        "type": "noul",
+        "instructions": "Is this a billing issue?"
+      }
+    }
+  }'
+```
+
 ## Форматы запросов {#request-formats}
 
 Модели Copilot принимают разные форматы API. Agentgateway выбирает отправляемый в Copilot формат по имени модели и преобразует запрос клиента, если тот использует другой формат.
@@ -75,11 +119,13 @@ curl -X POST http://localhost:4000/v1/chat/completions \
 | `gpt-3*`, `gpt-4*`, `gemini-*` | Chat Completions. |
 | `gpt-5.4`, `gpt-5-mini` | Chat Completions и Responses. |
 | Другие `gpt-*`, `grok-*`, `mai-*` | Responses. |
+| `microsoft-decision-*` | SystemOne, запросы отправляются на `/v1/systemone`. |
+| `text-embedding-*` | Embeddings, запросы отправляются на `/embeddings`. |
 | Любое другое имя | Chat Completions. |
 
 Теги каталога моделей имеют приоритет над этими встроенными правилами.
 
-Например, запрос Responses к `gpt-4.1` преобразуется в Chat Completions, а запрос Messages к модели `claude-*` проходит без преобразования. Запрос Chat Completions к модели, принимающей только Responses, например `gpt-5`, завершается ошибкой.
+Например, запрос Responses к `gpt-4.1` преобразуется в Chat Completions, запрос Decisions к `microsoft-decision-1` — в SystemOne, а запрос Messages к модели `claude-*` передаётся без преобразования. Запрос Chat Completions завершается ошибкой для моделей, принимающих только Responses, например `gpt-5`, а также для моделей `microsoft-decision-1` и `text-embedding-*`.
 
 ## Устранение неполадок {#troubleshoot}
 

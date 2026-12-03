@@ -128,7 +128,7 @@ agentgateway -f config.yaml
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
 1. Откройте **LLM** > **Chat Playground** в интерфейсе, например [http://localhost:15000/ui/llm/playground](http://localhost:15000/ui/llm/playground).
 2. Если отображается уведомление **Browser access is not allowed**, нажмите **Apply CORS**. Интерфейс добавляет политику CORS для своего адреса в `llm.policies`, чтобы площадка могла обращаться к шлюзу из браузера.
-3. Введите `gpt-3.5-turbo` в **Specific model**. Модель `*` принимает любое имя модели, поэтому площадке нужно конкретное имя для отправки.
+3. Введите `{{< reuse "agw-docs/snippets/openai-model.md" >}}` в **Specific model**. Модель `*` принимает любое имя модели, поэтому площадке нужно конкретное имя для отправки.
 4. В списке **Virtual API key** выберите ключ Alice. Список содержит только ключи, сохранённые в исходном виде. Если сохранён хеш, выберите **Raw value** и вставьте ключ Alice в **Raw API key**.
 5. Введите `Hello!` в **User message** и нажмите **Send**. Убедитесь, что появился ответ модели.
 6. В списке **Virtual API key** выберите **Raw value**, введите `invalid-key` в **Raw API key**. Отправьте сообщение снова. Убедитесь, что площадка показывает **Playground request failed** с ошибкой `authentication failed`.
@@ -145,7 +145,7 @@ agentgateway -f config.yaml
      -H "Authorization: Bearer vk-alice-4f9c2a" \
      -H "Content-Type: application/json" \
      -d '{
-       "model": "gpt-3.5-turbo",
+       "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
        "messages": [{"role": "user", "content": "Hello!"}]
      }' | jq .
    ```
@@ -174,7 +174,7 @@ agentgateway -f config.yaml
      -H "Authorization: Bearer invalid-key" \
      -H "Content-Type: application/json" \
      -d '{
-       "model": "gpt-3.5-turbo",
+       "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
        "messages": [{"role": "user", "content": "Hello!"}]
      }'
    ```
@@ -200,7 +200,7 @@ agentgateway -f config.yaml
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
 1. Откройте **LLM** > **Virtual API Keys** и нажмите **Edit key** для ключа Bob.
 2. Раскройте **Model access** и выберите **Selected models**.
-3. Введите `gpt-3.5-turbo` в **Allowed model patterns** и нажмите **Add**.
+3. Введите `{{< reuse "agw-docs/snippets/openai-model.md" >}}` в **Allowed model patterns** и нажмите **Add**.
 4. Нажмите **Save key**.
 5. В **Chat Playground** выберите ключ Bob, введите `gpt-4o` в **Specific model** и отправьте сообщение. Убедитесь, что площадка показывает **Playground request failed** с сообщением `Model is not allowed for this API key`.
 {{% /version %}}
@@ -220,7 +220,7 @@ agentgateway -f config.yaml
      metadata:
        user: bob
      allowedModels:
-     - gpt-3.5-turbo
+     - {{< reuse "agw-docs/snippets/openai-model.md" >}}
    ```
 
 2. Отправьте с ключом Bob запрос к модели вне `allowedModels`. Убедитесь, что agentgateway возвращает `403`. Запросы к модели, отсутствующей в `llm.models`, получают `404`.
@@ -274,7 +274,7 @@ agentgateway -f config.yaml
    curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4000/v1/chat/completions \
      -H "Authorization: Bearer vk-bob-8d1e7b" \
      -H "Content-Type: application/json" \
-     -d '{"model": "gpt-3.5-turbo", "messages": [{"role": "user", "content": "Hello!"}]}'
+     -d '{"model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}", "messages": [{"role": "user", "content": "Hello!"}]}'
    ```
 
    Пример вывода:
@@ -326,7 +326,7 @@ agentgateway -f config.yaml
    curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4000/v1/chat/completions \
      -H "Authorization: Bearer vk-alice-4f9c2a" \
      -H "Content-Type: application/json" \
-     -d '{"model": "gpt-3.5-turbo", "messages": [{"role": "user", "content": "Hello!"}]}'
+     -d '{"model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}", "messages": [{"role": "user", "content": "Hello!"}]}'
    ```
 
    Пример вывода:
@@ -355,7 +355,7 @@ agentgateway -f config.yaml
 
 Agentgateway записывает владельца каждого виртуального ключа, созданного вошедшим пользователем. Это относится к ключам, созданным в интерфейсе на шлюзе{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}} или через профиль `agctl` с аутентификацией на этом шлюзе{{< /version >}}. Владелец — [вошедший пользователь]({{< link-hextra path="/documentation/setup/ui/secure-ui/#signed-in-user" >}}) запроса. Он сохраняется в поле метаданных `agentgateway.dev/owner` ключа. У ключа, созданного через административный интерфейс или в файле конфигурации, владельца нет.
 
-Пример показывает метаданные ключа, созданного пользователем в интерфейсе. Владелец — утверждение `sub` сессии OIDC, которое Keycloak задаёт как UUID.
+{{< version include-if="1.6.x,1.7.x" >}}Следующий пример показывает метаданные ключа, созданного пользователем в веб-интерфейсе. Владельцем считается значение поля `sub` сеанса OIDC пользователя. Keycloak записывает в это поле UUID.{{< /version >}}{{< version exclude-if="1.5.x,1.6.x,1.7.x" >}}Следующий пример показывает метаданные ключа, созданного пользователем в веб-интерфейсе. Владельцем считается значение идентификатора вошедшего пользователя из запроса на создание ключа.{{< /version >}}
 
 ```yaml
 llm:
@@ -367,14 +367,14 @@ llm:
           name: alice
           agentgateway.dev/id: 584c5773-fec2-4f63-b016-0382e47c8270
           agentgateway.dev/createdAt: 1792785908
-          agentgateway.dev/owner: 1ed4bac1-9a81-4867-a81f-04cfc58bf0b2
+          agentgateway.dev/owner: {{< version include-if="1.6.x,1.7.x" >}}1ed4bac1-9a81-4867-a81f-04cfc58bf0b2{{< /version >}}{{< version exclude-if="1.5.x,1.6.x,1.7.x" >}}alice@example.com{{< /version >}}
 ```
 
 Поведение владельцев:
 
 * **Владелец фиксирует создателя ключа.** Право редактировать и удалять ключи определяется политиками доступа к интерфейсу. О ролях, например группе управления ключами и группе только для просмотра, см. [Выбор прав пользователей]({{< link-hextra path="/documentation/setup/ui/secure-ui/#access-model" >}}).
 * **Владелец остаётся с ключом.** При редактировании другим пользователем agentgateway сохраняет исходного владельца, поэтому происхождение ключа известно всегда.
-* **Журналы запросов и аналитика группируют использование по владельцу.** По умолчанию владелец становится `agentgateway.user` каждого запроса с ключом, имея приоритет над метаданными `user` и `name`. Журнал также записывает имя ключа в атрибуте `agw.api_key.name`, позволяя разбивать использование по ключам, например когда администратор создаёт ключ каждой команде. Для другого значения пользователя задайте поле `config.standardAttributes.user`. Подробнее см. [Выбор способа идентификации пользователей]({{< link-hextra path="/documentation/setup/ui/secure-ui/#signed-in-user" >}}).
+{{< version include-if="1.6.x,1.7.x" >}}* **Журналы запросов и аналитика группируют использование по владельцу.** По умолчанию владелец становится значением `agentgateway.user` для каждого запроса с этим ключом. Поля метаданных ключа `user` и `name` имеют меньший приоритет. Журнал каждого запроса также сохраняет имя ключа в атрибуте `agw.api_key.name`. Это позволяет анализировать использование по ключам, например когда администратор создаёт по ключу на команду. Чтобы использовать другое значение идентификатора пользователя, задайте поле `config.standardAttributes.user`. Подробнее см. раздел [Выбор идентификатора пользователя]({{< link-hextra path="/documentation/setup/ui/secure-ui/#signed-in-user" >}}).{{< /version >}}{{< version exclude-if="1.5.x,1.6.x,1.7.x" >}}* **Журналы запросов и аналитика группируют использование по владельцу.** Если в запросе используется только виртуальный ключ, владелец становится значением `agentgateway.user`. Другие поля метаданных ключа имеют меньший приоритет. Журнал каждого запроса также сохраняет имя ключа в атрибуте `agw.api_key.name`. Это позволяет анализировать использование по ключам, например когда администратор создаёт по ключу на команду. Чтобы использовать другое значение идентификатора пользователя, задайте поле `config.standardAttributes.user`. Подробнее см. раздел [Выбор идентификатора пользователя]({{< link-hextra path="/documentation/setup/ui/secure-ui/#signed-in-user" >}}).{{< /version >}}
 {{< /version >}}
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
@@ -533,7 +533,7 @@ CLI показывает сгенерированный ключ один раз
    team-a             2         1       19      $0.000007  -         -      0.0%
    ```
 
-   Agentgateway относит запрос к [владельцу](#key-owners) ключа. Если владельца нет, используются метаданные `user` или `name`. Другие группировки см. в разделе [Аналитика CLI]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/#cli" >}}).
+   Agentgateway связывает каждый запрос с [владельцем](#key-owners) ключа. Если владельца нет, agentgateway использует поле метаданных ключа `user`{{< version include-if="1.6.x,1.7.x" >}} или `name`{{< /version >}}. Другие варианты группировки см. в разделе [Аналитика через CLI]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/#cli" >}}).
 
 3. Выведите сохранённые agentgateway запросы.
 
@@ -681,7 +681,7 @@ llm:
      -H 'Content-Type: application/json' \
      -H 'Authorization: Bearer vk-alice-4f9c2a' \
      -d '{
-       "model": "gpt-3.5-turbo",
+       "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
        "messages": [
          {
            "role": "user",
@@ -717,7 +717,7 @@ llm:
      -H 'Content-Type: application/json' \
      -H 'Authorization: Bearer vk-alice-4f9c2a' \
      -d '{
-       "model": "gpt-3.5-turbo",
+       "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
        "messages": [
          {
            "role": "user",
@@ -773,7 +773,7 @@ llm:
      -H 'Content-Type: application/json' \
      -H 'Authorization: Bearer vk-bob-8d1e7b' \
      -d '{
-       "model": "gpt-3.5-turbo",
+       "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
        "messages": [
          {
            "role": "user",
@@ -838,7 +838,7 @@ llm:
      -H 'Content-Type: application/json' \
      -H 'Authorization: Bearer vk-alice-4f9c2a' \
      -d '{
-       "model": "gpt-3.5-turbo",
+       "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
        "messages": [
          {
            "role": "user",
@@ -875,7 +875,7 @@ llm:
      -H 'Content-Type: application/json' \
      -H 'Authorization: Bearer vk-alice-4f9c2a' \
      -d '{
-       "model": "gpt-3.5-turbo",
+       "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
        "messages": [
          {
            "role": "user",
@@ -897,7 +897,7 @@ llm:
      -H 'Content-Type: application/json' \
      -H 'Authorization: Bearer vk-bob-8d1e7b' \
      -d '{
-       "model": "gpt-3.5-turbo",
+       "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
        "messages": [
          {
            "role": "user",
@@ -978,10 +978,10 @@ Agentgateway предоставляет использование токено�
    Каждый ряд теперь содержит метку `user_id`, соответствующую метаданным `user` использованного ключа. Например, после запросов с ключами Alice и Bob:
 
    ```
-   agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input",gen_ai_request_model="gpt-3.5-turbo",...,user_id="alice"} 21.0
-   agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="output",gen_ai_request_model="gpt-3.5-turbo",...,user_id="alice"} 14.0
-   agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input",gen_ai_request_model="gpt-3.5-turbo",...,user_id="bob"} 9.0
-   agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="output",gen_ai_request_model="gpt-3.5-turbo",...,user_id="bob"} 9.0
+   agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input",gen_ai_request_model="{{< reuse "agw-docs/snippets/openai-model.md" >}}",...,user_id="alice"} 21.0
+   agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="output",gen_ai_request_model="{{< reuse "agw-docs/snippets/openai-model.md" >}}",...,user_id="alice"} 14.0
+   agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="input",gen_ai_request_model="{{< reuse "agw-docs/snippets/openai-model.md" >}}",...,user_id="bob"} 9.0
+   agentgateway_gen_ai_client_token_usage_sum{gen_ai_token_type="output",gen_ai_request_model="{{< reuse "agw-docs/snippets/openai-model.md" >}}",...,user_id="bob"} 9.0
    ```
 
 ### Запросы через Prometheus {#query-with-prometheus}

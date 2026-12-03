@@ -1,0 +1,775 @@
+{
+  "status": "implemented_pending_independent_editorial_review",
+  "previous_source_commit": "33cf4cdf4b4c1d02119b7cef788fcf2eca953ac9",
+  "source_commit": "e463ace87078db8dd8c9498798398220083825a2",
+  "source_version": "1.8.1",
+  "counts": {
+    "shared_paths": 93,
+    "source_unchanged": 23,
+    "source_modified": 52,
+    "source_added": 18,
+    "translation_updated": 75,
+    "fenced_blocks": 655
+  },
+  "validation": {
+    "literal_fenced_blocks_match_candidate": true,
+    "explicit_candidate_heading_anchors_preserved": true,
+    "added_explicit_anchors_preserve_english_automatic_heading_ids": true,
+    "shortcode_control_and_external_link_multisets_have_no_new_drift": true,
+    "shared_paths_git_diff_check": true,
+    "build": "Integrated by lead"
+  },
+  "files": [
+    {
+      "path": "assets/agw-docs/pages/agentgateway/ai-assistant.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "88f7fca1bec4debdae2eaa36db48291a6f304f49fc0004cc3c538aa4d73ce2ab",
+      "translation_sha256": "c6ecd126faad722a7d9b7c4bad0bb522ca71fe4eb78858e80b4bda44c140416e",
+      "fenced_blocks": 14
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/mcp/apps.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "5bb49289488ed007093c8f15121e589a861c4d1b5e3dfb4aa7b986f11d7fcb5a",
+      "translation_sha256": "b28b4025875e3d54810c09b1c91f32381a919c3f4d4d5f1e6df24368c3d0f82d",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/mcp/mcp-guardrails-overview.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "0a24f4b8e4e9c71db942fbecf0d71dff80781a6c46f2a3b7eb884d775aa1eebc",
+      "translation_sha256": "f2fc1f194f80a63a077022446d02f0572d92991c6f83deaf92ebef2158a0b3cb",
+      "fenced_blocks": 4
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/mcp/mcp-guardrails-processors.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "fd5f9ad7c2ecc2dd512587e0fc588107870ec4f7ef431df01cfff2e9defff093",
+      "translation_sha256": "4e7a40c455daa01212d1b3272cad76c8888f14584e65f09c051984130352ccfc",
+      "fenced_blocks": 4
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/mcp/spec-compatibility.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "0c669ce80af161676a6560ae970946dcb7dffe60fa3f7b5bb2321785382e906b",
+      "translation_sha256": "d967ba42d9c80649731608a35d73100e6c884819f03a762fada649ce32a8d0e2",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/pages/landing.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "66989a31a9540f51a8502534f2285db2ac6402ba22b6ca286b87017922687e7b",
+      "translation_sha256": "e20cd2ac2e73a019b48d163939737cfdd2639656b52085d149129febe215c218",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/pages/observability/metrics/dataplane-mcp-outcome.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "1b0dec222aafc5fd77aa6d48f79eacc466079621c115eac4bcf3b274ab00aca1",
+      "translation_sha256": "62e2d441024cb8fdc8a0b680bc04e905008cd1dff85a32444dbd922ec40643dd",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/pages/observability/metrics/dataplane-runtime.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "770060d8a47d181507e4970fc6cc7209ddddcdfda0f2692507d35d356dfd0ef6",
+      "translation_sha256": "3a96daec9e69aac631e84801913c851723489d4aa3b4f35feede08d3e260d9ca",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/pages/observability/traces/attribute-reference.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "2d20c9f43c9a37cd20d4094a819587f902db3415336d673970eacfd837031b40",
+      "translation_sha256": "0de970e4c313b4c723078cff47547e0b7e5267132fd0ea79799eeb733eb7a960",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/pages/observability/traces/configs/datadog-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "3c4f9de32094cb151e96002fc18a70dfadb25dbfd986358e809bf89744365c37",
+      "translation_sha256": "811a079b11769e69a9d80bb58a165841b6caf648cd1b49089fdce8c228f5cde8",
+      "fenced_blocks": 12
+    },
+    {
+      "path": "assets/agw-docs/pages/operations/config-resources-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "4303613e42227482fdee2c16fc2671c9897d6f0d694102ca741f40060b5ac1dd",
+      "translation_sha256": "3ce64cd085f80b121bf21d246bcfc76d852c3b3dd623f60aeb0ff4078c9e7792",
+      "fenced_blocks": 26
+    },
+    {
+      "path": "assets/agw-docs/pages/reference/agctl/latest/agctl-standalone-get.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "2fd43a093437988e89729b5904a5c5c682ccc3df8eddd7a6960da3b132c27dd2",
+      "translation_sha256": "8d778b1d7bde42d3003dd6029d956ac907bb231ab6c364eca89c8d1783450924",
+      "fenced_blocks": 3
+    },
+    {
+      "path": "assets/agw-docs/pages/resiliency/connection-limits.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "8f9d4bc02b5b630054757921d80a8c60c5939108757b73876415a39b992af6b2",
+      "translation_sha256": "43032dcfeab8bf44cb78b3be1e3282b117c7872d70421eb9ae4b418922d890e1",
+      "fenced_blocks": 22
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-aws-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "fcfee66a0d35754933f7f9a0dcb0ab8d89ebac0f1bc2a203620b36a4948d11bd",
+      "translation_sha256": "8050a5563219acf13af8668de3d007009f9fd4572b3ce3b7b17da9c48861e064",
+      "fenced_blocks": 4
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-azure-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "1d29d516e9d52d9ad4367b13440b5c0c8b5ae4ff9f96c218e44ada625c43b975",
+      "translation_sha256": "8a8d8926fd5284002a6891aa1e266d4c009716a01c45ae07249528c5084b46d1",
+      "fenced_blocks": 10
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-cross-app-access-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "d92181f962678a09dac74e2cbc9266bb080f5bbe9ed6797c0ef7bf4df110419c",
+      "translation_sha256": "d4c9db82f6aa8e720df3e6b75bd6c806ce1dc82fc74522cf019b37690b3abdc3",
+      "fenced_blocks": 17
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-gcp-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "c46efea4fd7a92c45a3f3c0178dfa7635caa3e6a4e2716d1b1295cffbb21e074",
+      "translation_sha256": "d215a0d8ac1ae7cdfbb738f12464db81d245a5fecbd0551f136af2555c0c32d6",
+      "fenced_blocks": 3
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-index.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "9acf342c46fa0b9a253896b965f81c0dd0212a4314b12eb05e14803d8c73a8a8",
+      "translation_sha256": "a92a65cd2727c9fbbc64420633d89f62054060069a2b22bdb6dbf054adbfc767",
+      "fenced_blocks": 3
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-jwt-sign-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "852224211f7a22f25dbb445db8ac35721ad0ca2c7219bb6c51f2fbccb0ef0bbe",
+      "translation_sha256": "31d4d537535a7c9a7b7758dc5098d8fd864eaf6e116f344d27af572e8b19d8b7",
+      "fenced_blocks": 3
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-key-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "16b83954aa3c9a20c5fde3abce792099d64f475f9c3069b3cb5f1ff06e904cee",
+      "translation_sha256": "30d04bffea18e0ba693a50b858e8d5568308831cb34e1f0467bd394ce962afb0",
+      "fenced_blocks": 13
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-te-google-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "40aa5bece2bc60e8bb55d6470b2bdc437437b0b3807c56de15e1ba0cfbdd6550",
+      "translation_sha256": "00bf081a30b11923d95f91a239234b9c5f4a199140561c74ad15b54c0c0806b8",
+      "fenced_blocks": 16
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-te-idps-index.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "2c69724cfaafbfaa0f8d92dcb5922062cc9014670c9a03bd012a057a0aa2a17b",
+      "translation_sha256": "68af9512197d0bdba79ad3d6b14f4a734ee3304c7dde9bac9c9e2fe2675cf9c9",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-te-okta-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "5a3670dfcd51bc17b37590e40191655ee777665f29dfd1fed029ce72a489fecf",
+      "translation_sha256": "d31c3cc4290b2c8f4e6674c8d9b8f4448ad483ea9c49851f06ffe4829bdcac1d",
+      "fenced_blocks": 9
+    },
+    {
+      "path": "assets/agw-docs/pages/security/path-normalization.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "0fb1afc8226d66207e40fb1f2d544962a12f7bad0f2c1f79992abcea00a5cbdc",
+      "translation_sha256": "0f0352e14881de9baed2c40dd1d92b1249a22a476e82ba4bd8e5bd8d16fe48d9",
+      "fenced_blocks": 18
+    },
+    {
+      "path": "assets/agw-docs/pages/setup/dns-max-ttl.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "9e5d9ba5cc2a4c463010369bd7e2f91ea7a26d0d274144742ce66e8b858e2817",
+      "translation_sha256": "a629ccfd380b84a26015525150df762bcb8de45b6480a64f36d74f805152ec45",
+      "fenced_blocks": 10
+    },
+    {
+      "path": "assets/agw-docs/snippets/agentgateway-capital.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "83b9bfc7b067fa7eec1709eb2dd943de9038f9f7909d054182901928e0e15d2b",
+      "translation_sha256": "83b9bfc7b067fa7eec1709eb2dd943de9038f9f7909d054182901928e0e15d2b",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/agentgateway.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "56e57ada05a8887e0a051408ae8950a8e1c9b1674dee493591de94bf4d3e2dde",
+      "translation_sha256": "56e57ada05a8887e0a051408ae8950a8e1c9b1674dee493591de94bf4d3e2dde",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/agentgateway/prereq.md",
+      "source_delta": "unchanged",
+      "translation_updated": true,
+      "source_sha256": "f1e26d64426db1db94eb33b322db86bf9e68f59a2badd034d6373b2764631f0d",
+      "translation_sha256": "35281cdd452634c8bf9c1bc4e67ae9aa6a86f5e24eee8a8b978e8935502d102a",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/ai-assistant-quickstart.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "71d368049691740487b3c836da46ee03990b8f03faa67b60b388801630650b4a",
+      "translation_sha256": "f128d8cf5831a57d05388ca80c89b284bc26b70040d1445e20d0e67953546f68",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/api-version.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "08b1c892fb1a56c000bfaadfe16ebcb18a36d20c95285d7800a06d2ab87c71ad",
+      "translation_sha256": "08b1c892fb1a56c000bfaadfe16ebcb18a36d20c95285d7800a06d2ab87c71ad",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/azure-foundry-least-privilege-role.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "c6a8c9a7e77c722b5918fec3828c94db316212ec26a02412fbd1a99b5b327339",
+      "translation_sha256": "d2e5ce30d0185cc978a579e6fd424cac48c88ec70b76872513435747ff0b8290",
+      "fenced_blocks": 3
+    },
+    {
+      "path": "assets/agw-docs/snippets/azure-monitor-collector-manifest.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "77e6ae9d25ef7048437abd6943c9aef86706dab84b9580ef5db1ecc938bf2c26",
+      "translation_sha256": "868f6ee11ab09020790f6c6b6a70748786a1f7cead7936cb00d62a6c658b6c70",
+      "fenced_blocks": 2
+    },
+    {
+      "path": "assets/agw-docs/snippets/backend.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "b2eeb0b36fa635a871194ae093016e4b7cde8acaa7413866075ddd7317ce046f",
+      "translation_sha256": "b2eeb0b36fa635a871194ae093016e4b7cde8acaa7413866075ddd7317ce046f",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/cel-upstream-calls-access-log.md",
+      "source_delta": "unchanged",
+      "translation_updated": true,
+      "source_sha256": "52147f8ad202ffa768659630bea50d52e5c4b72a4d92ff561b078e24e9d09574",
+      "translation_sha256": "31711260ae03763b8824c08b45e0fbe17fd4e50fbfc50fd40a890c61051c8f46",
+      "fenced_blocks": 2
+    },
+    {
+      "path": "assets/agw-docs/snippets/cleanup.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "8df0bd11b4626b85bc6a0e81a6ef715749f86ba128e34ac0329a8c5239f96f75",
+      "translation_sha256": "7d9f6871298f229813e88dd4194d56e7e1e000373d516448572944c3225e3a01",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/compression-about.md",
+      "source_delta": "unchanged",
+      "translation_updated": true,
+      "source_sha256": "4c45d56150c5b011581aa91d64d2337136dacd319dcd6c0c95cec7eb64215742",
+      "translation_sha256": "da23a06804b9bf3289725a705b899af6f77e5c66d16b0e2a31884c748012178f",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/compression-prereq-binary.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "1dd9e478300ec6a010fb9329828bc99414ecd290d972ee25a4563d135903d69c",
+      "translation_sha256": "c1dc7c0e204aa81d6e2e596cd7429bfbdff5e97a54fb9cd9236c7dbe0b02ed54",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/config-styles-note.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "46773868ef5ef39315cbedff7ac8ac16517dc56739c58d769580db47e043b1fb",
+      "translation_sha256": "09a7b58a953678722d9fe7b3187ce197a9728ab50f4740dce4d78560870cadcd",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/cost-dashboard-group-by-measure.md",
+      "source_delta": "unchanged",
+      "translation_updated": true,
+      "source_sha256": "9a85da55d782373f1139c1df87382895ddacf7b6c5743c9aa0e23bc96155d208",
+      "translation_sha256": "4e6703b98abb76596cbee4b99cd68aba54c5b61780c798dfcdc178299330f73a",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/decisions-about.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "07ebf77bb033ca2b1ef4aec27711835da9948693e513f3d732ec107abd2c4554",
+      "translation_sha256": "f6701e4aa1aa248bbd695af6a76b3a0d2f25cc55436b007c34202e246a3a62eb",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/decisions-format-conversion.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "637845e670b1337ccede8122ff2c0804d4b55516db33c56ad37e6095a07ffbf5",
+      "translation_sha256": "1b0c8ca01704cf493d3ea1fa2e71d324425a2af1723d5befea40ea40969dee40",
+      "fenced_blocks": 3
+    },
+    {
+      "path": "assets/agw-docs/snippets/gatewayparameters.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "320efec1eb565df8032456b69ccf97d2532c91490da0ee3d0981f7a3dd13f860",
+      "translation_sha256": "320efec1eb565df8032456b69ccf97d2532c91490da0ee3d0981f7a3dd13f860",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/gemini-decisions-limits.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "27b8d1d91f736944201338b505cb9f735136360eccba15dba08ef8187d414f71",
+      "translation_sha256": "1c779c6b53cc47d3b1d80e9cf14d44d1f80cc6f414055fd341dcb6ef0fad4790",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/gemini-reasoning-effort.md",
+      "source_delta": "unchanged",
+      "translation_updated": true,
+      "source_sha256": "498aeed2e4702fc544b137af7b8e1a0888a339d94e61a58ea6c069634f6bbf0c",
+      "translation_sha256": "2cd718cf9e50c5877e4ee76a404ac8ff19f0ebaee72ad40e7b79574a8996b584",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/gemini-structured-outputs.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "4850b63f64f7b1669f9d43d751430d595d25ba154c3bf3ed1adafb3b12cafffc",
+      "translation_sha256": "0f39f402e43017509dd309f839ba70b814bd2eb9726eb6c3c78cff258a7897c8",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/group.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "8098f3579ed8e65aadb9a5c203bdd89e439ae6ad6325c5bbdfc079c57e8cbd68",
+      "translation_sha256": "8098f3579ed8e65aadb9a5c203bdd89e439ae6ad6325c5bbdfc079c57e8cbd68",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/llm-comparison.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "af7e374043cc36f6564697035d1a667fdb926b1ba358812a98edbf772320632e",
+      "translation_sha256": "794cc10c96b5fb04bd21f6a3a5d084d48a224cc6f0f90cbec6dfebf030f8653a",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/mcp-policy-note.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "6a3e669e28abe44de3ad372b75b1fa6ba42da1ed18eadeb4781c72a10a88791b",
+      "translation_sha256": "b54e6cf352425bc90ee608833c36edb61cd22f9cbaa50adbe5eb02af2b0c81ee",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/metrics-data-plane-latest.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "0d58a8a8859d591cd13118bad5be179d1a7aa70f9393d5fbfe91c416fad1e089",
+      "translation_sha256": "b3cb172c0c71bf0933c90fcb9ea5558025f4ba0fafefbd293459ff4718630240",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/model-catalog-json-format.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "144ef2df75727b2e607299d4eb1e701ca5204fc82b35efdddb02d62290971a0f",
+      "translation_sha256": "53ba070d97babc436112ee295b273a13a2e894c8ca7e64c3851bdf7ecdc83de1",
+      "fenced_blocks": 7
+    },
+    {
+      "path": "assets/agw-docs/snippets/model-catalog-tags.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "cc6f6e7b554ab81d61e72ad513d3b0575482e9f0bc1af9ba22a1487aae816082",
+      "translation_sha256": "8b4bf248ea7d435d083610ba29de00feca169370767eab27beefc95b0a14666c",
+      "fenced_blocks": 1
+    },
+    {
+      "path": "assets/agw-docs/snippets/namespace.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "12c17c7a7b7cf1d350be8701189e902afc0f35ddb68c5cc5fee1445985d97f34",
+      "translation_sha256": "12c17c7a7b7cf1d350be8701189e902afc0f35ddb68c5cc5fee1445985d97f34",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/oauth-te-fields-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "2556a98ba29ccac332de7e69a889ee24685546282c51d83b1a958ac65a99cd87",
+      "translation_sha256": "e8631da8d7194baff6f471a614f47715d3a2b4e144f8808e41d8d34c36a45b15",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/oauth-te-prereq-standalone.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "e369155e9dc81e8a756d39b776e2602a746252225350ff45fec08190def15175",
+      "translation_sha256": "5eb8dffabb6e9ac28d670b460842fe6c380dbc33901d3a5263e0963e03fdd31f",
+      "fenced_blocks": 1
+    },
+    {
+      "path": "assets/agw-docs/snippets/oauth-token-exchange-fields.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "8c6016dcebac6977e07a27d4ce2c9a1dd24ce5e4267c3cda4fcd994162eaabc4",
+      "translation_sha256": "d64434fbed7d37648cdf440f2c9adf1dc62208fdeaae3f8f40eca8c879413d5e",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/openai-model-version.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "3655075cd04cc1ccc5f05e08f1d1c3f3cd833c4838314436e42471d726f406e6",
+      "translation_sha256": "3655075cd04cc1ccc5f05e08f1d1c3f3cd833c4838314436e42471d726f406e6",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/openai-model.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "d4694a1a86fa83f597b0a7bab1bffa246de2fdb3f1b58bfddd6550e96ea76ecd",
+      "translation_sha256": "d4694a1a86fa83f597b0a7bab1bffa246de2fdb3f1b58bfddd6550e96ea76ecd",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/policy.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "06f5fdd1b7cee6d91064719380f18ed51ba21eb59a7a77ec7535cc3a3defe9f9",
+      "translation_sha256": "06f5fdd1b7cee6d91064719380f18ed51ba21eb59a7a77ec7535cc3a3defe9f9",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/prereq-agentgateway.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "7d993d09c22a67d9d1c7edbc52def7e1724bcb0df7354321fc0ea7d2897046d0",
+      "translation_sha256": "8fe408fbedf5ba508b68f1d49858a3a251f5e7d466a49feb99af0a17254a68f2",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/prereq-docker.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "33412fd9e0a92ac6678bdf1456ebac22b635098d9edc2b3299e25591409167d6",
+      "translation_sha256": "b663cd77191a3a1d611c910b1cd6c21879402f134b7f9494bb07c1197f3bbe8f",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/provider-azure-base-configuration.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "e909075069d42b25a4296e30e9f279f14333089c0d48e689365dddf86862bffd",
+      "translation_sha256": "e657f5e140af8419ba81a964ced6d232ae35196a5f288c8a4abbe978f48adfdc",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/ratelimit-requesttime.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "25cabf2f0c0a14624edb384304a742e41c0a5d93ca6422a15b1c92887173380a",
+      "translation_sha256": "9cb8126d9c7bb96e3a32fc9b6016e47d27e23f548c87a1589fb0cbf9ae360351",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/review-configuration.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "ca05f53e07cae4f0bbcb9e3e6db08e2e1ed0e4d79f83375091dd36cf6e0cb975",
+      "translation_sha256": "d59cf9f8554ecff3625867c2b4a84bd182e10675a429e2db17aa8276520daa6a",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/review-table.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "c3284e69d921517c3112bb758d8ded09d7dd126fd061ba2dfc4d3100d0dd1201",
+      "translation_sha256": "e36ca49797c8734485a51d308f9e85efa496dc6c8a89372dfa9d9fd48c0f3c8a",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/snippets/schema.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "4d3250c653871782ea574eabf132971b2581ce0a481b59e43ee190705d323ee0",
+      "translation_sha256": "4d3250c653871782ea574eabf132971b2581ce0a481b59e43ee190705d323ee0",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/standalone/cost-catalog.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "53d2e9a9cddafbefa75d73136bd63bdcfeb3d9a4ee71af872e3fae1411b34ad2",
+      "translation_sha256": "bde1f228817900dd4bfa9d4ade55bcdf9b8a986b0f03d24da5422a6886af1218",
+      "fenced_blocks": 12
+    },
+    {
+      "path": "assets/agw-docs/standalone/helm-standalone-scaling-session.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "1e0e20b6e5db0d11a72d3e4701f7b3ac78ab06c8bdd7f9f0bacc2ae0513a4132",
+      "translation_sha256": "ee82dc90b6dfa6a1d8c409c68f218f608d7d9c24524fc669e4bc0bd7e82523cb",
+      "fenced_blocks": 11
+    },
+    {
+      "path": "assets/agw-docs/standalone/image-tag-default.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "5e1e2bcac305958b27077ca136f35f0abae7cf38c9af678f7d220ed0cb51d4f8",
+      "translation_sha256": "5e1e2bcac305958b27077ca136f35f0abae7cf38c9af678f7d220ed0cb51d4f8",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/standalone/image-tag-prefix.md",
+      "source_delta": "added",
+      "translation_updated": true,
+      "source_sha256": "4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080",
+      "translation_sha256": "4c94485e0c21ae6c41ce1dfe7b6bfaceea5ab68e40a2476f50208e526f506080",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/standalone/llm/arize.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "c43472a8f1ce7da2b903eacadf7b9c3ba26e973cfcfe0366a60225cee0885bcf",
+      "translation_sha256": "41431079a2e78db8ff5061340e07c646a8e32e8bb262dbb6c33d712aeec06c8d",
+      "fenced_blocks": 7
+    },
+    {
+      "path": "assets/agw-docs/standalone/llm/axiom.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "79ae663bb9e6c5d9e9457edbaf8e68d8d952555402d627f58aba4992c743fe6c",
+      "translation_sha256": "29ae3b4001eaa1d9414aec8878e700687f2a45778d350aeea3fbd3535d661460",
+      "fenced_blocks": 12
+    },
+    {
+      "path": "assets/agw-docs/standalone/llm/azure-monitor.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "55de82e66c76783bef447e83d81fbd51c3251d18f65e08952fb48061bcc88d78",
+      "translation_sha256": "7d16635377279349cc22c2bb9731d28f0820ded19db0dd2294c609e953b84de6",
+      "fenced_blocks": 29
+    },
+    {
+      "path": "assets/agw-docs/standalone/llm/providers/ui-add-model-notes.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "8e14a6e7c360afe78bac8ce161baf1be646d7f668b4d0ddab049c886a340383a",
+      "translation_sha256": "e8b9d369754aefa7a6b6c43d3847ffbd76e8b757c61b7e8343b0ac26f2a5bd0a",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/standalone/llm/providers/ui-start-empty-llm.md",
+      "source_delta": "unchanged",
+      "translation_updated": false,
+      "source_sha256": "0c656cc1bcc1e6971dfede42e86abf162b821aea869de8a31d8b79a26aa7665f",
+      "translation_sha256": "d2dbdee61d3c4d4599f02cae380622341631c1e95cbbdf7a2c1064511b84f4dd",
+      "fenced_blocks": 1
+    },
+    {
+      "path": "assets/agw-docs/standalone/operations/upgrade-binary-install.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "f094cbe7ab5902aeb92b76413bd713aff76166c9beaaff8584c4de247a760325",
+      "translation_sha256": "57da53270a59b312aac31e6985b4223e8e8f4a164b7a1f0684add8ad46165db7",
+      "fenced_blocks": 4
+    },
+    {
+      "path": "assets/agw-docs/standalone/operations/upgrade.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "4a7efdcf320a84d727e4db34f2698797c6582836405d9dcdfe0d663fa5fecb53",
+      "translation_sha256": "6501ec2f9dc225be9dc67aa2911fc8957fbe7817194c0fef147708281d4f81e9",
+      "fenced_blocks": 25
+    },
+    {
+      "path": "assets/agw-docs/standalone/quickstart/1.5-earlier/llm-ui-providers.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "d53578ceb06b92d01e8ba4c059296200128e1b2cab8b2503a02ed247df13c0eb",
+      "translation_sha256": "dba1d34b280677f312fbfebea2103492b23e16e66149fa1014e6763262dc0cae",
+      "fenced_blocks": 44
+    },
+    {
+      "path": "assets/agw-docs/standalone/quickstart/llm-ui-providers.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "e6fd28de394570fde05732b7410f335de53bcae2be60480452ca9791c52f1e53",
+      "translation_sha256": "2f0148e640ed99a59b31bd43804caada0165b5f1b26dee6e4653ed6aa7cfb290",
+      "fenced_blocks": 46
+    },
+    {
+      "path": "assets/agw-docs/standalone/quickstart/llm.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "7350a01985ef8c10929cc779efb94ed4610f0c8defaf39e638ec636b35cf4825",
+      "translation_sha256": "b6fd8adcab976a1ef2728adeec1a2bb0c142ff6abc4c993e94c81cd5d610b545",
+      "fenced_blocks": 6
+    },
+    {
+      "path": "assets/agw-docs/standalone/quickstart/non-agentic-http.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "9200f8e9cc088d599bcf0eccd87acddbdf54dbd9508cbf1721b381e27c875913",
+      "translation_sha256": "8ed14a05875b74013a709e7c8216e372195bf519e77d3c9a02d4e7f4487c664d",
+      "fenced_blocks": 13
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/database.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "418a847b0264817fec2c06ac3805ea9cdd7b1ba363cf8839e1c1b5b7ed7daf47",
+      "translation_sha256": "e0e43d3a2179a0e9145bb9686883e9add36f3329ab205091a4f2015c333253c9",
+      "fenced_blocks": 30
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/helm.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "f955fc480ba3180048e5520876978c1627e009e9c8ddeffacbcec80b863f2e62",
+      "translation_sha256": "57e80d2adc82c06d1e012028970c09f41ff9f73ca47fd4c59e9fcd4d189acd5f",
+      "fenced_blocks": 17
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/storage.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "86c712b65d1812fc24ee9bc02aa769beddcfb8373f20bbde41dd1b94897b5d21",
+      "translation_sha256": "375092cb9833cec1c5d346f730288b4e950a405d0a82ad36488a1352282a42f7",
+      "fenced_blocks": 50
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/expose.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "8ebd23c4218eede2d94df21a2186f8984dade3ad2b5eed178754c00767bfd66f",
+      "translation_sha256": "f12b2dd86626bfee7207d7c8f06e111c575b08044d326f4a913d3804281fe133",
+      "fenced_blocks": 16
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/launch.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "02eb192612ce112f1d52693cced7a1426d62378e749fa187d64c33a981636456",
+      "translation_sha256": "0069fd093247fbad61b3b62236088d193accbf4eb3368cd47382affc8e480a93",
+      "fenced_blocks": 7
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/secure.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "e51adfbc9b62e3564653d6116974e748e61729ad83c306d8518fddbf40783369",
+      "translation_sha256": "e3f4d144bbd039d00e7c1dcde7a460e62b575b5d24b348045f1b404e2a42b569",
+      "fenced_blocks": 15
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/update.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "403f9ed98575afab15b0e52b8e99a64540ad7a9107b4e7e5a5f1ccb05eddbe5c",
+      "translation_sha256": "5a76fa808aad6644c9fb4685b0b3ba218ddc3a5fb0b057b428b2c7f879040054",
+      "fenced_blocks": 32
+    },
+    {
+      "path": "assets/agw-docs/standalone/virtual-keys.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "7389c08e9542bf16340976050f2657b084fb357befb3ad40315870e8388b78f7",
+      "translation_sha256": "9af348c2da318c3eea56ae9d500427369cf7d14818e933726b7197482d056f15",
+      "fenced_blocks": 68
+    },
+    {
+      "path": "assets/agw-docs/versions/keycloak.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "b8e2ec38ed4e8d84c5dcbea7ee10bd33553131ce472dab59a0c500750c85807e",
+      "translation_sha256": "b8e2ec38ed4e8d84c5dcbea7ee10bd33553131ce472dab59a0c500750c85807e",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/versions/n-patch.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "d0eda9d7dab679c084b5f59871c28f118d3e2ee616bf4a04332d8fe3b53e4ca6",
+      "translation_sha256": "d0eda9d7dab679c084b5f59871c28f118d3e2ee616bf4a04332d8fe3b53e4ca6",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/versions/patch_n+1.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "e25e8b31e095a7872afbd778441b18e1ea0b34c7c77b267638e5bcedc3f766d9",
+      "translation_sha256": "e25e8b31e095a7872afbd778441b18e1ea0b34c7c77b267638e5bcedc3f766d9",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/versions/patch_n-1.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "da5ce228d1a2d3f95bb37c1523de2958f990226ed1caa21fb14297e2c28db987",
+      "translation_sha256": "da5ce228d1a2d3f95bb37c1523de2958f990226ed1caa21fb14297e2c28db987",
+      "fenced_blocks": 0
+    },
+    {
+      "path": "assets/agw-docs/versions/postgres.md",
+      "source_delta": "modified",
+      "translation_updated": true,
+      "source_sha256": "3591a88f385bb4711edb2bf6d7ae34e468b03203efd15f6868a720db54429d4f",
+      "translation_sha256": "3591a88f385bb4711edb2bf6d7ae34e468b03203efd15f6868a720db54429d4f",
+      "fenced_blocks": 0
+    }
+  ],
+  "independent_review_fixes": [
+    "Corrected the GCP credential table header and duplicate row.",
+    "Translated newly rendered compression, CEL outbound call, and Gemini reasoning-effort includes and remaining common prerequisites.",
+    "Localized resource settings conjunctions.",
+    "Localized the shared dashboard grouping and measure descriptions.",
+    "Preserved the English automatic IDs of the three runtime-metrics headings."
+  ]
+}

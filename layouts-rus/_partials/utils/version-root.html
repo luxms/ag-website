@@ -1,0 +1,49 @@
+{{- /* The standalone tree mounts at /docs/<section>/<version>/ relative to
+       the site base. Preserve the theme's distinction between published
+       paths and GetPage paths, and index the version in the published URL. */ -}}
+{{- $mount := partial "utils/mount-path.html" . -}}
+{{- $path := .RelPermalink -}}
+{{- $offset := 0 -}}
+{{- if and $mount (hasPrefix $path (printf "%s/" $mount)) -}}
+  {{- $path = strings.TrimPrefix $mount $path -}}
+  {{- $offset = len (split (strings.TrimPrefix "/" $mount) "/") -}}
+{{- end -}}
+{{- $segments := split $path "/" -}}
+{{- $version := "" -}}
+{{- $section := "" -}}
+{{- $entry := "" -}}
+{{- $versionBase := "" -}}
+{{- $versionPrefix := "" -}}
+{{- $lookupPath := "" -}}
+{{- $docsSection := "" -}}
+{{- $pathAfterVersion := "" -}}
+{{- $matchedIdx := 0 -}}
+{{- $isOSSShape := and (ge (len $segments) 4) (eq (index $segments 1) "docs") -}}
+{{- if $isOSSShape -}}
+  {{- $section = index $segments 2 -}}
+  {{- $candidate := index $segments 3 -}}
+  {{- $entry = partial "utils/match-version-entry.html" (dict
+    "versions" (partial "utils/resolve-section-versions.html" $section)
+    "candidate" $candidate) -}}
+  {{- if or $entry (findRE `^(?:\d+\.\d+\.(?:x|\d+)|latest|main)$` $candidate) -}}
+    {{- $version = $candidate -}}
+    {{- $matchedIdx = add $offset 3 -}}
+    {{- $versionBase = printf "%s/docs/%s" $mount $section -}}
+    {{- $versionPrefix = printf "%s/%s/" $versionBase $version -}}
+    {{- $lookupPath = printf "/docs/%s/%s/" $section $version -}}
+    {{- $docsSection = site.GetPage $lookupPath -}}
+    {{- $pathAfterVersion = strings.TrimRight "/" (delimit (after 4 $segments) "/") -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict
+  "isVersioned" (ne $version "")
+  "isOSSShape" $isOSSShape
+  "section" $section
+  "versionBase" $versionBase
+  "currentVersion" $version
+  "matchedIdx" $matchedIdx
+  "versionPrefix" $versionPrefix
+  "lookupPath" $lookupPath
+  "docsSection" $docsSection
+  "versionEntry" $entry
+  "pathAfterVersion" $pathAfterVersion) -}}

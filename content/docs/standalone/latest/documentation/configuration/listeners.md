@@ -144,6 +144,55 @@ routes: []
 
 Для подключения маршрута к одному слушателю вместо всего шлюза укажите `web/discrete` или `web/wildcard` в поле `gateways` маршрута.
 
+### Обязательные клиентские сертификаты {#mtls}
+
+Чтобы требовать сертификат клиента, то есть использовать взаимную аутентификацию TLS (mTLS), задайте поле `root` в разделе `tls` слушателя. Файл `root` содержит сертификат центра сертификации (CA), подписывающего сертификаты клиентов. Без сертификата от этого центра согласование TLS завершается ошибкой и клиент не получает HTTP-ответ.
+
+```yaml
+# yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+gateways:
+  https:
+    port: 3443
+    tls:
+      cert: ./certs/server.pem
+      key: ./certs/server.key
+      root: ./certs/ca.pem
+routes: []
+```
+
+Для отправки запроса с клиентским сертификатом передайте клиенту сертификат и его ключ. Например, в `curl` используйте параметры `--cert` и `--key`.
+
+```sh
+curl --cacert ./certs/ca.pem --cert ./certs/client.pem --key ./certs/client.key https://localhost:3443/
+```
+
+### Ограничение версий TLS и наборов шифров {#tls-versions}
+
+По умолчанию слушатель HTTPS принимает подключения TLS 1.2 и TLS 1.3 со всеми наборами шифров по умолчанию. Чтобы ограничить настройки отдельного слушателя, задайте `minTLSVersion`, `maxTLSVersion` и `cipherSuites` в его разделе `tls`. В следующем примере разрешены только подключения TLS 1.3 с набором шифров `TLS_AES_256_GCM_SHA384`.
+
+```yaml
+# yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+gateways:
+  https:
+    port: 3443
+    tls:
+      cert: ./certs/server.pem
+      key: ./certs/server.key
+      minTLSVersion: TLS_V1_3
+      cipherSuites:
+      - TLS_AES_256_GCM_SHA384
+routes: []
+```
+
+| Поле | Описание |
+| --- | --- |
+| `minTLSVersion` | Минимальная принимаемая слушателем версия TLS, `TLS_V1_2` или `TLS_V1_3`. Agentgateway поддерживает только TLS 1.2 и TLS 1.3. Схема конфигурации также содержит `TLS_V1_0` и `TLS_V1_1`, поэтому редактор принимает их. Однако agentgateway при загрузке файла отклоняет слушатель с любым из этих значений, выдавая ошибку `unsupported TLS version`. |
+| `maxTLSVersion` | Максимальная принимаемая слушателем версия TLS, `TLS_V1_2` или `TLS_V1_3`. Если `minTLSVersion` выше `maxTLSVersion`, agentgateway отклоняет слушатель с ошибкой `invalid TLS version range`. |
+| `cipherSuites` | Разрешённые наборы шифров. Для TLS 1.3 допустимы `TLS_AES_256_GCM_SHA384`, `TLS_AES_128_GCM_SHA256` и `TLS_CHACHA20_POLY1305_SHA256`. Для TLS 1.2 допустимы `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384`, `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256`, `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256`, `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384`, `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256` и `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256`. Если в списке только наборы TLS 1.3, подключения всех клиентов TLS 1.2 блокируются. |
+| `keyExchangeGroups` | Разрешённые слушателем группы обмена ключами при согласовании TLS. Допустимые значения: `X25519`, `P-256`, `P-384` и `X25519_MLKEM768`. Если поле не задано, agentgateway использует группы по умолчанию. |
+
+Если клиент не соответствует этим ограничениям, согласование TLS завершается ошибкой. Например, клиент TLS 1.2 получает предупреждение `protocol version`, а клиент TLS 1.3, предлагающий только `TLS_AES_128_GCM_SHA256`, — предупреждение `handshake failure`.
+
 ### Перенаправление HTTP на HTTPS {#redirect-http-to-https}
 
 Слушатели одного шлюза используют общий порт, поэтому не могут смешивать зашифрованный и открытый трафик. Для одновременного обслуживания HTTP и HTTPS задайте отдельные шлюзы и подключите маршрут с `requestRedirect` к HTTP-шлюзу. Следующий пример принимает открытый HTTP на порту 80 и перенаправляет его на HTTPS, обслуживая зашифрованный трафик на порту 443.

@@ -1,0 +1,1 @@
+Установите [ночную сборку исполняемого файла agentgateway]({{< link-hextra path="/documentation/setup/install/binary/#binary" >}}). На странице установки выберите **Nightly build**. В версии v1.7.0 сжатие недоступно.

@@ -1,0 +1,37 @@
+{
+  "source_commit": "e463ace87078db8dd8c9498798398220083825a2",
+  "files": [
+    {
+      "path": "content/docs/standalone/latest/integrations/llm/providers/azure.md",
+      "status": "translator_reviewed_pending_independent_review",
+      "source_sha256": "61d086f1a117582c8bb2aae21268cfcadddcec08b741418e32f32ee5d55ae486",
+      "translation_sha256": "5b35410cbb3d6b36a71dff922d4072e6db5be51f03a3c69ea126766ec782000c",
+      "fenced_blocks": 19,
+      "validation": {
+        "fenced_blocks_exact": true,
+        "inline_code_exact": true,
+        "shortcode_controls_exact": true,
+        "link_destination_multiset_exact": true,
+        "explicit_source_anchors_retained": true
+      }
+    },
+    {
+      "path": "content/docs/standalone/latest/integrations/llm/providers/bedrock.md",
+      "status": "translator_reviewed_pending_independent_review",
+      "source_sha256": "09cf204aded6bd17f84982e5d707572fccb81fff4d6ff687ac30186582c5ee9c",
+      "translation_sha256": "2416cc87d9310b918908f78f3b32abbbf5ff8e65e6c46269d07e4c4f117a9aa4",
+      "fenced_blocks": 11,
+      "validation": {
+        "fenced_blocks_exact": true,
+        "inline_code_exact": true,
+        "shortcode_controls_exact": true,
+        "link_destination_multiset_exact": true,
+        "explicit_source_anchors_retained": true
+      }
+    }
+  ],
+  "preservation": "Unchanged source lines reuse their existing aligned Russian lines; target code blocks are exact. Azure heading uses new canonical use-decisions-on-azure with old use-microsoft-decision-models-on-azure-ai-foundry retained as span alias.",
+  "shared_dependency": "azure-foundry-least-privilege-role.md added per target; shared batch owner handles its prose.",
+  "build_performed": false,
+  "committed": false
+}

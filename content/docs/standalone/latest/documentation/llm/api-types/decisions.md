@@ -1,48 +1,40 @@
 ---
-title: Decisions
+title: Decisions и SystemOne
 weight: 34
 description: Направляйте запросы OpenAI Decisions и TypeSafe SystemOne через agentgateway и учитывайте токены.
 ---
 
-Направляйте запросы OpenAI Decisions и TypeSafe SystemOne API через {{< reuse "agw-docs/snippets/agentgateway.md" >}} для учёта токенов и наблюдаемости.
-
 ## Об API {#about}
 
-OpenAI Decisions API (`/v1/decisions`) отвечает на список вопросов о входных данных. Каждый вопрос представляет собой предикат, выбор или оценку. Ответ содержит по одному результату на вопрос.
-
-TypeSafe SystemOne API (`/v1/systemone`) использует другой формат для тех же типов вопросов. {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} преобразует запросы и ответы между этими форматами с учётом клиента и провайдера.
-
-Учитывайте следующие особенности запросов Decisions и SystemOne.
-
-| Особенность | Описание |
-| -- | -- |
-| Модель | В запросе необходимо указать модель, если провайдер не задаёт модель по умолчанию. |
-| Телеметрия | Оба формата используют имя операции `decisions`. Если ответ содержит поля использования, телеметрия фиксирует модель и использование токенов. |
-| Политики | Защитные проверки запросов и ответов и политика `prompts` не применяются к запросам Decisions или SystemOne. |
+{{< reuse "agw-docs/snippets/decisions-about.md" >}}
 
 ### Поддерживаемые провайдеры {#supported-providers}
 
-Следующие провайдеры принимают запросы Decisions и SystemOne. Остальные отклоняют их.
+Следующие провайдеры принимают запросы API Decisions и SystemOne. Остальные провайдеры, например `anthropic`, `bedrock` и `vertex`, отклоняют запросы в этих форматах с ошибкой `400`.
+
+В таблице «Нативная передача» означает, что провайдер принимает формат и {{< reuse "agw-docs/snippets/agentgateway.md" >}} передаёт запрос без изменений. «Преобразование» означает, что {{< reuse "agw-docs/snippets/agentgateway.md" >}} преобразует запрос в формат, принимаемый провайдером.
 
 | Провайдер | Запросы Decisions (`/v1/decisions`) | Запросы SystemOne (`/v1/systemone`) |
 |----------|--------------------------------------|--------------------------------------|
-| [`openAI`]({{< link-hextra path="/integrations/llm/providers/openai/" >}}) | Отправляются в исходном формате. | Преобразуются в формат Decisions. |
-| [`typesafe`]({{< link-hextra path="/integrations/llm/providers/typesafe/" >}}) | Преобразуются в формат SystemOne. | Отправляются в исходном формате. |
-| [`azure`]({{< link-hextra path="/integrations/llm/providers/azure/" >}}) с типом ресурса `foundry` | Преобразуются в формат SystemOne. | Отправляются в исходном формате. |
-| [`custom`]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) с `decisions`, без `systemOne` | Отправляются в исходном формате. | Преобразуются в формат Decisions. |
-| [`custom`]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) с `systemOne`, без `decisions` | Преобразуются в формат SystemOne. | Отправляются в исходном формате. |
-
-Если собственный провайдер объявляет оба формата, каждый запрос использует исходный формат.
+| [`openAI`]({{< link-hextra path="/integrations/llm/providers/openai/" >}}) | Нативная передача. | Преобразование в формат OpenAI Decisions API. |
+| [`typesafe`]({{< link-hextra path="/integrations/llm/providers/typesafe/" >}}) | Преобразование в формат SystemOne API. | Нативная передача. |
+| [`azure`]({{< link-hextra path="/integrations/llm/providers/azure/" >}}) с типом ресурса `openAI` | Нативная передача. | Преобразование в формат OpenAI Decisions API. |
+| [`azure`]({{< link-hextra path="/integrations/llm/providers/azure/" >}}) с типом ресурса `foundry` | Преобразование в формат SystemOne API. | Нативная передача. |
+| [`copilot`]({{< link-hextra path="/integrations/llm/providers/copilot/" >}}) с моделью другого разработчика, кроме Anthropic, поддерживающей SystemOne, например `microsoft-decision-1` | Преобразование в формат SystemOne API. | Нативная передача. |
+| [`gemini`]({{< link-hextra path="/integrations/llm/providers/gemini/" >}}) | Преобразование в Gemini Decisions API (`/v1beta/decisions`). | Преобразование в Gemini Decisions API (`/v1beta/decisions`). |
+| [`custom`]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) с `decisions`, без `systemOne` | Нативная передача. | Преобразование в формат OpenAI Decisions API. |
+| [`custom`]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) с `systemOne`, без `decisions` | Преобразование в формат SystemOne API. | Нативная передача. |
+| [`custom`]({{< link-hextra path="/integrations/llm/providers/custom/" >}}) с `decisions` и `systemOne` | Нативная передача. | Нативная передача. |
 
 ### Требования к собственным провайдерам {#custom-provider-requirements}
 
-Провайдер `custom` должен объявить `decisions` или `systemOne` в `formats`. Если `formats` не задан или содержит только другие форматы, обе конечные точки возвращают `400`. Ошибка содержит формат запроса и провайдера:
+Провайдер `custom` должен объявить в `formats` хотя бы один формат: `decisions` или `systemOne`. Если `formats` не задано или содержит только другие форматы, обе конечные точки возвращают `400`. В сообщении об ошибке указаны формат запроса и провайдер:
 
 ```console
 failed to process LLM request: unsupported conversion: from Decisions to provider custom
 ```
 
-В версии 1.6 не было типов маршрутов Decisions и SystemOne. Конфигурация `llm` передавала оба пути провайдеру без изменений. После обновления добавьте поддерживаемый сервером формат в `formats`, чтобы продолжить обслуживать эти запросы.
+{{< reuse "agw-docs/snippets/decisions-format-conversion.md" >}}
 
 ## Настройка типа маршрута Decisions {#map-the-decisions-route-type}
 
@@ -105,7 +97,7 @@ routes:
 | Параметр | Описание |
 |---------|-------------|
 | `policies.ai.routes."/v1/decisions"` | Обрабатывает запросы по этому пути как запросы Decisions. |
-| `policies.ai.routes."/v1/systemone"` | Обрабатывает запросы по этому пути как запросы SystemOne. Провайдер OpenAI получает их после преобразования в формат Decisions. |
+| `policies.ai.routes."/v1/systemone"` | Обрабатывает запросы по этому пути как запросы SystemOne. Провайдер OpenAI получает их в формате Decisions. О преобразовании полей см. [«Запросы SystemOne API к OpenAI Decisions API»](#systemone-to-decisions). |
 | `policies.ai.routes."*"` | Передаёт запросы по всем другим путям без изменений. |
 
 > [!TIP]

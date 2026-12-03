@@ -49,3 +49,5 @@ backendAuth:
 
 > [!NOTE]
 > Agentgateway разбирает JSON `credential` при загрузке конфигурации, а не при первом запросе. Поэтому некорректные или неполные учётные данные обнаруживаются уже при `--validate-only`.
+
+{{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" %}}Чтобы отправить токен Google в другом заголовке, например `Proxy-Authorization`, используйте `credentials[].gcp`. Такой заголовок принимает Google Cloud Identity-Aware Proxy (IAP). Подробнее см. [«Передача нескольких учётных данных»]({{< link-hextra path="/documentation/configuration/security/backend-authn/key/#send-more-than-one-credential" >}}).{{% /version %}}

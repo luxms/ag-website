@@ -54,7 +54,7 @@ Agentgateway предоставляет готовую панель автоно
 
 7. Скачайте JSON панели agentgateway.
    ```sh
-   curl -L "https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/controller/install/helm/agentgateway-standalone/files/agentgateway-dashboard.json" \
+   curl -L "https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/controller/install/helm/agentgateway-standalone/files/agentgateway-dashboard.json" \
      -o agentgateway-dashboard.json
    ```
 
@@ -91,7 +91,7 @@ Agentgateway предоставляет готовую панель автоно
 4. Скачайте и импортируйте панель автономного режима.
 
    ```sh
-   curl -L "https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/controller/install/helm/agentgateway-standalone/files/agentgateway-dashboard.json" \
+   curl -L "https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/controller/install/helm/agentgateway-standalone/files/agentgateway-dashboard.json" \
      -o agentgateway-dashboard.json
    ```
 

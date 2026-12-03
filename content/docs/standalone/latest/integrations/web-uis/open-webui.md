@@ -24,7 +24,7 @@ description: Разместите agentgateway перед Open WebUI, чтобы
 
 1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}) или подготовьте образ контейнера.
 2. Получите ключ API своего провайдера LLM, например [ключ API OpenAI](https://platform.openai.com/api-keys).
-3. Установите [Docker](https://docs.docker.com/get-started/get-docker/) для запуска Open WebUI.
+3. Установите [Docker](https://docs.docker.com/get-docker/) для запуска Open WebUI.
 
 ## Шаги {#steps}
 
@@ -117,7 +117,7 @@ info  request gateway=default/default listener=llm route=internal/model:* endpoi
 ```yaml
 services:
   agentgateway:
-    image: {{< reuse "agw-docs/standalone/image-ref.md" >}}:latest
+    image: {{< reuse "agw-docs/standalone/image-ref.md" >}}:{{< reuse "agw-docs/standalone/image-tag-default.md" >}}
     ports:
       - "3000:3000"
       - "15000:15000"

@@ -1,0 +1,6 @@
+{{- $name := .Get 0 -}}
+{{- $value := .Page.Param $name -}}
+{{- if eq $name "skillDownload" -}}
+  {{- $value = partial "utils/mount-link.html" ($value | default "") -}}
+{{- end -}}
+{{- $value -}}

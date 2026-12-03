@@ -157,7 +157,7 @@ info  app  serving UI at http://localhost:4000/ui
 
 {{< tabs >}}
 {{% tab name="OpenAI" %}}
-1. В поле **Incoming model match** введите `gpt-3.5-turbo`.
+1. В поле **Incoming model match** введите `{{< reuse "agw-docs/snippets/openai-model.md" >}}`.
 2. В списке **Provider** выберите **OpenAI**.
 3. В поле **Provider API key** выберите **Env var** и введите `OPENAI_API_KEY`.
 4. Нажмите **Save model**.
@@ -355,7 +355,7 @@ info  app  serving UI at http://localhost:4000/ui
 curl http://localhost:4000/v1/chat/completions \
   -H 'content-type: application/json' \
   -d '{
-    "model": "gpt-3.5-turbo",
+    "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
     "messages": [
       {
         "role": "user",
@@ -687,7 +687,7 @@ curl http://localhost:4000/v1/chat/completions \
 {{< tabs >}}
 {{% tab name="OpenAI" %}}
 1. Откройте [площадку тестирования LLM](http://localhost:4000/ui/llm/playground/).
-2. В списке **Model** выберите `gpt-3.5-turbo`.
+2. В списке **Model** выберите `{{< reuse "agw-docs/snippets/openai-model.md" >}}`.
 3. В поле **User message** введите `Reply with exactly: OpenAI through agentgateway works`.
 4. Нажмите **Send**.
 {{% /tab %}}

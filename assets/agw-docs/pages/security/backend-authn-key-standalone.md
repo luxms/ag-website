@@ -152,7 +152,7 @@ backendAuth:
 
 ## Отправка нескольких учётных данных {#send-more-than-one-credential}
 
-Некоторые вышестоящие сервисы требуют два набора учётных данных в одном запросе, например bearer-токен и ключ подписки. Для этого предназначен список `credentials`. Каждая запись задаёт `location` и `key`. Список независим от основного метода, поэтому его можно использовать отдельно или вместе с ним.
+Некоторые бэкенды требуют несколько учётных данных в одном запросе, например bearer-токен и ключ подписки. Для этого используется список `credentials`. В каждой записи указываются `location` и источник учётных данных.{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} Источником служит `key` или `expression`.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} Источником служит `key`, `expression` или токен Google Cloud (`gcp`).{{< /version >}} Список независим от основного метода. Его можно задавать отдельно или вместе с ним.
 
 ```yaml
 backendAuth:
@@ -172,13 +172,27 @@ backendAuth:
 
 Политика в примере отправляет три набора учётных данных в каждом запросе: заголовок `Authorization` из `key`, заголовок `x-tenant-key` и параметр запроса `subscription`.
 
+{{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" %}}
+Для основного ключа поддерживается сокращение `key: <value>` вместо `key: {value: <value>}`. Сокращённая форма работает с `credentials` в том же блоке `backendAuth`, как показано в примере. Проверка конфигурации отклоняет неизвестные поля внутри `backendAuth`, например опечатку `credentails`. Сообщение ошибки — `data did not match any variant of untagged enum BackendAuthCompat`.
+
+```yaml
+backendAuth:
+  key: main-key
+  credentials:
+  - location:
+      header:
+        name: x-extra-credential
+    key: extra-key
+```
+{{% /version %}}
+
 {{< reuse "agw-docs/snippets/review-table.md" >}}
 
 | Поле | Описание |
 | -- | -- |
 | `credentials[].location` | Обязательное место записи учётных данных. Задайте ровно одно из `header`, `queryParameter` или `cookie`. Каждая запись содержит собственное место. |
-| `credentials[].key` | Значение учётных данных непосредственно в конфигурации или в виде `{file: <path>}`.{{< version include-if="1.6.x" >}} Обязательно.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}} Обязательно, если не задано `expression`. Не задавайте оба поля.{{< /version >}} |{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
-| `credentials[].expression` | Выражение CEL, вычисляющее значение учётных данных из запроса. Обязательно, если не задано `key`. Не задавайте оба поля. Действуют те же правила, что в разделе [Вычисление ключа из запроса](#key-expression), поэтому ошибка выражения очищает место записи этой записи. |{{< /version >}}
+| `credentials[].key` | Значение учётных данных в конфигурации или в файле `{file: <path>}`.{{< version include-if="1.6.x" >}} Обязательное поле.{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} Обязательно без `expression`. Задайте только одно поле.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} Обязательно без `expression` или `gcp`. Задайте ровно одно из полей `key`, `expression` или `gcp`.{{< /version >}} |{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
+| `credentials[].expression` | Выражение CEL, вычисляющее значение учётных данных из запроса.{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} Обязательно без `key`. Задайте только одно поле.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} Обязательно без `key` или `gcp`. Задайте ровно одно из полей `key`, `expression` или `gcp`.{{< /version >}} Действуют правила из раздела [«Вычисление ключа из запроса»](#key-expression). Если выражение не вычисляется, место записи очищается. |{{< /version >}}
 
 {{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" %}}
 Например, следующая запись отправляет утверждение `sub` проверенного JWT в заголовке `x-user-id`.
@@ -191,6 +205,33 @@ backendAuth:
         name: x-user-id
     expression: jwt.sub
 ```
+{{% /version %}}
+
+{{% version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" %}}
+
+Список также позволяет получить токен Google Cloud для одного заголовка, пока основной метод аутентификации передаёт другие учётные данные. Этот вариант подходит для бэкенда за Google Cloud Identity-Aware Proxy (IAP). Бэкенд может получить JWT клиента в `Authorization`, а ID-токен Google — в `Proxy-Authorization`.
+
+```yaml
+backendAuth:
+  passthrough: {}
+  credentials:
+  - location:
+      header:
+        name: Proxy-Authorization
+        prefix: "Bearer "
+    gcp:
+      type: idToken
+      audience: iap-client-id
+```
+
+{{< reuse "agw-docs/snippets/review-table.md" >}}
+| Поле | Описание |
+| --- | --- |
+| `credentials[].gcp` | Получает токен доступа или ID-токен Google Cloud и записывает его в `credentials[].location`. Задайте ровно одно из полей `credentials[].key`, `credentials[].expression` или `credentials[].gcp`. |
+| `credentials[].gcp.type` | Тип токена Google. Для большинства сервисов Google задайте `accessToken`, для IAP и Cloud Run — `idToken`. |
+| `credentials[].gcp.audience` | Необязательное утверждение `aud` ID-токена. Применяется только с `idToken`. По умолчанию используется имя хоста бэкенда. Для IAP задайте идентификатор клиента OAuth в IAP. |
+| `credentials[].gcp.credential` | Учётные данные Google в формате JSON, совместимом с ADC: встроенные или в виде `{file: <path>}`. Необязательное поле. Если оно не задано, используются учётные данные рабочей среды. |
+
 {{% /version %}}
 
 > [!NOTE]

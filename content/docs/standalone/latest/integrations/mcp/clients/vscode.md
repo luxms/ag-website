@@ -29,6 +29,9 @@ description: Подключите VS Code с GitHub Copilot к agentgateway.
 }
 ```
 
+> [!NOTE]
+> Если узел MCP, например GitHub Copilot, отклоняет знак `+` в URI ресурсов `ui://`, а вы объединяете серверы MCP, возвращающие приложения MCP, задайте переменной окружения `AGENTGATEWAY_MCP_UI_URI_DELIMITER` значение `_`, `-`, `.` или `~`. См. [«Приложения MCP»]({{< link-hextra path="/documentation/mcp/apps" >}}).
+
 ## Аутентификация {#authentication}
 
 В зависимости от конфигурации используйте встроенный процесс аутентификации MCP или передайте bearer-токен вручную.

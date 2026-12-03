@@ -30,7 +30,7 @@ llm:
   - name: "*"
     provider: openAI
     params:
-      model: gpt-3.5-turbo
+      model: {{< reuse "agw-docs/snippets/openai-model.md" >}}
       apiKey: "$OPENAI_API_KEY"
     guardrails:
       request:
@@ -57,6 +57,12 @@ EOF
 | Отклонить | `status_code`, `body` и необязательный `reason`. | Agentgateway возвращает клиенту статус и тело. |
 
 Дополнительные поля действия пропуска, например оценка, вызывают ошибку вебхука. Для маскирования поля сообщений, отличные от `role` и `content`, также вызывают ошибку.
+
+Для проверок запроса маскирование заменяет редактируемый текст исходного запроса, если вебхук возвращает столько же сообщений и в том же порядке ролей. В запросе сохраняются вызовы инструментов, их идентификаторы, изображения, `name` и метаданные вроде `cache_control`. Если маскирование добавляет или удаляет сообщение либо меняет его роль, прокси пересобирает запрос по ответу вебхука. При пересборке удаляется нетекстовое содержимое, которого нет в ответе.
+
+Не возвращайте для замаскированного сообщения пустую строку. Некоторые API провайдеров отклоняют пустые блоки текста. Чтобы удалить текст сообщения, верните заполнитель, например `<removed by guardrail>`.
+
+Вебхук получает весь текст сообщения одной строкой. Если маскирование меняет текст, разделённый изображением или другой нетекстовой частью, прокси сохраняет нетекстовую часть и записывает весь замаскированный текст в последний редактируемый текстовый блок.
 
 Возвращайте дополнительные метаданные вне объекта `action`: там agentgateway игнорирует их.
 
@@ -107,6 +113,57 @@ warn	llm	failed to call prompt guard webhook: data did not match any variant of 
 | `action.body` | Тело ответа клиенту в виде строки. Agentgateway не задаёт `content-type` в ответе об отклонении. |
 | `action.reason` | Необязательно. Понятное человеку объяснение решения. Agentgateway не возвращает его клиенту, но его можно добавить в журналы доступа. |
 
+### Отклонение потокового ответа {#reject-stream}
+
+Вебхук ответа проверяет потоковый ответ только при включённых потоковых защитных проверках. Без `streaming: Enabled` agentgateway не вызывает вебхук ответа для запроса с `"stream": true`. Поток передаётся клиенту без проверки ответа, а вебхук запроса по-прежнему вызывается.
+
+Следующая конфигурация включает потоковые проверки и отправляет ответ вебхуку на `localhost:8000`.
+
+```yaml
+cat <<EOF > config.yaml
+# yaml-language-server: \$schema={{< reuse "agw-docs/snippets/schema.md" >}}
+llm:
+  models:
+  - name: "*"
+    provider: openAI
+    params:
+      model: gpt-4o-mini
+      apiKey: "$OPENAI_API_KEY"
+    guardrails:
+      streaming: Enabled
+      response:
+      - webhook:
+          target:
+            host: localhost:8000
+EOF
+```
+
+| Поле | Описание |
+| -- | -- |
+| `guardrails.streaming` | Задайте `Enabled`, чтобы проверять потоковые ответы. Значение по умолчанию `Disabled` передаёт ответ клиенту без вызова проверок ответа. |
+| `guardrails.response[].webhook.target` | Вебхук, проверяющий ответ. |
+
+Если потоковые проверки включены, вебхук получает потоковый текст в том же формате запроса, что и буферизованный ответ.
+
+```json
+{"body":{"choices":[{"message":{"role":"assistant","content":"Paris"}}]}}
+```
+
+Отклонение завершает поток. Agentgateway не может вернуть `status_code` из ответа вебхука, поскольку клиент уже получил код `200`. Вместо этого agentgateway отправляет последнее событие с ошибкой и сообщением из `body` вебхука. Поток завершается без `data: [DONE]`. Отклонённый текст не доходит до клиента.
+
+```sh
+curl -s -N localhost:4000/v1/chat/completions -H 'content-type: application/json' \
+  -d '{"model":"gpt-4o-mini","stream":true,"messages":[{"role":"user","content":"What is the capital of France? Answer in one word."}]}'
+```
+
+Пример вывода, если вебхук отклоняет запрос с `body` равным `Response blocked by content policy.`:
+
+```console
+data: {"error":{"type":"guardrail_blocked","code":"guardrail_intervention","message":"Response blocked by content policy."}}
+```
+
+Маскирование в ответе вебхука не применяется к потоковому ответу. См. [«Потоковые защитные проверки»]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#streaming-guardrails" >}}).
+
 ## Настройка политик бэкенда вебхука {#configure-webhook-backend-policies}
 
 Настройте TLS, аутентификацию и параметры подключения к вебхуку политиками бэкенда в `target.policies`. Поддерживаются `backendTLS`, `backendAuth`, `backendTunnel`, `http` (например `requestTimeout`), `tcp` (например `connectTimeout`), `requestHeaderModifier` и `transformations`. Все поля описаны в [схеме конфигурации]({{< link-hextra path="/reference/configuration/schema/" >}}).
@@ -121,7 +178,7 @@ llm:
   - name: "*"
     provider: openAI
     params:
-      model: gpt-3.5-turbo
+      model: {{< reuse "agw-docs/snippets/openai-model.md" >}}
       apiKey: "$OPENAI_API_KEY"
     guardrails:
       request:
@@ -159,7 +216,7 @@ llm:
   - name: "*"
     provider: openAI
     params:
-      model: gpt-3.5-turbo
+      model: {{< reuse "agw-docs/snippets/openai-model.md" >}}
       apiKey: "$OPENAI_API_KEY"
     guardrails:
       request:
@@ -197,7 +254,7 @@ llm:
   - name: "*"
     provider: openAI
     params:
-      model: gpt-3.5-turbo
+      model: {{< reuse "agw-docs/snippets/openai-model.md" >}}
       apiKey: "$OPENAI_API_KEY"
     guardrails:
       request:
@@ -215,7 +272,7 @@ EOF
 
 Ссылка на бэкенд имеет вид `<namespace>/<name>`. У локально определённых бэкендов нет пространства имён, поэтому ссылка начинается с `/`.
 
-Тайм-аут применяется отдельно к каждому вызову вебхука, поэтому у проверок запроса и ответа он свой. Превышение тайм-аута считается ошибкой. По умолчанию `failureMode: failClosed` отклоняет запрос даже при `action: audit`. Задайте `failureMode: failOpen`, чтобы пропускать запрос при тайм-ауте или другой ошибке вебхука.
+Тайм-аут действует отдельно на каждый вызов вебхука. Проверки запроса и ответа получают каждая свой тайм-аут. Истечение тайм-аута считается сбоем вебхука. По умолчанию `failureMode` равен `failClosed` и запрос отклоняется с кодом `503`, даже при `action: audit`. Измените `failureMode` на `failOpen`, чтобы пропускать запрос при истечении тайм-аута или другом сбое вебхука.
 
 > [!NOTE]
 > Поле `host` вебхука без схемы `http://` или `https://` должно содержать порт. Со схемой по умолчанию используется 80 для `http://` и 443 для `https://`. Хост должен быть доступен прокси, например `localhost:8000` для вебхука рядом с прокси.
@@ -240,7 +297,7 @@ llm:
   - name: "*"
     provider: openAI
     params:
-      model: gpt-3.5-turbo
+      model: {{< reuse "agw-docs/snippets/openai-model.md" >}}
       apiKey: "$OPENAI_API_KEY"
     guardrails:
       request:

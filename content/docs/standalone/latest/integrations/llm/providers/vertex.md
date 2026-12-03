@@ -67,6 +67,8 @@ llm:
 {{% /tab %}}
 {{< /tabs >}}
 
+{{< reuse "agw-docs/snippets/gemini-reasoning-effort.md" >}}
+
 ## Передача содержимого файла по URI {#send-file-content-by-uri}
 
 В запросе Chat Completions, совместимом с OpenAI, можно указать URI `gs://`, `http://` или `https://` в `file_data` или `file_id` элемента содержимого `file`. Запрос к Vertex AI использует `fileData`.
@@ -99,3 +101,86 @@ llm:
   ]
 }
 ```
+
+## Отправка изображений и файлов в запросах Responses {#responses-images-files}
+
+Для моделей Vertex AI, кроме Claude, agentgateway преобразует запрос OpenAI Responses в Chat Completions. Vertex AI не поддерживает часть `file` в Chat Completions, поэтому изображения и файлы передаются как части `image_url`.
+
+- Для части `input_image` необходимо задать `image_url`. Vertex AI не принимает детализацию изображения `original`, поэтому при преобразовании `detail: "original"` меняется на `high`.
+- В части `input_file` передайте файл как URL данных base64, например `data:application/pdf;base64,<base64>`, в поле `file_data` или `file_url`. Поле `filename` не передаётся.
+
+Преобразование отклоняет файлы только с `file_id`, значения `file_data`, отличные от URL данных, и удалённые URL в `file_url`. Оно также отклоняет изображение или файл в сообщении системной роли, разработчика или ассистента. Для отправки файла по URI `gs://` или HTTPS используйте запрос Chat Completions. См. [«Отправка файла по URI»](#send-file-content-by-uri).
+
+## Использование структурированного вывода {#structured-outputs}
+
+{{< reuse "agw-docs/snippets/gemini-structured-outputs.md" >}}
+
+```sh
+curl "localhost:4000/v1/chat/completions" -H content-type:application/json -d '{
+  "model": "gemini-2.5-flash",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Return one calendar event for tomorrow."
+    }
+  ],
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "calendar_event",
+      "strict": true,
+      "schema": {
+        "$defs": {
+          "CalendarEvent": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "date": { "type": "string" }
+            },
+            "required": ["name", "date"]
+          }
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event": { "$ref": "#/$defs/CalendarEvent" }
+        },
+        "required": ["event"]
+      }
+    }
+  }
+}' | jq
+```
+
+Пример вывода. Поле `content` содержит строку JSON, соответствующую схеме:
+
+```json
+{
+  "model": "gemini-2.5-flash",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"event\":{\"name\":\"Team sync\",\"date\":\"2026-11-25\"}}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  ...
+}
+```
+
+## Фильтрация заголовков Anthropic beta {#anthropic-beta-headers}
+
+Vertex AI отклоняет запрос Claude, если заголовок `anthropic-beta` содержит неподдерживаемое значение. Клиенты вроде Claude Code отправляют несколько таких значений. Когда запрос `/v1/messages` или `/v1/messages/count_tokens` доходит до модели Claude в Vertex AI, agentgateway удаляет значения `anthropic-beta`, отсутствующие во встроенном списке разрешений. В списке есть бета-значения, принимаемые Vertex AI, например `context-1m-2025-08-07` и `interleaved-thinking-2025-05-14`.
+
+Чтобы изменить список разрешений, перед запуском agentgateway задайте переменной окружения `AGENTGATEWAY_VERTEX_ANTHROPIC_BETA_HEADERS` список бета-значений через запятую. Он заменяет встроенный список. Добавьте значение `default`, если нужно сохранить встроенный список и дополнить его. Следующий пример сохраняет встроенный список и добавляет одно бета-значение.
+
+```sh
+export AGENTGATEWAY_VERTEX_ANTHROPIC_BETA_HEADERS="default,my-new-beta-2026-12-01"
+agentgateway -f config.yaml
+```
+
+С этой настройкой запрос с `anthropic-beta: my-new-beta-2026-12-01,context-1m-2025-08-07,unsupported-beta` доходит до Vertex AI с заголовком `anthropic-beta: my-new-beta-2026-12-01,context-1m-2025-08-07`.

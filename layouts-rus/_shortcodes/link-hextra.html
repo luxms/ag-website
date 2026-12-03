@@ -2,9 +2,9 @@
        Resolve before shortcode placeholders reach Markdown render hooks. */ -}}
 {{- $path := strings.TrimRight "/" (.Get "path") -}}
 {{- if eq $path "/reference/configuration/schema" -}}
-  {{- "https://github.com/agentgateway/agentgateway/blob/v1.7.0/schema/config.json" -}}
+  {{- "https://github.com/agentgateway/agentgateway/blob/v1.8.0/schema/config.json" -}}
 {{- else if eq $path "/reference/cel/cel-context" -}}
-  {{- "https://github.com/agentgateway/agentgateway/blob/v1.7.0/schema/cel.md" -}}
+  {{- "https://github.com/agentgateway/agentgateway/blob/v1.8.0/schema/cel.md" -}}
 {{- else -}}
   {{- partial "utils/resolve-link.html" . -}}
 {{- end -}}

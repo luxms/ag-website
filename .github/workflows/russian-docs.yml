@@ -1,4 +1,4 @@
-name: Russian standalone 1.7
+name: Russian standalone 1.8.1
 
 on:
   push:
@@ -31,7 +31,10 @@ jobs:
           hugo-version: '0.169.0'
       - run: npm ci
       - run: python3 -m unittest discover -s scripts/tests -p 'test_check_upstream.py'
-      - run: make build
-      - run: python3 scripts/check-russian-scope.py public
-      - run: python3 scripts/check-russian-translation.py public --strict
+      - run: bash scripts/build-online-bundle.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agentgateway-1.8.1-ru
+          path: out/bundles/
+          retention-days: 30
       - run: git diff --check

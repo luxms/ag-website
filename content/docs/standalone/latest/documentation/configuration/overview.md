@@ -26,7 +26,7 @@ next: /configuration/import
 ### Пример файла конфигурации {#example-file}
 
 ```yaml
-{{% github url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/mcp-basic/config.yaml" %}}
+{{% github url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/mcp-basic/config.yaml" %}}
 ```
 
 ## Обновление конфигурации {#add}

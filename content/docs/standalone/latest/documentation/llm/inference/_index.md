@@ -14,7 +14,7 @@ Agentgateway поддерживает Kubernetes Gateway API Inference Extension
 
 Используйте этот режим, если нужны интеграция Gateway API, ресурсы `InferencePool`, разделение трафика, сопоставление маршрутов и другие сетевые возможности Kubernetes.
 
-[Настройка маршрутизации инференса в Kubernetes](/docs/kubernetes/latest/documentation/llm/inference/).
+{{% upstream %}}[Настройте маршрутизацию инференса в Kubernetes](/docs/kubernetes/latest/documentation/llm/inference/).{{% /upstream %}}{{% downstream %}}[Настройте маршрутизацию инференса в Kubernetes](/docs/kubernetes/latest/documentation/llm/inference/).{{% /downstream %}}
 
 ## Автономный режим планировщика запросов {#standalone-request-scheduler-mode}
 
@@ -27,9 +27,9 @@ Agentgateway поддерживает Kubernetes Gateway API Inference Extension
 Например, автономная конфигурация agentgateway определяет синтетический сервис в `services`, а бэкенд маршрута ссылается на него как `default/my-model`.
 
 
-{{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/llm-standalone-epp/config.yaml" %}}
+{{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/llm-standalone-epp/config.yaml" %}}
 
-См. [Пример agentgateway llm-standalone-epp](https://github.com/agentgateway/agentgateway/blob/v1.7.0/examples/llm-standalone-epp/README.md).
+См. [Пример agentgateway llm-standalone-epp](https://github.com/agentgateway/agentgateway/blob/v1.8.0/examples/llm-standalone-epp/README.md).
 
 ### Назначения с именами хостов {#hostname-destinations}
 

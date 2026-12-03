@@ -10,7 +10,7 @@ description: Динамически вычисляйте и задавайте �
 
 | Что изменить | Настройка | Руководство |
 | -- | -- | -- |
-| Поля тела запроса LLM по именам, отправленным клиентом | `transformation` | [Настройка преобразований запросов LLM](#configure-llm-request-transformations) |
+| Поля из тела запроса LLM клиента или сегмент модели в пути URL провайдера | `transformation` | [Настройка преобразований запроса LLM](#configure-llm-request-transformations) |
 | Поля тела запроса LLM по именам, получаемым провайдером после преобразования | `finalTransformation` | [Преобразование после конвертации для провайдера](#transform-requests-after-provider-conversion) |
 | Заголовок в фиксированное значение | `requestHeaders`, не требует CEL | [Пример: заголовок рабочего пространства Anthropic]({{< link-hextra path="/integrations/llm/providers/anthropic/#use-claude-platform-on-aws" >}}) |
 | Заголовок в значение, вычисляемое из входного запроса | `requestTransformation` | [Изменение HTTP-запроса к провайдеру](#llm-request-transformation) |
@@ -30,7 +30,7 @@ description: Динамически вычисляйте и задавайте �
 
 ## Настройка преобразований запросов LLM {#configure-llm-request-transformations}
 
-1. Настройте преобразование, ограничивающее `max_tokens` значением 10 независимо от запроса клиента. Используйте веб-интерфейс или файл конфигурации.
+1. Настройте преобразование, ограничивающее длину дополнения до 10 токенов. Клиенты OpenAI передают предел в `max_tokens` или `max_completion_tokens`. Каждая запись `transformation` влияет только на указанное поле. В примере есть запись для каждого поля. Если поля из записи в запросе нет, запись ничего не меняет. Запрос без обоих полей доходит до провайдера без ограничения. Настроить преобразование можно в веб-интерфейсе или в файле конфигурации.
 
    {{< tabs >}}
    {{% tab name="Веб-интерфейс" %}}
@@ -51,7 +51,9 @@ description: Динамически вычисляйте и задавайте �
 
    2. Откройте **LLM** > **Models** в [веб-интерфейсе]({{< link-hextra path="/documentation/setup/ui/launch-ui/" >}}), например [http://localhost:15000/ui/llm/models](http://localhost:15000/ui/llm/models). Нажмите значок **Edit model** модели `*`.
    3. Раскройте **Advanced** > **Model policies** > **Transformation**.
-   4. В разделе **LLM request fields** введите имя поля `max_tokens` и выражение CEL `min(llmRequest.max_tokens, 10)`, затем нажмите **Add**.
+   4. В разделе **LLM request fields** добавьте следующие поля. Для каждого введите имя поля и выражение CEL, затем нажмите **Add**.
+      * `max_tokens`: `min(llmRequest.max_tokens, 10)`
+      * `max_completion_tokens`: `min(llmRequest.max_completion_tokens, 10)`
 
       {{< reuse-image src="img/ui-llm-model-transformation.png" srcDark="img/ui-llm-model-transformation-dark.png" alt="Панель редактирования модели с раскрытым Transformation и полем max_tokens, заданным выражением min(llmRequest.max_tokens, 10)" >}}
 
@@ -72,12 +74,13 @@ description: Динамически вычисляйте и задавайте �
             apiKey: "$OPENAI_API_KEY"
           transformation:
             max_tokens: "min(llmRequest.max_tokens, 10)"
+            max_completion_tokens: "min(llmRequest.max_completion_tokens, 10)"
       EOF
       ```
 
       | Параметр | Описание |
       | -- | -- |
-      | `transformation` | Отображение имён полей запроса LLM в выражения CEL. Ключ задаёт изменяемое поле, значение — выражение для исходного запроса. Переменная `llmRequest` предоставляет исходное тело запроса LLM. |
+      | `transformation` | Сопоставление полей запроса LLM с выражениями CEL. Ключ задаёт поле, значение — выражение, вычисляемое по исходному запросу. Переменная `llmRequest` даёт доступ к исходному телу запроса. Если клиент передаёт модель в пути URL, как в нативном запросе Bedrock, Vertex AI или Gemini, преобразование `model` меняет идентификатор модели в пути без добавления поля `model` в тело запроса. |
 
       > [!NOTE]
       > Преобразования имеют приоритет над `overrides` того же поля. При ошибке вычисления поле незаметно удаляется из запроса.
@@ -89,12 +92,12 @@ description: Динамически вычисляйте и задавайте �
    {{% /tab %}}
    {{< /tabs >}}
 
-2. Отправьте запрос с `max_tokens` больше 1024. Преобразование ограничит его значением 10 перед отправкой провайдеру LLM.
+2. Отправьте запрос со значением `max_tokens` больше 10. Преобразование ограничивает значение до 10 до передачи запроса провайдеру LLM.
    ```sh
    curl -s 'http://localhost:4000/v1/chat/completions' \
    --header 'Content-Type: application/json' \
    --data '{
-     "model": "gpt-3.5-turbo",
+     "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
      "max_tokens": 5000,
      "messages": [
        {
@@ -105,25 +108,32 @@ description: Динамически вычисляйте и задавайте �
    }' | jq .
    ```
 
-   Пример вывода:
-   ```console {hl_lines=[2]}
-   {"model":"gpt-3.5-turbo-0125","usage":
-   {"prompt_tokens":12,"completion_tokens":10,
-   "total_tokens":22,"completion_tokens_details":
-   {"reasoning_tokens":0,"audio_tokens":0,
-   "accepted_prediction_tokens":0,
-   "rejected_prediction_tokens":0},"prompt_tokens_details":
-   {"cached_tokens":0,"audio_tokens":0}},"choices":
-   [{"message":{"content":"Once upon a time, in a quaint
-   village nestled","role":"assistant","refusal":null,
-   "annotations":[]},"index":0,"logprobs":null,
-   "finish_reason":"length"}],
-   "id":"chatcmpl-DHyGUsdgf2P5FidTbZIZFxdVGRfpq",
-   "object":"chat.completion","created":1773175606,
-   "service_tier":"default","system_fingerprint":null}%
+3. Отправьте тот же запрос с `max_completion_tokens` вместо `max_tokens`. Запись `max_completion_tokens` ограничивает значение до 10.
+   ```sh
+   curl -s 'http://localhost:4000/v1/chat/completions' \
+   --header 'Content-Type: application/json' \
+   --data '{
+     "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
+     "max_completion_tokens": 5000,
+     "messages": [
+       {
+         "role": "user",
+         "content": "Tell me a short story"
+       }
+     ]
+   }' | jq .
    ```
 
-   Значение `completion_tokens` ответа отражает ограничение генерации в 10 токенов.
+   Пример вывода для любого запроса, сокращённый до основных полей:
+   ```console {hl_lines=[2]}
+   {"model":"{{< reuse "agw-docs/snippets/openai-model-version.md" >}}","usage":
+   {"prompt_tokens":11,"completion_tokens":10,"total_tokens":21},
+   "choices":[{"message":{"content":"Mara found the key in the",
+   "role":"assistant"},"index":0,"finish_reason":"length"}],
+   "object":"chat.completion"}
+   ```
+
+   В обоих ответах `completion_tokens` отражает дополнение длиной не более 10 токенов.
 
 ## Условное задание полей по заголовкам {#conditionally-set-fields-based-on-headers}
 
@@ -158,7 +168,7 @@ EOF
 
 | Параметр | Описание |
 | -- | -- |
-| `transformation` | Отображение имён полей запроса LLM в выражения CEL. Ключ задаёт изменяемое поле, значение — выражение для исходного запроса. Используйте `request.headers` для входящих заголовков HTTP и `llmRequest` для исходного тела запроса LLM. |
+| `transformation` | Сопоставление полей запроса LLM с выражениями CEL. Ключ задаёт поле, значение — выражение, вычисляемое по исходному запросу. Используйте `request.headers` для входящих заголовков HTTP и `llmRequest` для исходного тела запроса LLM. Если клиент передаёт модель в пути URL, как в нативном запросе Bedrock, Vertex AI или Gemini, преобразование `model` меняет идентификатор модели в пути. |
 
 Если agentgateway работает после предыдущего раздела, он автоматически перезагрузит `config.yaml` при сохранении. Иначе запустите agentgateway.
 
@@ -175,7 +185,7 @@ curl -s http://localhost:4000/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "x-user-id: admin" \
   -d '{
-    "model": "gpt-3.5-turbo",
+    "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
     "messages": [{"role": "user", "content": "Tell me a story"}]
   }' | jq .
 ```
@@ -187,7 +197,7 @@ curl -s http://localhost:4000/v1/chat/completions \
   -H "Content-Type: application/json" \
   -H "x-user-id: alice" \
   -d '{
-    "model": "gpt-3.5-turbo",
+    "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
     "messages": [{"role": "user", "content": "Tell me a story"}]
   }' | jq .
 ```
@@ -200,17 +210,17 @@ curl -s http://localhost:4000/v1/chat/completions \
 
 Поле `finalTransformation` применяется после конвертации. Достаточно знать структуру целевого API.
 
-Различие видно по именам полей. Когда клиент отправляет `max_tokens` провайдеру OpenAI, конвертация переименовывает его в `max_completion_tokens`, и провайдер получает следующее тело.
+Различаются имена полей. Если клиент отправляет `max_tokens` провайдеру OpenAI для модели с именем на `gpt-`, при преобразовании поле переименовывается в `max_completion_tokens`. Провайдер получает следующее тело запроса.
 
 ```json
 {
-  "model": "gpt-3.5-turbo",
+  "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
   "max_completion_tokens": 5000,
   "messages": [{"role": "user", "content": "Tell me a short story"}]
 }
 ```
 
-Запись `transformation` должна изменять `max_tokens` — имя от клиента. Запись `finalTransformation` должна изменять `max_completion_tokens` — имя, получаемое провайдером.
+Запись `transformation` должна обращаться к `max_tokens`, которое отправил клиент. Запись `finalTransformation` должна обращаться к `max_completion_tokens`, которое получает провайдер. Если имя модели не начинается с `gpt-`, например `o4-mini`, преобразование сохраняет имя `max_tokens`. Запись `finalTransformation` для такой модели должна обращаться к `max_tokens`.
 
 1. Настройте финальное преобразование, ограничивающее преобразованное поле и удаляющее поле запроса провайдера. Выражение `min()` ограничивает `max_completion_tokens` значением 10. Выражение `fail("remove")` всегда завершается ошибкой, удаляя `reasoning_effort`. Настройте через веб-интерфейс или файл конфигурации.
 
@@ -282,7 +292,7 @@ curl -s http://localhost:4000/v1/chat/completions \
    curl -s 'http://localhost:4000/v1/chat/completions' \
    --header 'Content-Type: application/json' \
    --data '{
-     "model": "gpt-3.5-turbo",
+     "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
      "max_tokens": 5000,
      "reasoning_effort": "high",
      "messages": [
@@ -297,7 +307,7 @@ curl -s http://localhost:4000/v1/chat/completions \
    Пример вывода:
 
    ```console {hl_lines=[2]}
-   {"model":"gpt-3.5-turbo-0125","usage":
+   {"model":"{{< reuse "agw-docs/snippets/openai-model-version.md" >}}","usage":
    {"prompt_tokens":12,"completion_tokens":10,
    "total_tokens":22},"choices":
    [{"message":{"content":"Once upon a time, in a quaint
@@ -394,13 +404,14 @@ curl -s http://localhost:4000/v1/chat/completions \
 
 ### Ограничение токенов {#cap-token-usage}
 
-Задайте верхний лимит токенов независимо от запроса клиента.
+Ограничьте длину дополнения, которую клиент задаёт в `max_tokens` или `max_completion_tokens`. Запрос без обоих полей доходит до провайдера без ограничения.
 
 {{< tabs >}}
 {{% tab name="Веб-интерфейс" %}}
 1. В **LLM** > **Models** нажмите значок **Edit model** и раскройте **Advanced** > **Model policies** > **Transformation**.
-2. В **LLM request fields** введите следующие имя поля и выражение CEL, затем нажмите **Add**.
+2. В разделе **LLM request fields** добавьте следующие поля. Для каждого введите имя поля и выражение CEL, затем нажмите **Add**.
    * `max_tokens`: `min(llmRequest.max_tokens, 1024)`
+   * `max_completion_tokens`: `min(llmRequest.max_completion_tokens, 1024)`
 3. Нажмите **Save model**.
 {{% /tab %}}
 {{% tab name="Файл конфигурации" %}}
@@ -413,6 +424,7 @@ llm:
       apiKey: "$OPENAI_API_KEY"
     transformation:
       max_tokens: "min(llmRequest.max_tokens, 1024)"
+      max_completion_tokens: "min(llmRequest.max_completion_tokens, 1024)"
 ```
 {{% /tab %}}
 {{< /tabs >}}
@@ -472,4 +484,4 @@ llm:
 ## Дальнейшие действия {#next-steps}
 
 - Изучите [выражения CEL]({{< link-hextra path="/reference/cel/" >}}) для сложной логики.
-- Настройте [аутентификацию]({{< link-hextra path="/documentation/configuration/security/jwt-authn/" >}}) для использования утверждений JWT в преобразованиях.
+- Настройте [аутентификацию]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn/" >}}) для использования утверждений JWT в преобразованиях.

@@ -66,7 +66,7 @@ OpenAI Moderation API используют две независимые воз�
    curl -i http://localhost:4000/v1/chat/completions \
      -H "content-type: application/json" \
      -d '{
-       "model": "gpt-3.5-turbo",
+       "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
        "messages": [
          {
            "role": "user",
@@ -164,7 +164,7 @@ guardrails:
    curl -i http://localhost:3000/v1/chat/completions \
      -H "content-type: application/json" \
      -d '{
-       "model": "gpt-3.5-turbo",
+       "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
        "messages": [
          {
            "role": "user",

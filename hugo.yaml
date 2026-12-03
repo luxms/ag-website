@@ -1,7 +1,7 @@
 # Russian standalone documentation. The source directory name "latest" is
-# frozen to 1.7.x by translation/source.json; it must not track upstream latest.
+# frozen to 1.8.x by translation/source.json; it must not track upstream latest.
 baseURL: "/"
-title: "agentgateway 1.7 — документация"
+title: "agentgateway 1.8.1 — документация"
 defaultContentLanguage: ru
 locale: ru-RU
 defaultContentLanguageInSubdir: false
@@ -42,7 +42,7 @@ module:
       target: assets/watching/hugo_stats.json
     - source: static
       target: static
-      files: ["! _worker.js", "! _redirects"]
+      files: ["! _worker.js", "! _redirects", "! live-ui/**"]
 build:
   writeStats: true
   cachebusters:
@@ -75,7 +75,7 @@ menu:
       params:
         type: search
 params:
-  description: Документация agentgateway 1.7 для автономного режима (standalone).
+  description: Документация agentgateway 1.8.1 для автономного режима (standalone).
   themeExtras:
     brand: oss
   navbar:
@@ -117,7 +117,7 @@ params:
     - name: Примечания к выпуску
       id: release-notes
   versions:
-    - version: "1.7.x"
+    - version: "1.8.x"
       # Whitespace hides the redundant single-version mobile selector.
       dropdown: " "
       linkVersion: latest

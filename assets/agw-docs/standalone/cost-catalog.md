@@ -184,7 +184,7 @@ MODEL_CATALOG_PATHS=./costs/catalog.json,./costs/overrides.json agentgateway -f 
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}Если ответ Anthropic Messages сообщает `usage.iterations`, стоимость вычисляется отдельно для каждой итерации. Если итерация указывает `model` с точным совпадением в каталоге, её токены оцениваются по этой записи. Иначе используется модель ответа. Стоимость запроса — сумма стоимостей итераций.{{< /version >}}
 
-{{< version exclude-if="1.7.x,1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}Если ответ сообщает модель, поиск стоимости сначала использует её. При отсутствии записи поиск использует модель запроса, затем `llm.originalModel`. Такой порядок помогает оценить трафик с моделью, изменённой виртуальными моделями, псевдонимами, переопределениями провайдера или преобразованиями тела запроса.{{< /version >}}
+{{< version exclude-if="1.7.x,1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x,2.2.x" >}}При поиске стоимости сначала используется модель из ответа, если она указана. Для Azure может использоваться значение заголовка `x-ms-served-model`. Имена моделей Azure переводятся в нижний регистр. Поиск также пробует имя без даты версии в суффиксе `-YYYY-MM-DD` или `-YYYYMMDD`. Если в каталоге нет подходящей записи, поиск использует модель запроса, а затем `llm.originalModel`. Такой порядок позволяет оценивать стоимость трафика, когда имя модели меняется из-за виртуальных моделей, псевдонимов, переопределений провайдера, преобразований тела запроса или датированных имён моделей в ответах Azure.{{< /version >}}
 
 {{< version exclude-if="1.5.x" >}}Для моделей документов с постраничной оплатой `llm.cost.pages` сообщает компонент стоимости страниц, а `llm.costRates.perPage` — применённый тариф в долларах за страницу.{{< /version >}}
 
@@ -282,19 +282,24 @@ Anthropic и OpenAI тарифицируют запись в кеш промпт
 {{% version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" %}}
 ### Уровни обслуживания {#service-tiers}
 
-Agentgateway нормализует уровень обслуживания из ответа LLM в `standard`, `flex`, `priority` или `reserved`. В CEL он доступен как `llm.serviceTier`.
+Agentgateway приводит уровень обслуживания из каждого ответа LLM к одному из значений: {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x" >}}`standard`, `flex`, `priority` или `reserved`{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x" >}}`standard`, `flex`, `priority`, `reserved`, `ultrafast` или `fast`{{< /version >}}. В выражениях CEL уровень доступен как `llm.serviceTier`.
 
 Расчёт стоимости сопоставляет это значение с уровнями каталога, имеющими поле `serviceTier`. Запросы без записанного уровня используют тарифы `standard`.
 
 | Провайдер | Полученный уровень и нормализованный `llm.serviceTier` |
 |---|---|
-| OpenAI и Azure | `default` становится `standard`. `flex` остаётся `flex`. `priority` и `fast` становятся `priority`. `scale` становится `reserved`. |
-| Anthropic | `standard` и `priority` не меняются. |
-| Amazon Bedrock | `default` и `standard` становятся `standard`. `flex`, `priority` и `reserved` не меняются. |
+| OpenAI | `default` преобразуется в `standard`. Значение `flex` сохраняется. `priority` и `fast` преобразуются в `priority`. `scale` преобразуется в `reserved`.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x" >}} Значение `ultrafast` сохраняется.{{< /version >}} |
+| Azure | `default` преобразуется в `standard`. Значение `flex` сохраняется. `priority` и `fast` преобразуются в `priority`. `scale` преобразуется в `reserved`. |
+| Anthropic | Значения `standard` и `priority` сохраняются.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x" >}} Если в ответе указано `usage.speed: "fast"`, устанавливается уровень `fast`.{{< /version >}} |
+| Amazon Bedrock | `default` и `standard` преобразуются в `standard`. {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x" >}}Значения `flex`, `priority` и `reserved` сохраняются.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x" >}}Значения `flex`, `priority`, `reserved` и `ultrafast` сохраняются.{{< /version >}} |
 | Gemini | `standard`, `flex` и `priority` не меняются. |
 | Vertex AI | `ON_DEMAND` становится `standard`. `ON_DEMAND_FLEX` становится `flex`. `ON_DEMAND_PRIORITY` становится `priority`. `PROVISIONED_THROUGHPUT` становится `reserved`. Модели Claude сообщают уровни Anthropic `standard` и `priority`. |
 
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x" >}}Значение `fast` в запросах OpenAI и Azure соответствует уровню `priority`. Ответ Anthropic в быстром режиме соответствует отдельному уровню `fast`.{{< /version >}}
+
 Для неуказанных провайдеров или уровней `llm.serviceTier` остаётся незаданным.
+
+Для ответов моделей Claude в Azure AI Foundry применяются правила из строки Azure. У Azure нет уровня с именем `standard`, поэтому при таком значении в ответе Claude поле `llm.serviceTier` остаётся незаданным. Запрос всё равно тарифицируется по ставкам `standard`.
 
 О запросах уровней Bedrock и заголовке ответа для определения уровня см. [Уровень обслуживания]({{< link-hextra path="/integrations/llm/providers/bedrock/#service-tier" >}}).
 

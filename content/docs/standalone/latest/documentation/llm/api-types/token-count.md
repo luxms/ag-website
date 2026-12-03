@@ -12,7 +12,7 @@ Agentgateway поддерживает конечную точку подсчёт
 
 ## Настройка типа маршрута {#route-type-configuration}
 
-В упрощённой конфигурации `llm` agentgateway автоматически назначает запросам `/v1/messages/count_tokens` тип маршрута `anthropicTokenCount`, поэтому явно настраивать маршрут не требуется.
+В упрощённой конфигурации `llm` agentgateway автоматически сопоставляет запросы `/v1/messages/count_tokens` с типом маршрута `anthropicTokenCount`. Явная настройка маршрута не требуется. Запросы подсчёта токенов Claude в Vertex AI по пути `/{version}/projects/{project}/locations/{location}/publishers/anthropic/models/count-tokens:rawPredict` также обрабатываются маршрутом типа `anthropicTokenCount`. Модель определяется по телу запроса.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}

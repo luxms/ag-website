@@ -1,43 +1,69 @@
 {
-  "scope": "agentgateway standalone 1.7.x Russian review preview",
-  "source_commit": "33cf4cdf4b4c1d02119b7cef788fcf2eca953ac9",
-  "production_build": "make build passed with Hugo 0.169.0; imported theme .Site.Data deprecation warning",
+  "scope": "Russian standalone1.8.1 online documentation",
+  "source_commit": "e463ace87078db8dd8c9498798398220083825a2",
+  "production_build": "make build passed with Hugo0.169.0 and docs-theme-extras0.6.1; .Site.Data deprecation warning",
   "scope_check": {
-    "html_files": 335,
+    "html_files": 353,
     "local_links": "passed",
-    "boundary": "standalone latest snapshot only"
+    "boundary": "standalone latest frozen1.8.x snapshot plus local Dranik page"
   },
   "translation_check": {
     "command": "python3 scripts/check-russian-translation.py public --strict",
-    "source_files": 514,
-    "rendered_pages": 335,
-    "heading_ids_preserved": 1535,
+    "source_files": 537,
+    "rendered_pages": 353,
+    "heading_ids_preserved": 1640,
     "integrity_errors": [],
     "unclassified_english_candidates": [],
-    "exact_english_exceptions": 50
+    "exact_english_exceptions": 53
   },
   "browser": {
-    "preview": "http://localhost:8765/",
-    "desktop_width": 1440,
-    "desktop_scroll_width": 1440,
-    "mobile_width": 390,
-    "mobile_scroll_width": 390,
-    "mobile_sidebar": "opened and visually inspected",
-    "search": "Russian query бюджет returned Russian scoped pages",
-    "markdown_dialog": true,
-    "markdown_filename": "бюджеты-в-долларах-или-токенах-для-отдельных-ключей.md",
-    "javascript_exceptions": [],
-    "coverage": "Smoke checks of overview, budget guide, Azure provider guide, search, Markdown dialog/download filename, mobile menu; not an exhaustive browser regression"
+    "coverage": "Chromium smoke on /ui/docs/: Routes sidebar, Russian search query Маршруты, navigation to returned result; not exhaustive",
+    "local_request_errors": []
   },
+  "mounted_site": {
+    "base_path": "/ui/docs/",
+    "local_references_checked": 101338,
+    "search_routes_checked": 289,
+    "result": "passed"
+  },
+  "bundle": {
+    "source": {
+      "repository": "https://github.com/agentgateway/website",
+      "commit": "e463ace87078db8dd8c9498798398220083825a2",
+      "source_url": "https://agentgateway.dev/docs/standalone/latest/",
+      "content_root": "content/docs/standalone/latest",
+      "version": "1.8.x",
+      "language": "ru",
+      "status": "translated_pending_review",
+      "policy": "The source path named latest is frozen at this commit. Do not advance it to another minor release.",
+      "product_release": "v1.8.1"
+    },
+    "base_path": "/ui/docs/",
+    "entrypoint": "docs/standalone/latest/",
+    "files": 1264,
+    "uncompressed_bytes": 135998132,
+    "artifacts": [
+      {
+        "file": "agentgateway-1.8.1-ru.pack",
+        "bytes": 72487672,
+        "sha256": "bef560a7cd4052c5198e6f1685f54f6b31ecda620dbe2dc87a91827f63113304"
+      },
+      {
+        "file": "agentgateway-1.8.1-ru.tgz",
+        "bytes": 71967614,
+        "sha256": "522ecdd22daa7da054e0f7dd71c226b91d3e5551841ea383c8d5a24d3e1f58f0"
+      }
+    ]
+  },
+  "bundle_validation": "All1264 assets decompressed and compared byte-for-byte across site,pack,tgz; hashes and payload offsets checked",
+  "runtime_smoke": {
+    "server": "Existing local documentation-preview binary; not a new1.8.1 binary build",
+    "url": "http://localhost:15018/ui/docs/",
+    "checks": "HTTP200 and gzip decoding for root,version metadata,standalone overview,Dranik,release notes; served releasev1.8.1/source SHA verified"
+  },
+  "upstream_detector": "15 unit tests passed; accepted candidate comparison:0 commits,0 translation files,eligible_for_review",
   "git_diff_check": "passed",
-  "ci": "prepared, not run remotely",
+  "ci": "not run at time of local validation",
   "public_deployment": "none",
-  "editorial_review": "Independent technical spot reviews completed; exhaustive independent editorial review pending. Translation-status banner removed at the user's request.",
-  "local_pages": [
-    {
-      "path": "content-rus/docs/standalone/latest/documentation/dranik.md",
-      "source": "user-provided",
-      "http_status": 200
-    }
-  ]
+  "editorial_review": "Independent sampled review completed with corrections; exhaustive independent review pending"
 }

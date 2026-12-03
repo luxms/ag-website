@@ -118,7 +118,7 @@ llm:
           body: '{"error":"Request contains sensitive information."}'
 ```
 
-Настройки `rejection` действуют только при отклонении контента. Они не применяются в режиме `audit` или при маскировании регулярными выражениями. Этот синтаксис относится к автономной конфигурации; ресурсы Kubernetes используют `response.message` и `response.statusCode`.
+Настройки `rejection` применяются только при отклонении содержимого. Они не действуют для режима `audit` и проверки регулярным выражением с маскированием. Этот синтаксис относится к автономной конфигурации. Ресурсы Kubernetes используют `response.message`, `response.statusCode` и `response.headers` — список записей `name` и `value`, добавляемых в ответ. В Kubernetes нет `set` и `remove`.
 
 ## Режим аудита {#audit}
 
@@ -156,6 +156,83 @@ llm:
 Задайте `failureMode` проверки `webhook`, `openAIModeration`, `bedrockGuardrails`, `googleModelArmor` или `azureContentSafety`, чтобы выбрать поведение при недоступности или ошибке провайдера. Стандартный `failClosed` отклоняет запрос или ответ. Режим `failureMode: failOpen` пропускает контент без изменений.
 
 Ошибка провайдера не является результатом проверки, поэтому `action: audit` не меняет её обработку. Проверка аудита со стандартным `failureMode` всё равно отклоняет трафик при ошибке вызова провайдера.
+
+Защитная проверка в режиме закрытия при сбое возвращает `503 Service Unavailable`, тогда как обычное отклонение даёт `403`. Клиент может отличить сбой сервиса проверки от её решения. Тело ответа для проверки запроса — `failed to process LLM request`, для проверки ответа — `failed to process LLM response`. Проверка, разрешающая запрос при сбое, пишет в журнал доступа действие `failOpen`, например `agw.ai.guardrails=[{"phase": "request", "guard": "webhook", "action": "failOpen"}]`.
+
+Следующие шаги показывают оба режима на примере защитной проверки с недоступным вебхуком.
+
+1. Создайте конфигурацию с двумя моделями. Обе используют проверку через вебхук на `localhost:9999`, где вебхук не запущен. Модель `fail-closed` сохраняет значение `failureMode` по умолчанию. Модель `fail-open` задаёт `failOpen`.
+
+   ```yaml
+   cat <<EOF > config.yaml
+   # yaml-language-server: \$schema={{< reuse "agw-docs/snippets/schema.md" >}}
+   llm:
+     models:
+     - name: fail-closed
+       provider: openAI
+       params:
+         model: gpt-4o-mini
+         apiKey: "$OPENAI_API_KEY"
+       guardrails:
+         request:
+         - webhook:
+             target:
+               host: localhost:9999
+     - name: fail-open
+       provider: openAI
+       params:
+         model: gpt-4o-mini
+         apiKey: "$OPENAI_API_KEY"
+       guardrails:
+         request:
+         - webhook:
+             target:
+               host: localhost:9999
+             failureMode: failOpen
+   EOF
+   ```
+
+   | Поле | Описание |
+   | -- | -- |
+   | `webhook.target.host` | Адрес вебхука. На `localhost:9999` ничего не запущено, поэтому все вызовы завершаются ошибкой. |
+   | `webhook.failureMode` | Действие при ошибке вебхука. По умолчанию `failClosed` отклоняет запрос с ответом `503`. Значение `failOpen` пропускает запрос к LLM. |
+
+2. Запустите agentgateway с этой конфигурацией.
+
+   ```sh
+   agentgateway -f config.yaml
+   ```
+
+3. Во втором терминале отправьте запрос к модели `fail-closed`. Проверка не может обратиться к вебхуку и отклоняет запрос с ответом `503`.
+
+   ```sh
+   curl -s -w "\n%{http_code}\n" http://localhost:4000/v1/chat/completions \
+     -H "content-type: application/json" \
+     -d '{"model": "fail-closed", "messages": [{"role": "user", "content": "Hello!"}]}'
+   ```
+
+   Пример вывода:
+
+   ```console
+   failed to process LLM request
+   503
+   ```
+
+4. Отправьте тот же запрос к модели `fail-open`. Проверка пропускает запрос к OpenAI. Код ответа — `200`.
+
+   ```sh
+   curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4000/v1/chat/completions \
+     -H "content-type: application/json" \
+     -d '{"model": "fail-open", "messages": [{"role": "user", "content": "Hello!"}]}'
+   ```
+
+   Пример вывода:
+
+   ```console
+   200
+   ```
+
+   В строке журнала доступа для запроса записано действие `failOpen`.
 
 ## Область проверки {#scope}
 
@@ -220,6 +297,9 @@ llm:
 
 Другие значения не позволяют загрузить конфигурацию.
 
+> [!NOTE]
+> Для буферизованного ответа каждый вариант, полученный вебхуком, содержит только текст сообщения. В отличие от других проверок ответа, вебхук не получает рассуждения модели, например `reasoning_content` или блок Anthropic `thinking`. При включённых потоковых проверках вебхук получает рассуждения из потока. Чтобы проверять рассуждения в буферизованных ответах, добавьте рядом с вебхуком проверку `regex` или другую проверку, читающую `messages`.
+
 ## Общие проверки и проверки моделей {#shared-and-model-specific-guardrails}
 
 Задайте общие проверки для всех моделей LLM в `llm.policies.guardrails`. Дополнительные проверки отдельной модели добавьте через `llm.models[].guardrails`.
@@ -270,6 +350,8 @@ llm:
 3. Если проверки пройдены, прокси отправляет удержанные фрагменты клиенту. При блокировке текста фрагменты удаляются, и поток завершается. Текст предыдущих циклов уже доставлен клиенту.
 
 Это поведение относится к ответам SSE и текстовым дельтам OpenAI Realtime по WebSocket.
+
+Если одно событие SSE превышает предел буфера тела, защитные проверки ответа не обрабатывают это событие. Прокси передаёт событие клиенту без проверки. Остальные события проверяются в обычном порядке. Предел буфера для трафика LLM по умолчанию — 32 Мб. Чтобы увеличить его, задайте `frontendPolicies.http.maxBufferSize`. Это значение заменяет предел 32 Мб, поэтому значение меньше 32 Мб уменьшает предел для трафика LLM. См. [«Буферизация тела»]({{< link-hextra path="/documentation/configuration/traffic-management/buffer/" >}}).
 
 Проверки ответов меняют доставку потока следующим образом:
 

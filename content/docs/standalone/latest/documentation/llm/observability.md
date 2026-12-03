@@ -40,7 +40,7 @@ description: Собирайте метрики, журналы и трассир
 
 Поле журнала и спана `gen_ai.usage.input_tokens` и ряд `input` метрики `agentgateway_gen_ai_client_token_usage` сообщают нормализованный счётчик.
 
-Anthropic и Amazon Bedrock исключают кэшированные токены из сообщаемого числа входных токенов, а OpenAI, Azure OpenAI и Google Gemini включают их. У исключающих провайдеров при активном кэше `llm.inputTokens` больше `llm.providerInputTokens`. Для точного исходного счётчика провайдера используйте `llm.providerInputTokens` или `llm.providerTotalTokens`.
+Anthropic и Amazon Bedrock исключают кэшированные токены из передаваемого числа входных токенов. Это относится и к моделям Claude в Google Vertex AI, GitHub Copilot и Azure AI Foundry. OpenAI, Azure OpenAI и Google Gemini включают кэшированные токены. Для провайдеров, которые исключают их, `llm.inputTokens` больше `llm.providerInputTokens`, когда работает кэширование промптов. Чтобы получить точное число токенов, учтённых провайдером при выставлении счёта, используйте `llm.providerInputTokens` или `llm.providerTotalTokens`.
 
 > [!WARNING]
 > Не добавляйте `llm.cachedInputTokens` или `llm.cacheCreationInputTokens` к `llm.inputTokens`. Кэшированные токены уже входят в нормализованный счётчик, и сложение учитывает их дважды.

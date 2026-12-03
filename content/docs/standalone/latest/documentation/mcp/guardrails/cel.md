@@ -20,6 +20,94 @@ description: "Отклоняйте вызовы инструментов MCP и 
 
 ## Настройка защитных правил CEL {#set-up-cel-guardrails}
 
+Защитные проверки CEL можно настроить в веб-интерфейсе или в файле конфигурации.
+
+{{< tabs >}}
+{{% tab name="Веб-интерфейс" %}}
+Следующие шаги добавляют те же три обработчика, что и на вкладке **Файл конфигурации**. Веб-интерфейс сохраняет их в политике верхнего уровня `mcp.policies.mcpGuardrails`, действующей на весь трафик MCP.
+
+1. Создайте файл `config.yaml` с локальным сервером MCP через stdio без защитных проверок. Проверки вы добавите в веб-интерфейсе.
+   ```yaml
+   # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+   gateways:
+     default:
+       port: 3000
+   mcp:
+     targets:
+     - name: everything
+       stdio:
+         cmd: npx
+         args: ["@modelcontextprotocol/server-everything"]
+   ```
+
+2. Запустите agentgateway с файлом конфигурации.
+   ```sh
+   agentgateway -f config.yaml
+   ```
+
+3. Откройте [http://localhost:15000/ui/mcp/policies](http://localhost:15000/ui/mcp/policies) (**MCP** > **Policies**) и нажмите **MCP guardrails**.
+
+4. Добавьте обработчик, отклоняющий сообщения с `DO_NOT_SEND`. Добавьте его первым, чтобы он проверял исходное сообщение до маскирования.
+   1. Нажмите **Add processor**.
+   2. В списке **Type** выберите **Expression**.
+   3. В редакторе **Condition** введите следующее выражение.
+      ```
+      mcp.params.name == 'echo' && has(mcp.params.arguments) && has(mcp.params.arguments.message) && mcp.params.arguments.message.contains('DO_NOT_SEND')
+      ```
+   4. Оставьте действие **Reject** и в **Reject message** введите `Messages containing DO_NOT_SEND may not be sent upstream`.
+   5. В **Method phases** оставьте метод `tools/call` с этапом **Request**.
+
+   {{< reuse-image-light src="img/ui-mcp-guardrails-cel-reject.png" alt="Панель защитных проверок MCP. В Processor 1 выбран тип Expression с условием DO_NOT_SEND, действием Reject и сообщением об отказе" >}}
+   {{< reuse-image-dark srcDark="img/ui-mcp-guardrails-cel-reject-dark.png" alt="Панель защитных проверок MCP. В Processor 1 выбран тип Expression с условием DO_NOT_SEND, действием Reject и сообщением об отказе" >}}
+
+5. Добавьте обработчик, маскирующий адреса электронной почты в запросе.
+   1. Нажмите **Add processor** и в списке **Type** выберите **Expression**.
+   2. В редакторе **Condition** введите следующее выражение.
+      ```
+      mcp.params.name == 'echo' && has(mcp.params.arguments) && has(mcp.params.arguments.message)
+      ```
+   3. В списке **Action** выберите **Transform**.
+   4. В редакторе **Transform** введите следующее выражение.
+      ```
+      mcp.params.with(p, p.merge({
+        'arguments': p.arguments.merge({
+          'message': p.arguments.message.regexReplaceAll(
+            '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}',
+            '[EMAIL]'
+          )
+        })
+      }))
+      ```
+   5. В **Method phases** оставьте метод `tools/call` с этапом **Request**.
+
+6. Добавьте обработчик, маскирующий демонстрационные секреты в ответе.
+   1. Нажмите **Add processor** и в списке **Type** выберите **Expression**.
+   2. В редакторе **Condition** введите `has(mcp.result.content)`.
+   3. В списке **Action** выберите **Transform**.
+   4. В редакторе **Transform** введите следующее выражение.
+      ```
+      mcp.result.with(r, r.merge({
+        'content': r.content.map(item,
+          item.type == 'text'
+            ? item.merge({'text': item.text.regexReplaceAll(
+                'demo-secret-[A-Za-z0-9]+', '[SECRET]'
+              )})
+            : item
+        )
+      }))
+      ```
+   5. В **Method phases** введите `tools/call`, выберите этап **Response** и нажмите **Add**. Теперь метод `tools/call` выполняется на этапе **Response**.
+
+   {{< reuse-image-light src="img/ui-mcp-guardrails-cel-response.png" alt="Processor 3 на панели защитных проверок MCP. Выбрано действие Transform, задано выражение для маскирования демонстрационных секретов и указан метод tools/call для фазы Response" >}}
+   {{< reuse-image-dark srcDark="img/ui-mcp-guardrails-cel-response-dark.png" alt="Processor 3 на панели защитных проверок MCP. Выбрано действие Transform, задано выражение для маскирования демонстрационных секретов и указан метод tools/call для фазы Response" >}}
+
+7. Необязательно: чтобы проверить сгенерированный YAML перед сохранением, нажмите **View diff**.
+
+8. Нажмите **Save policy**.
+
+Возможность сохранения из веб-интерфейса зависит от режима хранения. См. [«Сохранение изменений из веб-интерфейса»]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+{{% /tab %}}
+{{% tab name="Файл конфигурации" %}}
 1. Создайте файл `config.yaml` с локальным MCP-сервером stdio и тремя процессорами CEL в политике `mcpGuardrails` маршрута.
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -104,6 +192,8 @@ description: "Отклоняйте вызовы инструментов MCP и 
    ```sh
    agentgateway -f config.yaml
    ```
+{{% /tab %}}
+{{< /tabs >}}
 
 ## Проверка защитных правил {#verify-the-guardrails}
 

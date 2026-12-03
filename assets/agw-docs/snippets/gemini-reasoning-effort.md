@@ -1,9 +1,9 @@
-## Reasoning effort {#reasoning-effort}
+## Интенсивность рассуждений {#reasoning-effort}
 
-Set `reasoning_effort` in OpenAI-compatible Chat Completions requests to a Gemini model to configure Gemini thinking. For Gemini 2.5 and older models, `reasoning_effort` maps to `thinkingConfig.thinkingBudget`. For Gemini 3 and Gemini 4 models, `reasoning_effort` maps to `thinkingConfig.thinkingLevel`.
+Чтобы настроить рассуждения в Gemini, задайте `reasoning_effort` в запросах Chat Completions, совместимых с OpenAI. Для Gemini 2.5 и более ранних моделей `reasoning_effort` преобразуется в `thinkingConfig.thinkingBudget`. Для Gemini 3 и Gemini 4 он преобразуется в `thinkingConfig.thinkingLevel`.
 
-| Model family | `reasoning_effort` behavior |
+| Семейство моделей | Действие `reasoning_effort` |
 |--------------|-----------------------------|
-| Gemini 2.5 and older | `minimal`, `low`, `medium`, `high`, `xhigh`, and `max` use `thinkingBudget` values. `none` omits `thinkingConfig`. |
-| Gemini 3 | `minimal`, `low`, `medium`, `high`, `xhigh`, and `max` use `thinkingLevel`. `none` omits `thinkingConfig`. |
-| Gemini 4 | `minimal` and `low` use `thinkingLevel: "low"`. `medium` uses `thinkingLevel: "medium"`. `high`, `xhigh`, and `max` use `thinkingLevel: "high"`. `none` omits `thinkingConfig`. |
+| Gemini 2.5 и более ранние | Для `minimal`, `low`, `medium`, `high`, `xhigh` и `max` используются значения `thinkingBudget`. При `none` поле `thinkingConfig` не передаётся. |
+| Gemini 3 | Для `minimal`, `low`, `medium`, `high`, `xhigh` и `max` используется `thinkingLevel`. При `none` поле `thinkingConfig` не передаётся. |
+| Gemini 4 | Для `minimal` и `low` используется `thinkingLevel: "low"`. Для `medium` — `thinkingLevel: "medium"`. Для `high`, `xhigh` и `max` — `thinkingLevel: "high"`. При `none` поле `thinkingConfig` не передаётся. |

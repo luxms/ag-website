@@ -22,7 +22,7 @@ Google STS использует стандартное разрешение RFC 
 ## Перед началом работы {#before-you-begin}
 
 1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Установите [Docker](https://docs.docker.com/get-started/get-docker/) для запуска демонстрационного провайдера удостоверений.
+2. Установите [Docker](https://docs.docker.com/get-docker/) для запуска демонстрационного провайдера удостоверений.
 3. Установите [CLI `gcloud`](https://docs.cloud.google.com/sdk/docs/install-sdk) и войдите в проект Google Cloud, где можете создавать пулы удостоверений рабочих нагрузок и бакеты Cloud Storage, например с ролями `roles/iam.workloadIdentityPoolAdmin` и `roles/storage.admin`.
 4. Установите [`jq`](https://jqlang.org/download/).
 

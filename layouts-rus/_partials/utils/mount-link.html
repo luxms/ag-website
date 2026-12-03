@@ -1,0 +1,11 @@
+{{- /* Some shortcode destinations are already published URLs when a
+       Markdown render hook receives them. Prefix only site-relative paths. */ -}}
+{{- $link := . -}}
+{{- $mount := partial "utils/mount-path.html" $link -}}
+{{- if and (hasPrefix $link "/") (not (hasPrefix $link "//")) -}}
+  {{- $path := (urls.Parse $link).Path -}}
+  {{- if not (and $mount (or (eq $path $mount) (hasPrefix $path (printf "%s/" $mount)))) -}}
+    {{- $link = relURL (strings.TrimPrefix "/" $link) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $link -}}

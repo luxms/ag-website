@@ -17,7 +17,7 @@ description: Защитите серверы MCP с помощью Auth0 в ка
 - Добавляет первую настроенную аудиторию в конечную точку авторизации Auth0 как параметр запроса `audience`, чтобы Auth0 выдавал JWT для вашего API, а не непрозрачный токен. Вы проверите это на [шаге 3](#verify).
 - Получает ключи из `{issuer}/.well-known/jwks.json`, предварительно удалив завершающую косую черту из значения issuer.
 
-Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}}).
 
 ## Перед началом работы {#before-you-begin}
 
@@ -202,7 +202,7 @@ Agentgateway работает на переднем плане, поэтому �
 
 ## Шаг 5: Ограничьте доступ по разрешению {#authorization}
 
-Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Auth0 в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}). Auth0 помещает разрешения, предоставленные приложению, в утверждение `permissions`, когда для API включён **Add Permissions in the Access Token**, как вы сделали на [шаге 1](#register).
+Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Auth0 в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}}). Auth0 помещает разрешения, предоставленные приложению, в утверждение `permissions`, когда для API включён **Add Permissions in the Access Token**, как вы сделали на [шаге 1](#register).
 
 1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую разрешение `read:tools`.
 
@@ -270,5 +270,5 @@ Agentgateway работает на переднем плане, поэтому �
 ## Дополнительные сведения {#learn-more}
 
 - [Документация Auth0](https://auth0.com/docs)
-- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}})

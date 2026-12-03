@@ -14,11 +14,15 @@ description: Направляйте LLM-трафик agentgateway к модел�
 > [!IMPORTANT]
 > Для аутентификации через Azure CLI требуется установить `az` или `azd` и выполнить вход. Agentgateway вызывает CLI, когда ему нужен токен. Он не запускает интерактивную процедуру и не выполняет за вас `az login` или `azd auth login`. Ни одна из этих команд не входит в комплект agentgateway. Монтирование каталога учётных данных, например `~/.azure`, делает кешированное состояние входа доступным внутри контейнера, но не устанавливает CLI. Используйте аутентификацию через Azure CLI только при запуске agentgateway непосредственно на локальном компьютере. Если agentgateway работает в контейнере, используйте ключ API, секрет клиента, управляемую идентичность или идентичность рабочей нагрузки.
 
+### Используйте роль с минимальными привилегиями для Azure AI Foundry {#foundry-least-privilege-role}
+
+{{< reuse "agw-docs/snippets/azure-foundry-least-privilege-role.md" >}}
+
 ## Конфигурация {#configuration}
 
 Azure поддерживает два типа конечных точек:
 
-- **Azure AI Foundry** (`foundry`): подключение к конечным точкам проектов Azure AI Foundry по адресу `{resourceName}-resource.services.ai.azure.com`.
+- **Azure AI Foundry** (`foundry`): Подключение к конечным точкам проектов Azure AI Foundry по адресу `{resourceName}.services.ai.azure.com`.
 - **Azure OpenAI** (`openAI`): прямое подключение к развёртываниям Azure OpenAI Service по адресу `{resourceName}.openai.azure.com`.
 
 Модель можно добавить в веб-интерфейсе или в файле конфигурации.
@@ -42,7 +46,7 @@ Azure поддерживает два типа конечных точек:
    * **Managed**: управляемая идентичность. При необходимости введите идентификатор клиента назначаемой пользователем идентичности.
    * **API key**: выберите **Env var** и введите `AZURE_API_KEY`.
 7. Введите **Azure resource name**, например `your-resource-name`.
-8. В поле **Azure resource type** выберите **Foundry** или **OpenAI**. Для **Foundry** также введите **Azure project name**, например `your-project-name`.
+8. В поле **Azure resource type** выберите **Foundry** или **OpenAI**. Для **Foundry** можно также указать **Azure project name**, например `your-project-name`. Если оставить поле пустым, agentgateway использует имя ресурса.
 9. Необязательно: укажите **Azure API version**. Чтобы использовать значение по умолчанию, оставьте поле пустым.
 
    {{< reuse-image src="img/ui-llm-add-model-azure-foundry.png" srcDark="img/ui-llm-add-model-azure-foundry-dark.png" alt="Панель Add model: провайдер Azure, учётные данные Default, имя ресурса Azure your-resource-name, тип ресурса Foundry и имя проекта Azure your-project-name" >}}
@@ -118,7 +122,7 @@ llm:
 | `provider` | Провайдер LLM; для моделей Azure AI задайте `azure`. |
 | `params.azureResourceName` | Имя ресурса Azure, используемое для построения имени хоста конечной точки. |
 | `params.azureResourceType` | Тип конечной точки: `foundry` для Azure AI Foundry или `openAI` для Azure OpenAI Service. |
-| `params.azureProjectName` | Имя проекта Foundry. Обязательно для типа `foundry`. Если не указано, по умолчанию используется `azureResourceName`. |
+| `params.azureProjectName` | Имя проекта Foundry. Необязательно. Если не задано, по умолчанию используется `azureResourceName`. |
 | `params.azureApiVersion` | Необязательное переопределение версии API. По умолчанию — `v1`. Для устаревших развёртываний используйте версию с датой, например `2024-04-01-preview`. |
 | `params.model` | Конкретная модель Azure. Если задана, используется для всех запросов. Если не задана, запрос должен содержать модель для использования. |
 | `params.apiKey` | Ключ API Azure для аутентификации. Если не задан, используется неявная аутентификация Entra ID. На переменные окружения можно ссылаться с помощью синтаксиса `$VAR_NAME`. |
@@ -318,7 +322,7 @@ routes:
 
 1. [Включите Microsoft Entra Workload ID в кластере](https://learn.microsoft.com/azure/aks/workload-identity-deploy-cluster).
 
-2. Создайте управляемую идентичность, назначаемую пользователем. Затем предоставьте ей роль с минимальными привилегиями, необходимыми ресурсу Azure AI. Например, роль `Azure AI User` предоставляет доступ к Azure AI Foundry.
+2. Создайте назначаемую пользователем управляемую идентичность. Затем назначьте ей роль для ресурса Azure AI. Для Azure AI Foundry подходит встроенная роль `Foundry User`, но она разрешает все действия с данными ресурса. Чтобы разрешить только запросы инференса, отправляемые шлюзом, используйте пользовательскую роль. Подробнее см. [роль с минимальными привилегиями для Azure AI Foundry](#foundry-least-privilege-role).
 
 3. Создайте федеративные учётные данные, доверяющие учётной записи службы, которую использует agentgateway. По умолчанию Helm-чарт для автономного режима называет учётную запись службы по имени релиза Helm. Для релиза `agentgateway` в пространстве имён `agentgateway` используйте следующий субъект. Субъект должен точно соответствовать пространству имён и имени учётной записи службы.
 
@@ -408,12 +412,12 @@ routes:
 
 | Параметр | Описание |
 |---------|-------------|
-| `name` | Точное имя модели Claude для сопоставления во входящих запросах, например `claude-3-5-haiku-20241022`. Используйте `*` для сопоставления с любым именем модели. |
-| `provider` | Задайте `azure` для Azure AI Foundry. |
-| `backendAuth.key.value` | Ключ API Azure AI Foundry. На переменные окружения можно ссылаться с помощью синтаксиса `$VAR_NAME`. Ключ автоматически отправляется в заголовке `Authorization`. Другие способы аутентификации описаны в разделе [Аутентификация бэкенда]({{< link-hextra path="/documentation/configuration/security/backend-authn/" >}})|
-| `params.azureResourceName` | Имя ресурса Azure AI Foundry, используемое для построения имени хоста конечной точки. |
-| `params.azureResourceType` | Задайте `foundry` для использования конечных точек Azure AI Foundry. |
-| `params.azureProjectName` | Имя проекта Foundry.|
+| `ai.name` | Имя бэкенда ИИ. |
+| `ai.provider.azure.resourceName` | Имя ресурса Azure AI Foundry, используемое для формирования имени хоста конечной точки. |
+| `ai.provider.azure.projectName` | Имя проекта Foundry. Необязательно. Если не задано, по умолчанию используется `resourceName`. |
+| `ai.provider.azure.resourceType` | Задайте `foundry`, чтобы использовать конечные точки Azure AI Foundry. |
+| `ai.provider.azure.model` | Развёртывание модели Claude, которому отправляются запросы, например `claude-sonnet-4-6`. |
+| `policies.backendAuth.key.value` | API-ключ Azure AI Foundry. Можно ссылаться на переменные окружения с помощью синтаксиса `$VAR_NAME`. Ключ автоматически отправляется в заголовке `Authorization`. Другие способы аутентификации описаны в разделе [аутентификация бэкенда]({{< link-hextra path="/documentation/configuration/security/backend-authn/" >}}). |
 
 Запустив agentgateway с этой конфигурацией, отправьте запрос для проверки:
 
@@ -426,21 +430,28 @@ curl -X POST http://localhost:4000/azure-anthropic \
   }'
 ```
 
-## Использование моделей Microsoft Decision в Azure AI Foundry {#use-microsoft-decision-models-on-azure-ai-foundry}
+<span id="use-microsoft-decision-models-on-azure-ai-foundry"></span>
 
-[Azure AI Foundry](https://ai.azure.com/) размещает модели Microsoft Decision, которые отвечают на вопросы классификации текста: например, какой из нескольких вариантов подходит лучше или насколько вероятна истинность утверждения. {{< reuse "agw-docs/snippets/agentgateway.md" >}} принимает два формата запросов для этих моделей:
+## Использование Decisions в Azure {#use-decisions-on-azure}
 
-- **Decisions API** (`/v1/decisions`): формат, совместимый с OpenAI. {{< reuse "agw-docs/snippets/agentgateway.md" >}} преобразует запрос и ответ в нативный формат SystemOne и обратно. Другой пример этого API см. в [руководстве по защитной проверке Jev]({{< link-hextra path="/integrations/llm/guardrails/jev/" >}}).
-- **SystemOne** (`/v1/systemone`): нативный формат модели. {{< reuse "agw-docs/snippets/agentgateway.md" >}} пересылает запрос без изменений.
+Модели Azure могут отвечать на вопросы классификации входных данных, например какой из нескольких вариантов подходит лучше всего или насколько вероятно, что утверждение истинно. {{< reuse "agw-docs/snippets/agentgateway.md" >}} принимает два формата клиентских запросов к этим моделям:
 
-Оба формата используют конечную точку ресурса Foundry `https://{resourceName}.cognitiveservices.azure.com/providers/microsoft/v1/systemone`. В SystemOne вопрос типа `noul` возвращает вероятность истинности утверждения. В Decisions API этот тип вопроса называется `predicate`.
+- **Decisions API** (`/v1/decisions`): Формат, совместимый с OpenAI, с типами вопросов `predicate`, `choice` и `score`. Ещё один пример этого API приведён в [руководстве по защитным проверкам Jev]({{< link-hextra path="/integrations/llm/guardrails/jev/" >}}).
+- **SystemOne** (`/v1/systemone`): Формат TypeSafe с соответствующими типами вопросов `noul`, `choice` и `score`.
 
-Перед началом разверните Microsoft-Decision-1 в своём ресурсе Foundry. Затем выполните вход через Azure CLI или Azure Developer CLI с идентичностью, имеющей доступ к выполнению инференса в ресурсе Foundry.
+Выберите конечную точку Azure, на которой размещена модель. {{< reuse "agw-docs/snippets/agentgateway-capital.md" >}} преобразует запросы и ответы в нативный формат конечной точки бэкенда.
 
-1. Сохраните следующую конфигурацию в `config-decisions.yaml`. Замените имя ресурса и имя развёртывания собственными значениями.
+- **Azure OpenAI**: Разверните модель, поддерживающую [Azure OpenAI Decisions API](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/decisions), например `gpt-6-luna`. Azure OpenAI принимает оба клиентских формата по пути `/openai/v1/decisions`: запросы Decisions отправляются без изменений, а запросы SystemOne преобразуются в Decisions.
+- **Azure AI Foundry**: Разверните Microsoft-Decision-1 в ресурсе Foundry. Foundry принимает оба клиентских формата по адресу `https://{resourceName}.cognitiveservices.azure.com/providers/microsoft/v1/systemone`: запросы SystemOne отправляются без изменений, а запросы Decisions преобразуются в SystemOne.
+
+Перед началом войдите через Azure CLI или Azure Developer CLI под идентичностью, имеющей доступ к инференсу на ресурсе.
+
+1. Сохраните следующую конфигурацию в `config-decisions.yaml`. Выберите вкладку конечной точки, на которой размещена модель, и замените имена ресурса и развёртывания своими значениями.
 
    {{< reuse "agw-docs/snippets/review-configuration.md" >}}
 
+   {{< tabs >}}
+   {{% tab name="Azure OpenAI" %}}
    ```yaml
    # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
    llm:
@@ -448,7 +459,24 @@ curl -X POST http://localhost:4000/azure-anthropic \
      - auth:
          azure:
            developerImplicit: {}
-       name: foundry-decision
+       name: azure-decisions
+       params:
+         azureResourceName: my-openai-resource
+         azureResourceType: openAI
+         model: my-decision-deployment
+       provider: azure
+     port: 3000
+   ```
+   {{% /tab %}}
+   {{% tab name="Azure AI Foundry" %}}
+   ```yaml
+   # yaml-language-server: $schema=https://agentgateway.dev/schema/config
+   llm:
+     models:
+     - auth:
+         azure:
+           developerImplicit: {}
+       name: azure-decisions
        params:
          azureResourceName: my-foundry-resource
          azureResourceType: foundry
@@ -456,17 +484,19 @@ curl -X POST http://localhost:4000/azure-anthropic \
        provider: azure
      port: 3000
    ```
+   {{% /tab %}}
+   {{< /tabs >}}
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
    | Параметр | Описание |
    |---------|-------------|
-   | `name` | Имя модели, которое клиенты отправляют в поле `model`. Это не имя развёртывания. Запрос с любым другим именем модели возвращает ошибку `404`. |
-   | `provider` | Задайте `azure` для Azure AI Foundry. |
+   | `name` | Имя модели, которое клиенты отправляют в поле `model`. Это не имя развёртывания Azure. Запрос с любым другим именем модели возвращает ошибку `404`. |
+   | `provider` | Задайте `azure` для Azure. |
    | `auth.azure.developerImplicit` | Аутентификация с учётными данными, полученными при входе через Azure CLI или Azure Developer CLI. |
-   | `params.azureResourceName` | Имя ресурса Azure AI Foundry, используемое для построения имени хоста конечной точки. |
-   | `params.azureResourceType` | Задайте `foundry` для использования конечных точек Azure AI Foundry. |
-   | `params.model` | Имя развёртывания Foundry. {{< reuse "agw-docs/snippets/agentgateway.md" >}} отправляет это имя вышестоящему сервису и заменяет значение `model` в запросе клиента. |
+   | `params.azureResourceName` | Имя ресурса Azure, используемое для формирования имени хоста конечной точки. |
+   | `params.azureResourceType` | Задайте `openAI` для Azure OpenAI или `foundry` для Azure AI Foundry. |
+   | `params.model` | Имя развёртывания Azure. {{< reuse "agw-docs/snippets/agentgateway.md" >}} отправляет это имя бэкенду, заменяя значение `model` в клиентском запросе. |
 
    Оба пути запросов обслуживаются одной моделью. Настраивать маршрут для каждого пути не требуется.
 
@@ -477,50 +507,42 @@ curl -X POST http://localhost:4000/azure-anthropic \
    agentgateway -f config-decisions.yaml
    ```
 
-3. В другом терминале отправьте вопрос с выбором ответа через Decisions API.
+3. В другом терминале отправьте вопрос типа predicate через Decisions API.
 
    ```sh
    curl --fail-with-body --max-time 120 http://localhost:3000/v1/decisions \
      -H 'Content-Type: application/json' \
      -d '{
-       "input": "I was charged twice for my subscription.",
-       "model": "foundry-decision",
+       "input": "I was charged twice. Can I get a refund?",
+       "model": "azure-decisions",
        "questions": [{
-         "choices": [
-           {"description": "Payments and invoices", "value": "billing"},
-           {"description": "Software problems", "value": "technical"}
-         ],
-         "instructions": "Which team should handle this support ticket?",
-         "name": "department",
-         "type": "choice"
+         "instructions": "Is the customer asking for a refund?",
+         "name": "refund_requested",
+         "type": "predicate"
        }]
      }'
    ```
 
-   Ответ включает выбор `department` с вероятностью каждого значения и данные об использовании токенов. Decisions API также поддерживает вопросы `predicate` и `score`.
+   Ответ содержит вероятность того, что клиент запросил возврат средств, и данные об использовании токенов запросом. Подробнее о формате запроса см. [Decisions]({{< link-hextra path="/documentation/llm/api-types/decisions/" >}}).
 
-4. Отправьте тот же вопрос в нативном формате SystemOne. SystemOne принимает текст в `state`, вопросы — в виде отображения с именами в качестве ключей и возвращает отображение `answers`. Типы вопросов: `noul`, `choice` и `score`.
+4. Отправьте тот же вопрос в клиентском формате SystemOne. SystemOne принимает входные данные в `state`, вопросы — как карту с именами в качестве ключей, и возвращает карту `answers`.
 
    ```sh
    curl --fail-with-body --max-time 120 http://localhost:3000/v1/systemone \
      -H 'Content-Type: application/json' \
      -d '{
-       "model": "foundry-decision",
+       "model": "azure-decisions",
        "questions": {
-         "department": {
-           "criteria": {
-             "billing": "Payments and invoices",
-             "technical": "Software problems"
-           },
-           "instructions": "Which team should handle this support ticket?",
-           "type": "choice"
+         "refund_requested": {
+           "instructions": "Is the customer asking for a refund?",
+           "type": "noul"
          }
        },
-       "state": "I was charged twice for my subscription."
+       "state": "I was charged twice. Can I get a refund?"
      }'
    ```
 
    > [!NOTE]
-   > Для запросов в нативном формате SystemOne проверки промптов отключены.
+   > Защитные проверки промптов отключены для запросов в формате SystemOne.
 
 5. По завершении остановите agentgateway сочетанием Ctrl+C.

@@ -1,27 +1,27 @@
-Response compression reduces bandwidth for JSON, HTML, CSS, JavaScript, XML, plain text, and SVG responses. Clients must advertise a configured algorithm in the `Accept-Encoding` header to receive compressed responses.
+Сжатие ответов уменьшает объём трафика для JSON, HTML, CSS, JavaScript, XML, обычного текста и SVG. Чтобы получить сжатый ответ, клиент должен указать в заголовке `Accept-Encoding` один из настроенных алгоритмов.
 
-The following limits apply:
+Действуют следующие ограничения:
 
-* Responses must have a known length of at least 32 bytes. Streams without a known length, such as server-sent events, are not compressed.
-* Responses that are already encoded, have a `Content-Range` header, or set `Cache-Control: no-transform` are not compressed. Responses with a `1xx`, `204`, or `304` status code are also excluded.
-* Request decompression requires a single configured encoding in `Content-Encoding`. Unsupported or layered encodings, such as `Content-Encoding: gzip, br`, are forwarded unchanged.
+* Длина ответа должна быть известна и составлять не менее 32 байт. Потоки неизвестной длины, например Server-Sent Events, не сжимаются.
+* Уже закодированные ответы, ответы с заголовком `Content-Range` или с директивой `Cache-Control: no-transform` не сжимаются. Сжатие также не применяется к ответам с кодом `1xx`, `204` или `304`.
+* Для распаковки запроса в `Content-Encoding` должен быть указан один настроенный алгоритм. Запросы с неподдерживаемым кодированием или несколькими уровнями кодирования, например `Content-Encoding: gzip, br`, пересылаются без изменений.
 
-### Algorithm selection
+### Выбор алгоритма {#algorithm-selection}
 
-The algorithm with the highest quality value (`q`) in `Accept-Encoding` wins. Ties follow the configured algorithm order. A `*` entry applies to algorithms that the client does not list by name. If `identity` has a higher quality value than every configured algorithm, the response stays uncompressed.
+Используется алгоритм с наибольшим коэффициентом предпочтения (`q`) в `Accept-Encoding`. При равных коэффициентах применяется порядок алгоритмов, заданный в конфигурации. Значение `*` применяется к алгоритмам, которые клиент не перечислил явно. Если коэффициент для `identity` выше, чем у всех настроенных алгоритмов, ответ отправляется без сжатия.
 
-### Headers and content types
+### Заголовки и типы содержимого {#headers-and-content-types}
 
-Compressed responses set `Content-Encoding`, remove `Content-Length` and `Accept-Ranges`, and change strong `ETag` values to weak values, such as `W/"abc"`. Eligible responses include `Vary: accept-encoding` even when sent uncompressed, so caches can distinguish responses by the client's accepted encodings.
+В сжатом ответе устанавливается заголовок `Content-Encoding`, удаляются `Content-Length` и `Accept-Ranges`, а сильные значения `ETag` заменяются слабыми, например `W/"abc"`. Ответы, подходящие для сжатия, содержат `Vary: accept-encoding`, даже если отправлены без сжатия. Это позволяет кэшу различать ответы по кодированиям, которые принимает клиент.
 
-Eligible media types are `application/javascript`, `application/json`, `application/xml`, `application/xhtml+xml`, `image/svg+xml`, `text/css`, `text/html`, `text/javascript`, `text/plain`, and `text/xml`. Types with a `+json` or `+xml` suffix also qualify. Responses with other media types or without a `Content-Type` header are not compressed.
+Сжатие применяется к типам `application/javascript`, `application/json`, `application/xml`, `application/xhtml+xml`, `image/svg+xml`, `text/css`, `text/html`, `text/javascript`, `text/plain` и `text/xml`, а также к типам с суффиксом `+json` или `+xml`. Ответы других типов или без заголовка `Content-Type` не сжимаются.
 
-Decompressed requests have their `Content-Encoding` and `Content-Length` headers removed.
+Из распакованных запросов удаляются заголовки `Content-Encoding` и `Content-Length`.
 
-### Policy order
+### Порядок применения политик {#policy-order}
 
-Response compression runs after other response policies and the access log snapshot. Transformations and response body logs see the uncompressed body. The client's `Accept-Encoding` is read before request header modifiers run, so removing that header before forwarding does not disable compression.
+Ответ сжимается после применения остальных политик ответа и формирования записи журнала доступа. Преобразования и журналы тела ответа работают с несжатым телом. Заголовок клиента `Accept-Encoding` считывается до применения правил изменения заголовков запроса. Поэтому его удаление перед пересылкой не отключает сжатие.
 
-Request decompression runs after route-level authentication and authorization. These policies see encoded bodies, and denied requests are never decoded. Route-level rate limiting, external processing, and transformations see decoded bodies. Backend authorization also sees decoded bodies.
+Запрос распаковывается после аутентификации и авторизации на уровне маршрута. Эти политики получают закодированное тело. Отклонённые запросы не распаковываются. Ограничение частоты запросов, внешняя обработка и преобразования на уровне маршрута получают распакованное тело. Авторизация бэкенда также получает распакованное тело.
 
-{{< conditional-text include-if="kubernetes" >}}Policies in the `PreRouting` phase also see encoded request bodies.{{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}Gateway-phase policies (`phase: gateway`) also see encoded request bodies.{{< /conditional-text >}}
+{{< conditional-text include-if="kubernetes" >}}Политики фазы `PreRouting` также получают закодированные тела запросов.{{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}Политики фазы шлюза (`phase: gateway`) также получают закодированные тела запросов.{{< /conditional-text >}}

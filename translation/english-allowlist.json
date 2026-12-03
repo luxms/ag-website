@@ -198,5 +198,17 @@
   {
     "text": ": Standard token exchange is not enabled for the requested client",
     "reason": "Verbatim identity-provider error message used for troubleshooting; explanation is translated separately."
+  },
+  {
+    "text": "Cohere, CoreWeave Serverless Inference, Fireworks, Groq, Meta, Mistral, Nebius Token Factory, Perplexity, Together AI",
+    "reason": "Official provider product names; preserve original spelling."
+  },
+  {
+    "text": "CoreWeave Serverless Inference",
+    "reason": "Official provider product names; preserve original spelling."
+  },
+  {
+    "text": "Nebius Token Factory",
+    "reason": "Official provider product names; preserve original spelling."
   }
 ]

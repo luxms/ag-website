@@ -1,6 +1,6 @@
 ---
 title: CSRF
-weight: 11
+weight: 60
 description: "Защититесь от подделки межсайтовых запросов с помощью проверки источника."
 ---
 
@@ -34,7 +34,7 @@ sequenceDiagram
     AGW->>AGW: CSRF validation:<br/>Origin (malicioussite.com)<br/>vs Destination (api.example.com)
 
     alt Origin does NOT match destination<br/>and NOT in additionalOrigins
-        AGW-->>User: 403 Forbidden<br/>"CSRF validation failed"
+        AGW-->>User: 403 Forbidden<br/>"csrf validation failed"
         Note over User,AGW: Attack blocked
     end
 
@@ -50,18 +50,18 @@ sequenceDiagram
 
 ### Разрешённые запросы {#allowed-requests}
 
-Разрешаются следующие запросы.
+Запросы с безопасными методами (`GET`, `HEAD`, `OPTIONS`) разрешены с любого источника. Политика проверяет запрос с методом, меняющим состояние, в следующем порядке.
 
-- Безопасные методы (`GET`, `HEAD`, `OPTIONS`) из любого источника.
-- Запросы из того же источника: хост и порт в `Origin` совпадают с `Host` независимо от схемы.
-- Запросы из источников, указанных в `additionalOrigins`.
-- Запросы с `Sec-Fetch-Site: same-origin` или `Sec-Fetch-Site: none`.
+1. Если в запросе есть заголовок `Sec-Fetch-Site`, политика проверяет только его. Значения `same-origin` и `none` разрешены. Любое другое значение, например `cross-site` или `same-site`, разрешено, только если `Origin` входит в `additionalOrigins`. Для таких значений политика не сравнивает `Origin` с `Host`. Поэтому запрос `same-site` с другого поддомена блокируется, если источник поддомена не добавлен в `additionalOrigins`.
+2. Если в запросе нет заголовков `Sec-Fetch-Site` и `Origin`, он разрешён.
+3. Если хост и порт в `Origin` совпадают с `Host` независимо от схемы, запрос разрешён.
+4. Если `Origin` входит в `additionalOrigins`, запрос разрешён. Иначе он блокируется.
 
 ### Заблокированные запросы {#blocked-requests}
 
-Следующие запросы блокируются ответом `403 Forbidden` с сообщением "CSRF validation failed".
+В следующих случаях запрос блокируется с ответом `403 Forbidden` и сообщением "csrf validation failed".
 
-- Межсайтовые запросы с `Sec-Fetch-Site: cross-site`, кроме доверенных.
+- Запросы со значением `Sec-Fetch-Site`, отличным от `same-origin` и `none`, например `cross-site` или `same-site`, если источник не является доверенным.
 - Межсайтовые запросы, где `Origin` не совпадает с `Host`, кроме доверенных.
 - Запросы без `Sec-Fetch-Site` с `Origin: null`, кроме доверенных.
 - Некорректные заголовки `Origin` в межсайтовом контексте.

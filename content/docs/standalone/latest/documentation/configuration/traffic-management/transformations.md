@@ -125,7 +125,7 @@ routes:
      provider:
        openAI:
          # Optional; overrides the model in requests
-         model: gpt-3.5-turbo
+         model: {{< reuse "agw-docs/snippets/openai-model.md" >}}
   policies:
     backendAuth:
       key: "$OPEN_AI_APIKEY"
@@ -150,6 +150,8 @@ routes:
 {{< /tabs >}}
 {{% /tab %}}
 {{< /tabs >}}
+
+При потоковых ответах LLM преобразования ответа могут читать поля LLM со стороны запроса, например `llm.provider`, `llm.requestModel` и `llm.streaming`. Поля, вычисляемые по ответу, например `llm.responseModel`, становятся доступны после разбора потока.
 
 #### Преобразование заголовков слушателя {#listener-level-header-transformation}
 
@@ -238,7 +240,7 @@ routes:
      name: openai
      provider:
        openAI:
-         model: gpt-3.5-turbo
+         model: {{< reuse "agw-docs/snippets/openai-model.md" >}}
 ```
 {{< /tab >}}
 {{< /tabs >}}

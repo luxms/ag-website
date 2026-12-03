@@ -6,7 +6,7 @@ Agentgateway предоставляет API для чтения и записи 
 
 API ресурсов конфигурации доступен везде, где доступен интерфейс; административный адрес всегда сохраняет его копию.
 
-`config.storage.mode` определяет место сохранения записи и её присутствие в последующем списке API. {{< version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}В режиме `file` agentgateway записывает ресурс в файл конфигурации, а запрос списка возвращает пустой массив. В режиме `hybrid` ресурс сохраняется в базе данных и включается в список API.{{< /version >}}{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}В режиме `file` agentgateway записывает ресурс в файл, а список возвращает ресурсы из файла. В режиме `hybrid` ресурс сохраняется в базе данных, а список содержит только ресурсы базы, без базового файла.{{< /version >}} О режимах, содержимом базы и различиях способов установки см. [Режимы хранения]({{< link-hextra path="/documentation/setup/storage/" >}}).
+Параметр `config.storage.mode` определяет, где сохраняется ресурс и возвращает ли его API при запросе списка. {{< version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}В режиме `file` agentgateway записывает ресурс в файл конфигурации, а запрос списка возвращает пустой массив. В режиме `hybrid` agentgateway сохраняет ресурс в базе данных и возвращает его в списке.{{< /version >}}{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}В режиме `file` agentgateway записывает ресурс в файл конфигурации, а запрос списка возвращает ресурсы из этого файла. В режиме `hybrid` agentgateway сохраняет ресурс в базе данных, а запрос списка возвращает {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}только ресурсы из базы данных. Ресурсы базового файла в список не входят.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}ресурсы из базового файла и базы данных.{{< /version >}}{{< /version >}} О режимах, содержимом базы данных и различиях между способами установки см. раздел [Режимы хранения]({{< link-hextra path="/documentation/setup/storage/" >}}).
 
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
 {{< reuse "agw-docs/snippets/standalone-hybrid-env-expansion.md" >}}
@@ -72,16 +72,74 @@ Agentgateway поддерживает только следующие типы �
 {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
 Каждый тип соответствует разделу верхнего уровня. Например, `mcp.target` управляет записями `mcp.targets`. Цель MCP, встроенная в `routes[].backends`, относится к содержащему её ресурсу `traffic.route`. Аналогично встроенные политики моделей и маршрутов относятся к содержащему их ресурсу.
 
+{{< version exclude-if="1.5.x,1.6.x,1.7.x" >}}
+В режиме `hybrid` ресурс `llm.policy` может создать `llm.policies` в объединённой конфигурации, даже если базовый файл не содержит раздел `llm` или ресурс `llm.settings`.
+{{< /version >}}
+
 Типы `llm.settings` и `mcp.settings` содержат по одному ресурсу с ID `default`, задающему поля верхнего уровня своего раздела. Допустимые поля:
 
-* `llm.settings`: `gateways`, `port`, and `tls`.
-* `mcp.settings`: `gateways`, `port`, `statefulMode`, `prefixMode`, `failureMode`, `sseKeepAlive`, `dnsRebindingProtection`, and `server`.
+* `llm.settings`: `gateways`, `port` и `tls`.
+* `mcp.settings`: `gateways`, `port`, `statefulMode`, `prefixMode`, `failureMode`, `sseKeepAlive`, `dnsRebindingProtection` и `server`.
 
 Запись с любым другим полем возвращает `400` с сообщением, например `mcp.settings/default contains unsupported field: <field>`.
 
 В режиме `hybrid` поле настроек, заданное в файле, принадлежит файлу. Попытка изменить его возвращает `409`, например `file-owned mcp.settings/default field cannot be updated in hybrid mode: statefulMode`. Повторная запись того же значения успешна; agentgateway убирает поле из сохранённого ресурса.
 
 Конфликт возможен и в обратном порядке. Если сохранить поле через интерфейс или API, а затем добавить его в файл, agentgateway сообщает `config resource mcp.settings/default field <field> conflicts with file-owned configuration` при объединении файла и сохранённых ресурсов. Удалите поле либо из файла, либо из сохранённого ресурса.
+
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}
+### Схема ресурсов конфигурации {#config-resource-schema}
+
+Допустимую структуру JSON для каждого типа ресурса можно найти в [схеме конфигурации]({{< reuse "agw-docs/snippets/schema.md" >}}). Типы определены в разделе `$defs` под своими именами, например `$defs/mcp.target`. Для ресурсов политик выберите вариант схемы, заголовок которого соответствует идентификатору ресурса, например `cors` или `mcpAuthorization`.
+
+### Ресурсы эндпоинтов MCP {#mcp-endpoint-resources}
+
+Список `mcp.endpoints` позволяет обслуживать цели MCP по нескольким путям. У каждого эндпоинта есть собственные `path`, `targets` и `policies`. Он может переопределять параметры MCP верхнего уровня. Цели из `mcp.targets` остаются на эндпоинте по умолчанию `/mcp`. Эндпоинты используют ту же привязку к шлюзу, что и раздел `mcp`. Для `mcp.endpoints` требуется `mcp.gateways`. Этот список нельзя использовать с `mcp.port`. Если оба поля пропущены и существует шлюз с именем `default`, раздел `mcp` привязывается к нему.
+
+```yaml
+# yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+gateways:
+  default:
+    port: 3000
+mcp:
+  gateways: [default]
+  targets:
+  - name: everything
+    stdio:
+      cmd: npx
+      args: ["@modelcontextprotocol/server-everything"]
+  endpoints:
+  - path: /sales/mcp
+    statefulMode: stateless
+    targets:
+    - name: crm
+      stdio:
+        cmd: npx
+        args: ["@modelcontextprotocol/server-everything"]
+```
+
+| Поле | Описание |
+| -- | -- |
+| `mcp.gateways` | Шлюзы, обслуживающие эндпоинт по умолчанию `/mcp` и все эндпоинты из `mcp.endpoints`. |
+| `mcp.endpoints[].path` | Путь, по которому доступен эндпоинт. |
+| `mcp.endpoints[].targets` | Цели MCP эндпоинта. |
+| `mcp.endpoints[].statefulMode` | Параметр эндпоинта, переопределяющий `mcp.statefulMode` верхнего уровня. В эндпоинте также можно задать `prefixMode`, `failureMode`, `sseKeepAlive`, `dnsRebindingProtection`, `server` и `policies`. |
+
+Путь эндпоинта должен начинаться с `/`, не может состоять из одного `/` и не должен содержать `?` или `#`. При чтении файла конфигурации завершающая косая черта удаляется, поэтому путь `/sales/mcp/` обслуживается как `/sales/mcp`. Путь не должен пересекаться с путём другого эндпоинта, `/.well-known`, `/sse` или путями веб-интерфейса и LLM на том же слушателе.
+
+Управляйте целями, политиками и настройками отдельных эндпоинтов через API ресурсов конфигурации. Для эндпоинта по умолчанию `/mcp` указывайте идентификатор верхнего уровня. Для цели или политики конкретного эндпоинта используйте `<endpoint-path>:<name>`. Для `mcp.settings` используйте путь эндпоинта в качестве идентификатора.
+
+| Ресурс | Идентификатор | Значение |
+| -- | -- | -- |
+| Цель MCP верхнего уровня | `<name>` | Цель в `mcp.targets[]`. |
+| Цель MCP эндпоинта | `<endpoint-path>:<name>` | Цель в `mcp.endpoints[].targets[]` с полем `endpoint: <endpoint-path>`. |
+| Политика MCP верхнего уровня | `<policy-name>` | Политика в `mcp.policies`. |
+| Политика MCP эндпоинта | `<endpoint-path>:<policy-name>` | Политика в `mcp.endpoints[].policies`. |
+| Настройки MCP верхнего уровня | `default` | Поля верхнего уровня, допустимые для типа `mcp.settings`. |
+| Настройки MCP эндпоинта | `<endpoint-path>` | Поля эндпоинта `statefulMode`, `prefixMode`, `failureMode`, `sseKeepAlive`, `dnsRebindingProtection` и `server` с полем `endpoint: <endpoint-path>`. В эндпоинте нельзя задавать `gateways` или `port`. |
+
+Например, ресурс `mcp.target` со значением `{"name": "crm", "endpoint": "/sales/mcp", ...}` имеет идентификатор `/sales/mcp:crm` и записывает цель `crm` в эндпоинт `/sales/mcp`. При записи ресурса, относящегося к эндпоинту, соответствующая запись в `mcp.endpoints[]` создаётся при необходимости. В ресурсе значение `endpoint` должно начинаться с `/` и не должно заканчиваться на `/`. В противном случае запрос записи возвращает `400`.
+{{< /version >}}
 
 ## Управление ресурсами через agctl {#agctl}
 
@@ -140,12 +198,12 @@ CLI следует настройке `config.storage.mode` шлюза.
 | Режим | Что перечисляет `get` | Куда записывают `apply`, `delete` и `keys create` |
 | -- | -- | -- |
 | `file` | Ресурсы локального файла конфигурации. | В файл конфигурации, который должен быть доступен для записи. Agentgateway перезагружает изменения. |
-| `hybrid` | Ресурсы базы данных, без базового файла. | В базу данных. Принадлежащие файлу ресурсы остаются в нём; конфликтующая запись может быть отклонена. |
+| `hybrid` | {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}Ресурсы из базы данных. Ресурсы базового файла в список не входят.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}Ресурсы из базового файла и базы данных.{{< /version >}} | База данных. Ресурсы, определённые в базовом файле, остаются в этом файле. Agentgateway может отклонить запись, которая с ними конфликтует. |
 | `readOnly` | Ресурсы локального файла конфигурации. | Никуда. Agentgateway отклоняет запись со статусом `403`. |
 
 Автономный Helm-чарт по умолчанию использует режим `readonly` с ConfigMap, недоступным прокси для записи. Для управления ресурсами через CLI используйте режим чарта `database`. Настройка и правила владения описаны в разделе [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
 
-Команда `get all` перечисляет ресурсы, но не создаёт полную резервную копию конфигурации. В файловом режиме список не включает одиночные настройки и каталог моделей. В гибридном режиме он не включает базовый файл. Параметры запуска и устаревшая конфигурация `binds` не являются ресурсами CLI. Объединённая конфигурация доступна через `/api/config/effective`. О загруженной прокси конфигурации см. [Просмотр конфигурации]({{< link-hextra path="/documentation/operations/inspect-config/" >}}).
+Команда `get all` выводит список ресурсов. Он не является полной резервной копией конфигурации. В режиме `file` список не включает общие настройки и каталог моделей.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} Исключение — типы `llm.settings` и `mcp.settings`. Для каждого из них `get all` выводит поля, заданные в файле конфигурации. Для `mcp.settings` команда также выводит каждый эндпоинт из `mcp.endpoints`, где задан собственный параметр, например `statefulMode`.{{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} В режиме `hybrid` список не включает ресурсы базового файла.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} В режиме `hybrid` список включает ресурсы базового файла с теми же исключениями, что и в режиме `file`.{{< /version >}} Параметры запуска и устаревшая конфигурация `binds` не являются ресурсами CLI. Объединённую конфигурацию можно получить через эндпоинт `/api/config/effective`. О конфигурации, которую фактически загрузил прокси, см. раздел [Просмотр конфигурации]({{< link-hextra path="/documentation/operations/inspect-config/" >}}).
 
 ### Получение списка ресурсов {#list-resources}
 
@@ -156,6 +214,14 @@ agctl standalone get all
 agctl standalone get llm.apiKey
 agctl standalone get llm.apiKey <name-or-id> -o yaml
 ```
+
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}
+В выводе JSON и YAML для каждого ресурса, сохранённого agentgateway, указывается назначенный сервером идентификатор `uid`. Он помогает распознавать один и тот же ресурс после обновления или переименования. Если ресурс удалить и создать снова, новый ресурс получит другой `uid`. У ресурса из файла конфигурации нет `uid`.
+
+У каждого ресурса также есть поле `source`. Для ресурса из файла конфигурации его значение равно `file`, для сохранённого agentgateway — `database`. В табличном выводе оно показано в столбце `SOURCE`. Чтобы вывести ресурсы только из одного источника, добавьте `--source file` или `--source database`.
+
+Флаг `--no-metadata` исключает `uid` и другие поля, которыми управляет сервер: `source`, `revision`, `createdAt` и `updatedAt`. Он также исключает `id`, кроме ключей API и политик.
+{{< /version >}}
 
 ### Применение ресурсов {#apply}
 
@@ -214,11 +280,20 @@ agctl standalone get llm.apiKey <name-or-id> -o yaml
 
 Экспортируйте ресурс, отредактируйте значение и примените снова.
 
-1. Экспортируйте модель без управляемых сервером полей ревизии и временных меток.
+1. Экспортируйте модель без полей метаданных, которыми управляет сервер.
 
+   {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}
    ```sh
    agctl standalone get llm.model example-model -o yaml --no-metadata > model.yaml
    ```
+   {{< /version >}}
+   {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}
+   В режиме `hybrid` также добавьте `--source database`, чтобы экспорт содержал только сохранённый ресурс.
+
+   ```sh
+   agctl standalone get llm.model example-model -o yaml --no-metadata --source database > model.yaml
+   ```
+   {{< /version >}}
 
 2. Отредактируйте `model.yaml`. Например, замените `value.params.model` другой моделью вашего Ollama. Сохраните `value.name`, чтобы CLI обновил ту же модель.
 3. Примените изменённый ресурс.
@@ -286,8 +361,9 @@ llm.model/example-model deleted
    ```
    {{< /version >}}
    {{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}
-   Пример ответа в режиме `hybrid`. В режиме `file` ответ содержит только `kind`, `id` и `value`. Ключ файла без метаданных `agentgateway.dev/id` получает `id` по позиции в списке, например `@index:0`.
+   Пример ответа в режиме `hybrid`. В режиме `file` ответ содержит только поля {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}`kind`, `id` и `value`{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}`kind`, `id`, `value` и `source`{{< /version >}}. Для ключа из файла без поля метаданных `agentgateway.dev/id` значение `id` определяется позицией ключа в списке, например `@index:0`.{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}} Поля `uid` и `source` описаны в разделе [Список ресурсов](#list-resources).{{< /version >}}
 
+   {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}
    ```json
    {"resources": [{
      "kind": "llm.apiKey",
@@ -307,6 +383,30 @@ llm.model/example-model deleted
      "updatedAt": "2026-10-20T19:51:53.830801Z"
    }]}
    ```
+   {{< /version >}}
+   {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}
+   ```json
+   {"resources": [{
+     "kind": "llm.apiKey",
+     "id": "12f1bdc8-1610-4542-9d2f-6d60c1a8c4b7",
+     "uid": "943ef568-aa49-4637-9976-c16518f6a149",
+     "value": {
+       "key": "sk-agw-8a0b7a6a…",
+       "metadata": {
+         "agentgateway.dev/createdAt": 1796089349,
+         "agentgateway.dev/id": "12f1bdc8-1610-4542-9d2f-6d60c1a8c4b7",
+         "group": "engineering",
+         "name": "my-service",
+         "user": "alice"
+       }
+     },
+     "source": "database",
+     "revision": 1,
+     "createdAt": "2026-12-01T01:42:29.614060Z",
+     "updatedAt": "2026-12-01T01:42:29.614060Z"
+   }]}
+   ```
+   {{< /version >}}
    {{< /version >}}
 
 2. Создайте ключ запросом PUT коллекции. Тело оборачивает одну или несколько записей в массив `resources`. Agentgateway генерирует `id` и копирует его в {{< version include-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}`value.metadata.id`{{< /version >}}{{< version exclude-if="1.6.x,1.5.x,1.4.x,1.3.x,1.2.x,1.1.x,1.0.x" >}}поле метаданных `agentgateway.dev/id`{{< /version >}}, поэтому не отправляйте `id` самостоятельно. Запрос выполняет upsert, а не замену, сохраняя существующие ключи.
@@ -346,7 +446,7 @@ llm.model/example-model deleted
 | Серверные метаданные сохраняются | Agentgateway сохраняет поля с префиксом `agentgateway.dev/` при их отсутствии. Изменение `agentgateway.dev/id` возвращает `400` с сообщением `llm.apiKey metadata field agentgateway.dev/id cannot be changed` |{{< /version >}}
 | `metadata` заменяется, а не объединяется | Передавайте все нужные поля. Неуказанные поля удаляются |
 | Неизвестный `id` | Возвращает `404`. Эта конечная точка только обновляет, но не создаёт |
-| Успешное обновление | `revision` увеличивается, `createdAt` сохраняется в режиме `hybrid` |
+| Успешное обновление | `revision` увеличивается, `createdAt` сохраняется{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}, `uid` сохраняется{{< /version >}} в режиме `hybrid` |
 
 ## Время распространения {#propagation-timing}
 

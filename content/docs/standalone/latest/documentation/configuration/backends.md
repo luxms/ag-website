@@ -58,6 +58,8 @@ routes:
 
 Проверки HTTP/2 PING выявляют не отвечающие соединения с вышестоящими сервисами, включая неактивные. Настройте интервал и тайм-аут подтверждения глобально в `config.backend`.
 
+Проверки TCP keepalive по умолчанию включены для соединений с бэкендами. Чтобы настроить их для отдельного бэкенда, задайте `policies.tcp.keepalives`.
+
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 config:
@@ -74,16 +76,71 @@ routes:
       http:
         version: HTTP/2.0
         maxConnectionDuration: 10m
+      tcp:
+        keepalives:
+          time: 60s
+          interval: 30s
+          retries: 5
 ```
 
 | Поле | Описание |
 | --- | --- |
 | `config.backend.h2KeepaliveInterval` | Интервал между PING в соединениях HTTP/2 с вышестоящими сервисами, включая неактивные. По умолчанию `0s`, что отключает PING. Выберите разрешённый сервером интервал: некоторые gRPC-серверы отклоняют частые PING. |
 | `config.backend.h2KeepaliveTimeout` | Время ожидания подтверждения PING перед закрытием не отвечающего соединения. По умолчанию `5s`; действует только при включённых PING. |
-| `policies.http.version` | Использует HTTP/2 для бэкенда. Настройки PING не действуют для HTTP/1. |
+| `policies.http.version` | Задайте `HTTP/2.0`, чтобы использовать HTTP/2 для этого бэкенда, в том числе для запросов клиентов HTTP/1.1. При загрузке конфигурации другие варианты, например `HTTP/2` или `HTTP2`, отклоняются. Укажите поле для бэкенда gRPC. Без него запрос gRPC от клиента HTTP/1.1 передаётся по HTTP/1.1 и завершается со статусом gRPC `14` (`UNAVAILABLE`). Настройки PING не действуют для соединений HTTP/1. |
 | `policies.http.maxConnectionDuration` | Максимальный возраст соединения для повторного использования новым запросом. Если не задано, срок не ограничен. Выполняющиеся запросы не прерываются. |
+| `policies.tcp.keepalives.time` | Время простоя до первой проверки TCP keepalive. По умолчанию `3m`. |
+| `policies.tcp.keepalives.interval` | Интервал между проверками TCP keepalive. По умолчанию `3m`. |
+| `policies.tcp.keepalives.retries` | Число проверок без ответа до закрытия соединения. По умолчанию `9`. |
+| `policies.tcp.keepalives.enabled` | Задайте `false`, чтобы отключить проверки TCP keepalive для этого бэкенда. По умолчанию `true`. |
 
 Изменения `config.backend` требуют перезапуска процесса. Политики соединений отдельных бэкендов перечитываются вместе с остальной конфигурацией маршрутизации.
+
+## Доступ к бэкенду через прямой прокси {#backend-tunnel}
+
+Если бэкенд доступен только через прямой HTTP-прокси, например корпоративный прокси исходящего трафика, задайте для бэкенда политику `backendTunnel`. Agentgateway подключается к прокси, который разрешает имя хоста бэкенда. Agentgateway не переключается на прямое подключение. Пока прокси недоступен, запросы к бэкенду завершаются ответом `503`.
+
+В следующем примере бэкенд HTTPS доступен через прямой прокси по адресу `127.0.0.1:3128`. Agentgateway запрашивает у прокси туннель CONNECT до `httpbin.org:443`, а затем устанавливает соединение TLS с бэкендом внутри туннеля.
+
+```yaml
+# yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+gateways:
+  default:
+    port: 3000
+routes:
+- backends:
+  - host: httpbin.org:443
+    policies:
+      backendTLS: {}
+      backendTunnel:
+        proxy:
+          host: 127.0.0.1:3128
+```
+
+Для бэкенда с незашифрованным HTTP agentgateway по умолчанию отправляет прокси обычный запрос, например `GET http://httpbin.org/headers`. Затем прокси выполняет запрос сам. Чтобы и для такого бэкенда использовать туннель CONNECT, задайте `mode: connect`.
+
+```yaml
+# yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+gateways:
+  default:
+    port: 3000
+routes:
+- backends:
+  - host: httpbin.org:80
+    policies:
+      backendTunnel:
+        proxy:
+          host: 127.0.0.1:3128
+        mode: connect
+```
+
+| Поле | Описание |
+| --- | --- |
+| `backendTunnel.proxy.host` | Адрес прямого прокси в формате `host:port`. В отличие от `config.callouts.tunnel.url`, это поле не принимает URL. Значение вида `http://127.0.0.1:3128` отклоняется при загрузке конфигурации. |
+| `backendTunnel.mode` | `auto` (по умолчанию) открывает туннель CONNECT для бэкенда с TLS и отправляет обычные прокси-запросы для незашифрованного HTTP. `connect` открывает туннель CONNECT для любого бэкенда. |
+| `backendTunnel.policies.backendAuth` | Необязательные учётные данные прямого прокси. Agentgateway передаёт ключ в заголовке `Proxy-Authorization` как для запроса CONNECT, так и для обычных прокси-запросов. |
+
+Чтобы проверить прохождение запросов через прямой прокси, просмотрите его журнал доступа. Например, Squid запишет `CONNECT httpbin.org:443` для первого примера и `CONNECT httpbin.org:80` для второго. Squid добавляет запись CONNECT только при закрытии туннеля.
 
 ## MCP-серверы {#mcp-servers}
 
@@ -182,7 +239,7 @@ llm:
   - name: openai
     provider: openAI
     params:
-      model: gpt-3.5-turbo
+      model: {{< reuse "agw-docs/snippets/openai-model.md" >}}
       apiKey: "$OPENAI_API_KEY"
 ```
 {{< /tab >}}
@@ -198,7 +255,7 @@ routes:
       name: openai
       provider:
         openAI:
-          model: gpt-3.5-turbo
+          model: {{< reuse "agw-docs/snippets/openai-model.md" >}}
   policies:
     backendAuth:
       key: "$OPENAI_API_KEY"
@@ -212,9 +269,9 @@ routes:
 
 Agentgateway определяет параметры подключения по `agentRuntimeArn`: запросы отправляются по TLS в конечную точку `bedrock-agentcore` региона AWS среды выполнения, по пути её вызова. Agentgateway подписывает каждый запрос AWS SigV4 с именем сервиса `bedrock-agentcore`, используя стандартный [поиск учётных данных AWS](https://docs.aws.amazon.com/sdkref/latest/guide/access.html) в среде. Для среды выполнения с авторизатором JWT задайте `policies.backendAuth.key`, заменяющую подпись SigV4. Инструкции для обоих режимов см. в разделе [Подключение к AWS Bedrock AgentCore]({{< link-hextra path="/documentation/agent/agentcore/" >}}).
 
-Следующая конфигурация взята из [примера `traffic-aws-agentcore`](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-aws-agentcore) в репозитории agentgateway.
+Следующая конфигурация взята из [примера `traffic-aws-agentcore`](https://github.com/agentgateway/agentgateway/tree/v1.8.0/examples/traffic-aws-agentcore) в репозитории agentgateway.
 
-{{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/traffic-aws-agentcore/config.yaml" %}}
+{{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/traffic-aws-agentcore/config.yaml" %}}
 
 | Параметр | Описание |
 | -- | -- |

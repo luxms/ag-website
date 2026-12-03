@@ -12,12 +12,12 @@ description: "Направляйте запросы, которые agentgateway
 
 * Получение удалённого набора ключей JSON Web Key Set (JWKS) для аутентификации JSON Web Token (JWT).
 * Обнаружение OpenID Connect (OIDC), в том числе для аутентификации MCP.
-* [Внешняя авторизация]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}), внешняя обработка и запросы удалённого ограничения частоты.
+* [Внешняя авторизация]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz" >}}), внешняя обработка и запросы удалённого ограничения частоты.
 * Запросы защитных правил: вебхуки, модерация OpenAI, AWS Bedrock Guardrails, Google Model Armor и Azure AI Content Safety.
 * Служебные запросы маршрутизации виртуальных моделей.
 * Получение учётных данных облачных провайдеров, например AWS, Azure и Google Cloud Platform (GCP).
 
-Клиентский трафик к основным бэкендам не относится к служебным запросам и не использует их прокси. Для передачи трафика бэкенда через прямой прокси задайте на бэкенде политику `backendTunnel`. Проксирование клиентских запросов CONNECT описано в разделе [Исходящий прокси]({{< link-hextra path="/documentation/configuration/egress-proxy/" >}}).
+Клиентский трафик к основным бэкендам не относится к внешним вызовам и не проходит через прокси внешних вызовов. Чтобы направить трафик бэкенда через прямой прокси, задайте для него [политику `backendTunnel`]({{< link-hextra path="/documentation/configuration/backends/#backend-tunnel" >}}). О проксировании CONNECT-запросов клиентов см. в разделе [«Прокси исходящего трафика»]({{< link-hextra path="/documentation/configuration/egress-proxy/" >}}).
 
 ## Настройка прокси служебных запросов {#configure-the-callout-proxy}
 

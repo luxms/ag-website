@@ -20,7 +20,7 @@ Descope публикует ключи подписи на уровне прое�
 
 Descope поддерживает индикаторы ресурсов [RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html), поэтому обходное решение для аудитории не требуется.
 
-Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}}).
 
 ## Перед началом работы {#before-you-begin}
 
@@ -233,7 +233,7 @@ Agentgateway работает на переднем плане, поэтому �
 
 ## Шаг 5: Ограничьте доступ по роли {#authorization}
 
-Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Descope в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}).
+Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Descope в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}}).
 
 1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую роль `Tenant Admin`.
 
@@ -309,5 +309,5 @@ Agentgateway работает на переднем плане, поэтому �
 - [Серверы MCP Descope](https://docs.descope.com/agentic-identity-hub/core-components/mcp-servers)
 - [Клиенты Descope](https://docs.descope.com/agentic-identity-hub/core-components/clients)
 - [Авторизация MCP в Descope](https://docs.descope.com/mcp)
-- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}})

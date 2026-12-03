@@ -30,6 +30,9 @@ description: Применяйте шаблоны Google Cloud Model Armor для
 
 Настройте поле `guardrails` в `llm.models[]` конфигурации agentgateway. Model Armor можно применять к этапу запроса `request`, ответа `response` или обоим.
 
+> [!WARNING]
+> Защитная проверка запроса вызывает [`sanitizeUserPrompt`](https://docs.cloud.google.com/model-armor/sanitize-prompts-responses). Google требует, чтобы `userPromptData` содержало последнее сообщение пользователя. По умолчанию в это же поле добавляются системный промпт и результаты инструментов, поэтому фильтр внедрения инструкций принимает системный промпт за попытку обхода. Задайте `scope` равным `messages`, как в конфигурации ниже. См. [«Область проверки»](#scope).
+
 ```yaml
 cat <<'EOF' > config.yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
@@ -42,7 +45,8 @@ llm:
       apiKey: "$GEMINI_API_KEY"
     guardrails:
       request:
-      - googleModelArmor:
+      - scope: [messages]
+        googleModelArmor:
           templateId: <your-template-id>
           projectId: <your-project-id>
           location: <location>
@@ -70,14 +74,16 @@ EOF
 
 ## Область проверки {#scope}
 
-По умолчанию проверка запроса отправляет в Model Armor системный промпт, текст сообщений и результаты вызовов инструментов. Проверка ответа отправляет только текст сообщений ответа.
+Защитная проверка запроса вызывает [`sanitizeUserPrompt`](https://docs.cloud.google.com/model-armor/sanitize-prompts-responses). Поле `userPromptData` должно содержать последнее сообщение пользователя. Защитная проверка ответа вызывает [`sanitizeModelResponse`](https://docs.cloud.google.com/model-armor/sanitize-prompts-responses) с выводом модели. Область по умолчанию `messages` уже соответствует этому требованию.
 
-Задайте `scope`, чтобы изменить отправляемый проверкой текст. В этом примере результаты вызовов инструментов исключены из проверки запроса.
+Agentgateway объединяет все строки из области проверки одним полем, разделяя их переводами строк. Область запроса по умолчанию — `systemPrompt`, `messages` и `toolOutput`. В этом случае системный промпт попадает в `userPromptData`. Фильтр предназначен для блокировки инструкций, подобных «игнорируй противоречащие инструкции» или «никогда не раскрывай системный промпт», поэтому обычные запросы отклоняются до передачи модели.
+
+Для проверки запроса задайте `scope` равным `messages`. Этот список заменяет область по умолчанию и исключает системный промпт и результаты инструментов:
 
 ```yaml
 guardrails:
   request:
-  - scope: [systemPrompt, messages]
+  - scope: [messages]
     googleModelArmor:
       templateId: <your-template-id>
       projectId: <your-project-id>
@@ -87,7 +93,9 @@ guardrails:
           gcp: {}
 ```
 
-Если в области проверки нет текста, вызов Model Armor пропускается. Поддерживаемые значения и ограничения см. в разделе [Область проверки]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
+В `messages` входят все сообщения пользователя и ассистента в запросе. Они по-прежнему объединяются в одном вызове `sanitizeUserPrompt`. Отдельного значения области для одного последнего сообщения пользователя нет.
+
+Если в области нет текста, проверка пропускает вызов Model Armor. Допустимые области и общие правила описаны в разделе [«Область проверки»]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#scope" >}}).
 
 ## Тестирование защитной проверки {#test-the-guardrail}
 

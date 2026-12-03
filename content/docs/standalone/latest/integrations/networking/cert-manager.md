@@ -18,7 +18,7 @@ description: Автоматическое управление сертифик�
 Установите cert-manager:
 
 ```bash
-kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.14.0/cert-manager.yaml
+kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.21.3/cert-manager.yaml
 ```
 
 ## Создание ClusterIssuer {#create-a-clusterissuer}

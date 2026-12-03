@@ -8,7 +8,7 @@ OpenAI Responses API (`/v1/responses`) — интерфейс OpenAI для мн
 
 ## Об API {#about}
 
-[OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses) — единый интерфейс с поддержкой текстовой и мультимодальной генерации, встроенных инструментов и состояния многоходового диалога. Agentgateway проксирует эти запросы настроенным провайдерам, обеспечивая учёт токенов, метрики наблюдаемости и применение политик.
+[OpenAI Responses API](https://developers.openai.com/api/reference/resources/responses) — унифицированный интерфейс с поддержкой генерации текста и мультимодального содержимого, встроенных инструментов и состояния многошагового диалога. Agentgateway проксирует запросы к настроенным провайдерам, учитывает использование токенов, формирует метрики наблюдаемости и применяет политики.
 
 Провайдер с поддержкой формата `responses` также обслуживает клиентов, отправляющих формат [Anthropic Messages]({{< link-hextra path="/documentation/llm/api-types/messages/" >}}). Agentgateway преобразует запрос Messages в Responses, а буферизованный или потоковый ответ — обратно. Порядок и ограничения преобразований описаны в разделе [Преобразование форматов провайдеров]({{< link-hextra path="/documentation/llm/api-types/messages/#provider-format-conversion" >}}).
 
@@ -63,6 +63,8 @@ routes:
 Ответы Responses следуют соглашениям OpenAI об учёте использования, даже если agentgateway преобразует ответ провайдера из другого формата. Если провайдер сообщает токены кэша промптов, они включаются в `usage.input_tokens`. При наличии данных показатели кэша также передаются отдельно в `usage.input_tokens_details.cached_tokens` и `usage.input_tokens_details.cache_write_tokens`.
 
 Если совместимый с OpenAI ответ Gemini сообщает токены рассуждений отдельно от `usage.completion_tokens`, преобразованные ответы Responses включают в `usage.output_tokens` и видимый вывод, и токены рассуждений.
+
+Когда модель Gemini возвращает вызов инструмента, agentgateway помещает подпись рассуждения Gemini в поле `encrypted_content` элемента `reasoning` перед элементом `function_call`. Сохраните этот элемент в поле `input` следующего запроса. Agentgateway отправляет подпись обратно в Gemini вместе с вызовом инструмента. Gemini принимает результат инструмента только при наличии подписи.
 
 ## Использование API {#using-the-api}
 

@@ -36,6 +36,8 @@ Agentgateway поддерживает нативных провайдеров LL
 - [Fireworks AI]({{< link-hextra path="/integrations/llm/providers/fireworks/" >}})
 - [Meta]({{< link-hextra path="/integrations/llm/providers/meta/" >}})
 - [Perplexity]({{< link-hextra path="/integrations/llm/providers/perplexity/" >}})
+- [Nebius Token Factory]({{< link-hextra path="/integrations/llm/providers/nebius/" >}})
+- [CoreWeave Serverless Inference]({{< link-hextra path="/integrations/llm/providers/coreweave/" >}})
 - [TypeSafe]({{< link-hextra path="/integrations/llm/providers/typesafe/" >}})
 
 ### Решения в собственной инфраструктуре {#self-hosted-solutions}
@@ -66,7 +68,7 @@ Agentgateway предоставляет несколько конечных то
 curl 'http://localhost:4000/v1/chat/completions' \
 --header 'Content-Type: application/json' \
 --data ' {
-  "model": "gpt-3.5-turbo",
+  "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
   "messages": [
     {
       "role": "user",
@@ -147,7 +149,7 @@ Agentgateway сопоставляет входное имя модели и на
 | `params.model` | Имя модели, отправляемое провайдеру. Если задано, переопределяет модель запроса; иначе модель запроса передаётся без изменений. |
 | `transformation.model` | Выражение CEL для имени модели провайдера, например `llmRequest.model.stripPrefix("openai/")`. Выполняется после `params.model` и переопределяет его значение. |
 
-Agentgateway распознаёт стандартные пути LLM, такие как `/v1/chat/completions`, `/v1/messages`, `/v1/responses`, `/v1/systemone`, `/v1/audio/transcriptions`, `/v1/audio/translations`, `/v1/audio/speech` и `/v1/models`, только при точном совпадении пути запроса. Специфичные для провайдера пути с именем модели, например `:generateContent` Gemini и Vertex AI, сопоставляются по шаблону. Запросы к другим путям, например `/other/v1/messages` или `/v1/messages/extra`, не отклоняются. Agentgateway выбирает модель из тела, но передаёт запрос провайдеру насквозь, без преобразования формата и переопределения `params.model`.
+Agentgateway распознаёт стандартные пути API LLM, например `/v1/chat/completions`, `/v1/messages`, `/v1/responses`, `/v1/systemone`, `/v1/audio/transcriptions`, `/v1/audio/translations`, `/v1/audio/speech` и `/v1/models`, только при точном совпадении пути запроса. Пути провайдеров, в которых указана модель, например пути Gemini и Vertex AI с `:generateContent`, сопоставляются с шаблоном. Путь подсчёта токенов Claude в Vertex AI, `/{version}/projects/{project}/locations/{location}/publishers/anthropic/models/count-tokens:rawPredict`, также сопоставляется с шаблоном. Запрос обрабатывается как запрос Anthropic для подсчёта токенов, а модель определяется по телу запроса. Запрос к другому пути, например `/other/v1/messages` или `/v1/messages/extra`, не отклоняется. Agentgateway выбирает модель по телу запроса и передаёт запрос провайдеру в режиме сквозной передачи без преобразования формата и переопределения `params.model`.
 
 Чтобы обслуживать стандартные пути LLM под базовым путём, задайте `llm.pathPrefix`. Например, `pathPrefix: /tenant-a` позволяет вызывать `/tenant-a/v1/chat/completions`. Шлюз удаляет `/tenant-a` перед маршрутизацией моделей и отправкой провайдеру, а для путей вне префикса возвращает `404`. Префикс должен начинаться с `/` и не может содержать параметры или фрагмент. Допускается только один префикс, завершающая косая черта игнорируется.
 

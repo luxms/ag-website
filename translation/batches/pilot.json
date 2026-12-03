@@ -1,12 +1,7 @@
 {
-  "status": "in_progress",
-  "total_content_pages": 288,
+  "status": "translated_pending_review",
+  "source_commit": "e463ace87078db8dd8c9498798398220083825a2",
   "files": [
-    {
-      "path": "assets/agw-docs/pages/landing.md",
-      "status": "translated",
-      "source_sha256": "6863023232d556aa54c30c5df3a2355bb10377490e3248798f58762d2694d190"
-    },
     {
       "path": "assets/agw-docs/snippets/about-agw.md",
       "status": "translated",
@@ -38,11 +33,6 @@
       "source_sha256": "e29a98f30304efd5b1941fa5651f85ed0726189091623136202995dcb300af3a"
     },
     {
-      "path": "assets/agw-docs/snippets/llm-comparison.md",
-      "status": "translated",
-      "source_sha256": "4692f167feba521ef7ffd65bb61e23385452877ec3b8c72836a6bd10f41f1137"
-    },
-    {
       "path": "assets/agw-docs/snippets/model-exposure-patterns-tip.md",
       "status": "translated",
       "source_sha256": "e44ee0697ed7a4a4283650151d6b77351c9f39935c2dc452cfa6b84cfbd6bdf2"
@@ -68,24 +58,9 @@
       "source_sha256": "c75e2795f2b848764e16a7f0f6e72037fb4e5d5d598d630a2c9be3a25aca6a44"
     },
     {
-      "path": "assets/agw-docs/standalone/quickstart/llm-ui-providers.md",
-      "status": "translated",
-      "source_sha256": "342c8abf661c758933466df4be58d7c96c28d4b975eb7e7554ac525785c1c58e"
-    },
-    {
-      "path": "assets/agw-docs/standalone/quickstart/llm.md",
-      "status": "translated",
-      "source_sha256": "5f30caaf06072d84120348364be68cf88095d7e70b3680c80c4e582d3cf28887"
-    },
-    {
       "path": "assets/agw-docs/standalone/quickstart/mcp.md",
       "status": "translated",
       "source_sha256": "81d00307b85951b8738e22748e59d2754f32f89c056ce81289e46d2e87551399"
-    },
-    {
-      "path": "assets/agw-docs/standalone/quickstart/non-agentic-http.md",
-      "status": "translated",
-      "source_sha256": "afcedbbd5ef723155aa39230dc6b41e5105400433921b65216c053894468192d"
     },
     {
       "path": "assets/agw-docs/standalone/setup/binary.md",
@@ -103,11 +78,6 @@
       "source_sha256": "55265d964bd1d0e9f9045f71c33fbaf90565cb10e65100ff1f0d9a4e1f27feeb"
     },
     {
-      "path": "content/docs/standalone/latest/_index.md",
-      "status": "translated",
-      "source_sha256": "84e5e7e9ac835ee6559b03813626fb1109ca097f03def8e0a231918f2d2d7f02"
-    },
-    {
       "path": "content/docs/standalone/latest/documentation/_index.md",
       "status": "translated",
       "source_sha256": "0f9fe27f539656c58f173ffa5af2f8b04e8bdfe4f29ee883188f80e8731e0324"
@@ -121,16 +91,6 @@
       "path": "content/docs/standalone/latest/documentation/about/architecture.md",
       "status": "translated",
       "source_sha256": "c6e886f584c0ff33b4ed5a18b129beb8b8ef5695e01b7e45411a272327d78e22"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/about/introduction.md",
-      "status": "translated",
-      "source_sha256": "64d24de8b3e17ca8ff5d5c37212289f9d86fad9bbe62f51d562381932cfc3004"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/quickstart/_index.md",
-      "status": "translated",
-      "source_sha256": "84312c8c652cde57ae00f49613430994e0adca9f95a85439320812fcfa69f299"
     },
     {
       "path": "content/docs/standalone/latest/documentation/quickstart/llm.md",
@@ -151,21 +111,6 @@
       "path": "content/docs/standalone/latest/documentation/setup/_index.md",
       "status": "translated",
       "source_sha256": "9041c9f308856aa65a99e45c365b23069bfab3bf24121cd9cebc38cd7128013e"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/setup/install/_index.md",
-      "status": "translated",
-      "source_sha256": "c75d0bfff8a2ccba4a75321fb1cde0bbf34e74ee19c35ac75158e77cbe96625f"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/setup/install/binary.md",
-      "status": "translated",
-      "source_sha256": "4691588fbc42f4d7166096c31f4cef3f6b11d8efd9d0f13a0b96a37f651417db"
-    },
-    {
-      "path": "content/docs/standalone/latest/documentation/setup/install/docker.md",
-      "status": "translated",
-      "source_sha256": "62c0dfd9c6d631aa847f61a68c8d7b92d4bd40ac0eaae164573959a070446e97"
     },
     {
       "path": "content/docs/standalone/latest/integrations/_index.md",

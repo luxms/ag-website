@@ -25,7 +25,7 @@ Entra отличается от спецификации MCP в трёх осн�
 - Заменяет динамическую регистрацию клиентов возвратом предварительно зарегистрированного `clientId`. Вы проверите это на [шаге 3](#verify).
 - Добавляет `clientSecret` в проксируемые запросы токенов для конфиденциальных регистраций приложений (платформа Web).
 
-Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}}).
 
 ## Перед началом работы {#before-you-begin}
 
@@ -226,7 +226,7 @@ Agentgateway работает на переднем плане, поэтому �
 
 ## Шаг 5: Ограничьте доступ по роли приложения {#authorization}
 
-Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Entra в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}). Entra помещает назначенные роли приложения в утверждение `roles`.
+Поскольку аутентификация MCP выполняется на уровне маршрута, вы можете использовать утверждения проверенного токена Entra в политике [авторизации]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}}). Entra помещает назначенные роли приложения в утверждение `roles`.
 
 1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую роль приложения `mcp.admin`.
 
@@ -319,5 +319,5 @@ Agentgateway работает на переднем плане, поэтому �
 ## Дополнительные сведения {#learn-more}
 
 - [Документация платформы удостоверений Microsoft](https://learn.microsoft.com/en-us/entra/identity-platform/)
-- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}})

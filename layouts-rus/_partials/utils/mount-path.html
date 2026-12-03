@@ -1,0 +1,2 @@
+{{- /* BaseURL may be either a host URL or a path. The root mount is empty. */ -}}
+{{- return (strings.TrimRight "/" (urls.Parse site.BaseURL).Path) -}}

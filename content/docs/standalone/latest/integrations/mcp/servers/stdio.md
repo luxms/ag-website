@@ -44,7 +44,7 @@ description: Запустите локальный сервер MCP как по�
 1. Загрузите конфигурацию MCP для agentgateway.
 
    ```yaml
-   curl -L https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/mcp-basic/config.yaml -o config.yaml
+   curl -L https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/mcp-basic/config.yaml -o config.yaml
    ```
 
 2. Изучите файл конфигурации.
@@ -53,7 +53,7 @@ description: Запустите локальный сервер MCP как по�
    cat config.yaml
    ```
 
-   {{% github-yaml  url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/mcp-basic/config.yaml" %}}
+   {{% github-yaml  url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/mcp-basic/config.yaml" %}}
 
    {{< reuse "agw-docs/snippets/review-table.md" >}}
 
@@ -86,3 +86,17 @@ description: Запустите локальный сервер MCP как по�
 
       {{< reuse-image-light src="img/ui-playground-tool-echo.png" >}}
       {{< reuse-image-dark srcDark="img/ui-playground-tool-echo-dark.png" >}}
+
+## Тайм-аут запроса {#request-timeout}
+
+По умолчанию agentgateway ждёт до 10 секунд ответа цели `stdio` на каждый запрос. Если дочерний процесс не отвечает вовремя, клиент получает ответ `504`. Чтобы изменить предел, задайте `mcp.policies.timeout.backendRequestTimeout`. В конфигурации на основе маршрутов задайте `routes[].policies.timeout.backendRequestTimeout`.
+
+```yaml
+mcp:
+  port: 3000
+  policies:
+    timeout:
+      backendRequestTimeout: 30s
+```
+
+Настройка маршрута `requestTimeout` может сократить предел, но не увеличить его сверх `backendRequestTimeout`. Настройка бэкенда `policies.http.requestTimeout` не применяется к целям `stdio`. См. [«Тайм-ауты маршрута»]({{< link-hextra path="/documentation/configuration/resiliency/timeouts#route-timeouts" >}}).

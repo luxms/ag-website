@@ -68,7 +68,9 @@
 | `gen_ai.operation.name` | Тип операции, например `chat` или `embeddings` |
 | `gen_ai.provider.name` | Провайдер LLM (например, `openai`) |
 | `gen_ai.request.model` | Запрошенная модель |
-| `gen_ai.response.model` | Модель, сформировавшая ответ |
+| `gen_ai.response.model` | Модель, сформировавшая ответ |{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}
+| `gen_ai.response.id` | Идентификатор ответа провайдера |
+| `gen_ai.response.finish_reasons` | Причины завершения, указанные провайдером, по одной на каждый вариант ответа |{{< /version >}}
 | `gen_ai.usage.input_tokens` | Число входных токенов |
 | `gen_ai.usage.output_tokens` | Число выходных токенов |{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
 | `gen_ai.usage.audio_seconds` | Длительность аудио в секундах для запросов транскрипции и перевода |{{< /version >}}

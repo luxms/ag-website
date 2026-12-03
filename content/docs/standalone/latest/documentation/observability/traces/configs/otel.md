@@ -37,7 +37,7 @@ aliases:
          processors: [batch]
          exporters: [debug]
    ```
-   Замените экспортёр `debug` экспортёром вашего бэкенда трассировок. Полный пример экспорта в Jaeger см. в файле [otel-collector-config.yaml](https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/mcp-telemetry/otel-collector-config.yaml).
+   Замените экспортёр `debug` экспортёром вашего бэкенда трассировок. Полный пример экспорта в Jaeger см. в файле [otel-collector-config.yaml](https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/mcp-telemetry/otel-collector-config.yaml).
 
 2. Запустите контейнер OTel Collector и смонтируйте файл конфигурации.
    ```sh
@@ -96,7 +96,7 @@ aliases:
            processors: [batch]
            exporters: [debug]
    ```
-   Замените экспортёр `debug` экспортёром вашего бэкенда трассировок. Полный пример экспорта в Jaeger см. в файле [otel-collector-config.yaml](https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/mcp-telemetry/otel-collector-config.yaml).
+   Замените экспортёр `debug` экспортёром вашего бэкенда трассировок. Полный пример экспорта в Jaeger см. в файле [otel-collector-config.yaml](https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/mcp-telemetry/otel-collector-config.yaml).
 
 3. Установите чарт OTel Collector.
    ```sh

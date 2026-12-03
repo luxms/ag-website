@@ -61,6 +61,9 @@ routes:
 
 Об аналогичном поведении в обратном направлении, когда клиент Messages обращается к провайдеру Chat Completions, см. [Преобразование в формат Chat Completions]({{< link-hextra path="/documentation/llm/api-types/messages/#converting-to-the-chat-completions-format" >}}).
 
+> [!NOTE]
+> Модели рассуждения Mistral могут возвращать `message.content` или потоковый `delta.content` в виде массива частей `thinking` и `text`. Встроенный [провайдер `mistral`]({{< link-hextra path="/integrations/llm/providers/mistral/" >}}) поддерживает только формат Chat Completions для запросов чата. На маршруте Chat Completions agentgateway передаёт эти части без изменений. Запросы Messages и Responses к этому провайдеру преобразуются в Chat Completions. После преобразования ответа остаются только текстовые части, без блока `thinking` или элемента рассуждения.
+
 ## Файлы при преобразовании маршрута {#file-parts-on-a-converted-route}
 
 Когда пользовательское сообщение Chat Completions поступает провайдеру с форматом Messages, встроенный элемент содержимого `file` становится блоком `document` Messages. Задайте `file.file_data` как URI `data:` с base64, например `data:application/pdf;base64,<base64>`. Заголовок документа берётся из `file.filename`. Поле `prompt_cache_breakpoint` у файла преобразуется во временную точку кэширования `cache_control` блока документа.

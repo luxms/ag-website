@@ -60,25 +60,18 @@ description: "Просмотр расходов LLM, токенов и траф�
 
 ### Группировка и показатель {#group-by-and-measure}
 
-Элемент **Group by** позволяет разбить один и тот же трафик по следующим измерениям:
-
-- **Model**: какие модели формируют расходы (`gen_ai_request_model` / `gen_ai_response_model`).
-- **Provider**: расходы по бэкендам, например OpenAI, Anthropic, Google или Bedrock (`gen_ai_provider_name`).
-- **User**: учёт по пользователям для определения источников расходов (`agentgateway_user`).
-- **Group**: расходы по командам или группам (`agentgateway_group`).
-- **User agent**: расходы по клиентам, например Cursor, Claude Code или `openai-python` (`user_agent_name`).
-
-Переключайте **Measure** между токенами, стоимостью и запросами для просмотра той же детализации по разным показателям. Выберите **Cost**, чтобы увидеть рассчитанные расходы в долларах.
+{{< reuse "agw-docs/snippets/cost-dashboard-group-by-measure.md" >}}
 
 {{< reuse-image-light src="img/ui-cost-dashboard-cost.png" alt="Панель Analytics agentgateway с рассчитанными расходами в долларах во времени" >}}
 {{< reuse-image-dark srcDark="img/ui-cost-dashboard-cost-dark.png" alt="Панель Analytics agentgateway с рассчитанными расходами в долларах во времени" >}}
 
 Используйте **Export** для выгрузки исходных чисел в отчётность.
 
-Чтобы ограничить панель определёнными моделями, пользователями, группами, провайдерами или клиентскими приложениями, используйте раскрывающиеся фильтры. Они перечисляют значения из сохранённого трафика. Для поиска в длинном списке введите часть значения в поле поиска вверху фильтра, затем выберите значение. Сам ввод текста не меняет панель.
+Чтобы ограничить данные панели определёнными моделями, пользователями, группами, провайдерами или агентами пользователя, используйте выпадающие фильтры. Каждый фильтр показывает значения из записанного трафика. Чтобы найти значение в длинном списке, нажмите на фильтр и начните вводить значение прямо в его поле. В списке останутся совпадения, а пункт **All** останется сверху. Для применения фильтра выберите значение. Сам по себе ввод текста не меняет панель.
 
-{{< reuse-image-light src="img/ui-cost-dashboard-filter-search.png" alt="Фильтры Analytics с раскрытым списком Models и поиском claude, ограничивающим список двумя моделями Claude" >}}
-{{< reuse-image-dark srcDark="img/ui-cost-dashboard-filter-search-dark.png" alt="Фильтры Analytics с раскрытым списком Models и поиском claude, ограничивающим список двумя моделями Claude" >}}
+<!-- TODO: recapture after Playwright antd port (Q14) -->
+{{< reuse-image-light src="img/ui-cost-dashboard-filter-search.png" alt="Фильтры Analytics. В открытом списке Models поиск по claude оставил две модели Claude" >}}
+{{< reuse-image-dark srcDark="img/ui-cost-dashboard-filter-search-dark.png" alt="Фильтры Analytics. В открытом списке Models поиск по claude оставил две модели Claude" >}}
 
 ## Отправка трафика и проверка расчёта стоимости {#send-traffic-and-watch-it-get-priced}
 

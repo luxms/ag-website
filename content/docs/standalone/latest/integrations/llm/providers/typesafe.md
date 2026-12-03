@@ -7,6 +7,8 @@ description: Направляйте трафик LLM из agentgateway в TypeSa
 
 Используйте TypeSafe Jev как провайдера LLM в agentgateway. Преднастройка `typesafe` использует TypeSafe API и формат провайдера SystemOne для запросов OpenAI Decisions API.
 
+Встроенный провайдер принимает только запросы OpenAI Decisions и TypeSafe SystemOne. Другие запросы к модели TypeSafe, например Chat Completions, Responses и Messages, завершаются ошибкой.
+
 ## Конфигурация {#configuration}
 
 {{< reuse "agw-docs/snippets/review-configuration.md" >}}

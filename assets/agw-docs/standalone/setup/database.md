@@ -24,7 +24,7 @@ ui:
 
 | Возможность | Описание | Поведение без базы данных |
 | --- | --- | --- |
-| Аналитика и журналы LLM | Интерфейс показывает **Analytics** и **Logs** для запросов LLM, но не для другого трафика прокси, например HTTP-маршрутов к сервису бэкенда. Страница **Analytics** также служит панелью стоимости. Чтобы показывать расходы в долларах, а не только токены и вызовы, добавьте [каталог стоимости моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}) вместе с базой данных. Элементы управления описаны в разделе [Панель стоимости]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}). | Agentgateway запускается, но обе страницы сообщают `request log database is not configured`, а административный API возвращает `500`. |
+| Аналитика и журналы LLM | Веб-интерфейс показывает **Analytics** и **Logs** для запросов LLM. Остальной трафик прокси, например HTTP-запросы к сервисам бэкенда, в них не отображается. Страница **Analytics** также показывает расходы. Для вывода расходов в долларах, помимо числа токенов и вызовов, добавьте к базе данных [каталог стоимости моделей]({{< link-hextra path="/documentation/llm/cost-controls/costs/" >}}). Элементы управления описаны в разделе [Панель расходов]({{< link-hextra path="/documentation/llm/cost-controls/dashboard/" >}}). | Agentgateway запускается, но каждая из этих страниц показывает ошибку, а административный API возвращает `500`. {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x" >}}Сообщение об ошибке — `request log database is not configured`.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x" >}}Сообщение об ошибке — `request log storage is not running (disabled, or no database configured)`.{{< /version >}} |
 | [Хранение конфигурации `hybrid`]({{< link-hextra path="/documentation/setup/storage/" >}}) | При включении гибридный режим сохраняет изменения конфигурации agentgateway из интерфейса в базе данных. | Agentgateway не запускается: `config.storage.mode=hybrid requires config.database.url`. |
 | [Бюджеты ключей API LLM]({{< link-hextra path="/documentation/llm/cost-controls/budget-limits/" >}}) | Позволяют отслеживать расходы LLM с сохранением данных после перезапусков | Agentgateway не запускается: `API key budgets require config.database to be configured`. |
 
@@ -196,7 +196,7 @@ postgres://user:password@host:5432/dbname?sslmode=verify-full&sslrootcert=/confi
 
 ## Helm {#helm}
 
-Helm-чарт подключает конфигурацию как ConfigMap только для чтения и не устанавливает базу данных. Без базы данных страницы **Analytics** и **Logs** сообщают `request log database is not configured`.
+Чарт Helm монтирует конфигурацию как ConfigMap только для чтения. Чарт не устанавливает базу данных. Без базы данных страницы **Analytics** и **Logs** показывают ошибку. {{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x" >}}Сообщение об ошибке — `request log database is not configured`.{{< /version >}}{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x" >}}Сообщение об ошибке — `request log storage is not running (disabled, or no database configured)`.{{< /version >}}
 
 Для новой установки следуйте разделу [Настройка базы данных]({{< link-hextra path="/documentation/setup/install/helm/#database" >}}) руководства по установке через Helm.
 

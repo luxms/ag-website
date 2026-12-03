@@ -4,14 +4,14 @@ weight: 25
 description: Добавьте аутентификацию пользователей через GitHub, Google, Azure AD и других провайдеров OAuth, интегрировав agentgateway с OAuth2 Proxy.
 ---
 
-Agentgateway может интегрироваться с [OAuth2 Proxy](https://oauth2-proxy.github.io/oauth2-proxy/) для аутентификации пользователей через GitHub, Google, Azure AD и других провайдеров OAuth. Agentgateway использует политику [внешней авторизации (`extAuthz`)]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}), чтобы делегировать проверки аутентификации OAuth2 Proxy, который перенаправляет неаутентифицированных пользователей на страницу входа провайдера.
+Agentgateway может интегрироваться с [OAuth2 Proxy](https://oauth2-proxy.github.io/oauth2-proxy/) для аутентификации пользователей через GitHub, Google, Azure AD и других провайдеров OAuth. Agentgateway использует политику [внешней авторизации (`extAuthz`)]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz" >}}), чтобы делегировать проверки аутентификации OAuth2 Proxy, который перенаправляет неаутентифицированных пользователей на страницу входа провайдера.
 
 В этом руководстве в качестве примера используется GitHub. Для других провайдеров см. [Использование других провайдеров OAuth](#other-providers).
 
 ## Перед началом работы {#before-you-begin}
 
 - [Установите agentgateway]({{< link-hextra path="/documentation/quickstart/" >}}).
-- [Установите Docker](https://docs.docker.com/get-started/get-docker/) и убедитесь, что он работает.
+- [Установите Docker](https://docs.docker.com/get-docker/) и убедитесь, что он запущен.
 - Подготовьте учётную запись GitHub, чтобы создать приложение OAuth.
 
 ## Шаг 1: Создайте приложение GitHub OAuth {#step-1-create-a-github-oauth-application}
@@ -264,7 +264,7 @@ docker run -d --name oauth2-proxy \
 ## Дополнительные сведения {#learn-more}
 
 {{< cards >}}
-  {{< card path="/documentation/configuration/security/external-authz" title="Внешняя авторизация" subtitle="Справочник конфигурации ExtAuthz" >}}
+  {{< card path="/documentation/configuration/security/authorization/external-authz" title="Внешняя авторизация" subtitle="Справочник конфигурации ExtAuthz" >}}
   {{< card path="/documentation/configuration/security/" title="Настройка безопасности" subtitle="Все параметры безопасности" >}}
-  {{< card link="https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-oauth2-proxy" title="Пример traffic-oauth2-proxy" subtitle="Пример конфигурации agentgateway для запуска прокси OAuth2 с Docker Compose" >}}
+  {{< card link="https://github.com/agentgateway/agentgateway/tree/v1.8.0/examples/traffic-oauth2-proxy" title="Пример traffic-oauth2-proxy" subtitle="Пример конфигурации agentgateway для запуска прокси OAuth2 с Docker Compose" >}}
 {{< /cards >}}

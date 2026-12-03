@@ -76,7 +76,7 @@ def main():
     if errors:
         print("\n".join(sorted(errors)), file=sys.stderr)
         return 1
-    print(f"PASS: {len(pages)} HTML files restricted to standalone 1.7; local links resolve.")
+    print(f"PASS: {len(pages)} HTML files restricted to standalone {source['version']}; local links resolve.")
     print(f'PASS: code fences unchanged in {len(inventory["files"])} translated source files.')
     return 0
 

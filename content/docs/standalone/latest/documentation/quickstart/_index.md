@@ -5,3 +5,5 @@ description: Начните работу с исполняемым файлом 
 ---
 
 {{< reuse "agw-docs/standalone/quickstart/get-started.md" >}}
+
+{{< reuse "agw-docs/snippets/ai-assistant-quickstart.md" >}}

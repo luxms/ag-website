@@ -123,7 +123,7 @@ check-node-deps:
 build: check-node-deps
 	hugo --gc --minify --cleanDestinationDir
 
-# The Russian branch always mounts only standalone 1.7. No version overlay.
+# The Russian branch always mounts only standalone 1.8. No version overlay.
 .PHONY: serve
 serve: check-node-deps
 	hugo server --buildDrafts --buildFuture
@@ -349,3 +349,8 @@ help:
 	@awk '/^# .*$$/ { desc=substr($$0,3); next } /^\.PHONY: / { gsub(/^\.PHONY: /,""); printf "\033[36m%-20s\033[0m %s\n", $$1, desc }' $(MAKEFILE_LIST) | sort -u
 
 .DEFAULT_GOAL := help
+
+# Package Russian HTML for static hosting and the gateway documentation server.
+.PHONY: build-bundle
+build-bundle: check-node-deps
+	bash scripts/build-online-bundle.sh

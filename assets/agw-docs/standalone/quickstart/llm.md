@@ -31,10 +31,10 @@ cat > config.yaml << 'EOF'
 
 llm:
   models:
-  - name: gpt-3.5-turbo
+  - name: {{< reuse "agw-docs/snippets/openai-model.md" >}}
     provider: openAI
     params:
-      model: gpt-3.5-turbo
+      model: {{< reuse "agw-docs/snippets/openai-model.md" >}}
       apiKey: "$OPENAI_API_KEY"
 EOF
 ```
@@ -63,7 +63,7 @@ info  proxy::gateway started bind  bind="bind/4000"
 curl -s http://localhost:4000/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "gpt-3.5-turbo",
+    "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
     "messages": [{"role": "user", "content": "Say hello in one sentence."}]
   }' | jq .
 ```

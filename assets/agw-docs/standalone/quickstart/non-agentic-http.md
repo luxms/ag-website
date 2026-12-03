@@ -14,7 +14,7 @@ flowchart LR
 
 {{< reuse "agw-docs/standalone/quickstart/install-prereq.md" >}}
 
-2. Установите [Docker](https://docs.docker.com/get-started/get-docker/) для запуска httpbin.
+2. Установите [Docker](https://docs.docker.com/get-docker/) для запуска httpbin.
 
 ## Порядок действий {#steps}
 

@@ -22,7 +22,7 @@ description: "Маршрутизируйте запросы к A2A-сервер�
    * **Бэкенд**: agentgateway обращается к бэкенду на локальном порту 9999, который вы создадите на следующем этапе.
    ```yaml
    cat <<EOF > config.yaml
-   {{< github url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/traffic-a2a/config.yaml" >}}
+   {{< github url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/traffic-a2a/config.yaml" >}}
    EOF
    ```
 

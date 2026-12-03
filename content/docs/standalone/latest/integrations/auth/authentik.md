@@ -19,12 +19,12 @@ description: Интеграция agentgateway с authentik для управл�
 > [!IMPORTANT]
 > Для открытой версии authentik обязательно задать `clientId`. Поскольку эти сборки не поддерживают динамическую регистрацию клиентов, предварительно зарегистрированный клиент в `clientId` — единственный способ завершить регистрацию для клиентов MCP. Если его не задать, запросы регистрации завершатся сбоем.
 
-Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}).
+Описание полей `mcpAuthentication` см. в разделе [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}}).
 
 ## Перед началом работы {#before-you-begin}
 
 1. [Установите исполняемый файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Установите [Docker](https://docs.docker.com/get-started/get-docker/) для локального запуска authentik.
+2. Установите [Docker](https://docs.docker.com/get-docker/), чтобы запустить authentik локально.
 3. Установите [Node.js](https://nodejs.org/), чтобы `npx` мог запустить тестовый сервер MCP.
 4. Установите [jq](https://jqlang.org/) для чтения значений из ответов API authentik.
 
@@ -39,7 +39,7 @@ description: Интеграция agentgateway с authentik для управл�
    ```yaml
    services:
      postgresql:
-       image: docker.io/library/postgres:16-alpine
+       image: docker.io/library/postgres:19-alpine
        container_name: authentik-postgresql
        environment:
          POSTGRES_USER: authentik
@@ -56,7 +56,7 @@ description: Интеграция agentgateway с authentik для управл�
        container_name: authentik-redis
 
      server:
-       image: ghcr.io/goauthentik/server:2026.5.6
+       image: ghcr.io/goauthentik/server:2026.8.7
        container_name: authentik-server
        command: server
        environment: &ak-env
@@ -79,7 +79,7 @@ description: Интеграция agentgateway с authentik для управл�
            condition: service_started
 
      worker:
-       image: ghcr.io/goauthentik/server:2026.5.6
+       image: ghcr.io/goauthentik/server:2026.8.7
        container_name: authentik-worker
        command: worker
        environment: *ak-env
@@ -378,7 +378,7 @@ Agentgateway работает на переднем плане, поэтому �
 
 ## Шаг 7: Ограничьте доступ по группе {#authorization}
 
-authentik включает группы пользователя в токен, если запрос запрашивает область `profile`. Сочетайте эти утверждения с правилами [авторизации]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}}) agentgateway.
+authentik включает группы пользователя в токен, если запрос запрашивает область `profile`. Сочетайте эти утверждения с правилами [авторизации]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}}) agentgateway.
 
 1. Добавьте в `config.yaml` политику `authorization` рядом с `mcpAuthentication`, требующую группу `mcp-agent`.
 
@@ -449,5 +449,5 @@ docker compose down -v
 ## Дополнительные сведения {#learn-more}
 
 - [Документация authentik](https://docs.goauthentik.io/)
-- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}})
-- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authz" >}})
+- [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}})
+- [Авторизация MCP]({{< link-hextra path="/documentation/configuration/security/authorization/mcp-authz" >}})

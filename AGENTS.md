@@ -1,6 +1,6 @@
 # Russian standalone documentation
 
-This branch translates only agentgateway standalone **1.7.x**. Read
+This branch translates only agentgateway standalone **1.8.x**. Read
 `translation/source.json` for the frozen English source commit. The directory
 named `latest` does not authorize following a newer upstream release.
 
@@ -12,11 +12,11 @@ pages in `content-rus/` are local content, registered in
 ## Team and ownership
 
 - Lead / Hugo engineer: scope, build configuration, navigation, integration,
-  translation inventory and validation; GPT-6.1 Sol.
+  translation inventory and validation; GPT-6.2 Sol.
 - Translator A: quickstarts, then explicitly assigned content batches;
-  GPT-6.1 Sol.
+  GPT-6.2 Sol.
 - Translator B: installation and concepts, then explicitly assigned batches;
-  GPT-6.1 Sol.
+  GPT-6.2 Sol.
 - Reviewer: independent English/Russian comparison, terminology, commands and
   technical meaning; GPT-6 Astra.
 
@@ -48,7 +48,7 @@ include. Ask the lead to allocate dependencies outside your batch.
 ## Validation
 
 `npm ci` installs the locked CSS dependencies. `make build` builds only the
-mounted standalone 1.7 tree. `make serve` previews the same scope.
+mounted standalone 1.8 tree. `make serve` previews the same scope.
 Run `python3 scripts/check-russian-scope.py public` after building and
 `git diff --check` before handing off. Compare translated fences and shortcode
 control parameters with the frozen source. Report local checks separately from

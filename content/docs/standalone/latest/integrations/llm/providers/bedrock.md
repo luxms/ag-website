@@ -12,10 +12,22 @@ description: Направляйте LLM-трафик agentgateway к базов�
 
 > [!NOTE]
 > Agentgateway принимает запросы в одном из поддерживаемых [форматов API]({{< link-hextra path="/documentation/llm/api-types/" >}}) (например, со структурой тела запроса `/v1/chat/completions`) и возвращает ответы в этом формате.
-> Agentgateway выполняет внутреннее преобразование между этими форматами и форматами Bedrock с помощью [Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference-call.html) Bedrock.
+> Прокси внутренне преобразует эти форматы в форматы Bedrock и обратно, используя конечные точки Runtime и Mantle.
 > Непосредственная отправка запросов в формате `Converse` или `Invoke` не поддерживается; если вам нужны эти API, подробнее см. [Сквозная передача](#passthrough).
 
-При преобразовании для Bedrock маркеры кеширования промптов в запросах `/v1/messages` и `/v1/chat/completions` превращаются в точки кеширования Bedrock, включая маркеры на содержимом, которое преобразование не отправляет. В запросах `/v1/messages` значение Anthropic `cache_control.ttl` становится TTL точки кеширования. О том, куда переносится маркер исключённого содержимого, см. [Преобразование в формат Bedrock Converse]({{< link-hextra path="/documentation/llm/api-types/messages/#converting-to-the-bedrock-converse-format" >}}). В запросах `/v1/chat/completions` текстовая часть, состоящая только из пробельных символов, не отправляется, а её маркер переносится в конец содержимого, предшествующего этой части в том же сообщении.
+Когда agentgateway преобразует запрос для Bedrock, он превращает маркеры кэширования промпта из запроса в точки кэширования Bedrock, в том числе маркеры на содержимом, которое не отправляется при преобразовании. Читаемый маркер зависит от формата запроса, как показано в следующей таблице.
+
+| Формат запроса | Маркер на части или блоке содержимого | TTL точки кэширования |
+|---|---|---|
+| `/v1/chat/completions` | OpenAI `prompt_cache_breakpoint`, например `"prompt_cache_breakpoint": {"mode": "explicit"}` | 5 минут, значение Bedrock по умолчанию |
+| `/v1/responses` | OpenAI `prompt_cache_breakpoint`, например `"prompt_cache_breakpoint": {"mode": "explicit"}` | 5 минут, значение Bedrock по умолчанию |
+| `/v1/messages` | Anthropic `cache_control`, например `"cache_control": {"type": "ephemeral"}` | Значение `cache_control.ttl` или 5 минут, если `ttl` не задан |
+
+Agentgateway преобразует каждый запрос, проходящий через Bedrock Converse API, и каждый запрос `/v1/chat/completions` к модели `anthropic.claude*`. Если запрос уже использует нативный формат, принимаемый моделью, например запрос `/v1/messages` к модели Claude или `/v1/chat/completions` к модели `openai.*`, agentgateway передаёт тело запроса без изменений, включая маркеры `cache_control` и `prompt_cache_breakpoint`. Затем Bedrock применяет маркеры, которые принимает модель. Подробнее о выборе конечной точки и формата запроса см. [Bedrock Mantle](#bedrock-mantle).
+
+Если agentgateway преобразует запрос в формат Bedrock Converse, см. [преобразование в формат Bedrock Converse]({{< link-hextra path="/documentation/llm/api-types/messages/#converting-to-the-bedrock-converse-format" >}}), чтобы узнать, куда переносится маркер удалённого содержимого. В преобразуемых запросах `/v1/chat/completions` текстовая часть, состоящая только из пробельных символов, не отправляется. В формате Converse маркер этой части переносится в конец предшествующего ей содержимого в том же сообщении. Если agentgateway вместо этого преобразует запрос в формат Anthropic Messages, маркер удаляется.
+
+Не отправляйте маркеры `cache_control` в стиле Anthropic в запросах `/v1/chat/completions`, которые agentgateway преобразует, например в запросах к моделям Claude. Преобразование Chat Completions игнорирует `cache_control`, поэтому маркер кэширования не достигает Bedrock и Bedrock не кэширует промпт. Запрос при этом выполняется успешно, а agentgateway не возвращает ошибку и не записывает предупреждение. Чтобы проверить работу кэширования, отправьте один и тот же запрос дважды и сравните поля `gen_ai.usage.cache_creation.input_tokens` и `gen_ai.usage.cache_read.input_tokens` в журнале запросов agentgateway. Второй запрос сообщает о токенах, прочитанных из кэша, если Bedrock повторно использует кэшированный промпт.
 
 Если запрос уже содержит маркеры кеширования промптов, политика `promptCaching` не добавляет точек кеширования. Подробнее см. [Кеширование промптов]({{< link-hextra path="/documentation/configuration/traffic-management/llm/#prompt-caching" >}}).
 
@@ -79,90 +91,110 @@ llm:
 
 ## Сквозная передача {#passthrough}
 
-Если ваши приложения напрямую используют API AWS `Converse` или `Invoke`, agentgateway не может преобразовать эти API для других провайдеров.
-Однако он может передать запрос самому Bedrock, используя подход [сквозной передачи]({{< link-hextra path="/documentation/llm/api-types/passthrough/" >}}).
+Если приложения напрямую используют AWS API `Converse` или `Invoke`, Agentgateway не может преобразовывать эти API для других провайдеров. Однако он может передавать запросы самому Bedrock в режиме [сквозной передачи]({{< link-hextra path="/documentation/llm/api-types/passthrough/" >}}). Этот подход также позволяет получать телеметрию таких запросов.
 
-Это позволяет получать данные телеметрии для таких запросов.
+> [!WARNING]
+> Не задавайте `passthrough` для модели Bedrock, которая также обслуживает запросы в другом формате, например `/v1/chat/completions` или `/v1/messages`. Параметр `passthrough` имеет приоритет над определением конечной точки. Например, при `passthrough: detect` запрос `/v1/chat/completions` передаётся в Bedrock без изменений вместо преобразования в запрос Converse. Подробнее см. [сквозная передача и определение конечных точек]({{< link-hextra path="/documentation/configuration/traffic-management/llm/#llm-passthrough-precedence" >}}).
 
-Сначала настройте режим сквозной передачи:
+1. Настройте модель Bedrock. Запросы к нативным путям Bedrock, например `/model/{modelId}/converse` и `/model/{modelId}/invoke`, по умолчанию передаются напрямую, а agentgateway по-прежнему учитывает использование токенов, если может прочитать его из ответа. Задавать `passthrough` для модели не требуется.
+
+   ```yaml
+   # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+   llm:
+     models:
+     - name: us.anthropic*
+       provider: bedrock
+       params:
+         awsRegion: us-west-2
+   ```
+
+2. Отправьте нативные запросы Converse или Invoke.
+
+   {{< tabs >}}
+   {{% tab name="Converse" %}}
+
+   ```python
+   import json
+
+   import boto3
+
+   client = boto3.client(
+       'bedrock-runtime',
+       region_name='us-west-2',
+       endpoint_url='http://localhost:4000',
+   )
+   response = client.converse(
+       modelId='us.anthropic.claude-sonnet-4-6',
+       messages=[
+           {
+               'role': 'user',
+               'content': [{'text': 'give 1 word answer'}]
+           }
+       ]
+   )
+   print('converse response:')
+   print(response)
+   ```
+
+   {{% /tab %}}
+   {{% tab name="Invoke" %}}
+
+   ```python
+   import json
+
+   import boto3
+
+   client = boto3.client(
+       'bedrock-runtime',
+       region_name='us-west-2',
+       endpoint_url='http://localhost:4000',
+   )
+   response = client.invoke_model(
+       modelId='us.anthropic.claude-sonnet-4-6',
+       body=json.dumps({
+           'anthropic_version': 'bedrock-2023-05-31',
+           'max_tokens': 10,
+           'messages': [
+               {
+                   'role': 'user',
+                   'content': [{'type': 'text', 'text': 'give 1 word answer'}],
+               }
+           ],
+       }),
+   )
+   body = json.loads(response['body'].read())
+
+   print('invoke response:')
+   print(body)
+   ```
+
+   {{% /tab %}}
+   {{< /tabs >}}
+
+### Использование другого имени модели со стороны клиента {#passthrough-model-name}
+
+Чтобы клиенты могли отправлять имя модели, отличающееся от идентификатора модели Bedrock, например `aws/us.anthropic.claude-sonnet-4-6`, добавьте `transformation`, изменяющее `model`. Agentgateway переписывает идентификатор модели в пути запроса и не добавляет поле `model` в тело запроса. Используйте эту конфигурацию вместо конфигурации из предыдущих шагов.
 
 ```yaml
 # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
 llm:
   models:
-  - name: us.anthropic*
+  - name: aws/*
     provider: bedrock
     params:
       awsRegion: us-west-2
-    passthrough: detect
+    transformation:
+      model: llmRequest.model.stripPrefix("aws/")
 ```
 
-Затем можно отправлять нативные запросы Converse и Invoke:
+{{< reuse "agw-docs/snippets/review-table.md" >}}
 
-{{< tabs >}}
-{{% tab name="Converse" %}}
+| Параметр | Описание |
+|---------|-------------|
+| `name` | Имя модели для сопоставления с входящими запросами. Шаблон `aws/*` соответствует любому идентификатору модели, начинающемуся с `aws/`. |
+| `transformation.model` | Удаляет префикс `aws/` из идентификатора модели в пути запроса, чтобы Bedrock получил собственный идентификатор модели. |
 
-```python
-import json
-
-import boto3
-
-client = boto3.client(
-    'bedrock-runtime',
-    region_name='us-west-2',
-    endpoint_url='http://localhost:4000',
-)
-response = client.converse(
-    modelId='us.anthropic.claude-sonnet-4-6',
-    messages=[
-        {
-            'role': 'user',
-            'content': [{'text': 'give 1 word answer'}]
-        }
-    ]
-)
-print('converse response:')
-print(response)
-```
-
-{{% /tab %}}
-{{% tab name="Invoke" %}}
-
-```python
-import json
-
-import boto3
-
-client = boto3.client(
-    'bedrock-runtime',
-    region_name='us-west-2',
-    endpoint_url='http://localhost:4000',
-)
-response = client.invoke_model(
-    modelId='us.anthropic.claude-sonnet-4-6',
-    body=json.dumps({
-        'anthropic_version': 'bedrock-2023-05-31',
-        'max_tokens': 10,
-        'messages': [
-            {
-                'role': 'user',
-                'content': [{'type': 'text', 'text': 'give 1 word answer'}],
-            }
-        ],
-    }),
-)
-body = json.loads(response['body'].read())
-
-print('invoke response:')
-print(body)
-```
-
-{{% /tab %}}
-{{< /tabs >}}
-
-
-> [!NOTE]
-> При сквозной передаче преобразование моделей не поддерживается, поэтому избегайте сопоставления вида `aws/*`: его нельзя преобразовать.
+В скриптах Converse и Invoke из предыдущих шагов задайте для `modelId` имя с префиксом, например `modelId='aws/us.anthropic.claude-sonnet-4-6'`. Запрос поступает в Bedrock по пути `/model/us.anthropic.claude-sonnet-4-6/converse`.
 
 ## Claude Platform on AWS {#claude-platform-on-aws}
 
@@ -222,12 +254,30 @@ API Kubernetes принимает те же четыре значения с з�
 - Эмбеддинги, realtime, подсчёт токенов Gemini, обнаружение, сквозная передача и генерация содержимого всегда используют Runtime.
 - Ранжирование использует отдельный хост Bedrock agent-runtime вместо конечной точки Runtime или Mantle.
 
-Влияние предпочтения на формат запросов, принимаемый моделью, зависит от выбранной конечной точки. Модель, для которой выбран Runtime, принимает только формат Bedrock Converse, а её теги форматов чата не применяются. Модель, для которой выбран Mantle, принимает форматы из своих тегов, кроме моделей `anthropic.claude*`, которые всегда принимают формат Anthropic Messages. Подробнее см. [Теги форматов чата]({{< link-hextra path="/documentation/llm/cost-controls/costs/#chat-format-tags" >}}).
+Влияет ли это предпочтение на формат запросов, принимаемый моделью, зависит от выбранной конечной точки. Модель, для которой выбран Runtime, использует нативные форматы запросов OpenAI или Anthropic, если они поддерживаются. Запросы Runtime переходят на Bedrock Converse, когда нативная поддержка недоступна. Задайте `AGENTGATEWAY_BEDROCK_RUNTIME_CONVERSE=true` перед запуском прокси, чтобы принудительно направлять все чат-запросы Runtime через Converse. Модель, для которой выбран Mantle, принимает форматы из своих тегов, кроме моделей `anthropic.claude*`, всегда использующих формат Anthropic Messages. Подробнее см. [теги форматов чата]({{< link-hextra path="/documentation/llm/cost-controls/costs/#chat-format-tags" >}}).
 
 Когда запрос `/v1/messages` или `/v1/messages/count_tokens` поступает в Bedrock Mantle в формате Anthropic Messages, в нём сохраняется клиентский заголовок `anthropic-version`. Если клиент не отправил заголовок версии, используется версия по умолчанию `2023-06-01`.
 
 > [!NOTE]
 > Запросы к конечной точке Mantle подписываются для службы `bedrock-mantle`, а не `bedrock`. Если политика IAM ограничивает доступ по имени службы, предоставьте доступ к обеим, прежде чем переключать маршрут на Mantle.
+
+## Фильтрация бета-заголовков Anthropic {#anthropic-beta-headers}
+
+Bedrock отклоняет запрос Claude, если заголовок `anthropic-beta` содержит значение, не поддерживаемое Bedrock. Такие клиенты, как Claude Code, отправляют несколько подобных значений. Обработка заголовка в agentgateway зависит от формата запроса, поступающего в Bedrock.
+
+* **Bedrock Converse**: Agentgateway всегда удаляет значения `anthropic-beta`, которых нет во встроенном списке разрешённых значений. Список содержит бета-значения, принимаемые Bedrock, например `context-1m-2025-08-07` и `interleaved-thinking-2025-05-14`. Converse также отклоняет некоторые значения, принимаемые API Anthropic Messages, например `compact-2026-01-12` и `tool-search-tool-2025-10-19`. Эти значения удаляются из запросов Converse, даже если присутствуют в списке разрешённых.
+* **Anthropic Messages**: По умолчанию значения `anthropic-beta` передаются в Bedrock. Чтобы удалять значения, которых нет в списке разрешённых, задайте переменную окружения `AGENTGATEWAY_BEDROCK_ANTHROPIC_BETA_HEADERS`.
+
+Перед фильтрацией заголовка agentgateway сопоставляет `advanced-tool-use-2025-11-20` двум бета-значениям Bedrock — `tool-search-tool-2025-10-19` и `tool-examples-2025-10-29` — и удаляет дубликаты. Для запросов Anthropic Messages agentgateway также удаляет значения `oauth-*` независимо от того, задана ли переменная окружения.
+
+Чтобы изменить список разрешённых значений, задайте переменной окружения `AGENTGATEWAY_BEDROCK_ANTHROPIC_BETA_HEADERS` список бета-значений через запятую перед запуском agentgateway. Этот список заменяет встроенный список для обоих форматов запросов. Включите значение `default`, чтобы сохранить встроенный список и дополнить его. Значение переменной `default` включает фильтрацию запросов Anthropic Messages по встроенному списку разрешённых значений.
+
+```sh
+export AGENTGATEWAY_BEDROCK_ANTHROPIC_BETA_HEADERS="default"
+agentgateway -f config.yaml
+```
+
+Например, клиент отправляет `anthropic-beta: advanced-tool-use-2025-11-20,thinking-display-updates-2026-08-18,extended-cache-ttl-2025-04-11`, а переменная задана как `default` или как список, включающий сопоставленные значения. Запрос Anthropic Messages поступает в Bedrock с `anthropic-beta: tool-search-tool-2025-10-19,tool-examples-2025-10-29,thinking-display-updates-2026-08-18`. Запрос Converse также удаляет `tool-search-tool-2025-10-19`, поскольку Converse его отклоняет.
 
 ## Выбор инструмента {#tool-choice}
 
@@ -261,7 +311,7 @@ API Kubernetes принимает те же четыре значения с з�
 
 В более ранних версиях уровень не передавался и использовался стандартный уровень. Чтобы сохранить это поведение, не задавайте `service_tier` или установите `auto`.
 
-Bedrock сообщает фактически использованный уровень в заголовке ответа `x-amzn-bedrock-service-tier`. Agentgateway нормализует его в `llm.serviceTier` для выбора ставок из каталога моделей. Во встроенном каталоге нет ставок уровней обслуживания Bedrock. Чтобы назначить разную стоимость уровням Bedrock, добавьте уровни `serviceTier` для своих моделей Bedrock в собственный каталог. Подробнее см. [Уровни обслуживания]({{< link-hextra path="/documentation/llm/cost-controls/costs/#service-tiers" >}}).
+Bedrock сообщает применённый уровень обслуживания в заголовке ответа `x-amzn-bedrock-service-tier`. Agentgateway нормализует его как `llm.serviceTier` для выбора ставок каталога моделей. Встроенный каталог содержит ставки `ultrafast` для моделей Bedrock `openai.gpt-6-astra` и `openai.gpt-6.1-sol`. Других ставок уровней обслуживания Bedrock в нём нет. Чтобы задать другие цены для остальных уровней Bedrock, добавьте уровни `serviceTier` для моделей Bedrock в свой каталог. Подробнее см. [уровни обслуживания]({{< link-hextra path="/documentation/llm/cost-controls/costs/#service-tiers" >}}).
 
 ## Подсчёт токенов {#token-counting}
 

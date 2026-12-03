@@ -27,6 +27,8 @@ gen_ai.usage.input_tokens=68 gen_ai.usage.output_tokens=298 duration=2488ms
 
 Строки журналов MCP содержат поля `mcp.*`.
 
+Каждая строка журнала также содержит поля `agentgateway.user`, `agentgateway.group` и `agentgateway.session` при наличии значений. Например, строка запроса пользователя, выполнившего вход, заканчивается на `agentgateway.user=alice@example.com`. См. [«Выбор способа идентификации пользователей»]({{< link-hextra path="/documentation/setup/ui/secure-ui/#signed-in-user" >}}) и [«Исключение идентификаторов из экспортируемых журналов»](#identity-in-logs).
+
 Для запросов конфигурации `llm.models` или виртуальной модели `agw.ai.original_model` содержит имя модели от клиента, а `gen_ai.request.model` — модель после маршрутизации, например цель, выбранную виртуальной моделью.
 
 Измените формат на JSON через `config.logging.format`.
@@ -104,7 +106,9 @@ gen_ai.usage.output_tokens=298 duration=2488ms url.scheme=http
 Для просмотра журналов доступа в веб-интерфейсе:
 
 1. Откройте [веб-интерфейс agentgateway](http://localhost:15000/ui). Это копия на административном интерфейсе, доступная с хоста прокси. Если веб-интерфейс предоставляется шлюзом, используйте его порт.
-2. Перейдите в **Logs** и просмотрите журналы предыдущих запросов. Фильтры ограничивают отображаемые записи, например по модели, провайдеру или пользователю. Для фильтрации по пользователю нужна аутентификация в agentgateway. Каждый фильтр показывает значения записанного трафика. Для поиска в длинном списке введите часть значения в поле поиска сверху, затем выберите значение. Сам ввод не меняет показанные журналы.
+2. Перейдите в **Logs** и просмотрите журнал предыдущих запросов, записанных agentgateway. Запросы обнаружения моделей отображаются как записи **Model discovery** с путём запроса, например `GET /v1/models`. Используйте фильтры, чтобы сократить число строк, например по модели, провайдеру или пользователю. Фильтрация по пользователю требует настройки аутентификации в agentgateway. Каждый фильтр перечисляет значения из записанного трафика. Чтобы найти значение в длинном списке, нажмите на фильтр и введите часть значения в его поле. В списке останутся совпадения, а пункт **All** останется сверху. Выберите значение для применения фильтра. Сам по себе ввод текста не меняет список записей.
+
+   <!-- TODO: recapture after Playwright antd port (Q14) -->
 
    {{< reuse-image src="img/agentgateway-ui-logs.png" srcDark="img/agentgateway-ui-logs-dark.png" >}}
 
@@ -253,15 +257,7 @@ frontendPolicies:
 
 ### Запись сеанса агента {#agent-session}
 
-Добавьте `request.agent.session` для сопоставления запросов одного сеанса агента. В примере при отсутствии сеанса записывается пустая строка.
-
-```yaml
-# yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
-frontendPolicies:
-  accessLog:
-    add:
-      agent_session: 'has(request.agent.session) ? request.agent.session : ""'
-```
+Agentgateway записывает сеанс агента для каждого запроса в поле `agentgateway.session`, чтобы можно было сопоставлять запросы одного сеанса. Поле получает значение `request.agent.session` и отсутствует у запросов без сеанса.
 
 Agentgateway обнаруживает сеансы по известным заголовкам агентов. Для переопределения используйте `config.standardAttributes.session`. Подробнее см. [Сеансы агентов]({{< link-hextra path="/reference/cel/variables/#agent-sessions" >}}).
 
@@ -374,3 +370,45 @@ frontendPolicies:
 ```
 {{% /tab %}}
 {{< /tabs >}}
+
+### Исключение идентификаторов из экспортируемых журналов {#identity-in-logs}
+
+Agentgateway добавляет `agentgateway.user`, `agentgateway.group` и `agentgateway.session` к каждой строке журнала доступа, даже если не задано [`config.standardAttributes`]({{< link-hextra path="/documentation/setup/ui/secure-ui/#signed-in-user" >}}). Поля записываются в каждую строку stdout и каждую запись, экспортируемую по OTLP. Те же значения попадают в интервалы трассировки. Если выражение поля не возвращает значение, поле отсутствует. Чтобы не передавать идентификаторы в журналах и трассировках другой системе, удалите нужные поля.
+
+{{< tabs >}}
+{{% tab name="Веб-интерфейс" %}}
+1. Откройте **Settings** > **Observability** и нажмите **Tracing**.
+2. В разделе **Attributes** добавьте `agentgateway.user`, `agentgateway.group` и `agentgateway.session` в **Remove attributes**.
+3. Нажмите **Save policy**.
+
+В веб-интерфейсе нет редактора набора полей журнала OTLP. Чтобы удалить поля из записей OTLP, используйте вкладку **Файл конфигурации**.
+{{% /tab %}}
+{{% tab name="Файл конфигурации" %}}
+```yaml
+# yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+frontendPolicies:
+  accessLog:
+    otlp:
+      host: localhost:4317
+      fields:
+        remove:
+          - agentgateway.user
+          - agentgateway.group
+          - agentgateway.session
+  tracing:
+    host: localhost:4317
+    remove:
+      - agentgateway.user
+      - agentgateway.group
+      - agentgateway.session
+```
+{{% /tab %}}
+{{< /tabs >}}
+
+| Поле | Описание |
+|-------|-------------|
+| `accessLog.otlp.fields.remove` | Имена полей, удаляемых только из записей OTLP. Строки stdout и база журналов веб-интерфейса сохраняют эти поля. |
+| `tracing.remove` | Имена атрибутов, удаляемых из интервалов трассировки. |
+
+> [!WARNING]
+> Не удаляйте эти поля через список верхнего уровня `frontendPolicies.accessLog.remove`, если пользуетесь страницей **Logs**. При записи журналов в базу agentgateway копирует поля после применения `remove`. Новые запросы теряют пользователя и группу, поэтому фильтры **Logs** по пользователю и группе и аналитика по пользователям для них перестают работать. Используйте список верхнего уровня `remove`, только если нужно убрать поля из stdout и такие последствия допустимы. Кроме того, список верхнего уровня `remove` не применяется к записям OTLP, когда задано `accessLog.otlp.fields`.

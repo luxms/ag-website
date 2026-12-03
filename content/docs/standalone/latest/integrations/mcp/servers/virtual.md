@@ -99,7 +99,7 @@ routes:
 1. Загрузите конфигурацию мультиплексирования для agentgateway.
 
    ```yaml
-   curl -L https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/mcp-multiplex/config.yaml -o config.yaml
+   curl -L https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/mcp-multiplex/config.yaml -o config.yaml
    ```
 
 2. Изучите файл конфигурации.
@@ -108,7 +108,7 @@ routes:
    cat config.yaml
    ```
 
-   {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/mcp-multiplex/config.yaml" %}}
+   {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/mcp-multiplex/config.yaml" %}}
 
    * **Слушатель**: HTTP-слушатель настроен и привязан к порту 3000. Он включает базовый маршрут, направляющий весь трафик в бэкенд MCP.
    * **Бэкенд**: Бэкенд MCP определяет две **цели**: `time` и `everything`. Учтите, что имена целей не могут содержать символы подчёркивания (`_`). Эти цели мультиплексируются и предоставляются клиентам как единый сервер MCP. Доступны все инструменты обеих целей с префиксом имени цели.

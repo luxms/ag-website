@@ -12,11 +12,11 @@ Agentgateway поддерживает несколько подходов к а�
 
 | Способ | Применение | Справка |
 |--------|----------|-----------|
-| Проверка JWT | Аутентификация API | [Аутентификация JWT]({{< link-hextra path="/documentation/configuration/security/jwt-authn" >}}) |
-| Аутентификация MCP | Защита серверов MCP с помощью OAuth | [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/mcp-authn" >}}) |
-| Браузерная аутентификация OIDC | Аутентификация пользователей через браузер | [Браузерная аутентификация OIDC]({{< link-hextra path="/documentation/configuration/security/oidc" >}}) |
+| Проверка JWT | Аутентификация API | [Аутентификация JWT]({{< link-hextra path="/documentation/configuration/security/authentication/jwt-authn" >}}) |
+| Аутентификация MCP | Защита серверов MCP с помощью OAuth | [Аутентификация MCP]({{< link-hextra path="/documentation/configuration/security/authentication/mcp-authn" >}}) |
+| Браузерная аутентификация OIDC | Аутентификация пользователей через браузер | [Браузерная аутентификация OIDC]({{< link-hextra path="/documentation/configuration/security/authentication/oidc" >}}) |
 | OAuth2/OIDC (внешняя) | Аутентификация пользователей через прокси | [OAuth2 Proxy]({{< link-hextra path="/integrations/auth/oauth2-proxy" >}}) |
-| Внешняя авторизация | Собственные сервисы аутентификации | [Внешняя авторизация]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}) |
+| Внешняя авторизация | Собственные сервисы аутентификации | [Внешняя авторизация]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz" >}}) |
 | Tailscale | Сети с нулевым доверием | [Tailscale]({{< link-hextra path="/integrations/auth/tailscale" >}}) |
 
 ## Провайдеры идентификации {#identity-providers}

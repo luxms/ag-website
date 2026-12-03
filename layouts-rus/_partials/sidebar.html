@@ -29,7 +29,7 @@
 
 
 
-{{- $isDocsIndex := or $context.IsHome (and (eq $context.Section "docs") (eq $context.RelPermalink "/docs/")) -}}
+{{- $isDocsIndex := or $context.IsHome (and (eq $context.Section "docs") (eq $context.RelPermalink (relURL "docs/"))) -}}
 
 {{- $isSectionLanding := false -}}
 {{- if site.Params.versions -}}
@@ -176,7 +176,7 @@
                 {{- $href := "" -}}
                 {{- $targetPath := "" -}}
                   {{- if $isOSSShape -}}
-                    {{- $href = printf "/docs/%s/%s%s" $section .linkVersion $newPath -}}
+                    {{- $href = printf "%s/%s%s" $versionBase .linkVersion $newPath -}}
                     {{- $targetPath = printf "/docs/%s/%s%s" $section .linkVersion $newPath -}}
                   {{- else -}}
 
@@ -191,7 +191,7 @@
                     {{- $fallbackPath := cond $isOSSShape (printf "/docs/%s/%s/not-in-version" $section .linkVersion) (cond (ne $sectionSegment "") (printf "/%s/%s/not-in-version" $sectionSegment .linkVersion) (printf "/%s/not-in-version" .linkVersion)) -}}
                     {{- if site.GetPage $fallbackPath -}}
                       {{- if $isOSSShape -}}
-                        {{- $href = printf "/docs/%s/%s/not-in-version/" $section .linkVersion -}}
+                        {{- $href = printf "%s/%s/not-in-version/" $versionBase .linkVersion -}}
                       {{- else -}}
                         {{- $href = printf "%s/%s/not-in-version/" $versionBase .linkVersion -}}
                       {{- end -}}
@@ -202,12 +202,12 @@
                       {{- $hasSectionRoot := or $isOSSShape (ne $sectionSegment "") -}}
                       {{- if or (site.GetPage $versionLanding) (not $hasSectionRoot) -}}
                         {{- if $isOSSShape -}}
-                          {{- $href = printf "/docs/%s/%s/" $section .linkVersion -}}
+                          {{- $href = printf "%s/%s/" $versionBase .linkVersion -}}
                         {{- else -}}
                           {{- $href = printf "%s/%s/" $versionBase .linkVersion -}}
                         {{- end -}}
                       {{- else if $isOSSShape -}}
-                        {{- $href = printf "/docs/%s/" $section -}}
+                        {{- $href = relURL (printf "docs/%s/" $section) -}}
                       {{- else -}}
 
                         {{- $href = printf "%s/" $versionBase -}}

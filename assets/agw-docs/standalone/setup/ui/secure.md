@@ -7,6 +7,9 @@
 {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,2.2.x" >}}
 Политика `oidc` в `ui.policies` также принимает ID-токены Bearer, поэтому клиенты CLI могут обращаться к API интерфейса без браузерной сессии. Клиент отправляет ID-токен от того же поставщика удостоверений и клиента в заголовке `Authorization: Bearer <token>`. По умолчанию используется `credentials: sessionOrBearer`. Чтобы принимать только браузерные сессии, задайте `credentials: session`. Подробнее см. {{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Токены Bearer для клиентов API]({{< link-hextra path="/documentation/configuration/security/authentication/oidc/#bearer-id-tokens" >}}){{< /version >}}{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}[Токены Bearer для клиентов API]({{< link-hextra path="/documentation/configuration/security/oidc/#bearer-id-tokens" >}}){{< /version >}}.
 {{< /version >}}
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x" >}}
+Также принимаются токены доступа Bearer, если эмитент подписал токен, а его поле `aud` включает идентификатор клиента. Чтобы ограничить набор принимаемых токенов, добавьте правила авторизации с проверкой конкретных полей, например `jwt.azp`.
+{{< /version >}}
 
 > [!NOTE]
 > Политика в `ui.policies` применяется только к шлюзам из раздела `ui`. Она не распространяется на копию веб-интерфейса через административный интерфейс, которая остаётся без аутентификации. По умолчанию это безопасно, поскольку административный адрес ограничен loopback, но это ещё одна причина не менять его. Подробнее см. [Веб-интерфейс и административный интерфейс — разные вещи]({{< link-hextra path="/documentation/setup/ui/#admin-interface" >}}).
@@ -229,11 +232,36 @@
 
 Agentgateway идентифицирует пользователя каждого запроса атрибутом `agentgateway.user`. Это значение записывается в журналы запросов, аналитику и сведения о [владельцах виртуальных ключей]({{< link-hextra path="/documentation/llm/cost-controls/virtual-keys/#key-owners" >}}). По умолчанию берётся значение из первого непустого источника в следующем порядке:
 
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
+1. Поле `email`, затем поле `sub` токена JWT или сеанса OIDC.
+2. Метаданные виртуального ключа в следующем порядке: `agentgateway.dev/owner`, `user`, `owner`.
+3. Имя пользователя из запроса с базовой аутентификацией
+4. Удостоверение клиента из соединения с взаимной TLS-аутентификацией (mTLS), например удостоверение рабочей нагрузки или общее имя сертификата клиента
+{{< /version >}}
+{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
 1. Метаданные виртуального ключа в порядке: `agentgateway.dev/owner`, `user`, `name`, затем `owner`
 2. Утверждение `sub`, затем `email` из JWT или сессии OIDC
 3. Имя пользователя из запроса с базовой аутентификацией
 4. Удостоверение клиента из соединения с взаимной TLS-аутентификацией (mTLS), например удостоверение рабочей нагрузки или общее имя сертификата клиента
+{{< /version >}}
 
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
+Выберите значение, по которому будут определяться пользователи. По умолчанию записывается поле `email`, удобное для чтения в журналах и аналитике. Многие провайдеры удостоверений записывают в `sub` постоянный идентификатор, например UUID `1ed4bac1-9a81-4867-a81f-04cfc58bf0b2` в Keycloak. Чтобы записывать этот идентификатор, задайте для атрибута пользователя следующее выражение CEL.
+
+Выражение полностью переопределяет порядок проверки, включая источники помимо JWT. Например, если задать только `jwt.sub`, для запросов с виртуальным ключом пользователь больше не записывается. Владельцы ключей исчезнут из журналов запросов. Следующее выражение сохраняет порядок по умолчанию и проверяет поле `sub` перед `email`.
+
+```txt
+coalesce(jwt.sub, jwt.email, apiKey["agentgateway.dev/owner"], apiKey.user, apiKey.owner, basicAuth.username, source.identity.namespace + "/" + source.identity.serviceAccount, source.subjectCn, null)
+```
+
+> [!NOTE]
+> Чтобы сохранить порядок из предыдущих выпусков, задайте для атрибута пользователя следующее выражение. Оно проверяет метаданные виртуального ключа, включая поле `name`, перед JWT и проверяет поле `sub` перед `email`. У ключей, уже созданных пользователями в веб-интерфейсе, сохраняется владелец на основе `sub`. История запросов пользователя делится на записи до перехода с `sub` на `email` и после него.
+>
+> ```txt
+> coalesce(apiKey["agentgateway.dev/owner"], apiKey.user, apiKey.name, apiKey.owner, jwt.sub, jwt.email, basicAuth.username, source.identity.namespace + "/" + source.identity.serviceAccount, source.subjectCn, null)
+> ```
+{{< /version >}}
+{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
 Вы выбираете, какое значение идентифицирует пользователей. Многие IdP задают утверждению `sub` стабильный идентификатор, например UUID `1ed4bac1-9a81-4867-a81f-04cfc58bf0b2` в Keycloak. Чтобы вместо него записывать адреса электронной почты, задайте атрибуту пользователя следующее выражение CEL.
 
 Выражение заменяет весь порядок по умолчанию, а не только часть JWT. Например, если задать атрибут только как `jwt.email`, запросы с виртуальным ключом перестанут записывать пользователя и владельцы ключей исчезнут из журналов запросов. Следующее выражение сохраняет порядок по умолчанию и проверяет утверждение `email` перед `sub`.
@@ -241,6 +269,7 @@ Agentgateway идентифицирует пользователя каждог�
 ```txt
 coalesce(apiKey["agentgateway.dev/owner"], apiKey.user, apiKey.name, apiKey.owner, jwt.email, jwt.sub, basicAuth.username, source.identity.namespace + "/" + source.identity.serviceAccount, source.subjectCn, null)
 ```
+{{< /version >}}
 
 {{< tabs >}}
 {{% tab name="Интерфейс" %}}
@@ -251,15 +280,28 @@ coalesce(apiKey["agentgateway.dev/owner"], apiKey.user, apiKey.name, apiKey.owne
 {{% tab name="Файл конфигурации" %}}
 Задайте выражение в поле `standardAttributes.user` раздела `config` файла конфигурации. При установке через Helm это поле `config.config.standardAttributes.user` файла значений, поскольку значение `config` содержит весь файл конфигурации.
 
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
+```yaml
+config:
+  standardAttributes:
+    user: 'coalesce(jwt.sub, jwt.email, apiKey["agentgateway.dev/owner"], apiKey.user, apiKey.owner, basicAuth.username, source.identity.namespace + "/" + source.identity.serviceAccount, source.subjectCn, null)'
+```
+{{< /version >}}
+{{< version include-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
 ```yaml
 config:
   standardAttributes:
     user: 'coalesce(apiKey["agentgateway.dev/owner"], apiKey.user, apiKey.name, apiKey.owner, jwt.email, jwt.sub, basicAuth.username, source.identity.namespace + "/" + source.identity.serviceAccount, source.subjectCn, null)'
 ```
+{{< /version >}}
 {{% /tab %}}
 {{< /tabs >}}
 
 Можно использовать любое выражение CEL, возвращающее строку. Меню учётной записи показывает имя и адрес электронной почты из утверждений `name` (или `preferred_username`) и `email`, поэтому выражение меняет меню только при отсутствии обоих значений в токене. Для сессии OIDC, если выражение не возвращает значение, agentgateway использует утверждение `sub`, чтобы меню учётной записи и **Sign out** оставались доступны.
+
+{{< version exclude-if="1.0.x,1.1.x,1.2.x,1.3.x,1.4.x,1.5.x,1.6.x,1.7.x,2.2.x,2026.7.1,2.3.x" >}}
+Пользователь, группа и сеанс также записываются в stdout и журналы доступа OTLP, а также в интервалы трассировки под именами `agentgateway.user`, `agentgateway.group` и `agentgateway.session`. Чтобы исключить их из журналов, которые передаются во внешние системы, см. раздел [Исключение идентификаторов пользователей из экспортируемых журналов]({{< link-hextra path="/documentation/observability/access-logs/view/#identity-in-logs" >}}).
+{{< /version >}}
 
 
 #### Проверка изменений {#verify-the-changes}

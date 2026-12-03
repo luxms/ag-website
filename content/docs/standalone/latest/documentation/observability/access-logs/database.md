@@ -21,7 +21,7 @@ config:
       # url: "postgres://user:password@host:5432/dbname"  # PostgreSQL
 ```
 
-Если в `config.database` настроена база для [хранения конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}), agentgateway автоматически сохраняет туда журналы доступа без дополнительной настройки. Явно задайте `config.logging.database`, если для журналов нужна другая база. Если не заданы ни `config.logging.database`, ни `config.database`, хранилище журналов в базе не создаётся, и журналы идут только в stdout.
+Если база данных для [хранения конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}) задана в `config.database`, agentgateway автоматически использует её для журналов доступа. Дополнительная настройка не нужна, если вы не хотите использовать отдельную базу для журналов или отключить запись журналов в базу.
 
 Настройку базы, включая развёртывание PostgreSQL в Kubernetes, см. в разделе [Хранение конфигурации]({{< link-hextra path="/documentation/setup/storage/" >}}).
 
@@ -102,11 +102,15 @@ frontendPolicies:
 {{% /tab %}}
 {{< /tabs >}}
 
+Столбцы PostgreSQL типов text и JSONB не могут хранить символ U+0000 (NUL). Перед записью agentgateway заменяет его на U+FFFD в любом текстовом значении или ключе JSON. Остальная часть записи сохраняется как обычно.
+
 ## Миграции схемы {#schema-migrations}
 
-При запуске agentgateway мигрирует базу журналов из `config.logging.database` или базу `config.database`, если первое поле не задано.
+При запуске agentgateway выполняет миграции базы журналов запросов, заданной в `config.logging.database`, или базы из `config.database`, если `config.logging.database` не задано. Если задано `config.logging.database.enabled: false`, agentgateway не запускает хранилище журналов и не выполняет миграции его базы.
 
 Применённые изменения записываются в `_agentgateway_request_log_migrations` и выполняются только один раз.
+
+В PostgreSQL миграции журнала запросов задают `statement_timeout` сеанса равным `0`. Тайм-аут роли базы данных не прерывает длительную миграцию. При ожидании блокировки схемы сеанс миграции по-прежнему использует `10s` для `lock_timeout`.
 
 Обновление с предыдущей версии, например 1.6, добавляет [столбцы токенов и задержек](#token-latency-columns). Старые записи LLM заполняются из `attributes_json`, поэтому аналитика включает запросы до обновления.
 
@@ -260,4 +264,22 @@ psql "postgres://user:password@host:5432/dbname" \
 
 ## Отключение журналирования в базу {#disable-database-logging}
 
-Agentgateway записывает журналы запросов в `config.logging.database`, а при отсутствии этого поля — в `config.database`. Для прекращения записи в базу удалите оба поля и перезапустите agentgateway. Если оставить `config.database` для бюджетов или гибридного хранения конфигурации, запись журналов продолжится. После удаления обоих полей журналы остаются в stdout, а страницы веб-интерфейса, использующие базу, и команды `agctl standalone logs` и `agctl standalone analytics` становятся недоступны.
+Чтобы прекратить запись журналов запросов в базу, задайте `config.logging.database.enabled` равным `false` и перезапустите agentgateway. Хранилище журналов не запускается, даже если `config.database` настроено для других функций, например бюджетов или гибридного хранения конфигурации.
+
+```yaml
+# yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+config:
+  logging:
+    database:
+      enabled: false
+```
+
+Журналы доступа продолжают выводиться в stdout. Страницы веб-интерфейса с данными из базы и команды `agctl standalone logs` и `agctl standalone analytics` становятся недоступны.
+
+Поле `enabled` работает следующим образом.
+
+| Значение | Поведение |
+| -- | -- |
+| Не задано | Agentgateway сохраняет журналы запросов, если задано `config.logging.database.url` или `config.database.url`. |
+| `true` | Agentgateway сохраняет журналы запросов. Требуется `config.logging.database.url` или `config.database.url`. |
+| `false` | Agentgateway не сохраняет журналы запросов. Остальные настройки `config.logging.database` игнорируются. |

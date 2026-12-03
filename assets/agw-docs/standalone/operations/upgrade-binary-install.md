@@ -1,4 +1,4 @@
-3. Запустите скрипт установки с целевой версией. Замените `<version>` любым тегом релиза со [страницы релизов agentgateway](https://github.com/agentgateway/agentgateway/releases), например `v1.7.0`. Версия должна начинаться с `v`; скрипт добавит префикс, если вы его пропустите.
+3. Запустите скрипт установки с целевой версией. Вместо `<version>` укажите любой тег со [страницы выпусков agentgateway](https://github.com/agentgateway/agentgateway/releases), например `v1.8.0`. Тег должен начинаться с `v`. Если префикс пропущен, скрипт добавит его.
 
    {{< tabs >}}
    {{% tab name="Определённая версия" %}}
@@ -26,8 +26,8 @@
    Пример вывода, в котором скрипт сообщает о предстоящем изменении:
 
    ```txt
-   agentgateway v1.7.0 is available. Changing from version 1.6.0.
-   Downloading https://github.com/agentgateway/agentgateway/releases/download/v1.7.0/agentgateway-linux-amd64
+   agentgateway v1.8.0 is available. Changing from version 1.7.0.
+   Downloading https://github.com/agentgateway/agentgateway/releases/download/v1.8.0/agentgateway-linux-amd64
    Verifying checksum... Done.
    Preparing to install agentgateway into /usr/local/bin
    agentgateway installed into /usr/local/bin/agentgateway

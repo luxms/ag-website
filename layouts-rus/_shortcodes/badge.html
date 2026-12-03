@@ -1,0 +1,31 @@
+{{- /* Keep the upstream badge rendering. Only its section-relative link
+       uses the mount-aware page context. */ -}}
+{{- $content := "" -}}
+{{- $color := "" -}}
+{{- $class := "" -}}
+{{- $icon := "" -}}
+{{- $link := "" -}}
+{{- $border := true -}}
+{{- if .IsNamedParams -}}
+  {{- $content = .Get "content" -}}
+  {{- $color = .Get "color" | default (.Get "type") | default "" -}}
+  {{- $class = .Get "class" | default "" -}}
+  {{- $icon = .Get "icon" | default "" -}}
+  {{- $border = not (eq (.Get "border") false) | default true -}}
+  {{- $link = partial "utils/mount-link.html" (.Get "link" | default "") -}}
+  {{- with .Get "path" -}}
+    {{- $context := partial "utils/page-context.html" $ -}}
+    {{- $prefix := $context.prefix | default (strings.TrimSuffix "/" $.Page.FirstSection.RelPermalink) -}}
+    {{- $link = printf "%s/%s/" $prefix (strings.Trim . "/") -}}
+  {{- end -}}
+{{- else -}}
+  {{- $content = .Get 0 -}}
+{{- end -}}
+{{- $params := dict "content" $content "color" $color "class" $class "border" $border "icon" $icon -}}
+{{- if $link -}}
+  <a href="{{ $link }}" title="{{ $content | plainify }}" target="_blank" class="not-prose hx:inline-flex hx:align-middle hx:no-underline hover:hx:no-underline">
+    {{- partial "shortcodes/badge.html" $params -}}
+  </a>
+{{- else -}}
+  {{- partial "shortcodes/badge.html" $params -}}
+{{- end -}}

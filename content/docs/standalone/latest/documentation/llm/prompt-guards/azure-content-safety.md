@@ -45,9 +45,9 @@ llm:
 ```
 {{< /tab >}}
 {{< tab name="Пример llm-prompt-guard" >}}
-Следующая конфигурация на основе маршрутов взята из [примера `llm-prompt-guard`](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/llm-prompt-guard) в репозитории agentgateway.
+Следующая конфигурация на основе маршрутов взята из [примера `llm-prompt-guard`](https://github.com/agentgateway/agentgateway/tree/v1.8.0/examples/llm-prompt-guard) в репозитории agentgateway.
 
-{{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/llm-prompt-guard/azure-content-safety-config.yaml" %}}
+{{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/llm-prompt-guard/azure-content-safety-config.yaml" %}}
 {{< /tab >}}
 {{< /tabs >}}
 

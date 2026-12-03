@@ -46,6 +46,7 @@
     "example-expressions",
     "default-function",
     "logs",
+    "log-outbound-calls-from-access-logs",
     "authorization",
     "rate-limiting"
   ],
@@ -281,7 +282,8 @@
   "/docs/standalone/latest/integrations/mcp/servers/stdio/": [
     "before-you-begin",
     "configure-the-agentgateway",
-    "verify-access-to-tools"
+    "verify-access-to-tools",
+    "request-timeout"
   ],
   "/docs/standalone/latest/integrations/mcp/servers/http/": [
     "about-streamable-http",
@@ -320,6 +322,8 @@
   "/docs/standalone/latest/integrations/mcp/clients/claude/": [
     "before-you-begin",
     "claude-desktop",
+    "mcp-remote",
+    "custom-connector",
     "claude-code-cli",
     "authentication"
   ],
@@ -470,7 +474,7 @@
     "api-key",
     "credential-passthrough",
     "cloud-provider-auth",
-    "standalone-upstream-tls"
+    "upstream-tls"
   ],
   "/docs/standalone/latest/integrations/llm/observability/": [
     "how-it-works",
@@ -551,6 +555,7 @@
     "troubleshooting",
     "the-datadog-agent-container-is-unhealthy",
     "metrics-are-missing",
+    "gauges-appear-but-counters-are-missing",
     "traces-are-missing",
     "dashboard-percentile-widgets-are-empty",
     "cleanup",
@@ -585,7 +590,11 @@
     "example-request"
   ],
   "/docs/standalone/latest/integrations/llm/providers/gemini/": [
-    "configuration"
+    "configuration",
+    "reasoning-effort",
+    "decisions",
+    "structured-outputs",
+    "responses-images-files"
   ],
   "/docs/standalone/latest/integrations/llm/providers/openrouter/": [
     "configuration",
@@ -600,10 +609,11 @@
   ],
   "/docs/standalone/latest/integrations/llm/providers/azure/": [
     "authentication",
+    "foundry-least-privilege-role",
     "configuration",
     "advanced-configuration",
     "use-claude-models-on-azure-ai-foundry",
-    "use-microsoft-decision-models-on-azure-ai-foundry"
+    "use-decisions-on-azure"
   ],
   "/docs/standalone/latest/integrations/llm/providers/deepinfra/": [
     "configuration",
@@ -638,8 +648,10 @@
     "authentication",
     "configuration",
     "passthrough",
+    "passthrough-model-name",
     "claude-platform-on-aws",
     "bedrock-mantle",
+    "anthropic-beta-headers",
     "tool-choice",
     "service-tier",
     "token-counting",
@@ -673,7 +685,11 @@
   "/docs/standalone/latest/integrations/llm/providers/vertex/": [
     "authentication",
     "configuration",
-    "send-file-content-by-uri"
+    "reasoning-effort",
+    "send-file-content-by-uri",
+    "responses-images-files",
+    "structured-outputs",
+    "anthropic-beta-headers"
   ],
   "/docs/standalone/latest/integrations/llm/providers/ollama/": [
     "before-you-begin",
@@ -874,25 +890,25 @@
   ],
   "/docs/standalone/latest/operations/ui/": [],
   "/docs/standalone/latest/release-notes/release-notes/": [
-    "v17-highlights",
-    "v17-breaking-changes",
-    "v17-session-key",
-    "v17-prompt-guard-scope",
-    "v17-cel-headers",
-    "v17-dynamic-loopback",
-    "v17-error-details",
-    "v17-removed",
-    "v17-behavior-changes",
-    "v17-new-features",
-    "v17-llm",
-    "v17-catalog",
-    "v17-guardrails",
-    "v17-security",
-    "v17-observability",
-    "v17-mcp",
-    "v17-operations",
-    "v17-cli-ui",
-    "v17-fixes"
+    "v18-highlights",
+    "v18-breaking-changes",
+    "v18-bedrock-runtime-uses-native-endpoints-by-default",
+    "v18-default-user-jwt-email",
+    "v18-passthrough-path-model-transformations",
+    "v18-retry-body-buffer",
+    "v18-strict-validation-for-backend-authentication-fields",
+    "v18-behavior-changes",
+    "v18-security-advisories",
+    "v18-new-features",
+    "v18-llm",
+    "v18-decisions",
+    "v18-catalog",
+    "v18-mcp",
+    "v18-traffic-management",
+    "v18-observability",
+    "v18-security",
+    "v18-cli-ui",
+    "v18-fixes"
   ],
   "/docs/standalone/latest/security/backend-authn-cross-app-access/": [],
   "/docs/standalone/latest/security/backend-authn-oauth/": [],
@@ -960,6 +976,8 @@
     "about",
     "before-you-begin",
     "resource-kinds",
+    "config-resource-schema",
+    "mcp-endpoint-resources",
     "agctl",
     "connect",
     "save-connection-profiles",
@@ -1044,7 +1062,8 @@
     "backend-endpoint",
     "guardrails",
     "mcp-guardrails",
-    "remove-fields-from-logs"
+    "remove-fields-from-logs",
+    "identity-in-logs"
   ],
   "/docs/standalone/latest/documentation/observability/access-logs/export/": [
     "binary-docker",
@@ -1107,12 +1126,18 @@
     "remove-metrics"
   ],
   "/docs/standalone/latest/documentation/observability/metrics/reference/": [
+    "data-plane-metrics",
     "xds",
     "http",
     "tcp",
     "mcp",
     "llm",
-    "misc"
+    "misc",
+    "mcp-request-outcomes",
+    "runtime-and-process-metrics",
+    "async-runtime",
+    "cgroup-memory",
+    "process-memory"
   ],
   "/docs/standalone/latest/documentation/about/introduction/": [
     "why-agentgateway",
@@ -1132,6 +1157,8 @@
     "list-pagination",
     "response-caching",
     "tool-call-error-results",
+    "tasks",
+    "skills",
     "what-you-can-still-configure"
   ],
   "/docs/standalone/latest/documentation/mcp/mcp-authz/": [
@@ -1167,6 +1194,7 @@
     "before-you-begin",
     "configuration-examples",
     "authentication-per-target",
+    "connection-settings-per-target",
     "learn-more"
   ],
   "/docs/standalone/latest/documentation/mcp/connect/": [],
@@ -1204,6 +1232,7 @@
     "methods",
     "phases",
     "failure-modes",
+    "timeouts",
     "ordering-and-multiplexing",
     "error-codes"
   ],
@@ -1266,6 +1295,7 @@
     "about",
     "restart-required",
     "check-a-file-before-you-apply-it",
+    "invalid-change",
     "binary",
     "docker",
     "helm",
@@ -1356,6 +1386,7 @@
     "binary-and-docker",
     "helm",
     "log-in-to-the-ui",
+    "path-prefix",
     "cleanup",
     "next-steps"
   ],
@@ -1472,7 +1503,9 @@
     "custom-regex-patterns",
     "before-you-begin",
     "pii-detection",
+    "verify-the-pii-guards",
     "mask-pii-in-responses",
+    "verify-the-phone-number-masking",
     "scope"
   ],
   "/docs/standalone/latest/documentation/llm/prompt-guards/bedrock-guardrails/": [
@@ -1509,6 +1542,7 @@
     "actions",
     "pass",
     "reject",
+    "reject-stream",
     "configure-webhook-backend-policies",
     "configure-a-webhook-timeout",
     "deepkeep",
@@ -1546,7 +1580,8 @@
   "/docs/standalone/latest/documentation/llm/api-types/embeddings/": [
     "about",
     "route-type-configuration",
-    "using-the-api"
+    "using-the-api",
+    "titan"
   ],
   "/docs/standalone/latest/documentation/llm/api-types/gemini/": [
     "about",
@@ -1587,6 +1622,10 @@
     "about",
     "supported-providers",
     "custom-provider-requirements",
+    "how-translation-works",
+    "decisions-to-systemone",
+    "systemone-to-decisions",
+    "requests-to-gemini",
     "map-the-decisions-route-type",
     "send-a-decisions-request",
     "verify-token-tracking"
@@ -1708,6 +1747,7 @@
     "about-rate-limit-token-budgets",
     "set-a-per-user-token-budget",
     "set-a-gateway-wide-token-budget",
+    "per-key-local",
     "convert-a-token-budget-to-cost",
     "monitor-token-usage",
     "whats-next"
@@ -1726,11 +1766,13 @@
   "/docs/standalone/latest/documentation/configuration/security/": [],
   "/docs/standalone/latest/documentation/configuration/static-configuration/": [
     "shutdown-drain",
+    "dns-max-ttl",
     "static-configuration-file-schema"
   ],
   "/docs/standalone/latest/documentation/configuration/backends/": [
     "static-hosts",
     "connection-lifetime",
+    "backend-tunnel",
     "mcp-servers",
     "session-routing",
     "llm-providers",
@@ -1798,6 +1840,8 @@
   "/docs/standalone/latest/documentation/configuration/listeners/": [
     "http-listeners",
     "https-listeners",
+    "mtls",
+    "tls-versions",
     "redirect-http-to-https",
     "tcp-listeners",
     "tls-listeners"
@@ -1805,10 +1849,13 @@
   "/docs/standalone/latest/documentation/configuration/traffic-management/matching/": [
     "http-routes",
     "path-matching",
+    "normalize-paths",
     "header-matching",
     "method-matching",
     "query-parameter-matching",
     "combined-matching",
+    "http-hostname-matching",
+    "route-precedence",
     "tcp-routes",
     "hostname-matching",
     "backend-routing"
@@ -1816,7 +1863,8 @@
   "/docs/standalone/latest/documentation/configuration/traffic-management/rewrites/": [],
   "/docs/standalone/latest/documentation/configuration/traffic-management/llm/": [
     "prompt-caching",
-    "llm-model-resolution-standalone"
+    "llm-model-resolution-standalone",
+    "llm-passthrough-precedence"
   ],
   "/docs/standalone/latest/documentation/configuration/traffic-management/transformations/": [
     "header-transformation",
@@ -1866,19 +1914,29 @@
     "at-response-time",
     "configuration",
     "local",
+    "multiple-limits",
     "per-key",
+    "per-key-mcp",
     "remote",
     "deploy-a-rate-limit-server",
     "connect-agentgateway-to-the-rate-limit-server",
+    "descriptor-fallbacks",
+    "limit-override",
+    "mcp-tools",
     "failure-behavior",
     "backend-connection-policies",
+    "limited-responses",
     "conditional-execution"
   ],
   "/docs/standalone/latest/documentation/configuration/resiliency/timeouts/": [
     "route-timeouts",
     "backend-timeouts"
   ],
-  "/docs/standalone/latest/documentation/configuration/resiliency/retries/": [],
+  "/docs/standalone/latest/documentation/configuration/resiliency/retries/": [
+    "configure",
+    "large-bodies",
+    "conditions"
+  ],
   "/docs/standalone/latest/documentation/configuration/resiliency/mirroring/": [],
   "/docs/standalone/latest/documentation/configuration/resiliency/fault-injection/": [
     "inject-a-delay",
@@ -1899,56 +1957,14 @@
     "example-extproc",
     "example-direct-response"
   ],
-  "/docs/standalone/latest/documentation/configuration/security/http-authz/": [
-    "require-rules",
-    "llm-authorization"
-  ],
+  "/docs/standalone/latest/documentation/configuration/security/http-authz/": [],
   "/docs/standalone/latest/documentation/configuration/security/backend-authn-cross-app-access/": [],
-  "/docs/standalone/latest/documentation/configuration/security/apikey-authn/": [
-    "configure-api-key-authentication",
-    "llm-budgets-and-model-access"
-  ],
+  "/docs/standalone/latest/documentation/configuration/security/apikey-authn/": [],
   "/docs/standalone/latest/documentation/configuration/security/basic-authn/": [],
-  "/docs/standalone/latest/documentation/configuration/security/mcp-authz/": [
-    "role-based-access-with-jwt-claims",
-    "different-rules-per-target",
-    "cel-variables",
-    "tool-arguments-are-not-available-during-authorization"
-  ],
-  "/docs/standalone/latest/documentation/configuration/security/oidc/": [
-    "about",
-    "navigation-and-fetch-requests",
-    "session-cookies",
-    "configuration",
-    "keycloak-example",
-    "custom-login-page-and-logout",
-    "bearer-id-tokens",
-    "accept-id-tokens",
-    "permissive-credentials",
-    "fields",
-    "access-log-enrichment",
-    "learn-more"
-  ],
-  "/docs/standalone/latest/documentation/configuration/security/external-authz/": [
-    "grpc-external-authorization",
-    "cache-authorization-results",
-    "http-external-authorization",
-    "backend-connection-policies",
-    "backend-level-external-authorization",
-    "conditional-execution",
-    "network-extauthz",
-    "network-extauthz-compare"
-  ],
-  "/docs/standalone/latest/documentation/configuration/security/mcp-authn/": [
-    "authorization-server-proxy",
-    "providers",
-    "configuration-example",
-    "adding-an-idp",
-    "resource-server-only",
-    "authentication-mode",
-    "jwt-claim-validation",
-    "passthrough"
-  ],
+  "/docs/standalone/latest/documentation/configuration/security/mcp-authz/": [],
+  "/docs/standalone/latest/documentation/configuration/security/oidc/": [],
+  "/docs/standalone/latest/documentation/configuration/security/external-authz/": [],
+  "/docs/standalone/latest/documentation/configuration/security/mcp-authn/": [],
   "/docs/standalone/latest/documentation/configuration/security/csrf/": [
     "about-csrf-protection",
     "allowed-requests",
@@ -1956,30 +1972,27 @@
     "configuration"
   ],
   "/docs/standalone/latest/documentation/configuration/security/cors/": [
-    "about-cors"
+    "about-cors",
+    "authentication"
   ],
   "/docs/standalone/latest/documentation/configuration/security/backend-authn-oauth/": [],
   "/docs/standalone/latest/documentation/configuration/security/backend-authn/": [
     "choose-a-method",
     "combine-methods",
     "backend-authentication-and-client-authentication",
+    "expression-location",
     "backend-authentication-is-not-authorization",
     "configure-backend-authentication",
     "next",
     "method-availability-and-field-differences"
   ],
-  "/docs/standalone/latest/documentation/configuration/security/backend-tls/": [],
-  "/docs/standalone/latest/documentation/configuration/security/jwt-authn/": [],
-  "/docs/standalone/latest/documentation/configuration/security/network-authz/": [
-    "configuration",
-    "rules",
-    "cel-context",
-    "examples",
-    "allow-only-private-network-ranges",
-    "require-mtls-client-identity",
-    "require-tls-sni",
-    "layered-l4l7-controls"
+  "/docs/standalone/latest/documentation/configuration/security/backend-tls/": [
+    "mtls-files",
+    "verify-backend-name",
+    "invalid-backend-tls-settings"
   ],
+  "/docs/standalone/latest/documentation/configuration/security/jwt-authn/": [],
+  "/docs/standalone/latest/documentation/configuration/security/network-authz/": [],
   "/docs/standalone/latest/documentation/configuration/security/backend-authn/oauth-token-exchange/": [],
   "/docs/standalone/latest/documentation/configuration/security/backend-authn/cross-app-access/": [],
   "/docs/standalone/latest/documentation/configuration/security/backend-authn/providers/": [
@@ -2103,5 +2116,124 @@
     "configuration-examples",
     "aws-credential-resolution-order",
     "assume-a-role"
+  ],
+  "/docs/standalone/latest/documentation/quickstart/ai-assistant/": [
+    "why-use-a-skill",
+    "before-you-begin",
+    "install-and-load-the-skill",
+    "zip-alternative",
+    "load-and-check-the-skill",
+    "set-up-your-first-provider",
+    "check-versions-and-behavior",
+    "continue-with-your-own-tasks",
+    "update-remove-or-share"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/authentication/basic-authn/": [],
+  "/docs/standalone/latest/documentation/configuration/security/authorization/http-authz/": [
+    "require-rules",
+    "backend",
+    "llm-authorization"
+  ],
+  "/docs/standalone/latest/documentation/configuration/traffic-management/compression/": [
+    "about-compression",
+    "algorithm-selection",
+    "headers-and-content-types",
+    "policy-order",
+    "compression-settings",
+    "before-you-begin",
+    "compress-responses-and-decompress-requests",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/authentication/apikey-authn/": [
+    "configure-api-key-authentication",
+    "key-hash",
+    "location",
+    "expression-location",
+    "llm-budgets-and-model-access"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/coreweave/": [
+    "before-you-begin",
+    "configuration",
+    "example-request",
+    "attribute-usage-to-a-forge-project",
+    "lora",
+    "roll-out-a-new-adapter-version",
+    "response-settings",
+    "custom-provider"
+  ],
+  "/docs/standalone/latest/integrations/llm/providers/nebius/": [
+    "configuration",
+    "example-requests"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/authorization/network-authz/": [
+    "configuration",
+    "rules",
+    "cel-context",
+    "examples",
+    "allow-only-private-network-ranges",
+    "require-mtls-client-identity",
+    "require-tls-sni",
+    "layered-l4l7-controls"
+  ],
+  "/docs/standalone/latest/documentation/configuration/resiliency/connection-limits/": [
+    "before-you-begin",
+    "limits",
+    "cleanup"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/authentication/": [],
+  "/docs/standalone/latest/documentation/configuration/security/authorization/mcp-authz/": [
+    "rule-types",
+    "role-based-access-with-jwt-claims",
+    "different-rules-per-target",
+    "cel-variables",
+    "tool-arguments-are-not-available-during-authorization"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/authentication/virtual-keys/": [],
+  "/docs/standalone/latest/documentation/configuration/security/authorization/": [],
+  "/docs/standalone/latest/documentation/configuration/security/authorization/external-authz/": [
+    "grpc-external-authorization",
+    "cache-authorization-results",
+    "http-external-authorization",
+    "backend-connection-policies",
+    "backend-level-external-authorization",
+    "conditional-execution",
+    "network-extauthz",
+    "network-extauthz-compare"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/authentication/jwt-authn/": [
+    "jwks-url",
+    "location",
+    "expression-location"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/authentication/mcp-authn/": [
+    "authorization-server-proxy",
+    "providers",
+    "configuration-example",
+    "authorization-location",
+    "adding-an-idp",
+    "resource-server-only",
+    "authentication-mode",
+    "jwt-claim-validation",
+    "passthrough"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/authentication/oidc/": [
+    "about",
+    "navigation-and-fetch-requests",
+    "session-cookies",
+    "configuration",
+    "keycloak-example",
+    "custom-login-page-and-logout",
+    "bearer-id-tokens",
+    "accept-id-tokens",
+    "permissive-credentials",
+    "fields",
+    "access-log-enrichment",
+    "learn-more"
+  ],
+  "/docs/standalone/latest/documentation/configuration/security/path-normalization/": [
+    "about",
+    "before-you-begin",
+    "normalize",
+    "cleanup"
   ]
 }

@@ -186,7 +186,7 @@ Collector objects created.
 | `ConfigMap.data.collector.yaml.service.pipelines.traces` | Соединяет приёмник OTLP с обработчиками памяти и пакетирования, затем с экспортёром Azure Monitor. Конвейеров метрик и журналов нет. |
 | `Deployment.spec.template.metadata.labels.azure.workload.identity/use` | Активирует изменяющий вебхук AKS Workload Identity для пода коллектора. |
 | `Deployment.spec.template.spec.serviceAccountName` | Запускает под от `OTEL_SERVICE_ACCOUNT`, которому доверяют федеративные учётные данные. |
-| `Deployment.spec.template.spec.containers[].image` | Использует `OTEL_COLLECTOR_IMAGE`, по умолчанию `otel/opentelemetry-collector-contrib:0.148.0`. Смена версии требует отдельной проверки совместимости; в рабочей среде фиксируйте неизменяемый digest. |
+| `Deployment.spec.template.spec.containers[].image` | Использует `OTEL_COLLECTOR_IMAGE`, по умолчанию `otel/opentelemetry-collector-contrib:0.166.0`. Смена версии требует отдельной проверки совместимости; в рабочей среде фиксируйте неизменяемый digest. |
 | `Deployment.spec.template.spec.containers[].env` | Передаёт нативную конечную точку трассировок OTLP. Вебхук добавляет три переменные среды Workload Identity. |
 | `Deployment.spec.template.spec.containers[].readinessProbe` и `livenessProbe` | Проверяют расширение состояния коллектора на порту 13133. |
 | `Deployment.spec.template.spec.securityContext` | Запускает под не от root со стандартным профилем seccomp среды выполнения. |

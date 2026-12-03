@@ -22,7 +22,7 @@ Okta использует стандартный тип предоставлен
 ## Перед началом работы {#before-you-begin}
 
 1. [Установите бинарный файл agentgateway]({{< link-hextra path="/documentation/setup/install/binary/" >}}).
-2. Установите [Docker](https://docs.docker.com/get-started/get-docker/) для запуска демонстрационного бэкенда.
+2. Установите [Docker](https://docs.docker.com/get-docker/) для запуска демонстрационного бэкенда.
 3. Получите доступ администратора к организации Okta с SKU NHI Authentication Tokens, необходимым для обмена токенами от имени пользователя. Бесплатный план Okta Integrator не предоставляет эту возможность.
 4. Установите [`jq`](https://jqlang.org/download/).
 

@@ -1,0 +1,18 @@
+{
+  "path": "content/docs/standalone/latest/release-notes/release-notes.md",
+  "source_commit": "e463ace87078db8dd8c9498798398220083825a2",
+  "status": "translator_reviewed_pending_independent_review",
+  "source_sha256": "220337af85d8bf97cfcf2d4e5c4bd14d356634dad12317c245a0cff6c2838844",
+  "translation_sha256": "1fbbb1948db606f136dd67001c477b68b03d30bc6b862b1463e73dcd543dc7ef",
+  "validation": {
+    "fenced_blocks_exact": true,
+    "inline_code_exact": true,
+    "shortcodes_exact": true,
+    "explicit_anchors_exact": true,
+    "links_exact": true,
+    "ref_comments_exact": true
+  },
+  "translated_prose_units": 156,
+  "fenced_blocks": 10,
+  "scope_note": "Candidate v18 only. Previous translated v17 preserved in Git history/original checkout per lead instruction. No build or commit."
+}

@@ -1,11 +1,11 @@
-#### Log outbound calls from access logs {#log-outbound-calls-from-access-logs}
+#### Запись исходящих вызовов в журнал доступа {#log-outbound-calls-from-access-logs}
 
-Access log expressions can use `upstreamCalls` to inspect the outbound HTTP calls made for a request, such as MCP target calls and policy callouts. The `upstreamCalls` list is filled in only when a logging, tracing, or metrics expression references `upstreamCalls`. Calls to `stdio` MCP targets are not in the list, because a `stdio` target does not use HTTP.
+В выражениях журнала доступа переменная `upstreamCalls` позволяет проверить исходящие HTTP-вызовы, выполненные для запроса, например вызовы целей MCP и внешних сервисов из политик. Список `upstreamCalls` заполняется, только если к нему обращается выражение журнала, трассировки или метрик. Вызовы целей MCP с транспортом `stdio` в список не входят, поскольку этот транспорт не использует HTTP.
 
-The following example adds two fields to the access log:
+Следующий пример добавляет в журнал доступа два поля:
 
-- `mcp_token_audiences`: The `aud` claim of the bearer token that each MCP target receives in the `authorization` header, after backend authentication or token exchange.
-- `upstream_call_statuses`: The kind, subtype, target, and HTTP status code of each outbound call.
+- `mcp_token_audiences` — значение `aud` из токена Bearer, который получает каждая цель MCP в заголовке `authorization` после аутентификации бэкенда или обмена токена.
+- `upstream_call_statuses` — тип, подтип, цель и код состояния HTTP каждого исходящего вызова.
 
 {{< conditional-text include-if="kubernetes" >}}
 ```yaml
@@ -30,12 +30,12 @@ frontendPolicies:
 ```
 {{< /conditional-text >}}
 
-Each entry in `upstreamCalls` has the following fields that the example uses. For every field, see the {{< conditional-text include-if="kubernetes" >}}[CEL reference]({{< link-hextra path="/reference/cel/cel-context-interactive" >}}){{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}[CEL reference]({{< link-hextra path="/reference/cel/cel-context" >}}){{< /conditional-text >}}.
+Ниже перечислены поля элементов `upstreamCalls`, используемые в примере. Полный список полей см. в {{< conditional-text include-if="kubernetes" >}}[справочнике CEL]({{< link-hextra path="/reference/cel/cel-context-interactive" >}}){{< /conditional-text >}}{{< conditional-text include-if="standalone" >}}[справочнике CEL]({{< link-hextra path="/reference/cel/cel-context" >}}){{< /conditional-text >}}.
 
-| Field | Description |
+| Поле | Описание |
 |-------|-------------|
-| `kind` | `Primary` for the backend request, or `Policy` for a policy callout. |
-| `subtype` | The type of call, such as `Mcp`, `Llm`, `ExtAuthz`, or `Http`. |
-| `target` | For an MCP call, the name of the MCP target. For other calls, the connection address in `host:port` form. |
-| `request.headers` | The headers sent to the backend, after backend authentication. The top-level `request.headers` variable still has the headers from the client. |
-| `response.code` | The HTTP status code. Empty when the call got no response. To find out why a call failed, read the `error` field. |
+| `kind` | `Primary` для запроса к бэкенду или `Policy` для внешнего вызова из политики. |
+| `subtype` | Тип вызова, например `Mcp`, `Llm`, `ExtAuthz` или `Http`. |
+| `target` | Для вызова MCP — имя цели MCP. Для остальных вызовов — адрес подключения в формате `host:port`. |
+| `request.headers` | Заголовки, переданные бэкенду после его аутентификации. В переменной верхнего уровня `request.headers` сохраняются заголовки исходного запроса клиента. |
+| `response.code` | Код состояния HTTP. Если ответ не получен, поле пустое. Причину ошибки можно узнать из поля `error`. |

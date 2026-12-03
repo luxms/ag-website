@@ -60,3 +60,117 @@ llm:
 | `transformation.model` | Удаляет префикс `gemini/` из имени модели перед отправкой запроса, чтобы провайдер получил собственное имя модели. |
 {{% /tab %}}
 {{< /tabs >}}
+
+{{< reuse "agw-docs/snippets/gemini-reasoning-effort.md" >}}
+
+Для моделей Gemma 4 варианты `none`, `minimal` и `low` используют `thinkingLevel: "minimal"`, а `medium`, `high`, `xhigh` и `max` — `thinkingLevel: "high"`.
+
+## Использование Decisions и SystemOne {#decisions}
+
+Модели Gemini для задач классификации, например `gemini-decision-1`, могут отвечать на запросы OpenAI Decisions (`/v1/decisions`) и TypeSafe SystemOne (`/v1/systemone`). Agentgateway преобразует оба формата в Gemini Decisions API (`/v1beta/decisions`) и возвращает ответы в формате клиента. Преобразование выполняется в пределах возможностей форматов.
+
+В конфигурации `llm` оба пути сопоставляются автоматически. Добавьте запись для модели классификации.
+
+```yaml
+# yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+llm:
+  models:
+  - name: gemini-decision-1
+    provider: gemini
+    params:
+      apiKey: "$GEMINI_API_KEY"
+```
+
+Отправьте запрос Decisions.
+
+```sh
+curl "localhost:4000/v1/decisions" -H content-type:application/json -d '{
+  "model": "gemini-decision-1",
+  "input": [{"role": "user", "content": [{"type": "input_text", "text": "The package was left in the rain and the box is soaked through."}]}],
+  "questions": [{"type": "predicate", "name": "visible_damage", "instructions": "Does the customer report visible damage to the package?"}]
+}' | jq
+```
+
+Пример вывода:
+
+```json
+{
+  "model": "gemini-decision-1",
+  "answers": [
+    {"type": "predicate", "name": "visible_damage", "probability": 0.64}
+  ],
+  "usage": {"input_tokens": 156, "output_tokens": 0, "total_tokens": 156, ...}
+}
+```
+
+Поддерживаемое содержимое запросов описано в разделе [«Decisions»]({{< link-hextra path="/documentation/llm/api-types/decisions/#supported-providers" >}}).
+
+## Использование структурированного вывода {#structured-outputs}
+
+{{< reuse "agw-docs/snippets/gemini-structured-outputs.md" >}}
+
+```sh
+curl "localhost:4000/v1/chat/completions" -H content-type:application/json -d '{
+  "model": "gemini/gemini-2.5-flash",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Return one calendar event for tomorrow."
+    }
+  ],
+  "response_format": {
+    "type": "json_schema",
+    "json_schema": {
+      "name": "calendar_event",
+      "strict": true,
+      "schema": {
+        "$defs": {
+          "CalendarEvent": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "date": { "type": "string" }
+            },
+            "required": ["name", "date"]
+          }
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event": { "$ref": "#/$defs/CalendarEvent" }
+        },
+        "required": ["event"]
+      }
+    }
+  }
+}' | jq
+```
+
+Пример вывода. Поле `content` содержит строку JSON, соответствующую схеме:
+
+```json
+{
+  "model": "gemini-2.5-flash",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "{\"event\":{\"name\":\"Team sync\",\"date\":\"2026-11-25\"}}"
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  ...
+}
+```
+
+## Отправка изображений и файлов в запросах Responses {#responses-images-files}
+
+Для Gemini agentgateway преобразует запрос OpenAI Responses в Chat Completions. Gemini не поддерживает часть `file` в Chat Completions, поэтому изображения и файлы передаются как части `image_url`.
+
+- Для части `input_image` необходимо задать `image_url`.
+- В части `input_file` передайте файл как URL данных base64, например `data:application/pdf;base64,<base64>`, в поле `file_data` или `file_url`. Поле `filename` не передаётся.
+
+Преобразование отклоняет файлы только с `file_id`, значения `file_data`, отличные от URL данных, и удалённые URL в `file_url`. Оно также отклоняет изображение или файл в сообщении системной роли, разработчика или ассистента.

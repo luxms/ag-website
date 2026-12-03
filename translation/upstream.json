@@ -2,9 +2,9 @@
   "website_repository": "agentgateway/website",
   "website_branch": "main",
   "release_repository": "agentgateway/agentgateway",
-  "accepted_product_release": "v1.7.0",
+  "accepted_product_release": "v1.8.1",
   "translation_branch": "dranik",
-  "allowed_version": "1.7.x",
+  "allowed_version": "1.8.x",
   "report_directory": "out/upstream",
   "policy": "Detect and prepare only. Never overwrite Russian or local-only content, advance the accepted baseline, or adopt another minor version automatically."
 }

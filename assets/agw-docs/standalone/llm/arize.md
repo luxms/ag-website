@@ -152,12 +152,12 @@ frontendPolicies:
 ## Проверка интеграции {#verify-the-integration}
 
 1. Запустите agentgateway с обновлённой конфигурацией.
-2. Отправьте запрос LLM через agentgateway. Следующий пример предполагает, что agentgateway работает локально на порту `4000`, а OpenAI-совместимый провайдер и модель `gpt-3.5-turbo` настроены.
+2. Отправьте запрос LLM через agentgateway. Следующий пример предполагает, что agentgateway работает локально на порту `4000`, а OpenAI-совместимый провайдер и модель `{{< reuse "agw-docs/snippets/openai-model.md" >}}` настроены.
    ```sh
    curl http://localhost:4000/v1/chat/completions \
      -H 'content-type: application/json' \
      -d '{
-       "model": "gpt-3.5-turbo",
+       "model": "{{< reuse "agw-docs/snippets/openai-model.md" >}}",
        "messages": [
          {
            "role": "user",

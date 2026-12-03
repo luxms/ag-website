@@ -1,0 +1,18 @@
+{{- /* Cards, redirects and section gates use the same published version root
+       as the sidebar and link resolver. */ -}}
+{{- $root := partial "utils/version-root.html" .Page -}}
+{{- $section := "" -}}
+{{- $version := "" -}}
+{{- $prefix := "" -}}
+{{- if $root.isVersioned -}}
+  {{- $section = $root.section -}}
+  {{- $version = $root.currentVersion -}}
+  {{- $prefix = strings.TrimSuffix "/" $root.versionPrefix -}}
+{{- else -}}
+  {{- with (partial "utils/section-segment.html" .Page).segment -}}
+    {{- $version = . -}}
+    {{- $prefix = strings.TrimSuffix "/" (relURL (printf "docs/%s/" .)) -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "section" $section "version" $version "condition" $section
+  "prefix" $prefix "sectionSegment" $section) -}}

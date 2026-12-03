@@ -4,7 +4,7 @@ weight: 30
 description: Аутентифицируйте пользователей по удостоверению Tailscale для доступа к серверам MCP по модели нулевого доверия.
 ---
 
-Agentgateway может интегрироваться с [Tailscale](https://tailscale.com/) для аутентификации пользователей по удостоверению Tailscale, обеспечивая доступ к серверам MCP по модели нулевого доверия. Agentgateway использует политику [внешней авторизации (`extAuthz`)]({{< link-hextra path="/documentation/configuration/security/external-authz" >}}) для вызова API `whois` локальной службы Tailscale и определения пользователя каждого соединения.
+Agentgateway может интегрироваться с [Tailscale](https://tailscale.com/) для аутентификации пользователей по удостоверению Tailscale, обеспечивая доступ к серверам MCP по модели нулевого доверия. Agentgateway использует политику [внешней авторизации (`extAuthz`)]({{< link-hextra path="/documentation/configuration/security/authorization/external-authz" >}}) для вызова API `whois` локальной службы Tailscale и определения пользователя каждого соединения.
 
 ## Как это работает {#how-it-works}
 
@@ -220,7 +220,7 @@ ls -la /var/run/tailscale/tailscaled.sock
 ## Дополнительные сведения {#learn-more}
 
 {{< cards >}}
-  {{< card path="/documentation/configuration/security/external-authz" title="Внешняя авторизация" subtitle="Справочник конфигурации ExtAuthz" >}}
+  {{< card path="/documentation/configuration/security/authorization/external-authz" title="Внешняя авторизация" subtitle="Справочник конфигурации ExtAuthz" >}}
   {{< card path="/documentation/configuration/security/" title="Настройка безопасности" subtitle="Все параметры безопасности" >}}
-  {{< card link="https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/traffic-tailscale-auth" title="Пример traffic-tailscale-auth" subtitle="Пример конфигурации agentgateway для защиты обычного HTTP-бэкенда" >}}
+  {{< card link="https://github.com/agentgateway/agentgateway/tree/v1.8.0/examples/traffic-tailscale-auth" title="Пример traffic-tailscale-auth" subtitle="Пример конфигурации agentgateway для защиты обычного HTTP-бэкенда" >}}
 {{< /cards >}}

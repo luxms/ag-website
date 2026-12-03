@@ -81,7 +81,7 @@ sequenceDiagram
 1. Скачайте конфигурацию примера.
 
    ```sh
-   curl -L https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/llm-guardrail-jev-openai/config.yaml -o config.yaml
+   curl -L https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/llm-guardrail-jev-openai/config.yaml -o config.yaml
    ```
 
 2. Изучите файл конфигурации.
@@ -90,7 +90,7 @@ sequenceDiagram
    cat config.yaml
    ```
 
-   {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/llm-guardrail-jev-openai/config.yaml" %}}
+   {{% github-yaml url="https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/llm-guardrail-jev-openai/config.yaml" %}}
 
    Модель `jev-latest` использует встроенного провайдера `typesafe`, который задаёт хост API TypeSafe и формат запросов Jev SystemOne. Из-за этого формата agentgateway преобразует запросы OpenAI Decisions API от вебхука в нативный API Jev `/v1/systemone`.
 
@@ -119,10 +119,10 @@ sequenceDiagram
 
 Сервер вебхука превращает каждую защитную проверку в вызов оценки. Agentgateway отправляет ему сообщения для проверки, а сервер вебхука отвечает разрешающим или отклоняющим действием.
 
-1. Скачайте тестовый сервер из репозитория agentgateway. Файл [`guardrail.ts`](https://github.com/agentgateway/agentgateway/blob/v1.7.0/examples/llm-guardrail-jev-openai/guardrail.ts) прослушивает порт `8000` и обслуживает пути `/request` и `/response`, вызываемые agentgateway.
+1. Скачайте тестовый сервер из репозитория agentgateway. Файл [`guardrail.ts`](https://github.com/agentgateway/agentgateway/blob/v1.8.0/examples/llm-guardrail-jev-openai/guardrail.ts) прослушивает порт `8000` и обслуживает пути `/request` и `/response`, вызываемые agentgateway.
 
    ```sh
-   curl -sL -o guardrail.ts https://raw.githubusercontent.com/agentgateway/agentgateway/v1.7.0/examples/llm-guardrail-jev-openai/guardrail.ts
+   curl -sL -o guardrail.ts https://raw.githubusercontent.com/agentgateway/agentgateway/v1.8.0/examples/llm-guardrail-jev-openai/guardrail.ts
    chmod +x guardrail.ts
    ```
 
@@ -273,7 +273,7 @@ sequenceDiagram
 
 ## Дополнительная информация {#more-information}
 
-- Полный [пример защитной проверки Jev и OpenAI](https://github.com/agentgateway/agentgateway/tree/v1.7.0/examples/llm-guardrail-jev-openai), включая настройку трассировки, связывающей каждую оценку с клиентским запросом.
+- Полный [пример защитной проверки Jev и OpenAI](https://github.com/agentgateway/agentgateway/tree/v1.8.0/examples/llm-guardrail-jev-openai), включая настройку трассировки, связывающей каждую оценку с клиентским запросом.
 - [Виртуальные модели]({{< link-hextra path="/documentation/llm/virtual-models/" >}}): режимы маршрутизации по весам, с переключением при сбое, по условиям и с внешним вызовом.
 - [Пользовательские вебхуки]({{< link-hextra path="/documentation/llm/prompt-guards/webhooks/" >}}): тайм-аут вебхука, параметр `failureMode`, изменение пути запроса и заголовков.
 - [Проверки промптов]({{< link-hextra path="/documentation/llm/prompt-guards/overview/" >}}): встроенные проверки регулярными выражениями и модерацией, которые можно выполнять вместе с вебхуком.

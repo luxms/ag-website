@@ -8,7 +8,7 @@ description: Находите и скрывайте содержимое про�
 
 ## О проверках промптов регулярными выражениями {#about-regex-prompt-templating}
 
-Проверки промптов на основе регулярных выражений анализируют запросы и ответы LLM по вашим шаблонам или встроенным детекторам PII. Действие `reject` блокирует запросы с совпадениями, а `mask` скрывает конфиденциальные данные ответов до их передачи клиенту.
+Защитные проверки по регулярным выражениям сопоставляют запросы и ответы LLM с пользовательскими шаблонами или встроенными детекторами персональных данных. Действие `reject` блокирует совпавший запрос или ответ. Действие `mask` заменяет совпавший текст заполнителем. В запросе заполнитель получает провайдер LLM, в ответе — клиент.
 
 ### Встроенные шаблоны проверки промптов {#built-in-patterns}
 
@@ -65,6 +65,86 @@ llm:
 
 Следующий пример отклоняет запросы с персональными данными: номерами социального страхования по собственному шаблону ключевых слов или адресами почты по встроенному шаблону `email`. При блокировке agentgateway возвращает заданный ответ об ошибке.
 
+{{< tabs >}}
+{{% tab name="Веб-интерфейс" %}}
+Веб-интерфейс сохраняет проверки в `llm.policies.guardrails`, откуда они применяются ко всем моделям LLM. На вкладке **Файл конфигурации** те же проверки добавляются к одной модели. Форма задаёт код и тело ответа при отклонении, но не заголовки. Чтобы задать заголовок, например `content-type`, используйте вкладку **Файл конфигурации**.
+
+1. Создайте файл конфигурации с моделью LLM без защитных проверок. Их вы добавите в веб-интерфейсе.
+   ```yaml
+   cat <<'EOF' > config.yaml
+   # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+   llm:
+     models:
+     - name: "*"
+       provider: openAI
+       params:
+         model: gpt-4o-mini
+         apiKey: "$OPENAI_API_KEY"
+   EOF
+   ```
+
+2. Запустите agentgateway.
+   ```sh
+   agentgateway -f config.yaml
+   ```
+
+3. Откройте [http://localhost:15000/ui/llm/guardrails](http://localhost:15000/ui/llm/guardrails) (**LLM** > **Guardrails**).
+
+4. В разделе **Request guards** нажмите **Add guard** и настройте проверку ключевых слов SSN.
+   1. В списке **Guard type** выберите **Custom regex**.
+   2. В списке **Action** выберите **Reject request**. В списке **Action** доступны следующие варианты.
+      * **Reject request**: блокирует запрос и возвращает ответ об отклонении. Соответствует `action: reject`.
+      * **Mask matched text**: заменяет совпавший текст и продолжает обработку. Соответствует `action: mask`.
+      * **Audit**: записывает совпадение и передаёт содержимое без изменений. Соответствует `action: audit`. См. [«Режим аудита»](../overview/#audit).
+
+      {{< reuse-image-light src="img/ui-llm-guardrails-action.png" alt="Панель Add request guard с типом Custom regex. В открытом списке Action доступны Reject request, Mask matched text и Audit" >}}
+      {{< reuse-image-dark srcDark="img/ui-llm-guardrails-action-dark.png" alt="Панель Add request guard с типом Custom regex. В открытом списке Action доступны Reject request, Mask matched text и Audit" >}}
+
+   3. В **Custom regex patterns** введите `SSN`. Нажмите **Add pattern** и введите `Social Security`.
+   4. В **Rejection status** введите `400`.
+   5. В **Rejection body** введите следующий JSON.
+      ```json
+      {
+        "error": {
+          "message": "Request rejected: Content contains sensitive information",
+          "type": "invalid_request_error",
+          "code": "content_policy_violation"
+        }
+      }
+      ```
+
+      {{< reuse-image-light src="img/ui-llm-guardrails-regex-ssn.png" alt="Панель Add request guard с шаблонами SSN и Social Security. Заданы действие Reject request, код отказа 400 и тело ответа" >}}
+      {{< reuse-image-dark srcDark="img/ui-llm-guardrails-regex-ssn-dark.png" alt="Панель Add request guard с шаблонами SSN и Social Security. Заданы действие Reject request, код отказа 400 и тело ответа" >}}
+
+   6. Нажмите **Add guard**.
+
+5. В разделе **Request guards** снова нажмите **Add guard** и настройте проверку адресов электронной почты.
+   1. В списке **Guard type** выберите **Built-in detectors**.
+   2. В списке **Action** выберите **Reject request**.
+   3. Проверьте, что в **Built-in detectors** выбран только **Email**.
+   4. В **Rejection status** введите `400`.
+   5. В **Rejection body** введите следующий JSON.
+      ```json
+      {
+        "error": {
+          "message": "Request blocked: Contains email address",
+          "type": "invalid_request_error",
+          "code": "pii_detected"
+        }
+      }
+      ```
+   6. Нажмите **Add guard**.
+
+   В разделе **Request guards** появятся обе проверки.
+
+   {{< reuse-image-light src="img/ui-llm-guardrails-request.png" alt="Страница LLM Guardrails. В разделе Request guards настроены проверки Custom regex и Built-in detectors, обе отклоняют запрос с кодом 400" >}}
+   {{< reuse-image-dark srcDark="img/ui-llm-guardrails-request-dark.png" alt="Страница LLM Guardrails. В разделе Request guards настроены проверки Custom regex и Built-in detectors, обе отклоняют запрос с кодом 400" >}}
+
+6. Нажмите **Save guardrails**.
+
+Возможность сохранения из веб-интерфейса зависит от режима хранения. См. [«Сохранение изменений из веб-интерфейса»]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+{{% /tab %}}
+{{% tab name="Файл конфигурации" %}}
 1. Создайте файл конфигурации с политиками проверки промптов регулярными выражениями.
    ```yaml
    cat <<'EOF' > config.yaml
@@ -128,8 +208,14 @@ llm:
    ```sh
    agentgateway -f config.yaml
    ```
+{{% /tab %}}
+{{< /tabs >}}
 
-3. В новом терминале отправьте запрос провайдеру LLM и убедитесь, что он успешен.
+### Проверка защиты персональных данных {#verify-the-pii-guards}
+
+Отправьте запросы провайдеру LLM и убедитесь, что проверки блокируют персональные данные.
+
+1. В новом терминале отправьте запрос провайдеру LLM. Убедитесь, что запрос завершился успешно.
    ```sh
    curl http://localhost:4000/v1/chat/completions \
      -H "Content-Type: application/json" \
@@ -153,7 +239,7 @@ llm:
    "system_fingerprint":"fp_a1ddba3226"}
    ```
 
-4. Отправьте запрос с ключевым словом SSN. Проверка промптов блокирует его и возвращает заданный ответ об ошибке.
+2. Отправьте запрос с ключевым словом SSN. Защитная проверка блокирует запрос и возвращает настроенный ответ об ошибке.
    ```sh
    curl http://localhost:4000/v1/chat/completions \
      -H "Content-Type: application/json" \
@@ -174,7 +260,7 @@ llm:
    }
    ```
 
-5. Отправьте ещё один запрос с адресом электронной почты. Проверка блокирует его по встроенному шаблону `email`.
+3. Отправьте запрос с адресом электронной почты. Защитная проверка блокирует его по встроенному шаблону `email`.
    ```sh
    curl http://localhost:4000/v1/chat/completions \
      -H "Content-Type: application/json" \
@@ -197,11 +283,51 @@ llm:
 
 ## Маскирование персональных данных в ответах {#mask-pii-in-responses}
 
-Также можно фильтровать ответы LLM, скрывая конфиденциальные данные до передачи клиенту. Найденные по встроенным шаблонам данные agentgateway заменяет на `<ENTITY_TYPE>`, например `<CREDIT_CARD>`, а по собственным — на `<masked>`. Следующий пример маскирует номера банковских карт в ответах.
+Ответы LLM также можно фильтровать, чтобы скрывать конфиденциальные данные до передачи клиенту. Agentgateway заменяет совпадения со встроенным шаблоном на `<ENTITY_TYPE>`, например `<CREDIT_CARD>`, а с пользовательским — на `<masked>`. В следующем примере в ответах маскируются телефонные номера.
 
 > [!WARNING]
 > Маскирование применяется только к буферизованному ответу. При `"stream": true` ответ LLM передаётся потоком, и agentgateway не может переписать контент, уже отправляемый клиенту. Проверка ответа с `action: mask` пропускает найденное содержимое без изменений, а клиент не получает ошибки. Для защиты потокового ответа используйте `action: reject` и `streaming: Enabled`. Подробнее см. [Потоковые защитные проверки]({{< link-hextra path="/documentation/llm/prompt-guards/overview/#streaming-guardrails" >}}).
 
+{{< tabs >}}
+{{% tab name="Веб-интерфейс" %}}
+Веб-интерфейс сохраняет проверку в `llm.policies.guardrails`, откуда она применяется ко всем моделям LLM. На вкладке **Файл конфигурации** та же проверка добавляется к одной модели.
+
+1. Создайте файл конфигурации с моделью LLM без защитных проверок. Проверку вы добавите в веб-интерфейсе.
+   ```yaml
+   cat <<'EOF' > config.yaml
+   # yaml-language-server: $schema={{< reuse "agw-docs/snippets/schema.md" >}}
+   llm:
+     models:
+     - name: "*"
+       provider: openAI
+       params:
+         model: gpt-4o-mini
+         apiKey: "$OPENAI_API_KEY"
+   EOF
+   ```
+
+2. Запустите agentgateway.
+   ```sh
+   agentgateway -f config.yaml
+   ```
+
+3. Откройте [http://localhost:15000/ui/llm/guardrails](http://localhost:15000/ui/llm/guardrails) (**LLM** > **Guardrails**).
+
+4. В разделе **Response guards** нажмите **Add guard**.
+   1. В списке **Guard type** выберите **Built-in detectors**.
+   2. В списке **Action** выберите **Mask matched text**.
+   3. В **Built-in detectors** выберите **Phone** и снимите выбор **Email**.
+
+      {{< reuse-image-light src="img/ui-llm-guardrails-mask-phone.png" alt="Панель Add response guard с типом Built-in detectors и действием Mask matched text. Выбран только детектор Phone" >}}
+      {{< reuse-image-dark srcDark="img/ui-llm-guardrails-mask-phone-dark.png" alt="Панель Add response guard с типом Built-in detectors и действием Mask matched text. Выбран только детектор Phone" >}}
+
+   4. Нажмите **Add guard**.
+
+5. Нажмите **Save guardrails**.
+
+Возможность сохранения из веб-интерфейса зависит от режима хранения. См. [«Сохранение изменений из веб-интерфейса»]({{< link-hextra path="/documentation/setup/ui/launch-ui/#save-changes" >}}).
+{{% /tab %}}
+{{% tab name="Файл конфигурации" %}}
 1. Создайте конфигурацию маскирования телефонных номеров в ответах LLM по встроенному шаблону `phoneNumber`.
    ```yaml
    cat <<'EOF' > config.yaml
@@ -226,8 +352,14 @@ llm:
    ```sh
    agentgateway -f config.yaml
    ```
+{{% /tab %}}
+{{< /tabs >}}
 
-3. В новом терминале отправьте провайдеру LLM запрос с номером телефона и убедитесь, что в ответе он замаскирован.
+### Проверка маскирования телефонных номеров {#verify-the-phone-number-masking}
+
+Отправьте запрос провайдеру LLM и убедитесь, что проверка маскирует телефонные номера в ответе.
+
+1. В новом терминале отправьте запрос провайдеру LLM с номером телефона и проверьте, что номер в ответе замаскирован.
    ```sh
    curl http://localhost:4000/v1/chat/completions \
      -H "Content-Type: application/json" \

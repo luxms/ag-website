@@ -1,0 +1,141 @@
+{
+  "candidate": "e463ace87078db8dd8c9498798398220083825a2",
+  "baseline": "33cf4cdf4b4c1d02119b7cef788fcf2eca953ac9",
+  "status": "sampled_review_pass_after_corrections",
+  "coverage_kind": "Risk-based semantic samples, not full editorial approval",
+  "reviewed_files": [
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/resiliency/retries.md",
+      "scope": "New retry conditions, OR semantics, precondition, limits and retry numbering.",
+      "translation_sha256": "578147f041ca17aa97a09068262576150822aed8a27781deb1c53c1579a68143"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/authentication/basic-authn.md",
+      "scope": "Bcrypt cost14 and credential handling warnings sampled.",
+      "translation_sha256": "c292cbf7edb7da36021c863a797d3f6350df498f82d8cc5fb636b7f779c0e652"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/llm/cost-controls/budget-limits/per-key.md",
+      "scope": "Database startup/reload, duplicate key behavior, window reset and retry-after additions.",
+      "translation_sha256": "db4cd04206a5f7a6a5e0d5c3818507d313fb6a9510d0faf09556daa10c163494"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/llm/virtual-models.md",
+      "scope": "Nested routing target restrictions, public visibility,4level limit, metadata and passthrough exceptions.",
+      "translation_sha256": "5ff4e2394419578e32df50fcc3ddf79678e984a4f208e53cddd9587795b98cc5"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/compression.md",
+      "scope": "New page wrapper/settings plus effective shared about text reviewed.",
+      "translation_sha256": "5bd11839a55259626ffb5f079747f9e180c2424238babcc6b677252f1b80f087"
+    },
+    {
+      "path": "content/docs/standalone/latest/integrations/mcp/servers/stdio.md",
+      "scope": "Default10second timeout,504 and simplified/routing override paths.",
+      "translation_sha256": "6c50641dde2bcfecf9cc31c86de7cf3fc7fa91ffd10fd4cbd1340692e805d72f"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/traffic-management/matching.md",
+      "scope": "Candidate normalization additions and shared security explanation; not entire legacy page.",
+      "translation_sha256": "47cabcec1a5b62f304e4d73dc462dcacdf7653d79cae7814c41815d413a9c823"
+    },
+    {
+      "path": "content/docs/standalone/latest/documentation/configuration/security/path-normalization.md",
+      "scope": "New wrapper and dependency binding.",
+      "translation_sha256": "562b57348d8e31042d0befc23dc8a0049ee2eb975efa70c24227756349df9d7c"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/database.md",
+      "scope": "Changed version-gated errors and primary/log DB separation sampled.",
+      "translation_sha256": "e0e43d3a2179a0e9145bb9686883e9add36f3329ab205091a4f2015c333253c9"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/storage.md",
+      "scope": "New hybrid resource write exceptions; UI/file boundary.",
+      "translation_sha256": "375092cb9833cec1c5d346f730288b4e950a405d0a82ad36488a1352282a42f7"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/backend-authn-key-standalone.md",
+      "scope": "Strict unknown-field handling,expression failures,GCP credentials and corrected table.",
+      "translation_sha256": "30d04bffea18e0ba693a50b858e8d5568308831cb34e1f0467bd394ce962afb0"
+    },
+    {
+      "path": "assets/agw-docs/pages/observability/metrics/dataplane-mcp-outcome.md",
+      "scope": "All outcome precedence descriptions reviewed.",
+      "translation_sha256": "62e2d441024cb8fdc8a0b680bc04e905008cd1dff85a32444dbd922ec40643dd"
+    },
+    {
+      "path": "assets/agw-docs/standalone/setup/ui/secure.md",
+      "scope": "New JWT email precedence and preserving earlier identity attribution expression.",
+      "translation_sha256": "e3f4d144bbd039d00e7c1dcde7a460e62b575b5d24b348045f1b404e2a42b569"
+    },
+    {
+      "path": "assets/agw-docs/pages/security/path-normalization.md",
+      "scope": "Standalone normalization semantics,rule order,encoded slash/NUL rejection; examples sampled.",
+      "translation_sha256": "0f0352e14881de9baed2c40dd1d92b1249a22a476e82ba4bd8e5bd8d16fe48d9"
+    },
+    {
+      "path": "assets/agw-docs/pages/agentgateway/mcp/mcp-guardrails-processors.md",
+      "scope": "tools/call versus JSON-RPC denial distinction and tasks method addition sampled.",
+      "translation_sha256": "4e7a40c455daa01212d1b3272cad76c8888f14584e65f09c051984130352ccfc"
+    },
+    {
+      "path": "assets/agw-docs/snippets/compression-about.md",
+      "scope": "Full repaired prose:thresholds,encoding exclusions,negotiation,headers,policy phases.",
+      "translation_sha256": "da23a06804b9bf3289725a705b899af6f77e5c66d16b0e2a31884c748012178f"
+    },
+    {
+      "path": "assets/agw-docs/snippets/cel-upstream-calls-access-log.md",
+      "scope": "Full repaired prose:lazy collection,stdio exclusion,token audience and fields.",
+      "translation_sha256": "31711260ae03763b8824c08b45e0fbe17fd4e50fbfc50fd40a890c61051c8f46"
+    },
+    {
+      "path": "assets/agw-docs/snippets/gemini-reasoning-effort.md",
+      "scope": "Full repaired prose/model-family mapping and none behavior.",
+      "translation_sha256": "2cd718cf9e50c5877e4ee76a404ac8ff19f0ebaee72ad40e7b79574a8996b584"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "path": "assets/agw-docs/pages/security/backend-authn-key-standalone.md",
+      "original_lines": "228-234",
+      "issue": "Duplicate table header replacing separator and duplicate credentials[].gcp.credential row",
+      "status": "fixed_by_shared_owner_and_rechecked"
+    },
+    {
+      "id": "R2",
+      "path": "assets/agw-docs/snippets/compression-about.md",
+      "original_lines": "1-27",
+      "issue": "Entire effective prose remained English",
+      "status": "translated_by_shared_owner_and_semantically_rechecked"
+    },
+    {
+      "id": "R3",
+      "path": "assets/agw-docs/snippets/cel-upstream-calls-access-log.md",
+      "original_lines": "1-42",
+      "issue": "Effective prose remained English",
+      "status": "translated_by_shared_owner_and_semantically_rechecked"
+    },
+    {
+      "id": "R4",
+      "path": "assets/agw-docs/snippets/gemini-reasoning-effort.md",
+      "original_lines": "1-9",
+      "issue": "Effective prose remained English",
+      "status": "translated_by_shared_owner_and_semantically_rechecked"
+    }
+  ],
+  "open_blockers": [],
+  "broad_screening": {
+    "pages_live_paths": 89,
+    "shared_paths": 93,
+    "method": "English sentence candidates outside code fences and adjacent duplicate table lines; manual false-positive triage. Not a proof of complete translation."
+  },
+  "not_reviewed": [
+    "Full sentence-by-sentence coverage of all89pages and93sharedfiles",
+    "Nine relocation semantics/redirect behavior",
+    "Rendered HTML after latest owner corrections",
+    "Own external tables,release notes,Azure andBedrock translations require lead independent review"
+  ],
+  "preexisting_terminology_note": "Database shared asset retains several older binary-file translations; not introduced by candidate delta. No semantic blocker assigned in this sampled pass."
+}

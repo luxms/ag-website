@@ -1,0 +1,41 @@
+{
+  "status": "implemented_pending_independent_editorial_review",
+  "website_source_commit": "e463ace87078db8dd8c9498798398220083825a2",
+  "external_version": "v1.8.0",
+  "external_source_commit": "131238ca603537775c76456586825f280f00a32f",
+  "preserved_historical_snapshots": true,
+  "changed_descriptions": {
+    "config_added": 6,
+    "config_modified": 7,
+    "cel_functions_added": 1,
+    "cel_standard_modified": 0
+  },
+  "validation": [
+    {
+      "asset": "external/v1.8.0/cel-functions.md",
+      "rows": 27,
+      "inline_code_exact": true,
+      "field_types_exact": true,
+      "english_rows_in_frozen_upstream": true,
+      "extracted_sha256": "a4eb97edc4b64ab5c4dfc099fcd672cd1d43a210bbecb8e1075d5c9bc1e534f8"
+    },
+    {
+      "asset": "external/v1.8.0/cel-standard-functions.md",
+      "rows": 0,
+      "inline_code_exact": true,
+      "field_types_exact": true,
+      "english_rows_in_frozen_upstream": true,
+      "extracted_sha256": "0cf6157296e38fc5f54ec3ccfc1b46ed4be6a90152398cdb65df231bc26ff823",
+      "note": "Standard Functions is a prose/link extract, unchanged byte-for-byte."
+    },
+    {
+      "asset": "external/v1.8.0/config-static.md",
+      "rows": 149,
+      "inline_code_exact": true,
+      "field_types_exact": true,
+      "english_rows_in_frozen_upstream": true,
+      "extracted_sha256": "d35273120528b9b746a4dfb304544f669e7b41632c727955aef0aa35d34c8c1d"
+    }
+  ],
+  "scope_note": "Exact target pins remain v1.8.0 despite site upgrade to 1.8.1. Source.json and global metadata untouched. No full build performed."
+}

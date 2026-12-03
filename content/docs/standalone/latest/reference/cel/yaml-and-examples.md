@@ -84,6 +84,8 @@ fields:
 
 ```
 
+{{< reuse "agw-docs/snippets/cel-upstream-calls-access-log.md" >}}
+
 ### Авторизация {#authorization}
 
 ```yaml
@@ -108,6 +110,16 @@ mcpAuthorization:
   - 'mcp.methodName == "tools/call" && jwt.sub == "test-user"'
 ```
 
+Используйте `recurse("act")`, чтобы проверить каждого участника вложенной цепочки делегирования {{< gloss "JWT (JSON Web Token)" >}}JWT{{< /gloss >}}. Сначала функция возвращает исходное отображение. Затем она возвращает каждое вложенное отображение, переходя по указанному полю. Следующее правило требует, чтобы каждый участник делегирования был либо `agent-a`, либо `agent-b`.
+
+```yaml
+mcpAuthorization:
+  rules:
+  - require: 'has(jwt.act) && jwt.act.recurse("act").all(a, a.sub in ["agent-a", "agent-b"])'
+```
+
+Если указанного поля нет, `recurse("act")` останавливается. Если цепочка содержит `null`, список или другое значение, не являющееся отображением, выражение завершается ошибкой.
+
 ### Ограничение частоты запросов {#rate-limiting}
 
 ```yaml
@@ -118,7 +130,10 @@ remoteRateLimit:
       - key: some-static-value
         value: '"something"'
       - key: organization
-        value: 'request.headers["x-organization"]'
+        # Without a fallback, a request without the header skips the whole descriptor.
+        value: '"x-organization" in request.headers ? request.headers["x-organization"] : "unknown"'
       - key: authenticated
         value: 'has(jwt.sub)'
 ```
+
+Если хотя бы одна запись дескриптора не вычисляется, например в запросе нет заголовка, весь дескриптор пропускается. Если дескрипторов не остаётся, запрос не ограничивается. См. [«Учёт запросов без поля»]({{< link-hextra path="/documentation/configuration/resiliency/rate-limits/#descriptor-fallbacks" >}}).
