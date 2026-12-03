@@ -1,19 +1,19 @@
 ---
-title: Dranik
+title: LLM Security Gateway
 weight: 5
 description: "Токенизация email, встроенная русская документация и пакеты Linux для Astra Linux, РЕД ОС и Rocky Linux."
 ---
 
-На этой странице описаны особенности Dranik по сравнению с исходным проектом agentgateway.
+На этой странице описаны особенности LLM Security Gateway по сравнению с исходным проектом agentgateway.
 
 ## Токенизация email
 
-Dranik поддерживает токенизацию email.
+LLM Security Gateway поддерживает токенизацию email.
 
 ## Встроенная русская документация
 
-Dranik включает встроенную документацию на русском языке.
+LLM Security Gateway включает встроенную документацию на русском языке.
 
 ## Пакеты Linux
 
-Для Dranik доступны пакеты Linux для Astra Linux, РЕД ОС и Rocky Linux.
+Для LLM Security Gateway доступны пакеты Linux для Astra Linux, РЕД ОС и Rocky Linux.

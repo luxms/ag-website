@@ -1,7 +1,7 @@
 {{- $page := .page -}}
 {{- $standalone := relURL "docs/standalone/latest/" -}}
 <nav aria-label="Путь к странице" class="hx:mt-2 hx:text-sm hx:text-gray-500">
-  <a href="{{ site.Home.RelPermalink }}">agentgateway 1.7</a>
+  <a href="{{ site.Home.RelPermalink }}">agentgateway {{ partial "utils/product-release.html" . }}</a>
   {{- range $page.Ancestors.Reverse -}}
     {{- if and (hasPrefix .RelPermalink $standalone) (ne .RelPermalink $standalone) -}}
       <span aria-hidden="true"> / </span><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>

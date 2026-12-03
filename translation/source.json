@@ -7,5 +7,6 @@
   "language": "ru",
   "status": "translated_pending_review",
   "policy": "The source path named latest is frozen at this commit. Do not advance it to another minor release.",
-  "product_release": "v1.8.1"
+  "product_release": "v1.8.1",
+  "distribution": "LLM Security Gateway"
 }

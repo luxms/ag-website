@@ -67,4 +67,3 @@
 | `agentgateway_process_swap` | Gauge | байты | Объём памяти процесса в области подкачки. |
 | `agentgateway_process_swap_pss` | Gauge | байты | Пропорциональная доля памяти процесса в области подкачки. |
 | `agentgateway_process_locked` | Gauge | байты | Объём заблокированной в памяти области процесса. |
-

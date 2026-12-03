@@ -24,7 +24,7 @@ from pathlib import Path
 import sys
 source = json.loads(Path('translation/source.json').read_text())
 source.update(base_path=sys.argv[2], entrypoint='docs/standalone/latest/',
-              distribution='Dranik', publication='Russian standalone online documentation')
+              publication='Russian standalone online documentation')
 Path(sys.argv[1], 'documentation-version.json').write_text(
     json.dumps(source, ensure_ascii=False, indent=2) + '\n')
 PY
@@ -32,7 +32,7 @@ PY
 # AGWDOCS1 pack builder is copied from luxms/agentgateway, commit 903b12bdd.
 # This Python code packages the online site; it is not part of PDF generation.
 python3 scripts/build-docs-bundle.py "$site_dir" "$bundle_dir/$name.pack" \
-  --version "dranik-$version-ru" --entrypoint docs/standalone/latest/
+  --version "llm-security-gateway-$version-ru" --entrypoint docs/standalone/latest/
 COPYFILE_DISABLE=1 tar -C "$site_dir" -cf - . | gzip -9n > "$bundle_dir/$name.tgz"
 python3 scripts/check-online-bundle.py "$site_dir" "$bundle_dir/$name.pack" "$bundle_dir/$name.tgz"
 python3 - "$bundle_dir" "$site_dir" "$name" "$bundle_base" <<'PY'

@@ -14,7 +14,7 @@
     "heading_ids_preserved": 1640,
     "integrity_errors": [],
     "unclassified_english_candidates": [],
-    "exact_english_exceptions": 53
+    "exact_english_exceptions": 54
   },
   "browser": {
     "coverage": "Chromium smoke on /ui/docs/: Routes sidebar, Russian search query Маршруты, navigation to returned result; not exhaustive",
@@ -36,22 +36,23 @@
       "language": "ru",
       "status": "translated_pending_review",
       "policy": "The source path named latest is frozen at this commit. Do not advance it to another minor release.",
-      "product_release": "v1.8.1"
+      "product_release": "v1.8.1",
+      "distribution": "LLM Security Gateway"
     },
     "base_path": "/ui/docs/",
     "entrypoint": "docs/standalone/latest/",
     "files": 1264,
-    "uncompressed_bytes": 135998132,
+    "uncompressed_bytes": 136005172,
     "artifacts": [
       {
         "file": "agentgateway-1.8.1-ru.pack",
-        "bytes": 72487672,
-        "sha256": "bef560a7cd4052c5198e6f1685f54f6b31ecda620dbe2dc87a91827f63113304"
+        "bytes": 72489408,
+        "sha256": "116213abd9f123f33a27e64df9532dddbe25de6c30cd4a8860334fc4bde9c824"
       },
       {
         "file": "agentgateway-1.8.1-ru.tgz",
-        "bytes": 71967614,
-        "sha256": "522ecdd22daa7da054e0f7dd71c226b91d3e5551841ea383c8d5a24d3e1f58f0"
+        "bytes": 71969989,
+        "sha256": "1e750ef017283bdedeb439bebe36cd95815f96ec5e9895b6d75f255fb7afc358"
       }
     ]
   },
@@ -59,11 +60,18 @@
   "runtime_smoke": {
     "server": "Existing local documentation-preview binary; not a new1.8.1 binary build",
     "url": "http://localhost:15018/ui/docs/",
-    "checks": "HTTP200 and gzip decoding for root,version metadata,standalone overview,Dranik,release notes; served releasev1.8.1/source SHA verified"
+    "checks": "HTTP200 and gzip decoding for root,version metadata,standalone overview,Dranik,release notes; served releasev1.8.1/source SHA verified",
+    "header": "Confirmed visible agentgateway1.8.1 after gateway restart",
+    "local_product": "LLM Security Gateway; historical /documentation/dranik/ URL preserved"
   },
   "upstream_detector": "15 unit tests passed; accepted candidate comparison:0 commits,0 translation files,eligible_for_review",
   "git_diff_check": "passed",
-  "ci": "not run at time of local validation",
+  "ci": {
+    "status": "success for initial1.8.1 migration",
+    "commit": "3f3eecd89901595055629b5f00e3fc8dee60eaf9",
+    "url": "https://github.com/luxms/ag-website/actions/runs/47114768611",
+    "latest_followup": "CI will rerun for release-label and distribution-name correction"
+  },
   "public_deployment": "none",
   "editorial_review": "Independent sampled review completed with corrections; exhaustive independent review pending"
 }

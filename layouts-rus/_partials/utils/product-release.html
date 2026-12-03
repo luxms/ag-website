@@ -1,0 +1,3 @@
+{{- /* Keep visible release labels tied to the frozen publication metadata. */ -}}
+{{- $source := transform.Unmarshal (readFile "translation/source.json") -}}
+{{- return (strings.TrimPrefix "v" $source.product_release) -}}

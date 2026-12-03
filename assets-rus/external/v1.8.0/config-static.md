@@ -149,4 +149,3 @@
 |`config.hbone.frameSize`|integer|Максимальный размер кадра HTTP/2 в байтах. По умолчанию 1 МиБ.|
 |`config.hbone.poolMaxStreamsPerConn`|integer|Максимальное число одновременных потоков на соединение в пуле. По умолчанию 100.|
 |`config.hbone.poolUnusedReleaseTimeout`|string|Время, после которого неиспользуемые соединения в пуле освобождаются.|
-

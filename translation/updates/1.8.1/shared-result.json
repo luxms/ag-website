@@ -81,7 +81,7 @@
       "source_delta": "added",
       "translation_updated": true,
       "source_sha256": "770060d8a47d181507e4970fc6cc7209ddddcdfda0f2692507d35d356dfd0ef6",
-      "translation_sha256": "3a96daec9e69aac631e84801913c851723489d4aa3b4f35feede08d3e260d9ca",
+      "translation_sha256": "e50f72e028097c61df04060d17a2a9c4ed7ad5c5e9967c58de7872265b8f1483",
       "fenced_blocks": 0
     },
     {
@@ -771,5 +771,6 @@
     "Localized resource settings conjunctions.",
     "Localized the shared dashboard grouping and measure descriptions.",
     "Preserved the English automatic IDs of the three runtime-metrics headings."
-  ]
+  ],
+  "final_whitespace_cleanup": "Removed redundant blank lines at EOF; prose,code and rendered pack unchanged."
 }

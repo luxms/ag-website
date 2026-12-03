@@ -5,7 +5,7 @@ This branch translates only agentgateway standalone **1.8.x**. Read
 named `latest` does not authorize following a newer upstream release.
 
 For upstream updates, follow `translation/UPSTREAM_WORKFLOW.md`. Detection
-must not advance the accepted source or overwrite Russian content. Dranik
+must not advance the accepted source or overwrite Russian content. LLM Security Gateway
 pages in `content-rus/` are local content, registered in
 `translation/local-pages.json`, and are never upstream translation targets.
 

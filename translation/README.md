@@ -7,7 +7,7 @@ The previous Russian 1.7 publication remains in Git history and its original
 working directory. This migration was explicitly requested by the user.
 
 All **297 source pages and 240 effective shared assets** are translated or
-contain only code/identifiers. The custom Dranik page is maintained separately.
+contain only code/identifiers. The custom LLM Security Gateway page is maintained separately.
 The English heading baseline was regenerated from the exact candidate in a
 separate English Hugo build: 350 URLs, including aliases, and 1,640 heading IDs.
 The final Russian site contains 353 HTML files, including redirects and utility

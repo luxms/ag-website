@@ -210,5 +210,9 @@
   {
     "text": "Nebius Token Factory",
     "reason": "Official provider product names; preserve original spelling."
+  },
+  {
+    "text": "LLM Security Gateway",
+    "reason": "User-specified product name; preserve its English spelling in Russian documentation."
   }
 ]

@@ -43,7 +43,7 @@ def check(site, pack, archive):
             archived[name] = stream.extractfile(entry).read()
     assert archived == expected, 'Archive differs from built site'
     version = json.loads(expected['documentation-version.json'])
-    assert manifest['version'] == 'dranik-' + version['product_release'].removeprefix('v') + '-ru'
+    assert manifest['version'] == 'llm-security-gateway-' + version['product_release'].removeprefix('v') + '-ru'
     print(f'PASS: {len(expected)} files identical in site, AGWDOCS1 pack and tgz; '
           f'target {version["product_release"]}, source {version["commit"]}')
 

@@ -19,10 +19,14 @@ class DocumentLinks(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.links = []
         self.has_sidebar = False
+        self.release_labels = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         self.has_sidebar |= 'data-sidebar-item' in attrs
+        label = attrs.get('aria-label', '')
+        if tag == 'a' and label.startswith('Документация agentgateway'):
+            self.release_labels.append(label)
         for field in ('href', 'src', 'poster'):
             if attrs.get(field):
                 self.links.append((f'{tag}[{field}]', attrs[field]))
@@ -62,6 +66,8 @@ def run(public, mount):
     pages = 0
     search_routes = 0
     search_indexes = set()
+    source = json.loads((Path(__file__).resolve().parents[1] / 'translation/source.json').read_text())
+    expected_label = 'Документация agentgateway ' + source['product_release'].removeprefix('v')
     sidebar_page = 'docs/standalone/latest/documentation/configuration/routes/index.html'
     has_sidebar = False
     for path, file in files.items():
@@ -71,6 +77,11 @@ def run(public, mount):
             parser = DocumentLinks()
             parser.feed(file.read_text())
             pages += 1
+            if parser.release_labels and parser.release_labels != [expected_label]:
+                errors.add(f'{path}: incorrect visible release label: {parser.release_labels}')
+            if path == 'index.html' or parser.has_sidebar:
+                if parser.release_labels != [expected_label]:
+                    errors.add(f'{path}: missing expected release label {expected_label}')
             for kind, reference in parser.links:
                 check(path, kind, reference)
             if path == sidebar_page:
