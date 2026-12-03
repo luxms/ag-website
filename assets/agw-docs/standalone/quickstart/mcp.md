@@ -167,7 +167,7 @@ PORT=3005 npx -y @modelcontextprotocol/server-everything streamableHttp
    EOF
    ```
 
-2. Запустите agentgateway with the configuration file.
+2. Запустите agentgateway с файлом конфигурации.
 
    ```sh
    agentgateway -f config.yaml
@@ -269,10 +269,10 @@ PORT=3005 npx -y @modelcontextprotocol/server-everything streamableHttp
 
 ## Дальнейшие действия {#next-steps}
 
-Check out more guides for using Серверы MCP with agentgateway.
+Дополнительные руководства по работе с серверами MCP через agentgateway:
 
 {{< cards >}}
-  {{< card path="/integrations/mcp/servers/stdio" title="stdio" subtitle="Подключитесь к серверу MCP через stdio" >}}
-  {{< card path="/integrations/mcp/servers/virtual" title="Виртуальный MCP" subtitle="Federate multiple Серверы MCP." >}}
-  {{< card path="/documentation/mcp/mcp-authn" title="OpenAPI" subtitle="Enable OAuth 2.0 protection for Серверы MCP." >}}
+  {{< card path="/integrations/mcp/servers/stdio" title="stdio" subtitle="Подключитесь к серверу MCP через stdio." >}}
+  {{< card path="/integrations/mcp/servers/virtual" title="Виртуальный MCP" subtitle="Объедините несколько серверов MCP." >}}
+  {{< card path="/documentation/mcp/mcp-authn" title="Аутентификация MCP" subtitle="Настройте защиту серверов MCP с помощью OAuth 2.0." >}}
 {{< /cards >}}
